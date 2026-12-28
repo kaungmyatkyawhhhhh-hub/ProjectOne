@@ -23,9 +23,10 @@ def sheet(info):
     [cv2.imwrite(f'{d}/{n}{q}_sheet.jpg', np.vstack(rows), [1, 92]) for q in ('', '_wheel')]; print('SHEET', f'{d}/{n}_sheet.jpg')
 names = [a for a in sys.argv[1:] if not a.startswith('--')]; quick = '--quick' in sys.argv; os.makedirs(OUT, exist_ok=True)
 infos = [importlib.import_module('designs.' + n.lower()).INFO for n in names]
-r = subprocess.run([BL, '-b', '-t', '2', '--factory-startup', '--python', HERE + '/wheel_library_v4.py', '--', OUT, ','.join(names)] + (['quick'] if quick else []) + (['plain'] if '--plain' in sys.argv else []), capture_output=True, text=True, errors='replace', creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+r = subprocess.run([BL, '-b', '-t', '2', '--factory-startup', '--python-exit-code', '1', '--python', HERE + '/wheel_library_v4.py', '--', OUT, ','.join(names)] + (['quick'] if quick else []) + (['plain'] if '--plain' in sys.argv else []), capture_output=True, text=True, errors='replace', creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
 log = r.stdout + r.stderr; open(OUT + '/last_log.txt', 'w', encoding='utf8').write(log)
 print('\n'.join(l for l in log.splitlines() if l.startswith(('[', 'FAILED')) or 'Error' in l or 'File "' in l))
+if r.returncode or 'Traceback' in log: sys.exit('BUILD FAILED: no sheet, no gate, the files on disk are old. See last_log.txt')  # never a sheet of old pictures
 for i in infos:
     d = f"{OUT}/{i['cars'][0]}"
     if os.path.exists(f"{d}/{i['name']}_front.jpg"): sheet(i)

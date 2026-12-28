@@ -190,7 +190,7 @@ def body(c, car, O):
     fn = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); f = Fr.look((q.reshape(-1, 3).min(0)+q.reshape(-1, 3).max(0))/2, fn[fn[:, 2] > 0].sum(0)); h = f.inv(q.reshape(-1, 3)); f = f.at(0, 0, np.median(h[:, 2])); o = np.array(shapely.MultiPoint(h[:, :2]).convex_hull.exterior.coords)[:-1]; c.glass = dict(fr=f, o=inset(o if Polygon(o).exterior.is_ccw else o[::-1], .001), m=1)
     T(c, 'Suede', POST, 'KL0', 'KL1', much=.05); T(c, 'Leather', RED, 'C0', 'C1', much=.07)
     H = field(O.pick('F0'), 'y', (-.60, .60), (-.82, -.20), -.12, -1, .6, .012)
-    for x in (-.350, .350): lay(c, 'Suede', 'top', H, rect(.340, .420, .040, 3, x, -.530), .0098, .007, .003, col=MAT, nx=6, ny=8)
+    for x in (-.350, .350): lay(c, 'Suede', 'top', H, rect(.340, .420, .040, 3, x, -.530), .0098, .007, .003, col=MAT, nx=4, ny=5)
     T(c, 'Leather', LOW, *O.rest('L'), much=.05); T(c, 'Hard', (27, 27, 29), *O.rest('B')); T(c, 'Hard', (27, 27, 29), *O.rest('KB'))
 
 # ---------------------------------------------------------------- 6. doors
@@ -200,11 +200,11 @@ def door(c, O, s):
 
 # ---------------------------------------------------------------- 7. fewer triangles where the shape does not need them
 NEAR = dict(WL=.0009, WC=.0009, B0=.0009, B1=.0010, B4=.0009, B5=.0009, B3=.0012, G=.0012, C2=.0010, C3=.0012, C4=.0008, L16=.0008, L20=.0012, L21=.0012, B23=.0009, B213=.0009, B63=.0009, B7=.0009, S1=.0015, S2=.0015, T1=.0015, T2=.0015, T3=.0016, T4=.0016, T5=.0016, T6=.0016, RC=.0011, RL=.0014, RB=.0012, MC=.0014, ML=.0020, MB=.0015)
-FAR = dict(L1=.0034, L2=.0034, L3=.0024, L4=.0024, S0=.0030, S3=.0030, T0=.0024, H0=.0030, C0=.0030, C1=.0030, KL=.0040, KB=.0040, F=.0040, R=.0022, H=.0020, E=.0016, L=.0030, B=.0015, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
+FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0030, S3=.0030, T0=.0024, H0=.0030, C0=.0030, C1=.0030, KL=.0040, KB=.0040, F=.0060, R=.0022, H=.0020, E=.0016, L=.0030, B=.0015, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
 def allowed(l):
     """How far (metres) a piece may move from its true shape: by how near the eye comes to it."""
     i = l['id']; g = i.rstrip('0123456789')
-    if i == 'L0': return {MAROON: .0010, POST: .0015, LOW: .0028}[l['base']]
+    if i == 'L0': return {MAROON: .0013, POST: .0026, LOW: .0045}[l['base']]
     if g == 'B' and i not in NEAR and l['p'][..., 2].min() > .30: return .0040               # hardware behind the front seats
     if g == 'B' and i not in NEAR and l['p'][..., 1].max() < -.10 and l['p'][..., 2].min() > -.35: return .0034      # seat rails and hinges
     return NEAR.get(i) or FAR.get(i) or NEAR.get(g) or FAR.get(g, .0012)

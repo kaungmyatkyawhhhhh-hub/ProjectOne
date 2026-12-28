@@ -478,10 +478,9 @@ function WorldFx.setQuality(name: string)
 	LowEnd.applyWorld()
 end
 
--- a player with no saved choice: phones start on Medium, the rest on High
+-- the level in use: picked by hand, or AUTO's (28 Dec: client/LowEnd, shared/AutoQuality)
 function WorldFx.defaultQuality(): string
-	local UIS = game:GetService("UserInputService")
-	return if UIS.TouchEnabled and not UIS.KeyboardEnabled then "Medium" else "High"
+	return LowEnd.level()
 end
 
 local function normalScale(): number

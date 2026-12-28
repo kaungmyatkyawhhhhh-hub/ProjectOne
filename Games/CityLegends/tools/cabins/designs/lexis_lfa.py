@@ -12,6 +12,8 @@ _B = sys.modules.get('__main__')
 for _k, _v in dict(StalkTurn='Hard', StalkWipe='Hard', PaddleL='Metal', PaddleR='Metal', DialRing='Metal', WheelMetal='Metal').items():      # moving pieces the kit has no kind for: they borrow a material
     if hasattr(_B, 'KINDS'): _B.KINDS.setdefault(_k, _B.KINDS[_v])
 if hasattr(_B, 'KINDS'): _B.KINDS['Pad'] = _B.KINDS['Gloss']; _B.GAME['WheelMetal'] = 'SteeringWheel_t20_Metal'; _B.GAME['Pad'] = 'SteeringWheel_t%d_Rim'      # this wheel's rim is carbon above and below
+if hasattr(_B, 'kind') and not hasattr(_B, 'kind_lfa'):                                      # the dial's face is a lit picture like 'Dials', but a part of its own: it can slide aside with the ring as in the car
+    _B.kind_lfa = _B.kind; _B.kind = lambda p: 'Dials' if p == 'DialFace' else _B.kind_lfa(p); _B.GAME['DialFace'] = 'Body_Cabin_DialFace'
 CX, CD = -.3870, -.3910                                                                      # middle of the wheel, middle of the dial
 RED, INKY = (150, 20, 28), (27, 27, 29)
 OPT = dict(id=ID, seat=RED, grip=RED, pull=RED, carpet=(104, 10, 18), foot=(104, 10, 18), dash='Leather', dashcol=INKY, spine='Leather', trim=(176, 173, 168), frame=(186, 186, 184), rail='Metal', move=(0, 0, 0), thread=(150, 30, 34), pic='lexis_lfa/17.img', night=(24, 58, 112))
@@ -107,7 +109,7 @@ def take(c, O, o):
 FACE = Fr.look((CD, .1434, -.2952), (0, .1409, .9900))
 def dial(c, O, o):
     D = FACE.at(0, 0, 0); D.o = D.o+A(*o['move']); D = Fr(D.o, D.x, D.y); u = c.sheet.uv; O.used |= {'2.66'}; put(c, O, '2.66', 'DialRing', (168, 170, 174), O.slot['2.66'] == 3)
-    V, F = disc(circle(.0533, 56)); c.add('Needle_face', (V, F, np.stack([(u['face'][0]+u['face'][2])/2+V[:, 0]/.107*(u['face'][2]-u['face'][0]), (u['face'][1]+u['face'][3])/2+V[:, 1]/.107*(u['face'][3]-u['face'][1])], 1)), fr=D.at(0, 0, .0004), keep=True)
+    V, F = disc(circle(.0533, 56)); c.add('DialFace', (V, F, np.stack([(u['face'][0]+u['face'][2])/2+V[:, 0]/.107*(u['face'][2]-u['face'][0]), (u['face'][1]+u['face'][3])/2+V[:, 1]/.107*(u['face'][3]-u['face'][1])], 1)), fr=D.at(0, 0, .0004), keep=True)
     q = O.slot['2.4'] == 1; p = O.p['2.4'][q]; S = Fr.look(p.reshape(-1, 3).min(0)*.5+p.reshape(-1, 3).max(0)*.5, D.z); r = S.inv(p); c.raw('Dials', p, (255, 255, 255), 42, 'old', O.n['2.4'][q]); U = u['sides']; k = D.o-S.o; dx, dy = k@S.x, k@S.y      # the side scales sit round the ring
     c.L[-1]['uv'] = np.stack([U[0]+((r[..., 0]-dx)/.190+.5)*(U[2]-U[0]), U[1]+((r[..., 1]-dy)/.140+.5)*(U[3]-U[1])], -1); O.slot['2.4'][q] = -1
     L, w = .0440, .0010; g = A([-w, .0090, 0], [w, .0090, 0], [w*.5, L, 0], [-w*.5, L, 0]); V = np.r_[g+[0, 0, .0009], g]; F = np.array([[0, 1, 2], [0, 2, 3], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]]); c.add('Needle_rpm', (V*[-1, -1, 1]+[0, 0, .0042], F), fr=D, sw='needlered', keep=True)

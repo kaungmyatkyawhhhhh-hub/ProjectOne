@@ -4,7 +4,7 @@ created: 2026-12-28
 ---
 # Automatic quality: 60 fps on every device
 
-**Status: asked 28 Dec, to do after the four cars and the insides.**
+**Status: first part written and tested offline (28 Dec). Not in Studio, not live. Then: make LOW lighter, and the hard test.**
 
 ## The owner's words
 "Most players will be playing on low end devices with like 2gb of ram free and most will be on mobile too so their devices cant handle much and they want to play on 60 fps. We need to maintain the highest quality that doesnt disturb or bother the players while having 60+ fps. For my pc, its good and i have 100 fps on the highest quality and i wanna keep playing on the HIGHEST quality, but as default, people should have 60+ fps even on low end devices because most people will be on that and fps matters more than quality to them. and people with average device should have average quality as a default (only if they get 60 fps). and people with high end pc should have the HIGHEST quality if they still maintain 60+ fps"
@@ -25,3 +25,15 @@ created: 2026-12-28
 2. **60 fps** (above).
 3. **Hard test:** "after everything, guns, fps optimization, do the ultimate fps test checker on a 2gb free ram simulation in roblox studio"
 4. **Trailer, with the best rendering:** "after having good optimization fixed, do the trailer with the Upgrade the entire rendering pipeline to AAA standards" (image lighting, real materials, contact shadows, depth in the air, reflections, tone mapping, subtle bloom, anti-aliasing, motion blur; same on everything; keep gameplay and speed).
+
+## Part 1, written 28 Dec: AUTO
+- **One row in Settings:** Quality: AUTO / LOW / MEDIUM / HIGH / ULTRA. The old row "Performance" is gone (LOW is the low-end mode).
+- **AUTO** measures every 5 s: fps, memory, how long the graphics chip works per frame. Under 57 fps for 10 s = one step down, under 45 after 5 s, under 30 two steps. 20 s of 60 with room to spare = one step up, only while standing or slow. A step up that did not hold is left alone for 5 minutes, the second time for the whole visit.
+- A phone starts on LOW (loading is when memory runs out) and may climb to HIGH. A PC starts on HIGH and may climb to ULTRA.
+- **A level picked by hand stays.** An old phone save with a Graphics choice does not count (low-end mode never obeyed it), or weak phones would suddenly start on High.
+- Before: a step down only under 28 fps, and a strong PC never went to ULTRA by itself.
+- Files: `shared/AutoQuality.lua` (decides), `client/LowEnd.lua` (measures), `MainMenu`, `WorldFx`, `Main.client` (traffic follows a step down). Test: `python tools/perf/auto_quality_test.py`: 10 made-up devices, half an hour each, PASS.
+
+## Honest: what is still open
+- The devices in the test are made up. A **very weak phone that needs 24 ms on LOW stays at 40 fps**: AUTO can't fix that, LOW itself must cost less. That is part 2.
+- "2 GB free" can't be switched on in Studio: Roblox has a function for a memory limit (`Stats:SetHarmonyMemoryTarget`), but only for its own tests. The hard test measures what the game needs on LOW (memory, triangles, draw calls, slow frames) against the limits of a weak phone. The last proof is a real cheap phone.

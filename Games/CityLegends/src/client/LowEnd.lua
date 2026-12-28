@@ -1,7 +1,7 @@
 --!strict
 --[[ Low-end mode (2026-11-19, owner: the game must run on cheap Android phones; ~93% of players on
 phones in Myanmar, 3-4 GB RAM, old Mali / Adreno). Settings > Graphics "Performance": AUTO / LOW-END /
-NORMAL, saved as Settings.Performance ("Auto" | "Low" | "Normal").
+NORMAL (until 28 Dec, see below).
 
 What it turns down (measured 19 Nov, vault note "2026-11-19 Performance - low-end mode"):
   * WorldFx.qualityScale() capped at 0.5: fewer traffic cars / pedestrians / parked cars and people,
@@ -10,35 +10,32 @@ What it turns down (measured 19 Nov, vault note "2026-11-19 Performance - low-en
   * Render distance Low (x0.5 on the kit stream's radii and the light LodRange)
   * terrain decoration off; the shells' roof Textures hidden
 
-Auto: phones (touch, no keyboard) start low-end, because the load is the moment a 3 GB phone runs out
-of memory; after 25 s in the world a phone that holds ~55 fps under PHONE_OUT_MB goes back to normal
-(traffic counts stay until the next join). Any device that runs under 28 fps for 25 s goes low-end, and
-so does a phone over PHONE_IN_MB, whatever its fps.
-(24 Dec, owner: "most of the target audiences are gonna be on low end phones") a phone is low-end from the
-moment this module loads, not from when its save arrives: the map streams in and the menu's city is built
-before that, which is when a 2-4 GB phone runs out of memory.
+(28 Dec, owner: "as default, people should have 60+ fps even on low end devices ... high end pc should have the HIGHEST quality
+if they still maintain 60+ fps") Settings has one row now, Quality: AUTO / LOW / MEDIUM / HIGH / ULTRA. LOW = this low-end
+mode. AUTO = shared/AutoQuality decides from what is measured here every 5 s: fps, memory, the graphics chip's time. A level
+picked by hand stays. A phone starts on Low from the moment this module loads: the map streams in and the menu's city is
+built before its save arrives, which is when a 2-4 GB phone runs out of memory.
 Studio: player attribute TestLowEnd = true forces it on (false forces it off); workspace attribute
 TestLowEnd (set in Edit) does the same from the start.
-Not game look on PC: a PC on Auto stays normal unless it is that slow. ]]
+Saved as Settings.Performance ("Auto" | "Low" | "Normal" = picked by hand) and Settings.Graphics (the level). ]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Stats = game:GetService("Stats")
+local AutoQuality = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("AutoQuality"))
 
 local LowEnd = {}
 LowEnd.on = false
-LowEnd.mode = "Auto" -- "Auto" | "Low" | "Normal"
 LowEnd.SCALE = 0.5 -- the WorldFx.qualityScale() cap while on
 
 local player = Players.LocalPlayer
 local listeners: { (boolean) -> () } = {}
--- (24 Dec) a 2-4 GB phone's app is closed at roughly 1.3-2 GB, so 1,800 MB was no limit at all. Out of low-end only
--- with room to spare (normal mode needs a few hundred MB more), back in before it runs out
-local PHONE_OUT_MB, PHONE_IN_MB = 1200, 1600
-
 local function isPhone(): boolean
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
+local pick: string? = nil -- the level picked by hand; nil = AUTO
+local auto = AutoQuality.new(isPhone())
+local levelListeners: { () -> () } = {}
 
 -- the roof Textures on the 1:1 building shells (24k of them in the place): hidden while on
 local roofConn: RBXScriptConnection? = nil
@@ -97,9 +94,12 @@ local function set(on: boolean)
 	end
 end
 
--- MainMenu re-applies its settings when this changes (Graphics look, render distance)
 function LowEnd.changed(f: (boolean) -> ())
 	table.insert(listeners, f)
+end
+-- any change of level (MainMenu: the picture and the render distance follow)
+function LowEnd.levelChanged(f: () -> ())
+	table.insert(levelListeners, f)
 end
 
 -- the extra cuts on top of the Graphics "Low" look (WorldFx.setQuality calls this after LookFx's
@@ -127,59 +127,92 @@ function LowEnd.applyWorld()
 	setRoofs(LowEnd.on)
 end
 
-local function autoWatch()
-	-- (27 Nov, owner: "when ur lagging, the terrain is in like the roblox optimizing state" and it stays) this used
-	-- to check once per join, so one lag spell (the load, a fast travel) kept the flat Low look for the whole
-	-- session. Now it checks every minute: 25 s of frames, then low-end on under 28 fps, back off at 55+.
-	task.wait(10)
-	local drops = 0
-	while drops < 3 do -- shortcut: after 3 drops a flip-flopping device stays low-end; raise if players complain
-		local frames, t0 = 0, os.clock()
-		local conn = RunService.RenderStepped:Connect(function()
-			frames += 1
-		end)
-		task.wait(25)
-		conn:Disconnect()
-		-- (2026-11-20) a locked / minimised PC draws nothing: that is not a slow device
-		-- (the workspace hook is Studio-only, as in decide(): a TestLowEnd left saved in the place switched Auto off live)
-		local auto = LowEnd.mode == "Auto" and (player and player:GetAttribute("TestLowEnd")) == nil
-			and not (RunService:IsStudio() and workspace:GetAttribute("TestLowEnd") ~= nil)
-		if frames > 0 and auto then
-			local fps = frames / (os.clock() - t0)
-			local mem = Stats:GetTotalMemoryUsageMb()
-			local phone = isPhone()
-			if LowEnd.on and fps >= 55 and mem < (if phone then PHONE_OUT_MB else 1800) then
-				set(false)
-			elseif not LowEnd.on and (fps < 28 or (phone and mem > PHONE_IN_MB)) then
-				set(true)
-				drops += 1
-			end
-			print(string.format("[LowEnd] auto: %.0f fps, %.0f MB -> %s", fps, mem, if LowEnd.on then "low-end" else "normal"))
+-- true / false = forced by a test (see the top), nil = as the player has it
+local function forced(): boolean?
+	local test = player and player:GetAttribute("TestLowEnd")
+	if test == nil and RunService:IsStudio() then
+		test = workspace:GetAttribute("TestLowEnd") -- (Studio only: one left saved in the place switched Auto off live)
+	end
+	return if type(test) == "boolean" then test else nil
+end
+
+-- the level in use: "Low" | "Medium" | "High" | "Ultra"
+function LowEnd.level(): string
+	local test = forced()
+	if test == true then
+		return "Low"
+	elseif test == false then
+		return if pick and pick ~= "Low" then pick elseif isPhone() then "Medium" else "High"
+	end
+	return pick or AutoQuality.Levels[auto.level]
+end
+-- what the Quality row shows
+function LowEnd.picked(): string
+	return pick or "Auto"
+end
+
+local last: string? = nil
+local function decide()
+	local now = LowEnd.level()
+	set(now == "Low")
+	if last ~= now then
+		last = now
+		for _, f in levelListeners do
+			task.spawn(f)
 		end
-		task.wait(35)
 	end
 end
 
-local function decide()
-	local test = player and player:GetAttribute("TestLowEnd")
-	if test == nil and RunService:IsStudio() then
-		test = workspace:GetAttribute("TestLowEnd") -- (Studio: set in Edit before Play, so counts follow it)
+local focused = true
+UserInputService.WindowFocusReleased:Connect(function()
+	focused = false
+end)
+UserInputService.WindowFocused:Connect(function()
+	focused = true
+end)
+
+local function calm(): boolean
+	local root = player and player.Character and player.Character.PrimaryPart
+	return root == nil or root.AssemblyLinearVelocity.Magnitude < 25 -- (standing, walking, waiting at a light)
+end
+
+local function autoWatch()
+	task.wait(10)
+	while true do
+		local frames, gpu, t0 = 0, 0, os.clock()
+		local whole = focused
+		local conn = RunService.RenderStepped:Connect(function()
+			frames += 1
+			gpu += Stats.RenderGPUFrameTime
+			whole = whole and focused
+		end)
+		task.wait(AutoQuality.Window)
+		conn:Disconnect()
+		-- (2026-11-20) a locked / minimised PC draws nothing, one behind another window little: not a slow device
+		if whole and frames > 0 and pick == nil and forced() == nil then
+			local fps = frames / (os.clock() - t0)
+			local mem = Stats:GetTotalMemoryUsageMb()
+			if AutoQuality.step(auto, isPhone(), fps, mem, gpu / frames, calm()) then
+				print(string.format("[LowEnd] auto: %.0f fps, %.0f MB, gpu %.1f ms -> %s", fps, mem, gpu / frames * 1000, AutoQuality.Levels[auto.level]))
+				decide()
+			end
+		end
 	end
-	if type(test) == "boolean" then
-		set(test)
-	elseif LowEnd.mode == "Low" then
-		set(true)
-	elseif LowEnd.mode == "Normal" then
-		set(false)
-	else
-		set(isPhone())
+end
+
+-- the level a save asks for, nil = AUTO. A phone's old Graphics choice (before 28 Dec) never counted while it was low-end, so
+-- it counts only when Performance says it was picked over that
+local function pickOf(st: { [string]: any }): string?
+	if st.Performance == "Low" then
+		return "Low"
 	end
+	local by = st.Performance == "Normal" or (st.Performance == nil and not isPhone())
+	return if by and table.find(AutoQuality.Levels, st.Graphics) then st.Graphics else nil
 end
 
 -- at start, from the saved settings (before Traffic / Pedestrians start, so their counts follow it)
 function LowEnd.init(settings: { [string]: any })
-	local m = settings.Performance
-	LowEnd.mode = if m == "Low" or m == "Normal" then m else "Auto"
+	pick = pickOf(settings)
 	decide()
 	if player then
 		player:GetAttributeChangedSignal("TestLowEnd"):Connect(decide)
@@ -187,12 +220,19 @@ function LowEnd.init(settings: { [string]: any })
 	task.spawn(autoWatch)
 end
 
--- Settings row
-function LowEnd.setMode(m: string)
-	LowEnd.mode = if m == "Low" or m == "Normal" then m else "Auto"
+-- the Quality row: "Auto" or a level; writes the save's two fields
+function LowEnd.choose(st: { [string]: any }, name: string)
+	if name == "Auto" then
+		st.Performance = "Auto"
+		auto = AutoQuality.new(isPhone())
+	else
+		st.Performance = if name == "Low" then "Low" else "Normal"
+		st.Graphics = name
+	end
+	pick = if name == "Auto" then nil else name
 	decide()
 end
 
-decide() -- (24 Dec) a first answer right away (Auto: phone or not); init() decides again with the saved choice
+decide() -- (24 Dec) a first answer right away (phone or not); init() decides again with the saved choice
 
 return LowEnd

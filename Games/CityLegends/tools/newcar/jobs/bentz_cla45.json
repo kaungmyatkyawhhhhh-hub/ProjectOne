@@ -2,11 +2,11 @@
  "id": "bentz_cla45",
  "src": "imports/importing cars/new4/bentz_cla45/2014_mercedes-benz_cla-class.glb",
  "turn": 180,
- "scale": 0.27388346643005024,
+ "scale": 0.276118,
  "axles": [
-  -1.35,
-  1.35,
-  0
+  -0.5257,
+  2.1734,
+  0.0515
  ],
  "parts": {
   "Paint1": [

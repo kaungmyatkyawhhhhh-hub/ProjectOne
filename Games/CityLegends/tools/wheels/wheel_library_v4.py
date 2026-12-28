@@ -28,7 +28,7 @@ _ks = open(os.path.join(HERE, 'wheelkit.py'), encoding='utf8').read(); _a = _ks.
 _t = _ks[_a:_b]; assert '        m = int(np.argmax(e))' in _t
 exec(_t.replace('        m = int(np.argmax(e))', '        e = e * np.where(np.hypot(Q[i + 1 : j, 0], Q[i + 1 : j, 1]) > 0.9, 1.6, 1.0)\n        m = int(np.argmax(e))'), _wk.__dict__)
 # hard grooves: the slope of a triangle is read from its own side of the groove's edge (else the cut faces got light and dark triangles)
-_h = _ks[_ks.index('    def height(self, la'):_ks.index('def thin_out')]; _h = _h[: _h.index('\n    # ----') if '\n    # ----' in _h else len(_h)]
+_h = _ks[_ks.index('    def height(self, la'):_ks.index('\n\ndef sink(')]
 _h1 = _h.replace('on_top=None, flat=None)', 'on_top=None, flat=None, rel=None)')
 _h1 = _h1.replace('for shape, h, e, soft in la.relief:', 'for _i, (shape, h, e, soft) in enumerate(la.relief):')
 _h1 = _h1.replace('            x = x + h / self.sx * (t', '            if rel is not None and not soft:\n                t = np.where(rel[_i] > -e * 0.02, 0.0, np.where(rel[_i] < -e * 0.98, 1.0, -shape(y, z) / e))\n            x = x + h / self.sx * (t')
@@ -40,7 +40,7 @@ _g = _g.replace(_m, '        if la.relief:\n            kind["rel"] = [sh(C[:, 0
 exec(_g, _wk.__dict__)
 import textwrap as _tw
 _ns = {}
-exec(_tw.dedent(_h1[: _h1.index('return x') + len('return x')] if False else _h1), _wk.__dict__, _ns)
+exec(_tw.dedent(_h1), _wk.__dict__, _ns)
 _cls = [c for c in vars(_wk).values() if isinstance(c, type) and 'height' in vars(c) and 'bolts' in vars(c)]
 assert len(_cls) == 1; _cls[0].height = _ns['height']
 exec(compile(src, 'wheel_library_v3+v4', 'exec'))

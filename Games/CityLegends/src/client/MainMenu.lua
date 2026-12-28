@@ -1011,28 +1011,13 @@ fillSettings = function(w: any, cat: string): Frame
 	end)
 
 	heading("GRAPHICS")
-	-- (2026-11-19) low-end mode for cheap phones: AUTO picks it on phones that need it
-	local PERF = { AUTO = "Auto", ["LOW-END"] = "Low", NORMAL = "Normal" }
-	choices(row("Performance"), { "AUTO", "LOW-END", "NORMAL" }, function()
-		local m = LowEnd.mode
-		return if m == "Low" then "LOW-END" elseif m == "Normal" then "NORMAL" else "AUTO"
+	-- (28 Dec) one row for it all: AUTO keeps 60 fps by itself (client/LowEnd), a level picked here stays
+	choices(row("Quality"), { "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA" }, function()
+		return string.upper(LowEnd.picked())
 	end, function(v)
-		st.Performance = PERF[v]
-		LowEnd.setMode(PERF[v])
-		for _, f in refreshers do
-			f()
-		end
-	end)
-	choices(row("Quality"), { "LOW", "MEDIUM", "HIGH", "ULTRA" }, function()
-		return string.upper(st.Graphics or WorldFx.defaultQuality())
-	end, function(v)
-		local name = string.sub(v, 1, 1) .. string.lower(string.sub(v, 2))
-		st.Graphics = name
 		st.Look = false -- (the level's own values; the time of day stays as you set it)
-		local time = LookFx.state.Time
-		WorldFx.setQuality(name)
-		LookFx.state.Time = time
-		MainMenu.applyRenderDistance(st) -- (an unset Render distance follows Low graphics to Medium)
+		LowEnd.choose(st, string.sub(v, 1, 1) .. string.lower(string.sub(v, 2)))
+		MainMenu.applyLevel(st)
 		for _, f in refreshers do
 			f()
 		end
@@ -1816,10 +1801,8 @@ function MainMenu.renderDistanceOf(st: { [string]: any }): string
 	if RENDER_MULT[st.RenderDistance] then
 		return st.RenderDistance
 	end
-	if LowEnd.on then
-		return "Low" -- (2026-11-19) low-end mode
-	end
-	return if UI.isTouch or st.Graphics == "Low" then "Medium" else "High"
+	local level = LowEnd.level()
+	return if UI.isTouch and level ~= "Low" then "Medium" else level
 end
 local farView = false
 function MainMenu.applyRenderDistance(st: { [string]: any })
@@ -1848,7 +1831,7 @@ function MainMenu.applySettings(st: { [string]: any })
 		Minimap.setVisible(st.Minimap.on ~= false)
 		Minimap.setCorner(st.Minimap.corner or "TopRight")
 	end
-	WorldFx.setQuality(if type(st.Graphics) == "string" then st.Graphics else WorldFx.defaultQuality())
+	WorldFx.setQuality(LowEnd.level())
 	LookFx.load(st.Look, LowEnd.on)
 	LowEnd.applyWorld() -- (after the saved look: low-end keeps glow / rays / depth of field off)
 	UI.setSpeedoStyle(if st.Speedo == "Digital" then "Digital" else "Analogue")
@@ -1864,17 +1847,18 @@ function MainMenu.applySettings(st: { [string]: any })
 		Audio.setSfxLevel(st.Sfx)
 	end
 end
--- low-end on / off (Settings, Auto's check): the picture and the render distance follow at once
-LowEnd.changed(function()
-	local st = lastSettings
-	if st then
-		local time = LookFx.state.Time
-		WorldFx.setQuality(if type(st.Graphics) == "string" then st.Graphics else WorldFx.defaultQuality())
-		if not LowEnd.on then
-			LookFx.load(st.Look)
-		end
-		LookFx.state.Time = time
-		MainMenu.applyRenderDistance(st)
+-- another level (picked, or AUTO's): the picture and the render distance follow at once
+function MainMenu.applyLevel(st: { [string]: any })
+	local time = LookFx.state.Time
+	WorldFx.setQuality(LowEnd.level())
+	LookFx.load(st.Look, LowEnd.on)
+	LowEnd.applyWorld()
+	LookFx.state.Time = time
+	MainMenu.applyRenderDistance(st)
+end
+LowEnd.levelChanged(function()
+	if lastSettings then
+		MainMenu.applyLevel(lastSettings)
 	end
 end)
 

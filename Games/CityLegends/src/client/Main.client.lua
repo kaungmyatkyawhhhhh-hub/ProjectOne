@@ -686,10 +686,9 @@ startStep("Traffic", function()
 		end
 	end)
 	-- a phone found low-end after the start drops to the low-end count too (Play test 21 Nov: it kept 46)
-	require(script.Parent:WaitForChild("LowEnd")).changed(function(on)
-		if on then
-			Traffic.trim(lowCars)
-		end
+	require(script.Parent:WaitForChild("LowEnd")).levelChanged(function()
+		local now = WorldFx.qualityScale()
+		Traffic.trim(if now <= 0.5 then lowCars else math.floor(Config.Traffic.CarCount * math.min(now, 1)))
 	end)
 end)
 startStep("Police", Police.init)
