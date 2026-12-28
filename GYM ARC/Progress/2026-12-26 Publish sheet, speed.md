@@ -4,7 +4,10 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> **28 Dec, v5274 is ready.** It has all of v5238 plus: less memory, lighter scripts, people in the gym walking and stopping more smoothly, a fps report, and a light plate for phones that is still switched **off** (it looks darker; to be repaired). Newer numbers on top of v5274 may be another session's work: ask before publishing.
+> # WAIT: do not publish yet
+> (28 Dec) You asked for all the frame-rate fixes before publishing. They are not in yet, so the version below is not the one to publish. This line comes off when FULL has passed on the last version and the version number here is updated.
+
+> **28 Dec, v5274 (not the version to publish, see WAIT above).** It has all of v5238 plus: less memory, lighter scripts, people in the gym walking and stopping more smoothly, a fps report, and a light plate for phones that is still switched **off** (it looks darker; to be repaired). Newer numbers on top of v5274 may be another session's work: ask before publishing.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
