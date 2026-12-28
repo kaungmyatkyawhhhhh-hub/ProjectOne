@@ -2,6 +2,7 @@
 
 Follow the vault's root `CLAUDE.md` first. What was built and decided: `README.md` here (search it). Store page: `Store page.md`. At most 1,500 words in this file; details go in the README.
 
+- **Direction (owner, 28 Dec 2026): "We should lean more towards TDS with the TTD tower rolling system."** TDS for towers and fights: a real job each, people are R6 fighters, big upgrade steps, planning wins. TTD for getting towers: rolling is the main way. Gold only, odds shown, no Robux rolls. Bosses stay won by beating them.
 - Path: beat the legend, then own the legend. Benchmark for mechanics and looks: Tower Defense Simulator.
 - Old legends only, no internet monsters that have a creator, no Halloween look. Characters and props are our own Blender meshes, never Roblox blocks.
 - **Read before the work, sent by the owner for every game** (in `Roblox Playbook/Research notes/`):
