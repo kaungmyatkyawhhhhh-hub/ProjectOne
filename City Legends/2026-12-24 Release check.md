@@ -1,8 +1,8 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
-- **LIVE: version 2954**, since 26 Dec, 16:07 UTC. NOT good: an unfinished save from the middle of the road work, car jobs still on. Nobody's progress is in danger (live save store). Replace it with the READY one.
-- **READY: version 3171**, saved 28 Dec, 10:26. FULL 34 of 35 (red row: five silent spots in the sound list, now written down as known gaps; no Studio row red), cloud check GOOD: live store, nothing left over, guns off, car jobs off, 319 of 319 scripts equal. New since 3029: all car repairs, plates, wheels, eight car insides, small dials working, 53,648 old backup objects out. Not measured: the exact car meshes on a real cheap phone. Never publish 3030 to 3170: automatic saves and tests.
+- **LIVE: version 3172**, published 28 Dec, 10:42 UTC (= 3171, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 319 of 319 scripts equal. It replaced 2954. Roblox still shows the old rating (16+, nothing listed) at 10:43.
+- **READY: nothing newer.** Live is made from 3171, saved 28 Dec, 10:26. FULL 34 of 35 (red row: five silent spots in the sound list, now written down as known gaps; no Studio row red), cloud check GOOD: live store, nothing left over, guns off, car jobs off, 319 of 319 scripts equal. New since 3029: all car repairs, plates, wheels, eight car insides, small dials working, 53,648 old backup objects out. Not measured: the exact car meshes on a real cheap phone. Never publish 3030 to 3170: automatic saves and tests.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done
