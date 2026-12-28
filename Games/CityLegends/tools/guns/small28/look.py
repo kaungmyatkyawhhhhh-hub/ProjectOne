@@ -69,7 +69,7 @@ def metal(base, worn, rough=(.3, .44), wear=.5, wr=.26, scr=.5, dusty=.6, grain=
     """A finish on steel: base = the finish, worn = the bare metal under it."""
     def f(g):
         e = g.edge(edge_d, wear, g.ramp(g.mul(g.xyz()[1], -1.), *rub[:2], 0., rub[2]) if rub else 0.); s = g.scratch(scr, seed); d = g.mul(g.dust(), dusty); m = g.smudge(); mott = g.noise(2.4, 5, seed=30 + seed)
-        c = g.mix(g.ramp(mott, .3, .72), [v * .82 for v in base], [v * 1.2 for v in base])
+        c = g.mix(g.ramp(mott, .3, .72), [v * .90 for v in base], [v * 1.1 for v in base])
         if tint: c = g.mix(g.mul(g.ramp(g.noise(.8, 4, seed=44), .52, .75), .6), c, tint)
         half = g.ramp(e, .0, .5); c = g.mix(g.mul(half, .55), c, [v * .42 + .02 for v in worn]); c = g.mix(g.ramp(e, .45, 1.), c, worn); c = g.mix(g.mul(s, .30), c, [v * .6 for v in worn]); c = g.mix(d, c, (.13, .105, .08))
         r = g.lerp(m, rough[0], rough[1]); r = g.add(r, g.mul(g.math('SUBTRACT', g.noise(26, 3, seed=2), .5), .1)); r = g.lerp(e, r, wr); r = g.lerp(g.mul(s, .6), r, .3); r = g.lerp(d, r, .85)

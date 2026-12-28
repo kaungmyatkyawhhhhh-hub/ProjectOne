@@ -89,6 +89,9 @@ def strip(bag, part, rows, mirror=False, closed=True):
 def panel(bag, part, S, outer, holes=(), r=.004, depth=.02, hr=None, hdepth=None, gu=(), gv=(), seg=.12, mirror=False, lift=0, steps=3, face=True, back=False, hpart=None):
     """The metal sheet: outline outer minus holes on S, every rim rolled over by r and folded in to depth. back=True closes it behind."""
     hr = (.004 if callable(r) else r) if hr is None else hr; hdepth = depth if hdepth is None else hdepth
+    if not callable(r) and r > .0008:                # a corner tighter than the rolled edge would fold over itself
+        g = Polygon(ccw(clean(outer))); k = np.array(g.exterior.coords)[:-1]
+        if not Polygon(k-normals2(ccw(k))*r).is_valid or Polygon(k-normals2(ccw(k))*r).area < g.area*.05: outer = np.array(g.buffer(-r*1.08, quad_segs=4).buffer(r*1.08, quad_segs=4).exterior.coords)[:-1]
     o = ccw(clean(densify(np.asarray(outer, float), seg))); no = normals2(o); r = np.array([r(*q) for q in o]) if callable(r) else np.full(len(o), float(r)); oi = o-no*r[:, None]
     H = [ccw(clean(densify(np.asarray(h, float), seg))) for h in holes]; nh = [normals2(h) for h in H]; hi = [h+n*hr for h, n in zip(H, nh)]
     if face:
@@ -119,7 +122,7 @@ def sweep(bag, part, path, prof, up=(0, 0, 1), mirror=False, closed=False, caps=
         for i, sg_ in ((0, -1), (-1, 1)): bag.add(part, path[i]+T[..., :1]*s[i]*sc[i]+T[..., 1:]*w[i]*sc[i], np.broadcast_to(t[i]*sg_, T.shape[:2]+(3,)), mirror)
 def lathe(bag, part, o, axis, prof, n=48, mirror=False, sharp=35, up=(0, 0, 1), arc=None):
     """prof: open list of (radius, along the axis), outside on the right-hand side when walking it; turned round the axis."""
-    o, ax = np.array(o, float), np.array(axis, float); ax /= np.linalg.norm(ax); u = np.cross(up, ax); u /= np.linalg.norm(u); v = np.cross(ax, u); p = np.array(prof, float)
+    o, ax = np.array(o, float), np.array(axis, float); ax /= np.linalg.norm(ax); up = (1, 0, 0) if abs(ax@np.array(up, float)) > .99 else up; u = np.cross(up, ax); u /= np.linalg.norm(u); v = np.cross(ax, u); p = np.array(prof, float)
     a0, a1 = arc or (0, 2*np.pi); th = np.linspace(a0, a1, n+1); C = np.cos(th)[:, None]*u+np.sin(th)[:, None]*v; e = p[1:]-p[:-1]; e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12); en = np.stack([e[:, 1], -e[:, 0]], 1)
     def corner(i, k):                      # the direction at corner k of piece i
         j = i+(1 if k else -1)

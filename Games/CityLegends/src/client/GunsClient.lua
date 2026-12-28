@@ -328,6 +328,18 @@ end
 
 local lastScare = 0
 local myGun = "kite" -- (the last one I fired: its hit has its own sound)
+local lastShot: { [Player]: number } = {} -- (the street answers after the last shot of a burst)
+-- the reload, step by step, as long as that gun is still in hand
+local function steps(id: string)
+	Audio.play(G.Guns[id].load, 0.4)
+	for _, step in G.Guns[id].steps or {} do
+		task.delay(step[1], function()
+			if (if Driving.isDriving() then current else gunOut()) == id then
+				SoundPlay.play(step[2], 0.4)
+			end
+		end)
+	end
+end
 local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 	local character = who.Character
 	local tool = character and character:FindFirstChildOfClass("Tool")
@@ -339,9 +351,23 @@ local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 		myGun = id
 	end
 	-- (another pitch every shot: 0.92 to 1.08, SoundPlay)
-	local shot = gun.shot
+	local far = who ~= player and gun.away and (camera().CFrame.Position - from).Magnitude > 110 and SoundPlay.has(gun.away)
+	local shot = if far then gun.away else gun.shot
 	local at = if who == player then nil else handle or rootOf(who)
 	Audio.play(shot, gun.volume * (if who == player then 1 else 0.8), if SoundPlay.has(shot) then 1 else SoundPlay.pitch(shot), at)
+	if gun.shell and who == player then
+		task.delay((gun.pump or 0) + 0.5, SoundPlay.play, gun.shell, 1)
+	end
+	if gun.tail then
+		local mine = os.clock()
+		lastShot[who] = mine
+		task.delay(gun.gap * 1.5, function()
+			if lastShot[who] == mine then
+				lastShot[who] = nil
+				SoundPlay.play(gun.tail, gun.volume, 1, at)
+			end
+		end)
+	end
 	if gun.pump and (who ~= player or os.clock() >= (readyAt[id] or 0)) then
 		task.delay(gun.pump, function()
 			Audio.play("GunPump", gun.volume * 0.6, 1, at)
@@ -436,6 +462,20 @@ local function kick(k: number)
 	end
 end
 
+local ON = {
+	[Enum.Material.Glass] = "GunOnGlass",
+	[Enum.Material.Metal] = "GunOnMetal",
+	[Enum.Material.DiamondPlate] = "GunOnMetal",
+	[Enum.Material.CorrodedMetal] = "GunOnMetal",
+}
+-- FIRE pressed on foot: a click while it is loading
+local function squeeze()
+	firing = true
+	local id = gunOut()
+	if id and G.Guns[id].steps and os.clock() < (readyAt[id] or 0) then
+		SoundPlay.play("GunEmpty", 0.4)
+	end
+end
 local function shoot(inCar: boolean): boolean
 	local id = if inCar then current else gunOut()
 	local root = myRoot()
@@ -458,6 +498,7 @@ local function shoot(inCar: boolean): boolean
 		return a ~= nil
 	end
 	local to: Vector3
+	local wall: Enum.Material? = nil -- (what a shot that aims at nobody hits)
 	if a then
 		to = a.pos
 	elseif inCar then
@@ -469,6 +510,7 @@ local function shoot(inCar: boolean): boolean
 		params.FilterDescendantsInstances = { player.Character :: any }
 		local hit = workspace:Raycast(origin, dir * 300, params)
 		to = if hit then hit.Position else origin + dir * 200
+		wall = if hit then hit.Material else nil
 	end
 	local d = to - from
 	if d.Magnitude < 0.5 then
@@ -480,7 +522,7 @@ local function shoot(inCar: boolean): boolean
 	if ammo[id] <= 0 then
 		ammo[id] = gun.mag
 		readyAt[id] = t + gun.reload
-		Audio.play(gun.load, 0.4)
+		steps(id)
 		task.delay(gun.reload, function()
 			if gun.stun and has[id] then
 				Audio.play("StunReady", 0.4)
@@ -496,6 +538,9 @@ local function shoot(inCar: boolean): boolean
 	looks(player, id, from, to)
 	if d.Magnitude <= gun.range + 8 and not gun.stun then
 		sparks(to, id == "monsoon")
+		if wall then
+			SoundPlay.play(ON[wall] or "GunOnWall", 0.5, 1, to)
+		end
 	end
 	kick(gun.kick)
 	paintBar()
@@ -524,7 +569,7 @@ local function cycle(id: string?)
 		no(res)
 	elseif id and res == true then
 		nextAt = math.max(nextAt, os.clock() + G.Guns[id].draw)
-		Audio.play(if id == "cuffs" then "CuffsDraw" else "GunDraw", 0.35)
+		Audio.play(if id == "cuffs" then "CuffsDraw" else G.Guns[id].drawn or "GunDraw", 0.35)
 	else
 		Audio.play("GunDraw", 0.25, 0.85)
 	end
@@ -634,7 +679,7 @@ local function reload()
 	if yes == true then
 		ammo[id] = G.Guns[id].mag
 		readyAt[id] = os.clock() + G.Guns[id].reload
-		Audio.play(G.Guns[id].load, 0.4)
+		steps(id)
 		task.delay(G.Guns[id].reload, paintBar)
 	end
 	paintBar()
@@ -676,7 +721,7 @@ local function build()
 		if Driving.isDriving() then
 			firing = not firing
 		else
-			firing = true
+			squeeze()
 		end
 	end
 	local function up()
@@ -933,12 +978,12 @@ function GunsClient.init()
 			press(slots[KEYS[k]])
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not touch then
 			if gunOut() then
-				firing = true
+				squeeze()
 			elseif Driving.isDriving() and running then
 				firing = not firing
 			end
 		elseif k == Enum.KeyCode.ButtonR2 and gunOut() then
-			firing = true
+			squeeze()
 		elseif k == Enum.KeyCode.ButtonB and Driving.isDriving() and running then
 			firing = not firing
 		end

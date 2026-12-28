@@ -1,0 +1,233 @@
+{
+ "GunLight": {
+  "level": "Feedback",
+  "loud": -6,
+  "max": 6,
+  "ear": 260,
+  "layers": [
+   {
+    "name": "snap",
+    "ids": [
+     [
+      9113852799,
+      1.25
+     ],
+     [
+      9113612424,
+      1.1
+     ],
+     [
+      9113612888,
+      1.1
+     ]
+    ],
+    "db": 0,
+    "limit": 0.12,
+    "sharp": true
+   },
+   {
+    "name": "body: cloth of a kite",
+    "ids": [
+     9113818686,
+     9113818802
+    ],
+    "speed": 1.15,
+    "db": -1,
+    "limit": 0.2,
+    "sharp": true
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120370628,
+     9120370865
+    ],
+    "speed": 0.95,
+    "db": -2,
+    "limit": 0.2,
+    "sharp": true
+   }
+  ],
+  "on": true
+ },
+ "GunHeavy": {
+  "level": "Feedback",
+  "loud": -4.5,
+  "max": 4,
+  "ear": 320,
+  "layers": [
+   {
+    "name": "snap",
+    "ids": [
+     [
+      9112912106,
+      0.95
+     ],
+     [
+      9120660402,
+      0.8
+     ]
+    ],
+    "db": 0,
+    "limit": 0.2,
+    "sharp": true
+   },
+   {
+    "name": "body: thunder",
+    "ids": [
+     9120016021,
+     9120016256,
+     9120502958
+    ],
+    "speed": 1.1,
+    "db": -2,
+    "limit": 0.75,
+    "sharp": true
+   },
+   {
+    "name": "thump",
+    "ids": [
+     9120017068,
+     9120016738
+    ],
+    "speed": 0.9,
+    "db": -2,
+    "limit": 0.6,
+    "sharp": true
+   }
+  ],
+  "on": true
+ },
+ "GunHitLight": {
+  "level": "Feedback",
+  "loud": -8,
+  "max": 6,
+  "ear": 260,
+  "layers": [
+   {
+    "name": "impact",
+    "ids": [
+     9118168962,
+     9118168610,
+     9118168612
+    ],
+    "speed": 1.1,
+    "db": 0,
+    "limit": 0.45
+   },
+   {
+    "name": "signature: the string snaps",
+    "ids": [
+     9126161628,
+     9126162699,
+     9126162411
+    ],
+    "speed": 1.2,
+    "db": -2,
+    "limit": 0.4
+   },
+   {
+    "name": "texture: paper tears",
+    "ids": [
+     9125724621
+    ],
+    "speed": 1.15,
+    "db": -6,
+    "limit": 0.4
+   },
+   {
+    "name": "spray",
+    "ids": [
+     9116557113
+    ],
+    "speed": 1.15,
+    "db": -10,
+    "limit": 0.45
+   }
+  ],
+  "on": true
+ },
+ "GunHitHeavy": {
+  "level": "Feedback",
+  "loud": -5,
+  "max": 4,
+  "ear": 320,
+  "layers": [
+   {
+    "name": "impact",
+    "ids": [
+     9116673944,
+     9116673771,
+     9116673678
+    ],
+    "speed": 0.9,
+    "db": 0,
+    "limit": 0.8
+   },
+   {
+    "name": "signature: a big splash",
+    "ids": [
+     9117940443,
+     9117823374
+    ],
+    "speed": 0.95,
+    "db": -3,
+    "limit": 1.3
+   },
+   {
+    "name": "texture",
+    "ids": [
+     9125703168,
+     9125702803,
+     9125702687
+    ],
+    "db": -6,
+    "limit": 0.7
+   },
+   {
+    "name": "spray",
+    "ids": [
+     9126201048,
+     9120591425
+    ],
+    "speed": 1.1,
+    "db": -9,
+    "limit": 1
+   }
+  ],
+  "on": true
+ },
+ "GunReload": {
+  "level": "Feedback",
+  "loud": -8.7,
+  "layers": [
+   {
+    "name": "click",
+    "ids": [
+     9117396156,
+     9117396530,
+     9117396164
+    ],
+    "speed": 1.05,
+    "limit": 0.7
+   }
+  ],
+  "on": true
+ },
+ "GunReloadHeavy": {
+  "level": "Feedback",
+  "loud": -8.7,
+  "layers": [
+   {
+    "name": "pump",
+    "ids": [
+     9112913564,
+     9112913483
+    ],
+    "speed": 0.95,
+    "limit": 0.8
+   }
+  ],
+  "on": true
+ }
+}

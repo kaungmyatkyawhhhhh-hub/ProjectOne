@@ -8,7 +8,6 @@ class Tail:
     def sheet(s,zi): g=grid(np.array([s.at(z,i) for z,i in zi])); return g if flat(g)[:,1].mean()>0 else g[:,::-1]
 def edge(P):
     """the lower edge of the rear bumper's paint, from the middle to the wheel arch"""
-    from isl2 import loops
     for l in loops(P):
         k=(l[:,1]>1.72)&(l[:,2]<.48)&(l[:,0]>-.02)
         if k.sum()>15 and l[:,1].min()<0: i=np.flatnonzero(k); q=l[i]; q=q if q[0,2]>q[-1,2] else q[::-1]; return q

@@ -104,7 +104,19 @@ def export(W, out, name, body, far=2500):
     for p in [body] + sorted(set(W['PIECE']) - {body}):
         k = np.where(PI == p)[0]; f = F[k]; ids, inv = np.unique(f, return_inverse=True); m = bpy.data.meshes.new(p); m.from_pydata(co[ids].tolist(), [], inv.reshape(-1, 3).tolist()); m.materials.append(me.materials[0]); m.uv_layers.new(name='UVMap').data.foreach_set('uv', uv[k].ravel()); m.polygons.foreach_set('use_smooth', [True] * len(k)); m.use_auto_smooth = True; m.normals_split_custom_set(nr.reshape(-1, 3, 3)[k].reshape(-1, 3).tolist())
         q = bpy.data.objects.new(p, m); bpy.context.scene.collection.objects.link(q); objs.append(q); lo, hi = co[ids].min(0), co[ids].max(0); r = lambda v: [round(float(v[0]), 3), round(float(v[2]), 3), round(float(-v[1]), 3)]; info[p] = dict(tris=len(k), mid=r((lo + hi) / 2), size=[abs(x) for x in r(hi - lo)])
-    bpy.data.objects.remove(o); save(objs, os.path.join(out, name + '.glb')); return objs, info
+    save(objs, os.path.join(out, name + '.glb')); light(W, co, uv, out, name, body, far); bpy.data.objects.remove(o); return objs, info
+
+
+def light(W, co, uv, out, name, body, most):
+    """For players far away: one mesh on the same pictures, small things left out, then thinned."""
+    F, PA = np.array(W['F']), np.array(W['PART']); keep = [p for p in set(W['PART']) if (lambda c: np.linalg.norm(c.max(0) - c.min(0)))(co[np.unique(F[PA == p])]) > .13]; k = np.where(np.isin(PA, keep))[0]; ids, inv = np.unique(F[k], return_inverse=True)
+    m = bpy.data.meshes.new(body + 'Far'); m.from_pydata(co[ids].tolist(), [], inv.reshape(-1, 3).tolist()); m.materials.append(W['o'].data.materials[0]); m.uv_layers.new(name='UVMap').data.foreach_set('uv', uv[k].ravel()); q = bpy.data.objects.new(m.name, m); bpy.context.scene.collection.objects.link(q)
+    bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004); bm.to_mesh(m); bm.free(); r = most / len(m.polygons)
+    for _ in range(4):
+        d = q.modifiers.new('d', 'DECIMATE'); d.ratio = r; n = len(q.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
+        if n <= most: break
+        q.modifiers.clear(); r *= most / n * .985
+    e = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); q.modifiers.clear(); q.data = e; e.name = m.name + '_'; e.polygons.foreach_set('use_smooth', [True] * len(e.polygons)); e.use_auto_smooth = True; e.auto_smooth_angle = math.radians(48); e.calc_normals_split(); print('FAR', len(e.polygons)); save([q], os.path.join(out, name + '_far.glb')); bpy.data.objects.remove(q)
 
 
 def save(objs, path):

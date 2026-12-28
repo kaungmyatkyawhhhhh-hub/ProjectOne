@@ -35,11 +35,16 @@ local G = {
 		-- spread = degrees: sure to hit a player until he looks smaller than that, then only some shots do (G.chance)
 		-- draw = s until its first shot: the pistol is out at once, that is its chance against the big ones
 		-- moves = the piece of its Tool that slides back and forward (tools/guns/ladder/LadderPoints): its name, studs, s
-		-- shot, hit, load = its sounds (Config.Sounds)
-		kite = { name = "Kite", model = "Kite", line = "Quick, 8 shots", price = 0, mag = 8, gap = 0.3, reload = 1.4, range = 170, power = 1, stop = 1, spread = 1.3, draw = 0, kick = 0.5, volume = 0.5, shot = "GunLight", hit = "GunHitLight", load = "GunReload" },
-		monsoon = { name = "Monsoon", model = "Shotgun", line = "NEAR: 2 hits up close", price = 30000, mag = 4, gap = 0.75, reload = 2.2, range = 60, power = 4, stop = 2.5, near = 22, far = 1, spread = 3, draw = 0.35, kick = 1.1, volume = 0.75, pellets = 4, pump = 0.35, moves = { "ShotgunPump", 0.22, 0.28 }, shot = "GunHeavy", hit = "GunHitHeavy", load = "GunReloadHeavy" },
-		cicada = { name = "Cicada", model = "Smg", stand = "monsoon", line = "FAST: hold and it keeps firing", price = 80000, mag = 24, gap = 0.1, reload = 1.9, range = 110, power = 0.7, stop = 0.5, spread = 2.2, draw = 0.3, kick = 0.22, volume = 0.42, moves = { "SmgBolt", 0.133, 0.07 }, shot = "GunFast", hit = "GunHitFast", load = "GunReloadFast" },
-		padauk = { name = "Padauk", model = "Rifle", stand = "monsoon", line = "FAR: from one end of the street to the other", price = 220000, mag = 20, gap = 0.2, reload = 2.4, range = 300, power = 1.5, stop = 1, spread = 0.7, draw = 0.5, kick = 0.6, volume = 0.65, moves = { "RifleBolt", 0.227, 0.12 }, shot = "GunFar", hit = "GunHitFar", load = "GunReloadFar" },
+		-- shot, hit, load = its sounds (Config.Sounds). SoundBank only: away = the shot from far off, shell = the case on the ground,
+		-- drawn = it comes out, tail = the street after a burst, steps = the reload after `load`: { s, sound }
+		kite = { name = "Kite", model = "Kite", line = "Quick, 8 shots", price = 0, mag = 8, gap = 0.3, reload = 1.4, range = 170, power = 1, stop = 1, spread = 1.3, draw = 0, kick = 0.5, volume = 0.5, shot = "GunLight", hit = "GunHitLight", load = "GunReload",
+			away = "GunLightAway", shell = "GunShell", steps = { { 0.55, "GunMagIn" }, { 0.95, "GunSlide" } } },
+		monsoon = { name = "Monsoon", model = "Shotgun", line = "NEAR: 2 hits up close", price = 30000, mag = 4, gap = 0.75, reload = 2.2, range = 60, power = 4, stop = 2.5, near = 22, far = 1, spread = 3, draw = 0.35, kick = 1.1, volume = 0.75, pellets = 4, pump = 0.35, moves = { "ShotgunPump", 0.22, 0.28 }, shot = "GunHeavy", hit = "GunHitHeavy", load = "GunReloadHeavy",
+			away = "GunHeavyAway", shell = "GunShellHeavy", drawn = "GunDrawLong", steps = { { 0.45, "GunReloadHeavy" }, { 0.9, "GunReloadHeavy" }, { 1.35, "GunReloadHeavy" }, { 1.8, "GunPump" } } },
+		cicada = { name = "Cicada", model = "Smg", stand = "monsoon", line = "FAST: hold and it keeps firing", price = 80000, mag = 24, gap = 0.1, reload = 1.9, range = 110, power = 0.7, stop = 0.5, spread = 2.2, draw = 0.3, kick = 0.22, volume = 0.42, moves = { "SmgBolt", 0.133, 0.07 }, shot = "GunFast", hit = "GunHitFast", load = "GunReloadFast",
+			away = "GunFastAway", shell = "GunShell", drawn = "GunDrawLong", tail = "GunFastTail", steps = { { 0.8, "GunMagInFast" }, { 1.4, "GunBoltFast" } } },
+		padauk = { name = "Padauk", model = "Rifle", stand = "monsoon", line = "FAR: from one end of the street to the other", price = 220000, mag = 20, gap = 0.2, reload = 2.4, range = 300, power = 1.5, stop = 1, spread = 0.7, draw = 0.5, kick = 0.6, volume = 0.65, moves = { "RifleBolt", 0.227, 0.12 }, shot = "GunFar", hit = "GunHitFar", load = "GunReloadFar",
+			away = "GunFarAway", shell = "GunShell", drawn = "GunDrawLong", steps = { { 1, "GunMagInFar" }, { 1.75, "GunBoltFar" } } },
 
 		-- the police's own two. Not sold
 		-- stun gun: two darts on wires. Only somebody on foot: slow x his speed for hold s, then safe from the next one for safe s

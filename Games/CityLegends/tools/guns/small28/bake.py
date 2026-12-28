@@ -24,7 +24,32 @@ def slim(o, budget):
     d = o.modifiers.new('d', 'DECIMATE'); d.ratio = budget / n; d.use_collapse_triangulate = True; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; clean(o)
 
 
-def unwrap(L, small=('inner',), margin=.0035, angle=55):
+def unseen(L, moved, rays=90):
+    """Take away what no eye can ever reach. moved = {part name: (dx, dy, dz) in cm or None for 'taken out'}: the second pose (slide back, magazine out)."""
+    import bmesh, random
+    from mathutils import Vector as V, bvhtree
+    from shape import b
+    rnd = random.Random(5); D = []
+    for i in range(rays): z = 1 - 2 * (i + .5) / rays; r = (1 - z * z) ** .5; D.append(V((r * math.cos(i * 2.39996), r * math.sin(i * 2.39996), z)))
+    keep = {o.name: set() for o in L}
+    for pose in ({}, moved):
+        vs, fs, own = [], [], []; off = {o.name: b(*(pose.get(o.name) or (0, 0, 0))) for o in L}; here = [o for o in L if o.name not in pose or pose[o.name] is not None]
+        for o in here:
+            k = len(vs); vs += [v.co + off[o.name] for v in o.data.vertices]
+            for p in o.data.polygons: fs.append([k + i for i in p.vertices]); own.append((o.name, p.index))
+        t = bvhtree.BVHTree.FromPolygons(vs, fs)
+        for f, (n, i) in zip(fs, own):
+            if i in keep[n]: continue
+            A, B, C = (vs[j] for j in f); nr = (B - A).cross(C - A)
+            if nr.length < 1e-7: continue
+            a = nr.length / 2; nr.normalize(); pts = [(A + B + C) / 3, A * .9 + (B + C) * .05, B * .9 + (A + C) * .05, C * .9 + (A + B) * .05]
+            for _ in range(min(20, int(a * 12))): u, v = sorted((rnd.random(), rnd.random())); pts.append(A * u + B * (v - u) + C * (1 - v))
+            if any(d.dot(nr) > .06 and t.ray_cast(q + nr * .004, d, 60)[0] is None for q in pts for d in D): keep[n].add(i)
+    for o in L:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); g = [f for f in bm.faces if f.index not in keep[o.name]]; print('  unseen', o.name, len(g), 'of', len(bm.faces)); bmesh.ops.delete(bm, geom=g, context='FACES'); bm.to_mesh(o.data); bm.free()
+
+
+def unwrap(L, small=('inner',), margin=.0035, angle=68):
     bpy.ops.object.select_all(action='DESELECT')
     for o in L:
         o.select_set(True)

@@ -21,14 +21,15 @@ def arch(pts, r):
 ARCH1 = rounded([(-1.955, .43, 0), (-1.765, .775, .16), (-1.68, .880, .17), (-1.185, .880, .17), (-1.085, .760, .16), (-.925, .43, 0)], n=9)
 ARCH2 = rounded([(.890, .43, 0), (1.105, .775, .16), (1.195, .868, .17), (1.655, .868, .17), (1.755, .755, .16), (1.905, .43, 0)], n=9)
 # ---- front wing: v runs up the side, round the edge, over the top to the bonnet ----
-def ZT(y): return I(y, [-2.06, -1.75, -.78], [1.046, 1.073, 1.166])
+def ZT(y): return I(y, [-1.96, -.78], [1.0450, 1.166])
 def XH(y): return I(y, [-2.09, -.80], [.478, .797])
-def ZH(y): return I(y, [-2.09, -1.87, -.78], [1.053, 1.082, 1.186])
+def ZH(y): return I(y, [-2.09, -1.86, -.78], [1.053, 1.086, 1.190])
+def ZW(y): return I(y, [-1.96, -.78], [1.0520, 1.186])          # the wing's own inner edge: the bonnet stands a little above it
 RT = .020
 def wing(y, v):
     y, v = np.broadcast_arrays(np.asarray(y, float), np.asarray(v, float)); zt = ZT(y); z = np.where(v < 1.0, v, 1.0+(np.clip(v, 1.0, 1.1)-1.0)/.1*(zt-RT-1.0)); x = XS(y, np.minimum(z, zt-RT))
     a = np.clip((v-1.1)/.03, 0, 1)*math.radians(84); ax, az = x-RT+RT*np.cos(a), zt-RT+RT*np.sin(a); f = np.clip((v-1.13)/.2, 0, None)
-    X = np.where(v <= 1.1, x, ax+(XH(y)-ax)*f); Z = np.where(v <= 1.1, z, az+(ZH(y)-az)*f); return X, y, Z
+    X = np.where(v <= 1.1, x, ax+(XH(y)-ax)*f); Z = np.where(v <= 1.1, z, az+(ZW(y)-az)*f); return X, y, Z
 WING = surf(wing)
 # ---- the rear quarter: u runs back along the side, round the corner, over to the tailgate ----
 def YB(z): return I(z, [.30, .600, 1.150, 1.157, 1.900], [2.150, 2.155, 2.158, 2.153, 2.012])
@@ -36,7 +37,7 @@ RC, UA, UB = .040, 2.115, 2.115+.040*math.pi/2
 def quarter(u, z):
     u, z = np.broadcast_arrays(np.asarray(u, float), np.asarray(z, float)); yb = YB(z)-RC; xs = I(z, ZP, XP)
     y = np.where(u < 1.15, u, 1.15+(np.clip(u, 1.15, UA)-1.15)*(yb-1.15)/(UA-1.15)); a = np.clip((u-UA)/RC, 0, np.pi/2)
-    return np.where(u <= UA, xs, xs-RC+RC*np.cos(a)-np.clip(u-UB, 0, None)), np.where(u <= UA, y, yb+RC*np.sin(a)), z
+    return np.where(u <= UA, xs, xs-RC+RC*np.cos(a)-np.clip(u-UB, 0, None)*(xs-RC-.5515)/.222), np.where(u <= UA, y, yb+RC*np.sin(a)), z
 QUART = surf(quarter)
 GU_Q = [1.3, 1.45, 1.6, 1.75, 1.9, 2.0]+[UA+RC*np.pi/2*i/6 for i in range(7)]
 # the back wall: u = x to the right when seen from behind = -x
@@ -44,11 +45,11 @@ BACK = surf(lambda u, z: (-u, YB(z), z))
 # ---- windscreen plane ----
 def YW(z): return I(z, [1.10, 1.90], [-.832, -.3920])
 SCREEN = surf(lambda x, z: (x, YW(z), z))
-def XW(z): return I(z, [1.24, 1.87], [.785, .7300])          # half width of the frame
+def XW(z): return I(z, [1.20, 1.87], [.8195, .7535])          # half width of the frame
 # ---- bonnet ----
 def hood(u, v):
-    u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float)); s = np.sign(u); a = np.abs(u); xe = XH(v)-.005; w = I(v, [-1.95, -1.6, -.8], [.265, .295, .395]); c = .045
+    u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float)); s = np.sign(u); a = np.abs(u); xe = XH(v)-.005; w = I(v, [-2.04, -1.86, -.8], [.262, .275, .395]); c = .045
     x = np.select([a < .30, a < .36, a < .785], [a/.30*w, w+(a-.30)/.06*c, w+c+(a-.36)/.425*(xe-.015-w-c)], xe-(.8-a))
-    d = I(v, [-1.93, -1.72, -.80], [0, .024, .036]); zo = ZH(v)+I(v, [-2.09, -1.9, -.8], [0, .008, .010])*np.clip((xe-x)/.10, 0, 1)
-    z = zo+d*(1-np.clip((a-.30)/.06, 0, 1))+.006*(1-np.clip(a/.30, 0, 1)**2)*I(v, [-2.0, -1.8], [0, 1]); y = v+.022*(x/.48)**2*I(v, [-2.09, -1.6], [1, 0]); return s*x, y, z
+    d = I(v, [-2.04, -1.86, -.80], [0, .020, .036]); zo = ZH(v)+I(v, [-2.09, -1.86, -.8], [0, .008, .010])*np.clip((xe-x)/.10, 0, 1)
+    z = zo+d*(1-np.clip((a-.30)/.06, 0, 1))+.006*(1-np.clip(a/.30, 0, 1)**2)*I(v, [-2.04, -1.86], [0, 1]); y = v+.022*(x/.48)**2*I(v, [-2.09, -1.6], [1, 0]); return s*x, y, z
 HOOD = surf(hood)

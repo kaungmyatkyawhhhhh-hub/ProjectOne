@@ -101,6 +101,7 @@ def fill(poly,F,surf,step=.02,edge=.01):
     import shapely; poly=poly if isinstance(poly,shapely.Geometry) else Polygon(poly); from scipy.spatial import Delaunay
     out=[]
     for q in shapely.get_parts(poly.buffer(0)):
+        if q.area<2e-5: continue
         rings=[np.array(r.segmentize(edge).coords)[:-1] for r in [q.exterior,*q.interiors]]; b=np.vstack(rings); x0,y0,x1,y1=q.bounds
         xs,ys=np.meshgrid(np.arange(x0,x1,step),np.arange(y0,y1,step*.866)); xs=xs+(np.arange(len(ys))%2)[:,None]*step/2; g=np.c_[xs.ravel(),ys.ravel()]; g=g[shapely.contains_xy(q.buffer(-step*.45),g)] if len(g) else g
         pts=np.vstack([b,g]); D=Delaunay(pts).simplices; c=pts[D].mean(1); D=D[shapely.contains_xy(q.buffer(1e-7),c)]; X=surf(pts); T=X[D]
@@ -117,3 +118,39 @@ def wires(poly,F,surf,cell=(.022,.011),r=.0016,depth=.004,seg=.02):
                 a=np.array(q.coords)[[0,-1]]; n=max(2,int(np.ceil(q.length/seg))+1); L=a[0]+(a[1]-a[0])*np.linspace(0,1,n)[:,None]; v=(a[1]-a[0])/q.length; w=np.array([-v[1],v[0]])*r
                 C=surf(L)-d*depth; A,B=surf(L+w),surf(L-w); out.append(grid(np.stack([B,C,A],1)))
     return np.concatenate(out)
+def loops(P,tol=2e-4):
+    """open edges of a triangle set as ordered loops of points"""
+    u,ix=np.unique(np.round(P.reshape(-1,3)/tol).astype(np.int64),axis=0,return_inverse=True); ix=ix.reshape(-1,3); pt=np.zeros((len(u),3)); pt[ix.ravel()]=P.reshape(-1,3)
+    e={}
+    for t in ix:
+        if len(set(t))<3: continue
+        for a,b in ((t[0],t[1]),(t[1],t[2]),(t[2],t[0])): e[(a,b)]=e.get((a,b),0)+1
+    nx={}
+    for (a,b) in e:
+        if (b,a) not in e: nx.setdefault(a,[]).append(b)
+    out=[]
+    while nx:
+        s=next(iter(nx)); L=[s]; c=s
+        while c in nx:
+            n=nx[c].pop(); 
+            if not nx[c]: del nx[c]
+            if n==s: break
+            L.append(n); c=n
+        out.append(pt[L])
+    return sorted(out,key=len,reverse=True)
+def half(P):
+    """only the left half (x > 0), cut clean at the middle"""
+    a=P[:,:,0]; F=frame((0,1,0)); out=[P[a.min(1)>=-1e-9]]; m=(a.min(1)<-1e-9)&(a.max(1)>1e-9)
+    for t in P[m]:
+        q=[]
+        for i in range(3):
+            u,v=t[i],t[(i+1)%3]
+            if u[0]>=0: q.append(u)
+            if (u[0]>=0)!=(v[0]>=0): w=u+(v-u)*(u[0]/(u[0]-v[0])); w[0]=0; q.append(w)
+        for i in range(1,len(q)-1): out.append(np.array([[q[0],q[i],q[i+1]]]))
+    return clean(np.concatenate(out))
+def weld_normals(P,N,OP,ON,lim=.0012,ang=30):
+    """where new skin touches the old one, it takes the old normals: no seam in the shine"""
+    X=P.reshape(-1,3); n=N.reshape(-1,3).copy(); t,i=cast(OP,X+n*.01,-n); ok=(np.abs(t-.01)<lim); j=i[ok]; h=X[ok]+n[ok]*.01-n[ok]*t[ok][:,None]; a,b,c=OP[j,0],OP[j,1],OP[j,2]
+    A=np.linalg.norm(np.cross(b-a,c-a),axis=1); u=np.linalg.norm(np.cross(b-h,c-h),axis=1)/A; v=np.linalg.norm(np.cross(c-h,a-h),axis=1)/A; w=np.clip(1-u-v,0,1); m=ON[j,0]*u[:,None]+ON[j,1]*v[:,None]+ON[j,2]*w[:,None]; m/=np.linalg.norm(m,axis=1,keepdims=True)
+    k=(m*n[ok]).sum(1)>np.cos(np.radians(ang)); f=np.flatnonzero(ok)[k]; n[f]=m[k]; return n.reshape(-1,3,3)

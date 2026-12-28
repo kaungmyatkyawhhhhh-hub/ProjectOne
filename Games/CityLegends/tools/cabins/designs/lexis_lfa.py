@@ -14,6 +14,14 @@ for _k, _v in dict(StalkTurn='Hard', StalkWipe='Hard', PaddleL='Metal', PaddleR=
 if hasattr(_B, 'KINDS'): _B.KINDS['Pad'] = _B.KINDS['Gloss']; _B.GAME['WheelMetal'] = 'SteeringWheel_t20_Metal'; _B.GAME['Pad'] = 'SteeringWheel_t%d_Rim'      # this wheel's rim is carbon above and below
 if hasattr(_B, 'kind') and not hasattr(_B, 'kind_lfa'):                                      # the dial's face is a lit picture like 'Dials', but a part of its own: it can slide aside with the ring as in the car
     _B.kind_lfa = _B.kind; _B.kind = lambda p: 'Dials' if p == 'DialFace' else _B.kind_lfa(p); _B.GAME['DialFace'] = 'Body_Cabin_DialFace'
+if hasattr(_B, 'seal') and not hasattr(_B, 'seal_lfa'):                                      # the kit's rubber seal thinks of a rear bench: in this two-seater its rear heads would sit in the boot and paint the engine lid black
+    _B.seal_lfa = _B.seal
+    def _seal(c, car):
+        g = car.P['SeeThrough_Window']; m = g.mean(1); car.P['SeeThrough_Window'] = g[(np.abs(m[:, 2]) < 1.35) & (m[:, 1] > .02)]; n = _B.seal_lfa(c, car); car.P['SeeThrough_Window'] = g
+        for l in c.L:
+            if l['tag'] == 'seal': q = (l['p'][..., 2].max(1) < .78) & ~((l['p'][..., 1].min(1) < -.10)); l.update({k: l[k][q] for k in ('p', 'n', 'c', 'uv')})
+        c.L[:] = [l for l in c.L if len(l['p'])]; return n
+    _B.seal = _seal
 CX, CD = -.3870, -.3910                                                                      # middle of the wheel, middle of the dial
 RED, INKY = (156, 20, 29), (22, 22, 24)
 OPT = dict(id=ID, seat=RED, grip=RED, pull=RED, carpet=(104, 10, 18), foot=(104, 10, 18), dash='Leather', dashcol=INKY, spine='Leather', trim=(198, 196, 192), frame=(208, 208, 206), rail='Metal', move=(0, 0, 0), look='lfa', thread=(150, 30, 34), pic='lexis_lfa/17.img', night=(24, 58, 112))
@@ -27,9 +35,10 @@ class Old:
         for k, t in SHORT.items():
             if k not in car.P: continue
             p, n, u = car.P[k].copy(), car.N[k], car.UV[k] % 1
-            if t == '3.': p[..., 2] -= .00848-.01523*p[..., 2]; p[..., 1] -= .00038                               # today's game has the middle third 10 mm too far back and the rear 1 % too wide (measured on the open edges of the pieces): hence the cracks at the door's foot and on the pillars
+            if t == '3.': p[..., 2] -= .00848-.01523*p[..., 2]                               # today's game has the middle third 10 mm too far back and the rear 1 % too wide (measured on the open edges of the pieces): hence the cracks at the door's foot and on the pillars
             if t == '4.': p[..., 0] *= 1-.0107
-            p = p+move; l = comps(p); x, y = u[..., 0].mean(1)*1024, (1-u[..., 1].mean(1))*1024; sl = np.where(y < 41, np.minimum((x//41).astype(int), 13), 9)
+            l = comps(p); p = p+move-A(0, .00038*(t == '3.'), 0);         # (numbered before the shift: the numbers hang on the rounding)
+            x, y = u[..., 0].mean(1)*1024, (1-u[..., 1].mean(1))*1024; sl = np.where(y < 41, np.minimum((x//41).astype(int), 13), 9)
             for i in np.unique(l):
                 q = l == i; lo, hi = p[q].reshape(-1, 3).min(0), p[q].reshape(-1, 3).max(0)
                 if t == 'C' and not (lo[2] > -.56 and hi[2] < .30 and hi[1] < .26 and lo[1] > -.05 and np.abs([lo[0], hi[0]]).max() < .80 and lo[2] > -.56): continue
@@ -165,10 +174,8 @@ def sew(c, P, up, col, part='Leather', step=.0075, w=.0011):
 def more(c, O, o):
     mv = A(*o['move']); put(c, O, '2.73', 'Pedal_Gas', (150, 151, 154)); [put(c, O, i, 'Pedal_Brake', (150, 151, 154)) for i in ('2.71', '2.70', '2.69')]; O.used |= {'2.73', '2.71', '2.70', '2.69'}
     mirror_in(c, Fr.look(A(-.004, .431, -.108)+mv, (-.23, -.10, 1)), w=.222, h=.058, d=.030, r=.020)
-    for s in (-1, 1):                                                                        # the big round speaker in the door: today there is a hole with nothing behind it
-        f = Fr.look(A(s*.6845, -.1420, -.1945)+mv, (-s, 0, 0)); V, F = disc(circle(.0905, 40)); u = c.sheet.uv['mesh']; c.add('Detail', (V, F, np.stack([u[0]+(V[:, 0]/.182+.5)*(u[2]-u[0]), u[1]+(V[:, 1]/.182+.5)*(u[3]-u[1])], 1)), fr=f)
     t = np.concatenate([O.p[i][O.slot[i] == 4] for i in ('1.0', '2.4', '3.18')]); m = t.mean(1); q = (m[:, 1] > .20) & (np.abs(m[:, 2]+.13-mv[2]) < .10); t = t[q]; n = unit(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]))[:, None]
-    for k in (-.014, .014): c.raw('Hard', t-n*.0042+unit(A(0, .38, 1))*k, (16, 16, 18), 42, 'behind')                       # a dark second skin behind the joint of roof and pillars, shifted along it: no light through the cut
+    for k in (-.014, .014): c.raw('Hard', t-n*.0052+unit(A(0, .38, 1))*k, (16, 16, 18), 42, 'behind')                       # a dark second skin behind the joint of roof and pillars, shifted along it: no light through the cut
     c.screen('screen', o['look'], Fr.look(A(0, .0290, -.4100)+mv, (0, .229, .973)), .184, .0850, glass=False)
     red, z = o['thread'], np.linspace
     for x in (-.050, .050): sew(c, down(O, ['3.0', '4.0'], [(x+mv[0], .20, k+mv[2]) for k in z(.075, .50, 24)], (0, -1, 0), .0012), (0, 1, 0), red)

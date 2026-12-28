@@ -121,13 +121,12 @@ def rest():
 
 def build():
     materials(); f, pins = frame(); g = grips(); q = small_parts()
-    import bake
-    for o in [f, *g, *q, *pins]: bake.clean(o)
     body = join([f, *pins, *g, *q], 'Kite'); return [body, slide(), *rest()]
 
 
-BUDGET = dict(Kite=7300, KiteSlide=2050, KiteTrigger=300, KiteHammer=480, KiteMag=900)
+BUDGET = dict(Kite=9000)
+MOVED = dict(KiteSlide=(0, 0, TRAVEL), KiteMag=None)
 POINTS = dict(Grip=(0, 0, 0), OffHand=(0, -.6, -1.4), Muzzle=(0, AXIS, -16.42), Shell=(1.2, 6.1, -6.7))
 PARTS = dict(KiteSlide=dict(pivot=(0, AXIS, -6), move='slides back along +Z', travel=TRAVEL), KiteTrigger=dict(pivot=(0, 3.42, -5.75), move='turn about X, the finger end goes back (+Z)', turn_deg=14),
              KiteHammer=dict(pivot=(0, 3.3, 1.45), move='turn about X, back and down, before the slide passes over it', turn_deg=52), KiteMag=dict(pivot=(0, 1.8, gz(1.8)), move='slides out along `along`', travel=9., along=(0, G1[1] - G0[1], G1[0] - G0[0])))
-VIEW = dict(tall=13.5, long=20.)
+VIEW = dict(dist=27., flash=1500, window=26000, room=.5, tall=13.5, long=20.)

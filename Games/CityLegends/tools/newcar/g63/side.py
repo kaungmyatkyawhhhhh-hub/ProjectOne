@@ -43,7 +43,7 @@ def build(B, B2):
     for o, h in pieces(f, 2e-4): panel(B, 'Body_Paint_Frame', SIDE, o, h, r=.0025, depth=.050, gv=GZ+[1.4, 1.6], steps=2, **K)
     for d, win in ((DOOR1, WIN1), (DOOR2, WIN2)):                                  # the shut face behind each door: no light through the gap
         panel(B, 'Body_Paint_Frame', inn(SIDE, .0495), grow(d, .014), [grow(d, -.026)], r=.0005, depth=.060, hr=.004, hdepth=.060, gv=GZ, steps=2, **K)
-        rub = grow(d, -.014); P, n = inn(SIDE, .0495)(densify(rub, .1)); tube(B, 'Body_Rubber', P, .0035, 6, closed=True, up=(1, 0, 0), **K)
+        rub = grow(d, -.014); P, n = inn(SIDE, .0495)(densify(rub, .1)); tube(B, 'Body_Seal', P, .0035, 6, closed=True, up=(1, 0, 0), **K)
 
 def ring(B, part, S, loop, w, h, mirror=True, lift=0):                              # a flat frame round an opening
     panel(B, part, inn(S, -h-lift), grow(loop, w), [grow(loop, -.0005)], r=min(h*.8, .003), depth=h+.001, hdepth=h+.004, steps=2, mirror=mirror)

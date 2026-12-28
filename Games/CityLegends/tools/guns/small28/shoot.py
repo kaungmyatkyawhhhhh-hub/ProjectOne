@@ -57,7 +57,7 @@ def desk(x, kind='wood'):
     import look, shape
     bpy.ops.mesh.primitive_plane_add(size=160, location=(x, 0, 0), rotation=(0, -math.pi / 2, 0)); o = bpy.context.object; o.name = 'table'; bpy.ops.object.transform_apply(location=False); m = bpy.data.materials.new('table'); g = look.G(m)
     if kind == 'wood':
-        w = g.noise(.55, 5, (1, .10, 1.2), .6, seed=3); ring = g.math('PINGPONG', g.mul(w, 7.), .5); f = g.noise(6, 4, (1, .05, 1), seed=8); p = g.ramp(g.noise(9, 2, (1, .04, 1), seed=2), .62, .72); c = g.mix(g.mul(ring, 1.5), (.36, .205, .105), (.27, .145, .07)); c = g.mix(g.mul(g.ramp(f, .3, .7), .5), c, (.22, .115, .055)); c = g.mix(g.mul(p, .5), c, (.09, .045, .022)); g.done(c, g.add(.30, g.mul(f, .22)), 0., g.add(g.mul(p, -.006), g.mul(f, .004)), bev=0)
+        w = g.noise(.55, 5, (1, .10, 1.2), .6, seed=3); ring = g.math('PINGPONG', g.mul(w, 7.), .5); f = g.noise(6, 4, (1, .05, 1), seed=8); p = g.ramp(g.noise(9, 2, (1, .04, 1), seed=2), .62, .72); c = g.mix(g.mul(ring, 1.3), (.42, .235, .125), (.35, .185, .092)); c = g.mix(g.mul(g.ramp(f, .3, .7), .3), c, (.29, .15, .075)); c = g.mix(g.mul(p, .28), c, (.09, .045, .022)); g.done(c, g.add(.30, g.mul(f, .22)), 0., g.add(g.mul(p, -.006), g.mul(f, .004)), bev=0)
     else:      # woven cloth
         x_ = g.xyz(); q = lambda v: g.math('ABSOLUTE', g.math('SINE', g.mul(v, 62.))); h = g.math('MAXIMUM', q(x_[1]), g.mul(q(x_[2]), .92)); c = g.mix(h, [v * .35 for v in kind], kind); c = g.mix(g.ramp(g.noise(.5, 4), .35, .7, 0., .35), c, [v * .5 for v in kind]); g.done(c, .9, 0., g.add(g.mul(h, .02), g.mul(g.noise(.16, 2), 1.4)), bev=0)
     o.data.materials.append(m); return o
