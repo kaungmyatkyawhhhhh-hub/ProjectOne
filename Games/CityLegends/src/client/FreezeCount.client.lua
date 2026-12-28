@@ -30,6 +30,7 @@ if not push then
 end
 task.wait(15) -- (the main script loads the car first, in its own order)
 local Driving = require(script.Parent:WaitForChild("Driving")) :: any
+local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
 
 local fast = false
 local seconds, pictures, freezes, worst = 0, 0, 0, 0
@@ -64,6 +65,10 @@ while sent < 6 do
 		print(string.format("[Freezes] %.0f s of fast driving: %.0f pictures a second, %d freezes (%.1f a minute), longest %.2f s; new map pieces in %.0f%% of the freezes, in %.0f%% of all pictures",
 			seconds, fps, freezes, perMinute, worst, share * 100, shareAll * 100))
 		push:FireServer("freezes", perMinute, fps, why)
+		-- (28 Dec) what the game takes on this device: Studio can't tell, and a phone with 2 GB free is closed at about 1,300 to 2,000
+		local memory = Stats:GetTotalMemoryUsageMb()
+		print(string.format("[Freezes] the game uses %.0f MB, picture quality %s", memory, LowEnd.level()))
+		push:FireServer("memory", memory, fps, LowEnd.level())
 		seconds, pictures, freezes, worst, withMap, freezesWithMap = 0, 0, 0, 0, 0, 0
 		need = 180
 		sent += 1

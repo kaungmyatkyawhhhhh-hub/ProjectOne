@@ -102,15 +102,15 @@ for _ = 1, 3 do J.hit(p) J.hit(p) R.run(D.HitGap + 0.2) end
 for _ = 1, 4 do J.pass(p) end
 R.run(30)
 toGarage(p)
-check("honest", "loud, 3 hits, 4 close passes, 2x Cash", PD.get(p).Cash == 2 * (D.Kinds[2].pay - 3 * D.Hit + 4 * D.Pass), money(PD.get(p).Cash))
+check("honest", "loud, 3 hits (they cost nothing: owner, 28 Dec), 4 close passes, 2x Cash", PD.get(p).Cash == 2 * (D.Kinds[2].pay + 4 * D.Pass), money(PD.get(p).Cash))
 wanted[p] = 0 p:SetAttribute("Wanted", 0)
 
--- honest: a wreck still pays its floor
+-- honest: crashes take nothing off the pay (owner, 28 Dec: "remove losing money when crashing")
 p = person(3)
 open(p, 1)
 for _ = 1, 30 do J.hit(p) R.run(D.HitGap + 0.2) end
 toGarage(p)
-check("honest", "30 hits: the floor", PD.get(p).Cash == math.floor(D.Kinds[1].pay * D.Floor), money(PD.get(p).Cash))
+check("honest", "30 hits: the full pay", PD.get(p).Cash == D.Kinds[1].pay + D.Quiet, money(PD.get(p).Cash))
 
 -- every way it can end: no pay, and the next message comes
 local function ends(words, id, fn, why)

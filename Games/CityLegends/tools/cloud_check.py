@@ -14,7 +14,7 @@ LOGS = os.path.expanduser("~/.claude/projects/D--ObsidianOne-Claude-Obsidian")
 STORE = "PlayerData.storeName = 'CityLegends_v1'"
 SWITCHES = {"guns": "guns", "carjobs": "car jobs"}
 MUST_BE_OFF = {"guns", "carjobs"}  # guns: until the rating form is answered
-ROADS = 3326  # pieces, since the roads were rebuilt on 26 Dec
+ROADS = 3739  # pieces: 3326 of 26 Dec + 413 lane wear pictures (28 Dec, LaneLife)
 KNOWN = {  # texts that were looked at and are in no commit: script, length, checksum
     ("client/LamboClusterArt", 139872, 740412182),  # the game's copy is shorter on purpose, since 24 Dec
     ("shared/Config", 126869, 493858534),  # 26 Dec: commit 1db3a19db but for the comment after Locks ("taps at the right moment")
