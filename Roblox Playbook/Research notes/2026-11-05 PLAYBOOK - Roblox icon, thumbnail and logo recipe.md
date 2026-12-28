@@ -219,3 +219,4 @@ Files: `MM Outfit Catalog\Assets\thumbs_nov\final\`. Genre refs: `...\refs\`.
 - **A prop must be known at 240 px or it hurts.** The flying slipper was read as a coin, a ring, then a pizza, in brown and in gold. A face or a big word needs no guessing.
 - **More story in one picture lost.** A small team seen from behind, shooting at a giant, scored 6.1 and 4.6, under the plain close-up of the same giant (7.3, 7.1). Cut-off hats and backs in the corners read as lumps.
 - **Scores move between judges** (the same old pictures got 7.5 to 8.6, then 5.0 to 6.6). Only compare pictures on the same page.
+- **A winning rough is not a winning icon (GYM ARC, 28 Dec 2026).** A grid tile beat the live icon 4 of 5 judges; its full-size ChatGPT redraw lost to it (place 7.2 against 2.0). Judge the finished art with its logo before saying anything won.

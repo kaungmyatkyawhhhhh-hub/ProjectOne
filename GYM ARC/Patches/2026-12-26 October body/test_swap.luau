@@ -36,7 +36,7 @@ local ids = {} for g = 1, 25 do ids[g] = tostring(g) end
 local seen
 roblox.implementMethod("MeshPart", "ApplyMesh", function(p, m) p.MeshId = m.MeshId end)
 local _, out = run("swap_back.luau", function(s)
-	s = s:gsub("local IDS = {}", "local IDS = {" .. table.concat(ids, ",") .. "}"):gsub("mesh%.MeshSize%.Unit", "size.Unit"):gsub("mesh%.CFrame%.Rotation:FuzzyEq%(CFrame%.identity, 1e%-3%)", "true")
+	s = s:gsub("local IDS = %b{}", "local IDS = {" .. table.concat(ids, ",") .. "}"):gsub("mesh%.MeshSize%.Unit", "size.Unit"):gsub("mesh%.CFrame%.Rotation:FuzzyEq%(CFrame%.identity, 1e%-3%)", "true")
 	return (s:gsub("if not TRY then now:Destroy%(%) set%.Parent = RS end", "RS.after = set")) end)
 print(out)
 local new, parts = RS.after, 0
