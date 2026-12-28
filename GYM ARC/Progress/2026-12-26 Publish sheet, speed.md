@@ -16,6 +16,8 @@ created: 2026-12-26
 >
 > **v5366** (29 Dec): v5362 plus the new plate panel and the stamina-and-coins card, both **switched off** until you've seen the pictures, so in the game it looks as before. Short test 16 of 16. **Never publish or restore v5363 to v5365** (autosaves with test switches on).
 >
+> **v5368** (29 Dec): phone fixes to the new panel and card (still **switched off**). Clean. **Never publish or restore v5367** if it exists (autosave with test switches on).
+>
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**

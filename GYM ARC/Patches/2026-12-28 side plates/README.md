@@ -48,4 +48,6 @@ Owner on the live column: "This is not like powerlifters". Then: "make our stami
 - Both on: set true. Studio look: `workspace.TestIconSidePanel` / `TestIconStatCard`.
 - Checked: short test 16 of 16 switched off; layout block passes switched on. Not checked: real phone and touch, FULL.
 - Lesson: match a rival by measuring their screen (share of width and height, button shape, text size), not by describing it.
+- v5368, Device Simulator (Galaxy A06), 3 faults the hand-sized window never showed, fixed: card on the walking stick, STOP touching Remove Weight (now top left on phones), timing bar under the reps (column raised on phones).
+- Lesson: take phone pictures with `StudioDeviceSimulatorService:SetDeviceAsync` (Client), not `TestPhoneSize`. The MCP mouse tool's clicks don't land while the simulator is on: click on the normal view.
 
