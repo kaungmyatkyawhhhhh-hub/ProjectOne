@@ -240,3 +240,15 @@ Before any money: the owner looks at the pictures and decides, and the shop says
 - **G 63:** the **$20 W463 G65 by kalinovi44** for the outside, with an inside of our own; free but weaker: the G55 by Sxi.Sai.
 - **LX 570:** look at the **$24.99 LX 570 with Interior** (right body?); if it is wrong, keep VladGolik's free outside and build the inside.
 - **CLS 63:** the **$79 CLS 63S by SerapisDei**, if its pictures show an inside; if not, the free CLS 250 with our own AMG parts.
+
+## 28 Dec: bases chosen and downloaded
+The owner said: find them, download, use as a base. All free, all allowed in a paid game, none with signs of another game in them.
+
+| Car | Base | Licence | What we still make |
+|---|---|---|---|
+| LX 570 | [VladGolik](https://sketchfab.com/3d-models/none-605997db34c445898e4e92c8f4524378) | CC Attribution, name him | inside (dash, seats, wheel) |
+| CLA 45 | [snowcappedandescrash](https://sketchfab.com/3d-models/none-cfad96d57543486f8d666510ee8c95f1) | Free Standard: worldwide, commercial and changed versions allowed. The maker writes "Modeled by me", "Feel free to use as long as you don't take credit". This replaces "only if the author agrees" above | AMG face and rear, wheels, inside |
+| CLS 63 | [tonielpro520](https://sketchfab.com/3d-models/none-f678c30cbe14447ab8ce92d37a301f4c) | CC Attribution, name him | AMG bumpers, four pipes, wheels, steering wheel to the left |
+| G 63 | two to compare: [Sxi.Sai](https://sketchfab.com/3d-models/none-30abcc67e8664880b5c6e1a5a057cf2a) and [LC Design](https://sketchfab.com/3d-models/none-b59e1ae94fe9413cb68c57422abd8268) (7 million triangles, has an inside) | CC Attribution | depends on which is better |
+
+Badges come off all of them. The files must go to `Games/CityLegends/imports/importing cars/`. **Chrome that Claude steers can be the one on the owner's other PC: a download lands there, not here.**
