@@ -680,7 +680,7 @@ function Check.ServerMain(holder)
 			local m = h:IsA("Humanoid") and h.Parent
 			if m and m:IsA("Model") and not Players:GetPlayerFromCharacter(m) and m.Name ~= "FrostTitanStatue" then look(m.Name, m) end
 		end
-		local shown = ReplicatedStorage:WaitForChild("TrainerModels", 20)
+		local shown = game:GetService("ServerStorage"):WaitForChild("TrainerModels", 20)
 		waitFor(20, function() return shown ~= nil and #shown:GetChildren() >= #Trainers.List end)
 		b.want(shown ~= nil and #shown:GetChildren() >= #Trainers.List, "not every trainer has a model to measure")
 		for _, m in ipairs(if shown then shown:GetChildren() else {}) do

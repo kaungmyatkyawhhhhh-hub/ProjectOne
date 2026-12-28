@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> **28 Dec, v5238 is ready.** New since v5156: the Items window (own picture for every item, 30 boxes instead of 103, light on phones), only the 9 real skins, coins back for bought tank tops, first camera on the first bench, dark phone floor, nobody over 6'6". The speed work comes next and gets a newer number: publish the one written in step 1. You said you won't publish yet: that's fine, it waits.
+> **28 Dec, v5274 is ready.** It has all of v5238 plus: less memory, lighter scripts, people in the gym walking and stopping more smoothly, a fps report, and a light plate for phones that is still switched **off** (it looks darker; to be repaired). Newer numbers on top of v5274 may be another session's work: ask before publishing.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
@@ -26,7 +26,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5238**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5274**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
