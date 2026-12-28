@@ -60,3 +60,10 @@ Round 3 of the icon: he sits behind the windscreen, one hand on the wheel, satin
 
 ## My look at the finals (lead, 28 Dec)
 Icon B first: it shows what really happens in the game and does best among rivals (1.1). Icon A second: the boy seems to stand in the car. Ad 1 is held back: a car cannot break through the prison wall in the game, an ad may only show what is there. Two of at most four rounds are done.
+
+## Evening: the owner decided (28 Dec)
+- Owner: "for thumbnails, the old one was better and also for icons, i think we need new icon".
+- **Thumbnails: the three live ones of 25 Dec stay.** The new drawn ones (3, 5, 6) are not used.
+- **Lesson:** he likes real 3D renders of our own characters and cars, not flat ChatGPT cartoon drawings. AI judges put the drawings first; the owner's eye counts more. New pictures come from the Blender scenes, not from ChatGPT.
+- **New icon `Icon and thumbnails 28 Dec/ICON C 3D 1024.png`:** the boy from the live thumbnails holds up a full money bag, the police player is right behind him, purple background (most rivals are blue). Not uploaded: the owner does that.
+- Scene to use again: `Games/CityLegends/build/icon28/scene.py` (poses, money bag, notes, police car) and `post.py`. Only on this PC. One render takes about half a minute.
