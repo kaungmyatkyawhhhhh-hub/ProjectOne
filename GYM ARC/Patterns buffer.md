@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 28 Dec | legends td | staff, ropes and flames looked right to the maker, a fresh checker saw gaps and loose bits in the side view | held and worn pieces: look at the side view for a gap to the hand or body before calling it done
 - 27 Dec | gym-arc-october-body | pictures of six sizes looked clean, my own number check still failed at the middle sizes, and it was right (two small points left) | look at every size the check fails, before doubting the check
 - 26 Dec | legends td | made every hit loud and judged it alone; the owner played a full fight and was overstimulated, and random spam won 100% because I only tested careful players -> measure the fullest fight, and let a spam bot play before calling a game balanced | tested the part, not the play
 - 28 Dec | legends td | rarity said Epic, the test match said weaker than Uncommon | rank every tower with the same start in matches without a screen before adding new ones
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | October body | rebuilt the look from a simplified copy instead of the owner's own files; light forearm full of broken points passed a triangle count | wrong source, soft check
 - 26 Dec | legends td | a phone player who tapped a card got neither PLACE nor CANCEL, and I had only ever tested placing with a mouse; play one whole turn by touch before every publish, and set a button from the state, not once in an event | order of touch events
 - 26 Dec | legends td | asked for another texture, I also flattened the colours, glow and rim the owner liked | change only the layer that was named; put the old one beside the new one in the first picture
-- 26 Dec | legends td | the first win landed exactly on a level, so the full bar jumped to empty | tune XP so a win ends on a part-filled bar, and look at the end picture, not only the numbers
