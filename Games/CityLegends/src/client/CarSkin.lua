@@ -2861,6 +2861,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 	end
 
 	if generic and imported and imported.tailGlow and not liteMode then
+		local LampLook = (require(script.Parent:WaitForChild("LampLife")) :: any).LOOK
 		-- a soft red glow on the road and bumper behind the tail lamps (brighter when braking)
 		local att = Instance.new("Attachment")
 		att.Name = "RearGlow"
@@ -2872,8 +2873,8 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		local glow = Instance.new("PointLight")
 		glow.Name = "RearGlow"
 		glow.Color = Color3.fromRGB(255, 30, 20)
-		glow.Brightness = 0.6
-		glow.Range = 9
+		glow.Brightness = LampLook.RearGlow.tail
+		glow.Range = LampLook.RearGlow.range -- (28 Dec: was 9; every number of the lamps: LampLife.LOOK)
 		glow.Shadows = false
 		glow.Enabled = false -- (Driving switches it on with the lights or the brake)
 		glow.Parent = att

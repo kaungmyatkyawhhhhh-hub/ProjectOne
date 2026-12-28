@@ -23,6 +23,36 @@ local GlassFilm = require(script.Parent:WaitForChild("GlassFilm"))
 
 local DayCycle = {}
 
+-- (28 Dec 2026, owner: "one of the reason why our game doesnt look like real life is because of the glare too") the glare of
+-- the realistic light by the hour: bloom strength, sun rays, Atmosphere.Glare. "was" = what the keys below gave (their own
+-- bloom, rays and glare no longer count in Yangon). How it was judged: build/lights28/NOTES.md
+local GLARE: { { number } } = {
+	-- hour, bloom, rays, glare
+	{ 0, 0.15, 0, 0 }, -- was 0.24, 0, 0
+	{ 4.6, 0.15, 0, 0 }, -- was 0.24, 0, 0
+	{ 6, 0.14, 0.02, 0.15 }, -- was 0.23, 0.04, 0.3
+	{ 7.2, 0.08, 0.01, 0.05 }, -- was 0.15, 0.02, 0.1
+	{ 8.5, 0.08, 0.01, 0.05 }, -- was 0.15, 0.02, 0.1
+	{ 13, 0.08, 0.01, 0.1 }, -- was 0.19, 0.04, 0.3
+	{ 16.5, 0.12, 0.05, 0.15 }, -- was 0.23, 0.14, 0.3
+	{ 17.3, 0.2, 0.09, 0.15 }, -- was 0.42, 0.26, 0.2
+	{ 18.3, 0.2, 0.08, 0.2 }, -- was 0.38, 0.24, 0.3
+	{ 19.6, 0.17, 0, 0.1 }, -- was 0.26, 0, 0.2
+	{ 21, 0.15, 0, 0 }, -- was 0.24, 0, 0
+	{ 24, 0.15, 0, 0 },
+}
+local BLOOM_FROM_DAY, BLOOM_FROM_NIGHT = 2, 2.5 -- only what is brighter than this glows (day was 1.6: sunlit white walls glowed)
+local function glareAt(hour: number): (number, number, number)
+	for i = 2, #GLARE do
+		local a, b = GLARE[i - 1], GLARE[i]
+		if hour <= b[1] then
+			local t = (hour - a[1]) / (b[1] - a[1])
+			return a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t
+		end
+	end
+	return GLARE[1][2], GLARE[1][3], GLARE[1][4]
+end
+
 type Key = {
 	hour: number,
 	brightness: number,
@@ -127,7 +157,7 @@ local RIVIERA_KEYS: { Key } = {
 	table.freeze(with(R_NIGHT, 21)),
 }
 -- the realistic grade laid over RIVIERA_KEYS (see DayCycle.start)
-local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.4, bloom = 0.75, brightness = 0.92, shade = 0.18 })
+local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.4, brightness = 0.92, shade = 0.18 })
 
 -- On the Riviera the sun follows a stretched evening clock, so the golden hour and the blue hour
 -- last (in Roblox the sun sets at 18:00 and it is dark by 18:40): game hour -> sun clock
@@ -504,7 +534,7 @@ function DayCycle.start()
 			r.con = (r.con or BASE_CON) + REAL.con
 			r.density += REAL.density
 			r.haze = math.max(r.haze, REAL.hazeMin)
-			r.bloom *= REAL.bloom
+			r.bloom, r.rays, r.glare = glareAt(hour)
 			r.brightness *= REAL.brightness
 			local shade = REAL.shade * (1 - DayCycle.night(hour)) -- (deeper shade is for daylight; at night it only blacks out)
 			r.ambient = r.ambient:Lerp(Color3.new(0, 0, 0), shade)
@@ -587,7 +617,7 @@ function DayCycle.start()
 		Lighting.ColorShift_Top = k.shiftTop
 		if bloom and bloom.Parent then
 			bloom.Intensity = k.bloom
-			bloom.Threshold = 1.6 + 0.9 * DayCycle.night() -- (26 Dec) lamp light on road paint glowed like neon tubes
+			bloom.Threshold = BLOOM_FROM_DAY + (BLOOM_FROM_NIGHT - BLOOM_FROM_DAY) * DayCycle.night() -- (26 Dec) lamp light on road paint glowed like neon tubes
 		end
 		if rays and rays.Parent then
 			rays.Intensity = k.rays

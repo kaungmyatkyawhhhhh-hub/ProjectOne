@@ -157,7 +157,9 @@ def street(im, el, az):
     return mix(im, out, (-.6 - el) * 2.5)
 
 def make(f):
-    im = picture(f) + rng.uniform(-.5, .5, (N, N, 1)); im = Image.fromarray(np.clip(np.round(im), 0, 255).astype('uint8')); im.save(os.path.join(OUT, '%s_%s.png' % (NAME, f))); return f, im.resize((400, 400), Image.LANCZOS)
+    im = picture(f)
+    if KIND == 'night': im = 255 * (1 - np.exp(-im * 2.9 / 255 * (1 + im / 255)))   # (28 Dec: Roblox shows a night sky about 5 times darker than its picture: ours came out plain black)
+    im = im + rng.uniform(-.5, .5, (N, N, 1)); im = Image.fromarray(np.clip(np.round(im), 0, 255).astype('uint8')); im.save(os.path.join(OUT, '%s_%s.png' % (NAME, f))); return f, im.resize((400, 400), Image.LANCZOS)
 
 if __name__ == '__main__':
     from multiprocessing import Pool

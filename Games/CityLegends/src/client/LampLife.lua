@@ -9,7 +9,9 @@
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Cars = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Cars")) :: any
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Cars = require(Shared:WaitForChild("Cars")) :: any
+local Config = require(Shared:WaitForChild("Config")) :: any
 local Audio = require(script.Parent:WaitForChild("Audio")) :: any
 local LookFx = require(script.Parent:WaitForChild("LookFx")) :: any
 local CarFinish = require(script.Parent:WaitForChild("CarFinish")) :: any
@@ -18,6 +20,48 @@ local MoveState = require(script.Parent:WaitForChild("MoveState")) :: any
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) :: any
 
 local LampLife = {}
+
+---------------------------------------------------------------------
+-- (28 Dec 2026, owner: "all the car headlights' lights and reverse, rearlights and every lights in general look bad and
+-- unrealistic") EVERY number of how car lamps look, measured on real cars at night: build/lights28/NOTES.md. "was" = before.
+---------------------------------------------------------------------
+local LOOK = {
+	-- laid over Config.Lamps when the game starts, so CarLamps uses these
+	Lamps = {
+		HaloScale = 1.5, -- was 2.1: the glow over a headlamp, x the lamp's longest side
+		HaloMin = 0.6, -- was 0.9 studs
+		HaloMax = 2.2, -- was 3.2: a white ball wider than the lamp
+		HaloBrightness = 1.6, -- was 2.5
+		GlareSize = 34, -- was 120 pixels at ANY distance: a car far away was a white ball
+		GlareDistance = 260, -- was 320 studs
+		DrlCoreLit = 0.5, -- was 0.62: by day a lamp hardly glows
+	},
+	HaloSeen = { nightLow = 0.4, nightHigh = 0.65, dayLow = 0.08, dayHigh = 0.2 }, -- was 0.7 low, 0.9 high, day and night
+	HaloCore = 0.22, -- was 0.34: the hot spot, share of the glow
+	HaloPixels = 5, -- was 0: far off a lamp stays a small bright point
+	-- low beam: dark right at the bumper, brightest 15 to 20 studs ahead, two pools that merge, and an upper edge on walls
+	Low = { drop = -2, tilt = -22, out = 12, angle = 64, b = 2 }, -- was drop 0, tilt -30, out 2, angle 96, b 1.4
+	LowWet = 0.35, -- was 0: a soaked road throws this much of your own light away from you
+	-- tail lamps: braking is 3 to 4 times as bright (linear light), was 7 times
+	Tail = Color3.fromRGB(150, 5, 7), -- was 104,0,5 on lamps lit whole
+	TailThin = Color3.fromRGB(150, 5, 7), -- was 150,0,6 on see-through lamps
+	Brake = Color3.fromRGB(255, 46, 36), -- was 255,22,22: the real one is hotter in the middle
+	DrawnBrake = 1.9, -- was 2.6: a lamp with a drawn lens
+	TailHalo = { scale = 1.2, min = 0.5, max = 1.5, bright = 1.4, tail = 0.12, brake = 0.45 }, -- was 1.6, 0.7, 2.4, 2, 0.28, 0.8
+	RearGlow = { tail = 0.18, brake = 1, range = 7 }, -- was 0.35, 2.2, 9: red light over the whole car
+	RoadGlow = { colour = Color3.fromRGB(170, 18, 12), range = 11, angle = 80 }, -- was 255,28,18, 14, 90
+	-- reversing: the lens, and the light that is red behind the car turns white (no light more than before)
+	RevLed = Color3.fromRGB(236, 242, 255), -- was 255,252,244 on every car
+	RevBulb = Color3.fromRGB(255, 226, 184),
+	RevRange = 16,
+	Corner = { colour = Color3.fromRGB(255, 120, 16), bright = 1.3, range = 5 }, -- was 255,150,20, 3, 7: indicators of cars without lamps of their own
+	BulbOn = 0.1, -- was 0.15 s: a bulb comes quickly
+	BulbOff = 0.19, -- was 0.15 s: and dies slower
+}
+LampLife.LOOK = LOOK
+for key, v in LOOK.Lamps do
+	Config.Lamps[key] = v
+end
 
 -- a sound that isn't in the bank yet stays silent (Audio would take its name for an id)
 -- parent nil = your own car while you drive: a sound with a place stays where it began, at speed the car would leave it behind
@@ -55,9 +99,9 @@ LampLife.NO_SHOW = set({ "toyoka_ae86", "lambrini_countach" })
 -- the LED strips inside at night (LampFx_Ambient): cool blue, and the F90's bronze
 LampLife.AMBIENT = { bentz_gls = Color3.fromRGB(46, 104, 190), bnw_m5_f90 = Color3.fromRGB(190, 84, 30) }
 
-local BULB = 0.15
+local BULB, BULB_OFF = LOOK.BulbOn, LOOK.BulbOff
 local WHITE = Color3.fromRGB(190, 186, 176)
-local RED = Color3.fromRGB(255, 22, 22)
+local RED = LOOK.Brake
 local FOG = Color3.fromRGB(255, 236, 200)
 local NEAR = 80
 
@@ -81,7 +125,7 @@ local function glow(p: BasePart, transparency: number, colour: Color3, dur: numb
 		return
 	end
 	if transparency >= 1 then
-		fades[p] = { t = 0, dur = dur, from = p.Color, to = dark(p.Color), off = true }
+		fades[p] = { t = 0, dur = if dur == BULB then BULB_OFF else dur, from = p.Color, to = dark(p.Color), off = true }
 	else
 		fades[p] = { t = 0, dur = dur, from = if was >= 1 then dark(colour) else p.Color, to = colour, off = false, wake = wake }
 		p.Transparency = transparency
@@ -132,7 +176,12 @@ end
 function LampLife.paint(c: Lamps, key: string, p: BasePart, transparency: number, colour: Color3?)
 	local head = key:sub(1, 4) == "Head"
 	local wake = head and c.own and LampLife.WAKE[c.id] and p.Transparency >= 1 and transparency < 1
-	local dur = if wake then 1.1 elseif head then (if LampLife.HEAD_BULB[c.id] then BULB else 0) elseif LampLife.TURN_LED[c.id] then 0 else BULB
+	local rev = key:sub(1, 3) == "Rev"
+	local led = if rev then LampLife.TAIL_LED[c.id] else LampLife.TURN_LED[c.id]
+	if rev and colour then
+		colour = if led then LOOK.RevLed else LOOK.RevBulb
+	end
+	local dur = if wake then 1.1 elseif head then (if LampLife.HEAD_BULB[c.id] then BULB else 0) elseif led then 0 else BULB
 	glow(p, transparency, colour or p.Color, dur, wake)
 	for _, q in twins(c, key) do
 		glow(q, transparency, colour or q.Color, dur, wake)
@@ -205,12 +254,12 @@ function LampLife.tails(paint: (...any) -> (), tails: { BasePart }, ...: any)
 		local now, neon = t.Color, t.Material == Enum.Material.Neon
 		if neon and t.Transparency < 1 then
 			local from = if w[2] < 1 then w[1] else dark(now)
-			fades[t] = { t = 0, dur = BULB, from = from, to = now, off = false }
+			fades[t] = { t = 0, dur = if now.R < from.R then BULB_OFF else BULB, from = from, to = now, off = false }
 			t.Color = from
 			fading = true
 		elseif neon and w[2] < 1 then
 			t.Transparency, t.Color = w[2], w[1]
-			fades[t] = { t = 0, dur = BULB, from = w[1], to = dark(w[1]), off = true }
+			fades[t] = { t = 0, dur = BULB_OFF, from = w[1], to = dark(w[1]), off = true }
 			fading = true
 		else
 			fades[t] = nil
@@ -251,14 +300,14 @@ local function tailLevel(c: Lamps, s: Show, k: number)
 		if own then
 			-- (as Driving.tailsLook lights it: the car's own red lens)
 			t.Material = if k < 0.04 then (Enum.Material :: any)[t:GetAttribute("LensMaterial")] else Enum.Material.Neon
-			t.Color = if k < 0.04 then t:GetAttribute("LensColour") :: Color3 else Color3.fromRGB(104 * k, 0, 5 * k)
+			t.Color = if k < 0.04 then t:GetAttribute("LensColour") :: Color3 else Color3.new(LOOK.Tail.R * k, LOOK.Tail.G * k, LOOK.Tail.B * k)
 			t.Transparency = if k < 0.04 then own else 0.5
 		elseif pic then
 			pic.Enabled = k > 0.5
 			pic.Brightness = 1
 		elseif t:GetAttribute("TailOff") then
 			t.Transparency = if t:GetAttribute("Solid") then 0 else 1 - 0.5 * k
-			t.Color = Color3.fromRGB(104 * k, 0, 5 * k)
+			t.Color = Color3.new(LOOK.Tail.R * k, LOOK.Tail.G * k, LOOK.Tail.B * k)
 			t.Material = Enum.Material.Neon
 			if k < 0.04 then
 				CarFinish.shellOff(t)
@@ -372,7 +421,63 @@ local function plateLight(c: Lamps): PointLight?
 	return l
 end
 
+-- the headlamps' glow and low beam as LOOK has them: once for each car, the beam again when the road gets wetter or drier
+local shaped: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function shape(c: any, wet: number)
+	local halos, spots = c.halos, c.spots
+	if halos and not shaped[halos] then
+		shaped[halos] = 1
+		for _, i in halos do
+			local d = i.Parent.Size.X.Scale
+			i.Parent.Size = UDim2.new(d, LOOK.HaloPixels, d, LOOK.HaloPixels)
+			i.Core.Size = UDim2.fromScale(LOOK.HaloCore, LOOK.HaloCore)
+		end
+	end
+	local soaked = math.floor(math.clamp(wet, 0, 1) * 4 + 0.5) / 4
+	if spots and shaped[spots] ~= soaked then
+		local first = shaped[spots] == nil
+		shaped[spots] = soaked
+		local low = LOOK.Low
+		for _, s in spots.low do
+			s.Brightness = low.b * (1 - LOOK.LowWet * soaked)
+			if first then
+				local at = s.Parent :: Attachment
+				local p = at.Position
+				s.Angle = low.angle
+				at.CFrame = CFrame.new(p + Vector3.new(0, low.drop, 0)) * CFrame.Angles(0, -math.rad(low.out) * math.sign(p.X), 0) * CFrame.Angles(math.rad(low.tilt), 0, 0)
+			end
+		end
+	end
+end
+
+-- reversing at night: the light behind your car is white, red again on the brake (Driving makes it, Render sets how strong)
+local white: { [Model]: SpotLight } = setmetatable({}, { __mode = "k" }) :: any
+local function reverseLight(c: Lamps)
+	local want = c.own and c.rev == true and braking[c.model] ~= true
+	local have = white[c.model]
+	if not want and not have then
+		return
+	end
+	local at = c.root:FindFirstChild("TailRoadGlow")
+	local l = (if want and at then at:FindFirstChildOfClass("SpotLight") else nil) :: SpotLight?
+	if l == have then
+		return
+	end
+	if have then
+		have.Color, have.Range = LOOK.RoadGlow.colour, LOOK.RoadGlow.range
+	end
+	if l then
+		l.Color, l.Range = if LampLife.TAIL_LED[c.id] then LOOK.RevLed else LOOK.RevBulb, LOOK.RevRange
+	end
+	white[c.model] = l :: any
+end
+
 function LampLife.step(c: Lamps, cam: Vector3, near: boolean, night: number, wet: number)
+	local seen = LOOK.HaloSeen
+	Config.Lamps.HaloLow = 1 - (seen.dayLow + (seen.nightLow - seen.dayLow) * night)
+	Config.Lamps.HaloHigh = 1 - (seen.dayHigh + (seen.nightHigh - seen.dayHigh) * night)
+	shape(c, wet)
+	reverseLight(c)
 	local d = (c.root.Position - cam).Magnitude
 	if d > NEAR and not c.own then
 		return

@@ -101,7 +101,7 @@ def lane(name, seed):
     cr = cracks(seed + 8, 2, 110, 0.8, step(noise(seed + 9, 1, 5, 1.0), 0.5, 1.1))
     c = mix(c, (54, 51, 47), 0.45 * cr)
     h = 0.8 * fine + 0.8 * sand + 1.2 * step(np.abs(st), 1.7, 2.0) + 1.0 * patch - 4 * cr
-    save(name, c, h, 0.9 + 0.03 * fine - 0.22 * oil - 0.05 * patch, 0.2)
+    save(name, c, h, 0.9 + 0.03 * fine - 0.22 * oil - 0.05 * patch, 0.06)  # (0.2 looked like cloth in low sun)
 
 
 wall("YgnWallMildew", 11, 0.35)

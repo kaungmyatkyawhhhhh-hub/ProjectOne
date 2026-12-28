@@ -77,6 +77,9 @@ function Care.record(player: Player, id: string): CarCare.Care?
 		c = CarCare.fresh(id, level or 1, xp or 0)
 		all[id] = c
 	end
+	if not Config.CarDamage and (c.h < 100 or c.rash > 0 or #c.marks > 0 or next(c.cracks) ~= nil) then
+		c.h, c.rash, c.marks, c.cracks = 100, 0, {}, {} -- (28 Dec: no car damage any more: old dents are gone, free)
+	end
 	return c
 end
 
@@ -301,7 +304,7 @@ local function onReport(player: Player, raw: any)
 		c.d = math.max(c.d - span * 0.002, 0) -- rain washes a little off
 	end
 	-- hits: { k, f, u, v, n, sp (speed lost) }, a few a report at most
-	if type(raw.hits) == "table" then
+	if Config.CarDamage and type(raw.hits) == "table" then
 		local changed = false
 		for i, hit in raw.hits do
 			if i > 4 then
@@ -346,7 +349,7 @@ local function onReport(player: Player, raw: any)
 		end
 	end
 	local rash = tonumber(raw.rash)
-	if rash and rash >= 1 and rash <= 4 then
+	if Config.CarDamage and rash and rash >= 1 and rash <= 4 then
 		local bit = 2 ^ (math.floor(rash) - 1)
 		if math.floor(c.rash / bit) % 2 == 0 then
 			c.rash += bit

@@ -81,6 +81,10 @@ FlameRule.CARS = {
 FlameRule.WARM = 0.85 -- of 1: how hot the exhaust must be
 FlameRule.LOAD = 0.5 -- seconds at full throttle before a flame can come (fuel in the pipe)
 FlameRule.COOL = 40 -- seconds of quiet driving that cool a hot exhaust down
+FlameRule.SPRINT = 2.2 -- (28 Dec, owner: "on some cars the flames are not coming out") the exhaust is hot after this many of the car's own 0-60 times
+-- (`heat` seconds at most): a quick car is at 60 in 3 s, so 12 s of full throttle never came together in town and it never lit
+FlameRule.CHANGE = 0.85 -- of the redline: an upshift flame never asks for more (the automatic of an SUV changes at 87%)
+FlameRule.TIRED = 0.82 -- of the redline: a lift-off flame without a flame map never asks for more
 FlameRule.PLAIN = 700 -- rpm: without a flame map (only a catless pipe or a pop map) it comes this much later, smaller and half as often
 
 -- a car with no row (an old model): by its redline
@@ -98,27 +102,38 @@ function FlameRule.can(id: string, baseId: string?): boolean
 	return r ~= nil and r.can
 end
 
-export type State = { row: Row, level: number, antilag: boolean, hot: number, load: number, since: number, held: number, off: number, rpm: number }
+export type State = { row: Row, level: number, antilag: boolean, hot: number, load: number, since: number, held: number, off: number, rpm: number, red: number, k: number, heat: number, top: number, hardRpm: number, hardGear: number }
+-- the car as it is tuned: redline now and from the factory (an engine swap or a limiter part moves the row's revs with it), 0-60 time, gears
+export type Car = { red: number, stock: number, sprint: number, gears: number }
 
 -- level: CarStats.flameLevel (0 none, 1 a catless pipe or pop map, 2 the Flame Tune); antilag: the Anti-Lag Map is in
-function FlameRule.new(row: Row, level: number, antilag: boolean): State
-	return { row = row, level = level, antilag = antilag, hot = 0, load = 0, since = 1e9, held = 0, off = 1e9, rpm = 0 }
+function FlameRule.new(row: Row, level: number, antilag: boolean, car: Car?): State
+	return {
+		row = row, level = level, antilag = antilag, hot = 0, load = 0, since = 1e9, held = 0, off = 1e9, rpm = 0,
+		red = if car then car.red else math.huge,
+		k = if car then car.red / car.stock else 1,
+		heat = if car then math.min(row.heat, car.sprint * FlameRule.SPRINT) else row.heat,
+		top = row.gears[2] + (if car then math.max(0, car.gears - 6) else 0), -- (the rows think of 6 gears; 7 to 9 closer ones reach the same speeds later)
+		hardRpm = 0, hardGear = 0,
+	}
 end
 
 -- every frame: rpm in real revs, redline too, throttle 0..1. When the foot has just come off it answers how many seconds it was
--- hard on the throttle before (ask FlameRule.lift then), else nil
-function FlameRule.step(st: State, dt: number, rpm: number, redline: number, throttle: number): number?
+-- hard on the throttle before (ask FlameRule.lift then, with hardRpm and hardGear: the revs and gear the foot came off at. A tenth of a
+-- second later an automatic is already changing up and the revs are 1,000 lower), else nil
+function FlameRule.step(st: State, dt: number, rpm: number, redline: number, throttle: number, gear: number?): number?
 	st.since += dt
 	st.rpm = rpm
 	local hard = throttle > 0.7
 	if hard and rpm > redline * 0.5 then
-		st.hot = math.min(1, st.hot + dt / st.row.heat)
+		st.hot = math.min(1, st.hot + dt / st.heat)
 	elseif not hard then
 		st.hot = math.max(0, st.hot - dt / FlameRule.COOL)
 	end
 	if hard then
 		st.load += dt
 		st.held, st.off = st.load, 0
+		st.hardRpm, st.hardGear = rpm, gear or 0
 		return nil
 	end
 	st.load = 0
@@ -137,14 +152,14 @@ local function fire(st: State, rpm: number, need: number, gear: number, load: nu
 	local tuned = st.level >= 2
 	local wait = if tuned then r.wait else r.wait * 2
 	if st.antilag then
-		need, wait = math.min(need, r.lift) * 0.85, math.min(wait, 3)
+		need, wait = math.min(need, r.lift * st.k) * 0.85, math.min(wait, 3)
 	elseif not tuned then
-		need += FlameRule.PLAIN
+		need = math.min(need + FlameRule.PLAIN * st.k, math.max(need, st.red * FlameRule.TIRED))
 	end
 	if st.level <= 0 or st.hot < FlameRule.WARM or load < FlameRule.LOAD or st.since < wait or rpm < need then
 		return 0, 0
 	end
-	if not st.antilag and (gear < r.gears[1] or gear > r.gears[2]) then
+	if not st.antilag and (gear < r.gears[1] or gear > st.top) then
 		return 0, 0
 	end
 	st.since = 0
@@ -154,7 +169,7 @@ end
 
 -- the foot comes off: how many flames (0 = none) and how big. `load` = seconds at full throttle just before it
 function FlameRule.lift(st: State, rpm: number, gear: number, load: number): (number, number)
-	return fire(st, rpm, st.row.lift, gear, load)
+	return fire(st, rpm, st.row.lift * st.k, gear, load)
 end
 
 -- a full-throttle upshift from `gear`: one flame, no chain (at the revs just before it)
@@ -163,7 +178,7 @@ function FlameRule.shift(st: State, gear: number): (number, number)
 	if not need then
 		return 0, 0
 	end
-	local count, size = fire(st, st.rpm, need, gear, st.load)
+	local count, size = fire(st, st.rpm, math.min(need * st.k, st.red * FlameRule.CHANGE), gear, st.load)
 	return math.min(count, 1), size * 0.85
 end
 

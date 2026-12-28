@@ -517,9 +517,7 @@ Progress.OnClientEvent:Connect(function(info)
 	local gained = if info.source == "cut" then tonumber(info.gained) else nil
 	UI.setProgress(level, tonumber(info.xp) or 0, tonumber(info.need) or Config.xpForLevel(level), gained)
 	data.Level = level
-	if info.levelUp then
-		UI.levelUp(level, tonumber(info.reward) or 0)
-	end
+	-- (28 Dec, owner: "remove the LEVEL up popup") the bar and the cash go up quietly
 end)
 
 -- daily gift (the server checks the 24h timer and pays it)

@@ -11,7 +11,7 @@ from numba import njit
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE+"/../..")
 sys.path[:0] = [ROOT+"/tools/cars"]
-NEW4 = ("bentz_cla45", "bentz_cls63s", "bentz_g63", "lexis_lx570")
+NEW4 = ("bentz_cla45", "bentz_cls63s", "bentz_g63", "lexis_lx570", "bnw_m3_f80")
 OUT = ROOT+"/build/exhaust"; WORK = os.environ.get("TIPS_WORK", OUT)
 
 

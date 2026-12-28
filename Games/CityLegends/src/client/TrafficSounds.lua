@@ -10,7 +10,7 @@
 	  * honks (Yangon traffic honks a lot): a car blocked by the player's car, or one driving at it, gives a long or
 	    double honk; a cut-in gets a tap; a tap before a racer moves over; now and then a tap at a slow crosser or a
 	    stopped queue. Per-car cooldown, at most HONK_CAP honks per HONK_WINDOW s, only within HONK_EAR studs.
-	    Horn pitch per car: kei trucks / vans low, small cars high, YBS buses the deep air horn.
+	    Real horns by kind of car (shared/SoundBank: HornSmall, HornCar, HornVan, HornBus, each with a ...Long); a car keeps its own.
 	Traffic.update calls TrafficSounds.step(dt, cars); Traffic writes npc.gapNow / gapPlayer / gapAlign.
 ]]
 
@@ -30,13 +30,13 @@ local FULL_SPEED = 55 -- studs/s (~65 km/h): full roar
 -- minutes, a long ~405 Hz honk: so honks come only from events, and few)
 local HONK_EAR, HONK_CAP, HONK_WINDOW, HONK_GAP, CAR_COOL = 150, 2, 6, 0.35, 6
 
--- horn per car id: { sound key, pitch }
+-- horn per car id: { event in shared/SoundBank, pitch }
 local HORN = {
 	ybs = { "HornBus", 1.0 },
-	hiace = { "HornCar", 0.86 },
-	carry = { "HornCar", 0.9 },
-	suzaki_swift = { "HornCar", 1.12 },
-	probox = { "HornCar", 1.04 },
+	hiace = { "HornVan", 0.97 },
+	carry = { "HornSmall", 0.97 },
+	suzaki_swift = { "HornSmall", 1.03 },
+	probox = { "HornCar", 1 },
 }
 
 type Voice = { att: Attachment, roar: Sound, hum: Sound, npc: any?, vol: number, pitch: number }
@@ -178,45 +178,25 @@ local function canHonk(now: number): boolean
 end
 
 local function blow(npc, st, pattern: string)
-	local spec = HORN[npc.model:GetAttribute("TrafficId") or ""] or { "HornCar", if npc.racer then 1.06 else 1 }
-	local id = Audio.pickCustom(spec[1])
-	if not id then
-		return
-	end
+	local spec = HORN[npc.model:GetAttribute("TrafficId") or ""] or { "HornCar", if npc.racer then 1.04 else 1 }
 	local now = os.clock()
 	table.insert(recent, now)
 	lastHonk = now
 	st.cool = now + CAR_COOL + math.random() * 2
-	local beeps = if pattern == "double" then { 0.13, 0.15 } elseif pattern == "long" then { 0.55 + math.random() * 0.35 } else { 0.14 }
+	-- whole beeps as they were recorded, never cut short; a double is the car's own beep twice
+	local key = if pattern == "long" then spec[1] .. "Long" else spec[1]
 	task.spawn(function()
-		for i, len in beeps do
+		for i = 1, if pattern == "double" then 2 else 1 do
 			if not npc.root.Parent then
 				return
 			end
-			-- (the bank has only short honks)
-			if pattern ~= "long" and SoundPlay.play(spec[1], 0.75, spec[2] * st.pitch, npc.pos) then
-				task.wait(len + 0.13)
-				continue
+			local taken, s = SoundPlay.play(key, 0.75, spec[2] * st.pitch, npc.pos, st.horn)
+			if not taken or not s then
+				return -- (not loaded yet, or too far)
 			end
-			local s = Instance.new("Sound")
-			s.Name = "Honk"
-			s.SoundId = id
-			s.Volume = 0.75
-			s.PlaybackSpeed = spec[2] * st.pitch
-			s.RollOffMode = Enum.RollOffMode.InverseTapered
-			s.RollOffMinDistance = 14
-			s.RollOffMaxDistance = 240
-			s.Parent = npc.root
-			s:Play()
-			task.wait(len)
-			-- a short fade, not a click at the cut
-			for k = 1, 4 do
-				s.Volume = 0.75 * (1 - k / 4)
-				task.wait(0.01)
-			end
-			s:Destroy()
-			if i < #beeps then
-				task.wait(0.09)
+			if i == 1 and pattern == "double" then
+				local r = s.PlaybackRegion
+				task.wait((r.Max - r.Min) / s.PlaybackSpeed + 0.09)
 			end
 		end
 	end)
@@ -248,7 +228,7 @@ local function honks(dt: number, cars: { any }, camPos: Vector3, peds: { any }?)
 		end
 		local st = state[npc]
 		if not st then
-			st = { cool = now + math.random() * 3, block = 0, ped = 0, queue = 0, pitch = 0.96 + math.random() * 0.08, gap = npc.gapNow, offTo = npc.offTo, asked = false }
+			st = { cool = now + math.random() * 3, block = 0, ped = 0, queue = 0, pitch = 0.96 + math.random() * 0.08, gap = npc.gapNow, offTo = npc.offTo, asked = false, horn = math.random(1, 12) }
 			state[npc] = st
 		end
 		local gap = npc.gapNow or math.huge

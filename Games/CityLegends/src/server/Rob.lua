@@ -317,7 +317,7 @@ end
 -- a crash with the bag in the car: the player's game reports it (Main.server's Crash), the loop below sees the hard ones
 function Rob.hit(player: Player)
 	local b = bags[player]
-	if b and rideRoot(player) and os.clock() - b.lastHit >= D.HitGap then
+	if b and Rob.on("CrashCost") and rideRoot(player) and os.clock() - b.lastHit >= D.HitGap then
 		b.lastHit = os.clock()
 		lose(player, b.full * D.Hit, "crash")
 	end

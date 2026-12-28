@@ -49,6 +49,24 @@ function SoundPlay.has(key: string): boolean
 	return SoundBank.get(key) ~= nil
 end
 
+-- the bank has recordings for this event, switched on or not
+function SoundPlay.inBank(key: string): boolean
+	return SoundBank.Events[key] ~= nil
+end
+
+-- the take of this event with this id, switched on or not: where to cut it and how loud, for a stand-in
+function SoundPlay.cut(key: string, id: string): any
+	local event = SoundBank.Events[key]
+	for _, layer in if event then event.layers else {} do
+		for _, take in layer do
+			if id == "rbxassetid://" .. take.id then
+				return take
+			end
+		end
+	end
+	return nil
+end
+
 -- makes and loads the Sounds of an event, `per` takes a layer (nil: all this device should have)
 function SoundPlay.load(key: string, per: number?)
 	local event = SoundBank.get(key)
@@ -101,7 +119,12 @@ local function silence(v: Voice)
 end
 
 -- the next take of a layer: loaded, not the last one, one that is quiet before one that has to start again
-local function pick(layer: { any }): Voice?
+-- own: always the same one (a car keeps its horn)
+local function pick(layer: { any }, own: number?): Voice?
+	if own then
+		local v = voiceOf[layer[(own - 1) % (if LowEnd.on then math.min(TAKES_LOW, #layer) else #layer) + 1]]
+		return if v and v.s.Parent and v.s.IsLoaded then v else nil
+	end
 	local quiet, busy, same = {}, nil :: Voice?, nil :: Voice?
 	for _, take in layer do
 		local v = voiceOf[take]
@@ -139,10 +162,10 @@ end
 
 --[[
 	volume: how hard, on top of the bank's own (1 = as in the bank); speed: the caller's own pitch, 1 = as recorded.
-	where: a part, an attachment or a place; nil or anything else = heard everywhere.
+	where: a part, an attachment or a place; nil or anything else = heard everywhere. own: always this take of each layer.
 	true = the bank took it (the Sound of the first layer, or nil: too far, too many, too soon); false = play today's sound.
 ]]
-function SoundPlay.play(key: string, volume: number?, speed: number?, where: any): (boolean, any)
+function SoundPlay.play(key: string, volume: number?, speed: number?, where: any, own: number?): (boolean, any)
 	local event = SoundBank.get(key)
 	if not event then
 		return false, nil
@@ -172,7 +195,7 @@ function SoundPlay.play(key: string, volume: number?, speed: number?, where: any
 	end
 	local picked: { Voice } = {}
 	for i = 1, count do
-		local v = pick(event.layers[i])
+		local v = pick(event.layers[i], own)
 		if v then
 			table.insert(picked, v)
 		end

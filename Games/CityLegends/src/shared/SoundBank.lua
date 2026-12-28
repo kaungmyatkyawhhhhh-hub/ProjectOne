@@ -35,7 +35,7 @@ SoundBank.Events = {
 			{ id = 9113260462, volume = 0.708, speed = 1, from = 0.18, to = 1.192 }, -- Bag Zipper From Cloth School Bag 10
 		},
 	} },
-	RobNote = { on = false, level = "Feedback", max = 4, tune = 0.2, layers = {
+	RobNote = { on = true, level = "Feedback", max = 4, tune = 0.2, layers = {
 		{ -- note
 			{ id = 9113948676, volume = 1.288, speed = 1.1, from = 0.156, to = 0.484 }, -- Counting Money 2
 			{ id = 9126143504, volume = 5.559, speed = 1.15, from = 0.246, to = 0.598 }, -- Typing Paper Flutter Single Sheet Passing By
@@ -74,7 +74,7 @@ SoundBank.Events = {
 			{ id = 9114144264, volume = 3.548, speed = 0.82, from = 0.482, to = 1.056 }, -- Door Lock Turn Deadbolt 10
 		},
 	} },
-	RobCash = { on = false, level = "Feedback", max = 4, layers = {
+	RobCash = { on = true, level = "Feedback", max = 4, layers = {
 		{ -- bundle
 			{ id = 9113246043, volume = 1.679, speed = 1.05, from = 0, to = 0.458 }, -- Bag Drop Wood Floor 7
 			{ id = 9113819490, volume = 1.778, speed = 1.05, from = 0.074, to = 0.176 }, -- Cloth Flap 6
@@ -107,7 +107,7 @@ SoundBank.Events = {
 			{ id = 9114595903, volume = 2.754, speed = 1.25, from = 0.09, to = 0.47 }, -- Glass Clinks 9
 		},
 	} },
-	RobTruckHit = { on = false, level = "Feedback", layers = {
+	RobTruckHit = { on = true, level = "Feedback", layers = {
 		{ -- door
 			{ id = 9120371080, volume = 1.023, speed = 0.85, from = 0.13, to = 0.99 }, -- Vehicle Door Bump Slamming Metal Door 6
 			{ id = 9120370893, volume = 1.585, speed = 0.85, from = 0.086, to = 0.49 }, -- Vehicle Door Bump Slamming Metal Door 4
@@ -219,26 +219,30 @@ SoundBank.Events = {
 	} },
 	HornCar = { on = true, level = "Feedback", ear = 170, tune = true, layers = {
 		{ -- horn
-			{ id = 9113019386, volume = 2.163, speed = 1, from = 0.146, to = 0.346 }, -- 2007 Dodge Charger Horn Honking 9
-			{ id = 9113019382, volume = 2.138, speed = 1, from = 0.01, to = 0.196 }, -- 2007 Dodge Charger Horn Honking 7
-			{ id = 9113465104, volume = 1.698, speed = 1, from = 0.462, to = 0.968 }, -- Bmw M32002 1
+			{ id = 9120385573, volume = 1.202, speed = 1, from = 0.22, to = 0.68 }, -- Vehicle Horn Short Long Honks 2
+			{ id = 9120454062, volume = 0.49, speed = 1, from = 0.11, to = 0.47 }, -- Volvo 740GLE 2
+			{ id = 9120382341, volume = 1.531, speed = 1, from = 0.14, to = 0.82 }, -- Vehicle Horn 1
+			{ id = 9114805523, volume = 1.413, speed = 1, from = 0.97, to = 1.52 }, -- Hillman Estate Car 5
 		},
 	} },
 	HornBus = { on = true, level = "Feedback", ear = 200, tune = true, layers = {
 		{ -- horn
-			{ id = 9114661361, volume = 0.832, speed = 1, from = 0.114, to = 0.95 }, -- Greyhound Bus Horn Honks Short Long 2
-			{ id = 9114661388, volume = 0.841, speed = 1, from = 0.034, to = 0.93 }, -- Greyhound Bus Horn Honks Short Long 4
-			{ id = 9114661549, volume = 0.684, speed = 1, from = 0.154, to = 0.83 }, -- Greyhound Bus Horn Honks Short Long 5
-			{ id = 9114661198, volume = 0.851, speed = 1, from = 0.034, to = 0.73 }, -- Greyhound Bus Horn Honks Short Long 1
+			{ id = 9114661361, volume = 0.603, speed = 1, from = 0.1, to = 0.93 }, -- Greyhound Bus Horn Honks Short Long 2
+			{ id = 9114661388, volume = 0.603, speed = 1, from = 0.04, to = 0.91 }, -- Greyhound Bus Horn Honks Short Long 4
+			{ id = 9114661549, volume = 0.49, speed = 1, from = 0.13, to = 0.82 }, -- Greyhound Bus Horn Honks Short Long 5
+			{ id = 9114661198, volume = 0.617, speed = 1, from = 0.32, to = 0.67 }, -- Greyhound Bus Horn Honks Short Long 1
 		},
 	} },
-	UICash = { on = false, level = "Feedback", max = 2, layers = {
-		{ -- notes
-			{ id = 9125722939, volume = 1.413, speed = 1, from = 0.448, to = 0.954 }, -- Paper Movement Cu Handling Grabs Flips Wavin
-			{ id = 9125722225, volume = 1.585, speed = 1, from = 0.276, to = 0.782 }, -- Paper Movement Cu Handling Grabs Flips Wavin
+	UICash = { on = true, level = "Feedback", max = 2, layers = {
+		{ -- coins
+			{ id = 9113849011, volume = 1.23, speed = 1, from = 0, to = 0.36 }, -- Coins Drop Wood Table Hits Brass Gear 6
+			{ id = 9113848780, volume = 1.288, speed = 1, from = 0, to = 0.3 }, -- Coins Drop Wood Table Hits Brass Gear 1
+			{ id = 9113848943, volume = 1.778, speed = 1, from = 0, to = 0.36 }, -- Coins Drop Wood Table Hits Brass Gear 4
+			{ id = 9113848871, volume = 1.641, speed = 1, from = 0, to = 0.46 }, -- Coins Drop Wood Table Hits Brass Gear 3
 		},
-		{ -- coin
-			{ id = 9117245322, volume = 0.851, speed = 1, from = 1.43, to = 1.89 }, -- Pay Phone Dropping Nickels Into Coin Slot 1
+		{ -- notes
+			{ id = 9125722939, volume = 3.589, speed = 1, from = 0.448, to = 0.8 }, -- Paper Movement Cu Handling Grabs Flips Wavin
+			{ id = 9125722225, volume = 8.128, speed = 1, from = 0.276, to = 0.62 }, -- Paper Movement Cu Handling Grabs Flips Wavin
 		},
 	} },
 	Wanted = { on = true, level = "Key", layers = {
@@ -469,6 +473,232 @@ SoundBank.Events = {
 			{ id = 9114518245, volume = 0.556, speed = 1, from = 0.136, to = 1.24 }, -- Foliage Movement 3
 			{ id = 9114518070, volume = 0.653, speed = 1, from = 0.334, to = 1.438 }, -- Foliage Movement 2
 			{ id = 9114518077, volume = 3.236, speed = 1, from = 0.008, to = 1.112 }, -- Foliage Movement 1
+		},
+	} },
+	UIClick = { on = true, level = "Feedback", max = 3, layers = {
+		{ -- old wall switch
+			{ id = 9117982250, volume = 2.512, speed = 1, from = 0.045, to = 0.14 }, -- Push Button Switch Old 5
+			{ id = 9117981857, volume = 2.291, speed = 1, from = 0.125, to = 0.22 }, -- Push Button Switch Old 1
+			{ id = 9117982418, volume = 1.799, speed = 1, from = 0.045, to = 0.11 }, -- Push Button Switch Old 6
+			{ id = 9117981967, volume = 1.82, speed = 1, from = 0.015, to = 0.09 }, -- Push Button Switch Old 2
+			{ id = 9117982203, volume = 3.508, speed = 1, from = 0.045, to = 0.14 }, -- Push Button Switch Old 3
+		},
+	} },
+	UITab = { on = true, level = "Feedback", max = 3, tune = 0.2, layers = {
+		{ -- hotel light switch
+			{ id = 9125609743, volume = 2.786, speed = 1, from = 0.245, to = 0.4 }, -- Hotel Light Switch Turn On Off Sharp Clicks 
+			{ id = 9125609612, volume = 2.63, speed = 1, from = 0.275, to = 0.47 }, -- Hotel Light Switch Turn On Off Sharp Clicks 
+			{ id = 9125609918, volume = 2.6, speed = 1, from = 0.225, to = 0.38 }, -- Hotel Light Switch Turn On Off Sharp Clicks 
+		},
+	} },
+	UIOpen = { on = true, level = "Feedback", max = 2, layers = {
+		{ -- car fuel flap, opens
+			{ id = 9112979402, volume = 1.905, speed = 1.1, from = 0.03, to = 0.16 }, -- 1986 Cadillac De Ville Sedan Car 4
+			{ id = 9112979138, volume = 1.862, speed = 1.1, from = 0.09, to = 0.22 }, -- 1986 Cadillac De Ville Sedan Car 1
+			{ id = 9112979575, volume = 1.841, speed = 1.1, from = 0.05, to = 0.18 }, -- 1986 Cadillac De Ville Sedan Car 7
+			{ id = 9112979754, volume = 1.679, speed = 1.1, from = 0.075, to = 0.17 }, -- 1986 Cadillac De Ville Sedan Car 9
+		},
+	} },
+	UIClose = { on = true, level = "Feedback", max = 2, layers = {
+		{ -- car fuel flap, shuts
+			{ id = 9112979748, volume = 0.871, speed = 0.92, from = 0.02, to = 0.14 }, -- 1986 Cadillac De Ville Sedan Car 8
+			{ id = 9112979613, volume = 0.891, speed = 0.92, from = 0.06, to = 0.17 }, -- 1986 Cadillac De Ville Sedan Car 5
+			{ id = 9112979389, volume = 1, speed = 0.92, from = 0.04, to = 0.15 }, -- 1986 Cadillac De Ville Sedan Car 2
+		},
+	} },
+	UIConfirm = { on = true, level = "Feedback", max = 2, tune = 0.2, layers = {
+		{ -- seat belt clicks in
+			{ id = 9125920873, volume = 1.216, speed = 1, from = 2.14, to = 2.27 }, -- Seat Belt Latch Unlatch Metal Clicks Handle 
+			{ id = 9125920867, volume = 1.884, speed = 1, from = 1.44, to = 1.55 }, -- Seat Belt Latch Unlatch Metal Clicks Handle 
+			{ id = 9125920864, volume = 1.23, speed = 1, from = 1.14, to = 1.31 }, -- Seat Belt Latch Unlatch Metal Clicks Handle 
+		},
+	} },
+	UIError = { on = true, level = "Feedback", max = 1, layers = {
+		{ -- a locked door rattles
+			{ id = 9114138749, volume = 1.429, speed = 1, from = 0.8, to = 1.1 }, -- Door Knob Panicky Handling 9
+			{ id = 9114138931, volume = 4.217, speed = 1, from = 0.05, to = 0.35 }, -- Door Knob Panicky Handling 11
+			{ id = 9114138394, volume = 7.244, speed = 1, from = 0.33, to = 0.63 }, -- Door Knob Panicky Handling 2
+		},
+	} },
+	UILevelUp = { on = true, level = "Key", max = 1, tune = true, layers = {
+		{ -- desk bell
+			{ id = 9114058693, volume = 2.63, speed = 1, from = 0.015, to = 1.05 }, -- Desk Bell Rings 2
+			{ id = 9114059123, volume = 3.388, speed = 1, from = 0.025, to = 1.1 }, -- Desk Bell Rings 11
+			{ id = 9114058748, volume = 2.818, speed = 1, from = 0.035, to = 0.68 }, -- Desk Bell Rings 3
+		},
+		{ -- bell tree
+			{ id = 9119448154, volume = 3.09, speed = 1, from = 1.8, to = 2.95 }, -- Sparkle Bell Tree Wind Chimes 2
+			{ id = 9119447936, volume = 4.624, speed = 1, from = 0.31, to = 2 }, -- Sparkle Bell Tree Wind Chimes 1
+		},
+	} },
+	HornSmall = { on = true, level = "Feedback", ear = 170, tune = true, layers = {
+		{ -- horn
+			{ id = 9120383818, volume = 1, speed = 1, from = 0.06, to = 0.7 }, -- Vehicle Horn Honk European Buzzing Whine 6
+			{ id = 9120447056, volume = 5.129, speed = 1.12, from = 0.81, to = 1.21 }, -- Volkswagen Rabbit 4
+			{ id = 9120383455, volume = 1.059, speed = 1, from = 0.11, to = 0.92 }, -- Vehicle Horn Honk European Buzzing Whine 3
+		},
+	} },
+	HornSmallLong = { on = true, level = "Feedback", ear = 170, tune = true, layers = {
+		{ -- horn
+			{ id = 9120383455, volume = 1.059, speed = 1, from = 0.11, to = 0.92 }, -- Vehicle Horn Honk European Buzzing Whine 3
+			{ id = 9120447050, volume = 4.842, speed = 1.12, from = 2.48, to = 3.79 }, -- Volkswagen Rabbit 2
+			{ id = 9120383455, volume = 1.059, speed = 1, from = 0.11, to = 0.92 }, -- Vehicle Horn Honk European Buzzing Whine 3
+		},
+	} },
+	HornCarLong = { on = true, level = "Feedback", ear = 170, tune = true, layers = {
+		{ -- horn
+			{ id = 9120386248, volume = 1.928, speed = 1, from = 0.01, to = 1.02 }, -- Vehicle Horn Short Long Honks 12
+			{ id = 9120454062, volume = 0.653, speed = 1, from = 0.47, to = 1.58 }, -- Volvo 740GLE 2
+			{ id = 9120382617, volume = 1.175, speed = 1, from = 1.09, to = 2.14 }, -- Vehicle Horn 3
+			{ id = 9114805523, volume = 1.679, speed = 1, from = 9.55, to = 10.45 }, -- Hillman Estate Car 5
+		},
+	} },
+	HornVan = { on = true, level = "Feedback", ear = 170, tune = true, layers = {
+		{ -- horn
+			{ id = 9120382911, volume = 2.317, speed = 1, from = 0.005, to = 0.43 }, -- Vehicle Horn 4
+			{ id = 9120452839, volume = 0.646, speed = 1, from = 0.13, to = 0.73 }, -- Volvo 740GLE 2
+			{ id = 9120452852, volume = 0.661, speed = 1, from = 0.28, to = 0.77 }, -- Volvo 740GLE 1
+		},
+	} },
+	HornVanLong = { on = true, level = "Feedback", ear = 170, tune = true, layers = {
+		{ -- horn
+			{ id = 9120382911, volume = 2.317, speed = 1, from = 0.54, to = 1.46 }, -- Vehicle Horn 4
+			{ id = 9120452839, volume = 0.617, speed = 1, from = 1.04, to = 2.23 }, -- Volvo 740GLE 2
+			{ id = 9120452852, volume = 0.575, speed = 1, from = 1.61, to = 3 }, -- Volvo 740GLE 1
+		},
+	} },
+	HornBusLong = { on = true, level = "Feedback", ear = 200, tune = true, layers = {
+		{ -- horn
+			{ id = 9114661567, volume = 0.61, speed = 1, from = 0.06, to = 1.35 }, -- Greyhound Bus Horn Honks Short Long 7
+		},
+	} },
+	Step = { on = true, level = "Feedback", max = 3, ear = 60, near = 6, layers = {
+		{ -- a shoe on a hard floor
+			{ id = 9114523161, volume = 1.396, speed = 1, from = 0, to = 0.09 }, -- Foot Stomp 1
+			{ id = 9114523636, volume = 1.496, speed = 1, from = 0, to = 0.09 }, -- Foot Stomp 5
+			{ id = 9114523612, volume = 1.496, speed = 1, from = 0, to = 0.09 }, -- Foot Stomp 6
+			{ id = 9114523358, volume = 2.163, speed = 1, from = 0, to = 0.09 }, -- Foot Stomp 4
+			{ id = 9114523345, volume = 2.917, speed = 1, from = 0, to = 0.1 }, -- Foot Stomp 3
+		},
+	} },
+	ThudSoft = { on = true, level = "Feedback", ear = 90, layers = {
+		{ -- suitcase put down
+			{ id = 9119671579, volume = 1.175, speed = 1, from = 0, to = 0.2 }, -- Suitcase Movement 16
+			{ id = 9119672167, volume = 1.23, speed = 1, from = 0.005, to = 0.19 }, -- Suitcase Movement 20
+			{ id = 9114186861, volume = 2.291, speed = 1, from = 0, to = 0.14 }, -- Drop Suitcase 3
+		},
+	} },
+	ThudHeavy = { on = true, level = "Feedback", ear = 130, layers = {
+		{ -- suitcase lands
+			{ id = 9114186969, volume = 0.923, speed = 1, from = 0.235, to = 0.58 }, -- Drop Suitcase 4
+			{ id = 9114186811, volume = 1.148, speed = 1, from = 1.72, to = 2.12 }, -- Drop Suitcase 2
+			{ id = 9114186692, volume = 0.575, speed = 1, from = 0.34, to = 0.64 }, -- Drop Suitcase 3
+		},
+	} },
+	ShieldHit = { on = true, level = "Feedback", ear = 120, layers = {
+		{ -- hit on a shield
+			{ id = 9119075382, volume = 0.7, speed = 1, from = 0.21, to = 0.56 }, -- Shield Impacts 12
+			{ id = 9119075967, volume = 0.776, speed = 1, from = 0.25, to = 0.5 }, -- Shield Impacts 19
+			{ id = 9119075617, volume = 1.047, speed = 1, from = 0.01, to = 0.33 }, -- Shield Impacts 17
+		},
+	} },
+	ShieldDown = { on = true, level = "Feedback", max = 1, layers = {
+		{ -- baton on a police shield
+			{ id = 9119072363, volume = 0.923, speed = 1, from = 0.93, to = 1.27 }, -- Shield Baton 2
+		},
+	} },
+	GunLocker = { on = true, level = "Feedback", max = 1, layers = {
+		{ -- locker door
+			{ id = 9116742347, volume = 1.012, speed = 1, from = 0.03, to = 0.38 }, -- Metal Locker Door 1
+			{ id = 9126003616, volume = 0.785, speed = 1, from = 2.01, to = 2.5 }, -- Steel Lockers Light Opens Closes Bigger Slam
+		},
+	} },
+	GunBought = { on = true, level = "Feedback", max = 1, layers = {
+		{ -- shop till opens
+			{ id = 9113728758, volume = 0.832, speed = 1, from = 0.7, to = 0.84 }, -- Cash Register 4
+			{ id = 9113728756, volume = 1.189, speed = 1, from = 0, to = 0.13 }, -- Cash Register 5
+			{ id = 9113728639, volume = 0.881, speed = 1, from = 0, to = 0.11 }, -- Cash Register 2
+		},
+		{ -- coins
+			{ id = 9113849011, volume = 0.977, speed = 1, from = 0, to = 0.36 }, -- Coins Drop Wood Table Hits Brass Gear 6
+			{ id = 9113848780, volume = 1.023, speed = 1, from = 0, to = 0.3 }, -- Coins Drop Wood Table Hits Brass Gear 1
+		},
+	} },
+	RobMiss = { on = true, level = "Feedback", max = 3, layers = {
+		{ -- a note flutters off
+			{ id = 9126143504, volume = 2.213, speed = 1, from = 0.246, to = 0.598 }, -- Typing Paper Flutter Single Sheet Passing By
+			{ id = 9125722225, volume = 5.754, speed = 1, from = 0.276, to = 0.6 }, -- Paper Movement Cu Handling Grabs Flips Wavin
+		},
+	} },
+	RobRedOut = { on = true, level = "Feedback", max = 3, layers = {
+		{ -- a wad of notes
+			{ id = 9113948784, volume = 0.519, speed = 1, from = 0.58, to = 0.68 }, -- Counting Money 3
+			{ id = 9113948676, volume = 0.724, speed = 1, from = 0.156, to = 0.28 }, -- Counting Money 2
+		},
+	} },
+	RobGreen = { on = true, level = "Feedback", tune = true, layers = {
+		{ -- a real device beep
+			{ id = 9117060349, volume = 3.199, speed = 0.8, from = 0, to = 0.36 }, -- Nasa Transmission Beep 2
+		},
+	} },
+	RobWatch = { on = true, level = "Feedback", tune = true, layers = {
+		{ -- door buzzer
+			{ id = 9113085665, volume = 1.396, speed = 0.9, from = 0, to = 0.4 }, -- Alarm Buzzer 3
+		},
+	} },
+	RobStare = { on = true, level = "Feedback", tune = true, layers = {
+		{ -- door buzzer
+			{ id = 9113085623, volume = 1.698, speed = 1, from = 0, to = 0.6 }, -- Alarm Buzzer 2
+		},
+	} },
+	HandBeep = { on = true, level = "Feedback", tune = true, layers = {
+		{ -- a real device beep
+			{ id = 9117060347, volume = 3.199, speed = 0.7, from = 0, to = 0.36 }, -- Nasa Transmission Beep 1
+		},
+	} },
+	RobTooFast = { on = true, level = "Feedback", max = 2, layers = {
+		{ -- ratchet
+			{ id = 9118046636, volume = 2.089, speed = 1, from = 0.016, to = 0.42 }, -- Ratchet Wrench Gear Winding 5
+			{ id = 9116785204, volume = 3.548, speed = 1, from = 0.098, to = 0.304 }, -- Metal Ratchet Small Ratchet Clicks 13
+		},
+	} },
+	RobLane = { on = true, level = "Feedback", tune = 0.2, layers = {
+		{ -- lorry lamp switch
+			{ id = 9116363186, volume = 0.923, speed = 1, from = 0.055, to = 0.13 }, -- Mack Truck 1
+			{ id = 9116363184, volume = 0.638, speed = 1, from = 0, to = 0.07 }, -- Mack Truck 2
+		},
+	} },
+	RobLaneIn = { on = true, level = "Feedback", tune = 0.2, layers = {
+		{ -- toggle switch
+			{ id = 9120089728, volume = 1.718, speed = 0.7, from = 0.005, to = 0.06 }, -- Toggle Switches Moviola Editing Machine 17
+			{ id = 9118728158, volume = 1.096, speed = 0.7, from = 1.04, to = 1.1 }, -- Rotary Switch 10
+		},
+	} },
+	RobAway = { on = true, level = "Key", max = 1, layers = {
+		{ -- steel door slams behind
+			{ id = 9114434686, volume = 1.905, speed = 1, from = 3.65, to = 4.05 }, -- Fire Door Latch Open And Close 4
+			{ id = 9116602001, volume = 1.738, speed = 1, from = 0.26, to = 0.6 }, -- Metal Door 2
+		},
+		{ -- bag
+			{ id = 9113244919, volume = 0.432, speed = 1, from = 0.122, to = 0.562 }, -- Bag Drop Fling 1
+		},
+	} },
+	PrisonSpotted = { on = true, level = "Key", max = 1, tune = true, layers = {
+		{ -- alarm buzzer
+			{ id = 9113086473, volume = 1.698, speed = 1, from = 0.39, to = 1.62 }, -- Alarm Buzzer 3
+			{ id = 9113087028, volume = 2.344, speed = 1, from = 0.39, to = 1.88 }, -- Alarm Buzzer 5
+		},
+	} },
+	HandThud = { on = true, level = "Feedback", ear = 170, layers = {
+		{ -- lorry door
+			{ id = 9120370893, volume = 1.122, speed = 1, from = 0.086, to = 0.49 }, -- Vehicle Door Bump Slamming Metal Door 4
+			{ id = 9120371080, volume = 0.724, speed = 1, from = 0.13, to = 0.99 }, -- Vehicle Door Bump Slamming Metal Door 6
+		},
+	} },
+	HandClunk = { on = true, level = "Feedback", ear = 170, layers = {
+		{ -- jail door
+			{ id = 9114884923, volume = 1.012, speed = 1, from = 0.256, to = 1.2 }, -- Jail Cell Door 1
+			{ id = 9114885296, volume = 2.089, speed = 1, from = 1.266, to = 2.2 }, -- Jail Cell Door 7
 		},
 	} },
 	-- bank>>
@@ -856,6 +1086,14 @@ SoundBank.Events = {
 	} },
 	-- (new) the three big ones
 	GunDrawLong = { on = true, level = "Feedback", max = 2, layers = {
+		{ -- long gun picked up
+			{ id = 9116362330, volume = 4.283, speed = 1, from = 0.084, to = 0.636 }, -- Machine Gun Movement 1
+			{ id = 9116362481, volume = 0.787, speed = 1, from = 0.426, to = 0.9 }, -- Machine Gun Movement 2
+			{ id = 9119115164, volume = 3.754, speed = 1, from = 0, to = 0.454 }, -- Shotgun Handle 2
+		},
+	} },
+	-- (28 Dec) another gun picked from the rack: the same hands
+	GunRack = { on = true, level = "Feedback", max = 2, layers = {
 		{ -- long gun picked up
 			{ id = 9116362330, volume = 4.283, speed = 1, from = 0.084, to = 0.636 }, -- Machine Gun Movement 1
 			{ id = 9116362481, volume = 0.787, speed = 1, from = 0.426, to = 0.9 }, -- Machine Gun Movement 2

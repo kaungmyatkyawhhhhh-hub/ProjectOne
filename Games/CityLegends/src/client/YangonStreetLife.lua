@@ -30,6 +30,7 @@ local PedMotion = require(script.Parent:WaitForChild("PedMotion"))
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local Traffic = require(script.Parent:WaitForChild("Traffic"))
+local CarFinish = require(script.Parent:WaitForChild("CarFinish")) :: any
 
 local YangonStreetLife = {}
 
@@ -57,6 +58,9 @@ local spotCells: { [number]: { number } } = {}
 -- pavement paths: points, and the cells' (path, point) pairs
 local paths: { { Vector3 } } = {}
 local pathWide: { boolean } = {}
+local footCells: { [number]: { number } } = {}
+local footCF: { CFrame } = {}
+local footKind: { string } = {}
 local pathCells: { [number]: { number } } = {} -- flat: path, point, path, point ...
 local schools: { Vector2 } = {}
 local worship: { Vector2 } = {}
@@ -127,6 +131,18 @@ local function loadChunks(): ({ string }, number, number)
 			warn("[CityLegends] YangonStreetLife: " .. m.Name .. " failed")
 		end
 	end
+	-- (28 Dec 2026) what stands on the pavements: stalls, plants, baskets, generators (tools/yangon/city/footway_1to1.py)
+	for k = 1, 9 do
+		local m = Shared:FindFirstChild("YangonStreetLifeFootway" .. k)
+		if not m then
+			break
+		end
+		task.wait()
+		local ok5, s = pcall(require, m)
+		if ok5 and type(s) == "string" then
+			table.insert(chunks, s)
+		end
+	end
 	return chunks, mod.origin[1], mod.origin[2]
 end
 
@@ -151,6 +167,11 @@ local function parse()
 				table.insert(carCol, tonumber(b[7]))
 				table.insert(carUp, tonumber(b[8]))
 				addCell(carCells, x, z, #carX)
+			elseif tag == "G" then
+				local x, z = tonumber(b[2]) / 10 + OX, tonumber(b[3]) / 10 + OZ
+				table.insert(footCF, CFrame.new(x, tonumber(b[4]) / 10, z) * CFrame.Angles(0, math.rad(tonumber(b[5]) / 10), 0))
+				table.insert(footKind, b[6])
+				addCell(footCells, x, z, #footCF)
 			elseif tag == "S" then
 				local x, z = tonumber(b[2]) / 10 + OX, tonumber(b[3]) / 10 + OZ
 				table.insert(spotPos, Vector3.new(x, tonumber(b[4]) / 10, z))
@@ -254,6 +275,11 @@ local function setupCar(m: Model, kind: string): CarInfo
 		end
 	end
 	info[m] = ci
+	-- (28 Dec, study of real street photos: under a parked car it is nearly black, ours stood on bright road and looked like toys)
+	if root then
+		local box, size = m:GetBoundingBox()
+		CarFinish.footShadow(root, root.CFrame:ToObjectSpace(box).Position - Vector3.new(0, size.Y / 2, 0), size)
+	end
 	return ci
 end
 
@@ -407,6 +433,83 @@ local function carTick(cam: Vector3, cap: number): boolean
 		end
 	end
 	return more
+end
+
+---------------------------------------------------------------------
+-- What stands on the pavements (28 Dec 2026): stalls, plant pots, baskets, bottles, boards, generators. One mesh each, all
+-- with one picture; the templates are in ReplicatedStorage.FootwayKit, named by their letter, pivot on the ground at the
+-- middle of the back edge. The nearest ones only, pooled like the cars
+---------------------------------------------------------------------
+local footPool: { [string]: { BasePart } } = {}
+local footLive: { [number]: BasePart } = {}
+local footFolder: Folder? = nil
+
+local function footTick(cam: Vector3, cap: number): boolean
+	local kit = game:GetService("ReplicatedStorage"):FindFirstChild("FootwayKit")
+	if not kit or not footFolder then
+		return false
+	end
+	local cfg = Config.YangonStreetLife
+	local fill2, keep2 = cfg.FootRadius * cfg.FootRadius, (cfg.FootRadius + 25) * (cfg.FootRadius + 25)
+	local at: { number }, far: { [number]: number } = {}, {}
+	if cam.Y < 1200 then
+		local r = math.ceil((cfg.FootRadius + 25) / CELL)
+		local gx0, gz0 = math.floor(cam.X / CELL), math.floor(cam.Z / CELL)
+		for gx = gx0 - r, gx0 + r do
+			for gz = gz0 - r, gz0 + r do
+				for _, i in footCells[cellKey(gx, gz)] or {} do
+					local d = footCF[i].Position - cam
+					local d2 = d.X * d.X + d.Z * d.Z
+					if d2 <= (if footLive[i] then keep2 else fill2) then
+						table.insert(at, i)
+						far[i] = d2
+					end
+				end
+			end
+		end
+	end
+	if #at > cap then
+		table.sort(at, function(a, b)
+			return far[a] < far[b]
+		end)
+	end
+	local want: { [number]: boolean } = {}
+	for k = 1, math.min(cap, #at) do
+		want[at[k]] = true
+	end
+	for i, p in footLive do
+		if not want[i] then
+			footLive[i] = nil
+			p.Parent = nil
+			local l = footPool[footKind[i]] or {}
+			footPool[footKind[i]] = l
+			table.insert(l, p)
+		end
+	end
+	local put = 0
+	for i in want do
+		if not footLive[i] then
+			if put >= 3 then -- (three a frame)
+				return true
+			end
+			local kind = footKind[i]
+			local l = footPool[kind]
+			local p = if l and #l > 0 then table.remove(l) else nil
+			if not p then
+				local t = kit:FindFirstChild(kind)
+				if not t then
+					continue
+				end
+				p = t:Clone()
+			end
+			local q = p :: BasePart
+			q:PivotTo(footCF[i])
+			q.Parent = footFolder
+			footLive[i] = q
+			put += 1
+		end
+	end
+	return false
 end
 
 ---------------------------------------------------------------------
@@ -2668,8 +2771,11 @@ function YangonStreetLife.start(qualityScale: (() -> number)?)
 		local pf = Instance.new("Folder")
 		pf.Name = "People"
 		pf.Parent = f
+		local ff = Instance.new("Folder")
+		ff.Name = "Footway"
+		ff.Parent = f
 		f.Parent = workspace
-		carFolder, pedFolder = cf, pf
+		carFolder, pedFolder, footFolder = cf, pf, ff
 		-- (27 Nov) bins (tag PedBin, also PedBlock: the kit template SPL_bin) can be knocked over
 		CollectionService:GetInstanceAddedSignal("PedBin"):Connect(function(q)
 			binTag[q] = true
@@ -2695,7 +2801,7 @@ function YangonStreetLife.start(qualityScale: (() -> number)?)
 			return math.floor(cfg.CarMax * k), math.floor(cfg.PedMax * k)
 		end
 		local carCap, pedCap = caps()
-		local carAcc, pedAcc, capAcc = cfg.CarCheck, cfg.PedCheck, 0
+		local carAcc, pedAcc, capAcc, footAcc = cfg.CarCheck, cfg.PedCheck, 0, 0
 		RunService.Heartbeat:Connect(function(dt: number)
 			local camCF = (workspace.CurrentCamera or camera).CFrame
 			local cam = camCF.Position
@@ -2707,6 +2813,11 @@ function YangonStreetLife.start(qualityScale: (() -> number)?)
 			carAcc += dt
 			if carAcc >= cfg.CarCheck then
 				carAcc = if carTick(cam, carCap) then cfg.CarCheck else 0
+			end
+			footAcc += dt
+			if footAcc >= cfg.CarCheck then
+				-- (as many as the cars' own share of the quality setting)
+				footAcc = if footTick(cam, math.floor(cfg.FootMax * carCap / cfg.CarMax)) then cfg.CarCheck else 0
 			end
 			pedAcc += dt
 			if pedAcc >= cfg.PedCheck then

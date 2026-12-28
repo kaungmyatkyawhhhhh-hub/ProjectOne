@@ -128,7 +128,8 @@ Config.Punch = true -- F on foot (shared/PunchData, server/Punch, client/Punch);
 Config.Robberies = {
 	Locks = true, -- the hand games (off: hold the button, as before)
 	Shutter = true, -- the bank and the Gems Museum close after a while: still inside = the bag is gone
-	Risk = true, -- crashes and a slow way back cost money from the bag
+	Risk = true, -- a slow way back and a police hit cost money from the bag
+	CrashCost = false, -- (28 Dec, owner: "remove losing money when crashing")
 	Streak = true, -- one bag after the other without being caught pays more
 	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
 	Jump = game:GetService("RunService"):IsStudio(), -- (27 Dec, a test: in Studio only) NEXT on the pay card brings you and your car to the next robbery: you only drive with a full bag
@@ -876,7 +877,7 @@ end
 ---------------------------------------------------------------------
 Config.Pedestrians = {
 	-- (owner, 2026-11-02: "optimize the walking npc so that the game wont lag": was 46 / 320 / 420)
-	Max = 18, -- on high graphics; scaled down by WorldFx.qualityScale() (was 30; owner 2026-11-02: "reduce NPC")
+	Max = 0, -- (28 Dec, owner: no walking people; was 18) on high graphics; scaled down by WorldFx.qualityScale() (was 30; owner 2026-11-02: "reduce NPC")
 	SpawnRadius = 260, -- spawn within this of the camera
 	CullRadius = 340, -- returned to the pool beyond this
 	MinSpawnGap = 70, -- never pop in closer than this to the camera
@@ -895,13 +896,15 @@ Config.YangonStreetLife = (function()
 		CarRadius = 260, -- parked cars are filled within this of the camera...
 		CarKeep = 285, -- ...and kept until this far
 		CarMax = 60,
+		FootRadius = 220, -- (28 Dec) stalls, plants and baskets on the pavements: within this of the camera
+		FootMax = 40, -- ...the nearest this many (fewer when CarMax is cut by the quality setting)
 		CarCheck = 0.5, -- seconds between fills
 		CarBuildsPerTick = 6, -- new bodies made per fill at most
 		Repaint = true, -- white / silver / grey / dark paints on the bodies (false: the models' own colours)
 		PedRadius = 200,
 		PedKeep = 230,
 		PedMinGap = 55, -- never pop in nearer than this
-		PedMax = 20, -- (27 Nov: 40 -> 20, owner "the npc characters are too much")
+		PedMax = 0, -- (28 Dec, owner: "remove the npc walking characters but not the cortion character"; was 20, before 27 Nov 40)
 		PedCheck = 0.5,
 		WalkSpeed = { 3, 5 }, -- studs a second
 		SpotShare = 0.3, -- of the people, this share stand at bus stops, tea shops and shop fronts
@@ -1763,6 +1766,7 @@ Config.Cruise = {
 	GapMin = 20, -- studs
 }
 
+Config.CarDamage = false -- (28 Dec, owner: "remove the car getting damaged when hitting things"): no dents, cracks or body repairs; the crash sounds stay
 Config.Wear = {
 	-- the map is small: each mile on the road shows as this many on the odometer, about 240 in an hour's drive
 	OdoScale = 4,

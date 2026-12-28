@@ -12,12 +12,12 @@ BANK = os.path.join(ROOT, 'src', 'shared', 'SoundBank.lua'); A, B = '\t-- <<bank
 def take(i, target, limit, speed, sharp, loop, force):
     m = M.get(str(i))
     if not m: return None, 'not measured'
-    gain = target - m['rms_db']
+    gain = target - (force[2] if force and len(force) > 2 else m['rms_db']) # (a cut's own loudest moment, when it is given)
     if gain > 20: return None, f'too quiet, needs +{gain:.0f} dB'
     first = m['starts']
     if sharp and m['loudest'] - first > 0.09: first = m['loudest'] - 0.03 # the bang itself, not what comes before it
     a = max(0, first - 0.006); b = min(m['sec'], m['ends'] + 0.03)
-    if force: a, b = force
+    if force: a, b = force[:2]
     if limit: b = min(b, a + limit * speed * 0.92) # (0.92: also at the lowest random pitch it ends in time)
     if b - a < 0.02: return None, 'nothing left after the cut'
     return dict(id=i, volume=round(min(10, 10 ** (gain / 20)), 3), speed=speed, **{'from': round(a, 3), 'to': round(b, 3)}), ''
@@ -60,6 +60,6 @@ if __name__ == '__main__':
     print('\nthrown out:', *bad, sep='\n  ')
     if 'write' in sys.argv:
         s = open(BANK, encoding='utf-8', newline='').read(); block = lua(out)
-        s = re.sub(r'(SoundBank\.Events = \{\n).*?(\n\} :: \{ \[string\]: any \})', lambda m: m[1] + block + m[2], s, count=1, flags=re.S)
-        assert A in s, 'no place for the bank in SoundBank.lua'
+        # (28 Dec: only between the two marks, the guns under them are written by hand)
+        i, j = s.index(A), s.index(B); s = s[:i] + block + s[j + len(B):]
         open(BANK, 'w', encoding='utf-8', newline='').write(s); print('written,', len(out), 'events')

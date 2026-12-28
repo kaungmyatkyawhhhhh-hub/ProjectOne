@@ -62,6 +62,13 @@ return function(E: any)
 	-- ground further below than this with no road near = a deck or road that hasn't loaded (a flyover is 17+ studs
 	-- up); nearer ground (a hop in a park, a kerb) is a real surface and the car just lands on it
 	local FLOOR_DROP = 14
+	-- (28 Dec, owner: "when i go fast or when my wifi is slow, the terrains are buggy and i can go through them") the map has ground
+	-- everywhere, so nothing at all within NO_GROUND studs under the car = it has not arrived. The floor then holds the car on grass and
+	-- terrain too, for as long as a slow line needs, and the car rolls slower until the ground is there (also when it is missing ahead)
+	local NO_GROUND = 90
+	local FLOOR_WAIT = 30
+	local LOAD_SPEED = 26 -- studs/s: how fast it still rolls while it waits
+	local floorWaits, floorLong, aheadEmpty, aheadCheck = false, false, false, 0
 	local floorPart: BasePart? = nil
 	local kNow, kAt = 1, -1e9 -- (25 Dec) the last slow motion and when it changed (the crash check below)
 	local floorT, floorCheck, lastGroundY, lastGroundT = 0, 0, 0, -1e9
@@ -332,9 +339,9 @@ return function(E: any)
 		-- (28 Dec) the flames have their own rule: a hot exhaust, high revs, the right gear, then a pause (shared/FlameRule)
 		if s.flameLevel > 0 and not s.electric then
 			local real = s.rpm * s.dialRedline
-			local load = FlameRule.step(s.flameRule, dt, real, s.dialRedline, throttle)
+			local load = FlameRule.step(s.flameRule, dt, real, s.dialRedline, throttle, if s.manual then s.mgear else s.agear)
 			if load then
-				flameShot(s, FlameRule.lift(s.flameRule, real, if s.manual then s.mgear else s.agear, load))
+				flameShot(s, FlameRule.lift(s.flameRule, s.flameRule.hardRpm, s.flameRule.hardGear, load))
 			end
 		end
 		-- lifting off at high revs: a short crackle of pops
@@ -393,7 +400,10 @@ return function(E: any)
 				end
 			end
 			s.groundDist = hit.Distance
-			lastGroundY, lastGroundT, lastGroundPart = hit.Position.Y, os.clock(), hit.Instance
+			lastGroundY, lastGroundT = hit.Position.Y, os.clock()
+			if hit.Instance ~= floorPart then
+				lastGroundPart = hit.Instance -- (the safety floor is not ground: what the car stood on before it still counts)
+			end
 		else
 			s.groundDist = nil
 		end
@@ -405,8 +415,17 @@ return function(E: any)
 				floorCheck = now + 0.1
 				local pos = root.Position
 				if up then
-					local timedOut = now - floorT > FLOOR_MAX
-					if timedOut or mapLoadedNear(pos) then
+					local timedOut = now - floorT > (if floorLong then FLOOR_WAIT else FLOOR_MAX)
+					-- the ground has come: under the floor, or over it where the land rises (then the car is put on top)
+					local old = rayParams.FilterDescendantsInstances
+					rayParams.FilterDescendantsInstances = { s.model, trafficF :: Instance, floorPart :: Instance }
+					local g = workspace:Raycast(pos + Vector3.new(0, 14, 0), Vector3.new(0, -(14 + NO_GROUND), 0), rayParams)
+					rayParams.FilterDescendantsInstances = old
+					local there = if floorWaits then g ~= nil else mapLoadedNear(pos)
+					if there and g and g.Position.Y > pos.Y - s.halfHeight then
+						root.CFrame += Vector3.new(0, g.Position.Y - (pos.Y - s.halfHeight) + 0.3, 0)
+					end
+					if timedOut or there then
 						dropFloor()
 						up = false
 						if timedOut then
@@ -415,15 +434,18 @@ return function(E: any)
 					end
 				elseif now - lastGroundT < 3
 					and lastGroundPart ~= nil
-					and (lastGroundPart :: Instance):GetAttribute("RoadBox") ~= nil -- (left a road, not a park or a ramp prop)
+					and ((not workspace:Raycast(pos, Vector3.new(0, -NO_GROUND, 0), rayParams)) or (lastGroundPart :: Instance):GetAttribute("RoadBox") ~= nil -- (left a road, not a park or a ramp prop)
 					and not mapLoadedNear(pos)
 					and (
 						not workspace:Raycast(pos, Vector3.new(0, -(s.halfHeight + FLOOR_DROP), 0), rayParams)
 						-- (ground close below but a traffic lane runs here at the road's height: the road itself is
 						-- what's missing; landing on the ground would leave the car under it when it arrives)
 						or Traffic.laneAt(Vector3.new(pos.X, lastGroundY, pos.Z), 8, 4)
-					)
+					))
 				then
+					floorWaits = not workspace:Raycast(pos, Vector3.new(0, -NO_GROUND, 0), rayParams)
+					-- (a traffic lane at this height: there IS a road here, however long it takes to arrive)
+					floorLong = floorWaits or Traffic.laneAt(Vector3.new(pos.X, lastGroundY, pos.Z), 8, 4)
 					local f = floorPart
 					if not f then
 						local np = Instance.new("Part")
@@ -456,6 +478,15 @@ return function(E: any)
 			if up and floorPart then
 				local pos = root.Position
 				floorPart.CFrame = CFrame.new(pos.X, floorPart.Position.Y, pos.Z)
+			end
+			if now >= aheadCheck then
+				aheadCheck = now + 0.1
+				local flat = Vector3.new(s.vel.X, 0, s.vel.Z)
+				aheadEmpty = flat.Magnitude > LOAD_SPEED
+					and not workspace:Raycast(root.Position + flat * 0.7 + Vector3.new(0, 40, 0), Vector3.new(0, -(40 + NO_GROUND), 0), rayParams)
+			end
+			if (aheadEmpty or (up and floorLong)) and s.vel.Magnitude > LOAD_SPEED then
+				s.vel *= math.max(LOAD_SPEED / s.vel.Magnitude, 1 - dt * 1.6)
 			end
 		end
 		-- the suspension: a ray down from each wheel finds the road under it; how far the wheel sits

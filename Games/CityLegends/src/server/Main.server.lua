@@ -1160,12 +1160,7 @@ DespawnCar.OnServerEvent:Connect(function(player: Player)
 end)
 
 Crash.OnServerEvent:Connect(function(player: Player)
-	local s = getSession(player)
-	if s.combo > 0 then
-		s.combo = 0
-		Earned:FireClient(player, { amount = 0, combo = 0, kind = "crash" })
-	end
-	CarJobs.hit(player)
+	-- (28 Dec, owner: "remove losing money when crashing") the combo and the job's pay stay too
 	Rob.hit(player)
 end)
 

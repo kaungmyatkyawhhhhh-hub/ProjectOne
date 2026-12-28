@@ -241,6 +241,10 @@ end
 function Audio.preload()
 	local general = {}
 	for key in Config.Sounds do
+		-- (28 Dec) what the bank has is loaded with the bank, not at the start; these four are also asked for by PedSounds
+		if SoundPlay.inBank(key) and not (key == "Step" or key == "ThudSoft" or key == "ThudHeavy" or key == "Tumble") then
+			continue
+		end
 		-- (the one per-car engine that swapped engines use is general)
 		if key ~= "Music" and not string.find(key, "^Exhaust_") and (key == "Engine_ferrara_458" or not string.find(key, "^Engine_")) then
 			table.insert(general, key)
@@ -248,6 +252,9 @@ function Audio.preload()
 	end
 	fetch(general)
 	soundsReady = true
+	for _, name in { "Click", "Open", "Close", "Tab", "Confirm", "Cash", "Error" } do
+		SoundPlay.load("UI" .. name) -- (buttons are pressed long before the rest of the bank is in)
+	end
 	Audio.startMusic()
 	task.delay(60, loadBank) -- (somebody who stays on foot)
 end
@@ -396,16 +403,30 @@ end
 -- today's way: a Sound of its own. A car's own sounds (backfire, starter, blinker) come straight here: never the bank,
 -- never the pitch rule
 local function playNow(key: string, volume: number, speed: number?, parent: Instance?): Sound
-	local id = pickCustom(key) or BUILTIN[key] or key
+	local id = pickCustom(key) or BUILTIN[key]
+	if not id and SoundPlay.inBank(key) then
+		local c = Config.Sounds[key] -- (not loaded yet: it loads now)
+		id = if type(c) == "table" then c[1] else c
+	end
+	id = id or key
 	local s = newSound(id, parent or SoundService, volume)
 	s.PlaybackSpeed = speed or 1
+	local cut = SoundPlay.cut(key, id) -- (a library file holds more than the one sound)
+	if cut then
+		s.Volume *= cut.volume or 1
+		if cut.to then
+			s.PlaybackRegionsEnabled = true
+			s.PlaybackRegion = NumberRange.new(cut.from or 0, cut.to)
+			s.TimePosition = cut.from or 0
+		end
+	end
 	s:Play()
 	Debris:AddItem(s, 4)
 	return s
 end
 
 -- hits, steps and pickups: another pitch every time, 0.92 to 1.08 round the caller's own (owner, 26 Dec)
--- Not here: music, windows and buttons (tunes), the vault's wheel and its lamp (their pitch tells the player something)
+-- Not here: music, windows and buttons (the bank varies those), the vault's wheel and its lamp (their pitch tells the player something)
 -- RobNote climbs with every note in a row (0.05 a note): a fifth of the change, so the next one is always higher
 local VARIES: { [string]: number } = { RobNote = 0.2 }
 for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit", "RobFull", "Impact", "ShieldHit", "ShieldDown", "GunHitFast", "GunHitFar", "StunHit" } do
@@ -469,7 +490,7 @@ function Audio.ui(name: string, pitch: number?)
 end
 function Audio.uiNow(name: string, pitch: number?)
 	local key = "UI" .. name
-	if custom[key] then
+	if custom[key] or SoundPlay.has(key) then
 		Audio.play(key, UI_VOLUME[name] or 0.5, pitch)
 	else
 		local f = UI_FALLBACK[name] or { "tick", 1.6 }
@@ -487,7 +508,7 @@ function Audio.click()
 		if lastUi >= at then
 			return
 		end
-		if custom.UIClick then
+		if custom.UIClick or SoundPlay.has("UIClick") then
 			Audio.play("UIClick", 0.5)
 		else
 			Audio.play("tick", 0.35, 1.6)

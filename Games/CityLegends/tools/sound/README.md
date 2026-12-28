@@ -15,7 +15,7 @@
 | `record.py`, `listen.py` | record what the PC plays, measure it |
 
 ## A new sound, step by step
-1. Find it: `search_asset`, Audio, creator_store, `verifiedCreatorsOnly`, and take it only if `creatorName` is `ProSoundEffects`. **Write the query like the library's own names: `Bus Horn (SFX)`, `Alarm Bell 1 (SFX)`.** Plain words ("city bus horn honk") bring other people's uploads only. Not in the library: dry footsteps, a glass cutter, a falling body.
+1. Find it: `search_asset`, Audio, creator_store, `verifiedCreatorsOnly`, and take it only if `creatorName` is `ProSoundEffects`. **Write the query like the library's own names: `Bus Horn (SFX)`, `Alarm Bell 1 (SFX)`.** Plain words ("city bus horn honk") bring other people's uploads only. Better (28 Dec): the search address with `&userId=7462895450` gives only this library. Not in it: dry footsteps, horns of Japanese makes.
 2. Measure it without Studio (below), add the numbers to `measured.json` and the name to `names.json`.
 3. Add it to `bank_events.json`, then `python tools/sound/make_bank.py write` and `python tools/sound/test_soundplay.py`.
 4. Hear it against the old one, blind (`SoundBank.force("old" / "new")`). Only a winner gets `"on": true`.

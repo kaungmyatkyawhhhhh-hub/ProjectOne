@@ -14,7 +14,8 @@ In Studio, saved (version 3176 and later), driven in a Play. Not live, **nobody 
 | Flames too quick, one big pop | `shared/FlameRule.lua`, below |
 
 ## How flames work now
-- A flame needs: the part, a hot exhaust (6 to 16 s of hard driving), high revs, a gear from 2 to about 4, half a second or more of full throttle before it, and 5 to 8 s since the last one.
+- (28 Dec, later: quick cars never got hot in town, so they never lit. Now hot after 2.2 x the car's own 0-60 time, 16 s at most. Why and what: `Games/CityLegends/build/flames28/NOTES.md`; test: `python tools/cars/flames_test.py`.)
+- A flame needs: the part, a hot exhaust (5 to 16 s of hard driving), high revs, a gear from 2 to about 4 (one more for each gear over 6), half a second or more of full throttle before it, and 5 to 8 s since the last one.
 - Most cars: **one** big flame and one deep bang ("Exhaust Backfire", Zephyred, 224565223). The new turbo BMWs, AMGs, the Focus, the 22B and the Brava: 2 or 3. Anti-lag: a chain.
 - The Flame Tune alone gives no more pops and bangs. Those are the Pop, Crackle and Anti-Lag maps.
 - A catless pipe without the Flame Tune: a small one, 700 rpm later, half as often.

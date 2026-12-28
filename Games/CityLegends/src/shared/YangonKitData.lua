@@ -102,10 +102,11 @@ KD.SIDE = {
 KD.LOTS = true
 -- code, how often of 100, colour: read off the photos' sunlit walls (old distemper: pale and a little grey, never candy)
 KD.LOT_COLOURS = {
-	{ "LWA", 17, rgb(224, 219, 206) }, { "LWB", 14, rgb(214, 200, 168) }, { "LWC", 11, rgb(176, 201, 188) },
-	{ "LWD", 9, rgb(190, 186, 176) }, { "LWE", 8, rgb(206, 192, 148) }, { "LWF", 7, rgb(164, 194, 194) },
-	{ "LWG", 7, rgb(205, 174, 160) }, { "LWH", 6, rgb(170, 166, 156) }, { "LWI", 5, rgb(184, 194, 164) },
-	{ "LWJ", 4, rgb(180, 196, 208) }, { "LWK", 3, rgb(188, 164, 134) },
+	-- (28 Dec, study of 9 videos and 20 photos: mint or turquoise is in every lane, a third of the houses)
+	{ "LWA", 17, rgb(224, 219, 206) }, { "LWB", 10, rgb(214, 200, 168) }, { "LWC", 16, rgb(166, 206, 188) },
+	{ "LWD", 9, rgb(190, 186, 176) }, { "LWE", 5, rgb(206, 192, 148) }, { "LWF", 11, rgb(154, 198, 192) },
+	{ "LWG", 6, rgb(208, 178, 178) }, { "LWH", 5, rgb(170, 166, 156) }, { "LWI", 6, rgb(178, 200, 160) },
+	{ "LWJ", 4, rgb(180, 196, 208) }, { "LWK", 2, rgb(188, 164, 134) },
 }
 for k, c in KD.LOT_COLOURS do
 	KD.WALL[c[1]] = c[3]
@@ -141,7 +142,58 @@ KD.SHUT = {
 KD.SHOP = { walkup = { 0.35, 2.3, 2.9, 1 }, township = { 0.35, 4.3, 2.9, 2 }, colonial = { 0.3, 1.8, 3.3, 1 } } -- (last: pictures side by side)
 KD.SHOPS_OPEN = 0.72
 -- awnings, signs and bars of a lot, tinted: they were one bright blue in the whole city; sun and rain turn it slate, tan, grey
-KD.CLOTH = { rgb(205, 176, 118), rgb(184, 170, 148), rgb(214, 176, 122), rgb(158, 150, 124), rgb(226, 208, 168) }
+KD.CLOTH = { rgb(150, 205, 215), rgb(168, 215, 235), rgb(135, 190, 175), rgb(184, 184, 160), rgb(160, 225, 255) }
+-- What hangs on a street front (28 Dec 2026; study: 6 to 10 AC units, 4 to 6 dishes, 10 to 14 tin hoods, washing, plants and
+-- cages on every 20 m; ours were bare). Templates HNG_h... (one picture, 13 meshes), built near only, like the window frames.
+-- Per kind and floors the panels of 2, 3, 4 bays, two variants each; one letter per window, floor by floor: w a window, a an AC
+-- niche, c d e a cage .7 .8 .9 m deep, capitals = with its floor slab, b B a balcony. EAVE: s or - = a shop bay an awning fits over
+KD.HANG = {
+	walkup2 = "ab wE aac awa wDwa BDDe",
+	walkup3 = "ecaD wwaw DewaaE caaCaB aEEabBca eBDweCwE",
+	walkup4 = "waBcBw edaadC BCDcdwBwE BCdaaaBac DaaDawCdcaBD EdaCEaaBaeDD",
+	walkup5 = "aBEwcwEa wwEbaBba aaaawDbEewww EDabawwewcEa wwwacCwEEaDDwwba wbawCcwwBCBdBEBw",
+	walkup6 = "eaCdCBbacC CCdDwcwacC CBBwbweCabDacaB aawBedEdCweBwwB dwCwcbaecwBBaEacadwe bBwBDwabBdwwacDaEwCa",
+	walkup7 = "CacBEDeCabaB abwbaawadadD DDEawCwEaBwDDBaDEC DCdcwBwwEcwabcwEcw cCBaaEaaaabCbacdeCBBwewE aBdcECaabawacwawwdaawCba",
+	walkup8 = "BwCBBBwDwDaBda aBwCCaEwwaawBB wBaEdaawCwwEaaaDadaaD awCEaDbBwCCCEBwaCawaB wbCDCDwcDwwweBaBwdBaaaaEadeb wcBwwawaECcBccaaadeaaDCawabd",
+	township2 = "aawa aaaa wawwaa wwwwwa wwawaaaw wwwwwwww",
+	township3 = "wwaawwww aawwwwww wwwwwwwwawww wwwawwawwawa awwawwawwwwwwwww aaawwawaawwwwwww",
+	township4 = "awwwwwwwwaaw wwawwawwawwa awawawwawwwawawwww wwwwwawawaawwwawww awawwawwwawwwaawwwwwwwww waaaawwawawwawawaaawwwww",
+	township5 = "wwawwwawawwwawww wwawwwawwawwawww awwwwwwwwwwawawwwwwawwaa wwwaawwwaaawaawwawaaawwa wwwwawwaaaaawwwawwwaaaawawwawaww wwawwaawwawwwwwwaawwwwaaaaaawwaa",
+	township6 = "waaawawawwaawwwwwwaa wwwawwwaaaaaaawawawa awawaawwaaawwwawwaawwwwawawwww wwawwawwawawwwwwawwawawwawawww wawwwwawwwawwwawwaawwwwwwawawawwawawwaww wawwwaaawwwwwwwwwwwwwwawwawwaawwwwawwawa",
+	township7 = "awwaawwwwwawaawwawwwwwwa waawwaawwwwwawwwawawwwwa awwwaawwaawawwawwwwwwwaawwaaaawwwwaw wawwawaawwwwwwwaawwwwwwawwwwawawwwaw wwwawwawwwaawaawwawwawwwwwawwwawwwwwwwawwwwwawww wawwawwawwaawwwwwwwwwwwwawaaawwwaawaaaawwwwwwaaa",
+	township8 = "wwwawwwawawwaaaawawwwwaawaaw wawwwwaawawwwaaawwawawawwwaw wwwwwwaawwawwwawwwaawwwawawawwwwwwawwwwaaw waaaawwwaaawwwwwawwwawwawwawaaawaaawawawww waawwwwwwaawaawwwwaawwwwwaawwwwwwwawwwwawwwwaaawawwwwwwa awawwwawwwaaawaawawwwawwwwwaawwwwwwaawaawwwwawwwwwwwaaww",
+	colonial2 = "wb bw bww bbb wbbw wwww",
+	colonial3 = "wwww bbww wwwbww bbwbww wwbbwwww bwbbwbww",
+	colonial4 = "wwwbww wbbwww bbbwwwwbw bwwwbwbwb wbbbbwwbwwww bwbbwwwwwwbw",
+	colonial5 = "wbwbwbbb wwbwwbww bwwwbwwbwwww wbbwwbbwwwww wbwwbwbwbwwwwbbw wwwbwwwwbwwwbwbw",
+	colonial6 = "bbbwwwwbww wbwwwbwwww wbbwwwwwwwwwwww bbbwbbbwbbwwwwb wbbwbbwbwbwbwbwbwwbb wwwbwwbwwwwwwbwwwwww",
+	colonial7 = "wbwwwwwwbwww wwbwbwbwwwbb bwwwwwwwbwbbwwbbbw wbwbwwwwwwwwbwwwwb wwwbbwwwwwwwwbwwbwbwwbbw bbwbbwwwwwbwwwbwwwbwwwww",
+	colonial8 = "wbwwbwwwbwbwww bbwbwwwwbwwwww bwbbwwwwwwwbbwbbwbwww wbwwwwwwbbbwwwwwwbbbw bbbwbwbbbwwbwwbwwwwwwwwwwbww bwwbbbwwbbwbwbwwwwbwwbwbwwbw",
+}
+KD.EAVE = {
+	walkup2 = "xs ss sxx sxs ss-- xssx",
+	walkup3 = "xx xx xxx xsx xxxx sxxx",
+	walkup4 = "xs xx xxx xxx -xxx ssxx",
+	walkup5 = "ss xs xxx sxx xsxx sxxs",
+	walkup6 = "sx xx xsx xxs -xxs sxxs",
+	walkup7 = "xs xs xxx xx- xxxs xxsx",
+	walkup8 = "x- xx xxs xxs xxxx xxxx",
+	township2 = "xx ss xsx xxx xsxx xxxx",
+	township3 = "sx xx xxx xss xxxx xxxx",
+	township4 = "xx xx xsx xxs xxxs xssx",
+	township5 = "xx sx xxx sss xxxx ssxx",
+	township6 = "xx ss xss xxs sxss xssx",
+	township7 = "xs xx xxs xxx xxsx sssx",
+	township8 = "xx ss sxx xxx xxxs xxsx",
+	colonial2 = "xx -s x-s xss xxxs xsss",
+	colonial3 = "x- sx x-x sxx xxxx sxxx",
+	colonial4 = "xx ss sxx ssx xsxx -xsx",
+	colonial5 = "x- xx --- x-x sx-x xxs-",
+	colonial6 = "xx xx xsx ssx xsxx xsxs",
+	colonial7 = "xs xx -ss ssx sx-s -xxx",
+	colonial8 = "xx xx xxx --- x-xs s-sx",
+}
+KD.HANG_SHARE = 0.5 -- how many windows have something on them
 KD.known = {} -- pid -> true: every template there is (KD.index), so a lot may use a panel its district did not list
 
 -- a variant name only if MaterialService has it (else the code's own look stays)
@@ -624,6 +676,69 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 		B(cx, (y0 + y1) / 2, cz, L, y1 - y0, 0.02, math.atan2(-uz, ux), code)
 	end
 
+	-- one lot's awnings, AC units, dishes, washing, cages, stains and shop eaves (recipe: tools/yangon/city/hang_recipe.py)
+	local function hangOn(hang, eave, arch, floors, k, x, z, ax, az, nx, nz, yaw, s, base, A, seed, salt, shop)
+		local n = if arch == "township" then 2 else 1
+		local col = arch == "colonial"
+		local sx, tall = if arch == "walkup" then 1 else 0.8, if col then 1.14 else 1
+		local flat = if col then 0.05 else 0
+		local clean = rnd(seed, salt + 60) < 0.2
+		local last, q = "", 0
+		local function r()
+			q += 1
+			return rnd(seed, salt + 6000 + q * 13)
+		end
+		local function H(pid, u, y, out, wide, high)
+			P(pid, x + ax * u * S * s + nx * out * S, base + y * S, z + az * u * S * s + nz * out * S, yaw, wide * s, "KCO", high, 1)
+		end
+		for f = 0, floors - 2 do
+			for slot = 0, k * n - 1 do
+				local c = string.sub(hang, f * k * n + slot + 1, f * k * n + slot + 1)
+				if c == "" then
+					return
+				end
+				local wall = c == "w" or c == "a"
+				local u = (slot // n) * A.bay + (if n == 2 then 0.1 + 2.4 * (slot % 2) else 0)
+				local y = A.gf + A.fh * f
+				if wall and not clean and r() < 0.5 then
+					H(if r() < 0.5 then "hmould1" else "hmould2", u, y + 0.15, if col then 0.15 else 0.07, sx, tall)
+				end
+				if r() < KD.HANG_SHARE * (if n == 2 then 0.6 else 1) * (if c == "a" then 0.6 else 1) then
+					local low = string.lower(c)
+					local set = if c == "w" then "123124" elseif c == "a" then "4" elseif low ~= "b" and c == low then "56" elseif c == "b" then "6" else "5"
+					local at = math.floor(r() * #set)
+					local piece = string.sub(set, at + 1, at + 1)
+					if piece == last and #set > 1 then
+						piece = string.sub(set, (at + 1) % #set + 1, (at + 1) % #set + 1)
+					end
+					last = piece
+					local deep = ({ c = 0.7, d = 0.8, e = 0.9, b = 1.1 })[low] or 0
+					local out = if wall then flat elseif piece == "5" then deep + 0.1 else deep - 1.1 + (if c == "b" then 0.03 else 0.1)
+					H("hf" .. piece, u, y + (if wall then 0.02 else 0), out, sx, if wall then tall else 1)
+				end
+			end
+		end
+		local m = if A.bay >= 5 then 2 else 1
+		if shop and eave then
+			for bb = 0, k - 1 do
+				local c = string.sub(eave, bb + 1, bb + 1)
+				if c == "s" or c == "-" then
+					local pid = if r() < 0.5 then "heave1" else "heave2"
+					for j = 0, m - 1 do
+						H(pid, (bb + j / m) * A.bay, 2.7, 0, A.bay / (3 * m), 1)
+					end
+				end
+			end
+		end
+		if not clean then
+			for j = 0, k * m - 1 do
+				if r() < 0.8 then
+					H("hfoot", j * A.bay / m, 0.02, if col then 0.16 else 0.02, A.bay / m / 3, 1)
+				end
+			end
+		end
+	end
+
 	local function building(arch, floors, wall, flags, base, ring, edges, seed)
 		local baseArch = if arch == "market" then "shed" else arch
 		local A = meta.arch[baseArch]
@@ -689,6 +804,17 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 					local stripeDone = false
 					local pieces = {}
 					local left = n
+					if front and shopArch and shop and n * bay * s > 7 * S then -- the bundle of cables along the whole front, over the shops
+						local len = n * bay * s
+						local m = math.max(1, math.floor(len / (10 * S) + 0.5))
+						for j = 0, m - 1 do
+							local cu = j * len / m
+							P("hcable", b[1] + ax * cu + nx * 1.5 * S, base + 3.35 * S, b[2] + az * cu + nz * 1.5 * S, yaw, len / (m * 10 * S), "KCO", 1, 1)
+							if j > 0 and j % 2 == 0 then
+								P("hcoil", b[1] + ax * cu + nx * 1.5 * S, base + 2.9 * S, b[2] + az * cu + nz * 1.5 * S, yaw, 1, "KCO", 1, 1)
+							end
+						end
+					end
 					local shopNo = math.floor(rnd(seed, 977) * 8)
 					local lots = KD.LOTS and front and shopArch and n >= 2 and floors >= 2
 					if lots then
@@ -751,7 +877,11 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 							end
 							local y0 = base + (A.gf - 0.3) * S
 							P(propPid("pipe"), x + ax * 0.07 * S, y0, z + az * 0.07 * S, yaw, 1.0, own, (top - 0.1 * S - y0) / (3.0 * S), 1.0)
-							for unit = 1, 1 + math.floor(rnd(seed, salt + 1) * math.min(3, floors - 1)) do
+							local hang = KD.HANG[arch .. floors] and k >= 2 and k <= 4 and string.split(KD.HANG[arch .. floors], " ")[(k - 2) * 2 + v + 1]
+							if hang then
+								hangOn(hang, string.split(KD.EAVE[arch .. floors] or "", " ")[(k - 2) * 2 + v + 1], arch, floors, k, x, z, ax, az, nx, nz, yaw, s, base, A, seed, salt, shop)
+							end
+							for unit = 1, if hang then 0 else 1 + math.floor(rnd(seed, salt + 1) * math.min(3, floors - 1)) do
 								local bb = math.floor(rnd(seed, salt + 10 + unit) * k)
 								local f = 1 + (unit - 1 + math.floor(rnd(seed, salt + 2) * 7)) % (floors - 1)
 								local uu = (bb * bay + 0.16 * S) * s
@@ -1188,7 +1318,7 @@ function Job:step(budget: number, untilClock: number?): boolean
 				end
 				local cf = CFrame.new(x, y, z) * CFrame.Angles(0, yaw, 0)
 				for _, tp in ipairs(pieces) do -- (ipairs: a piece with several shapes also carries "alts")
-					if self.half and (tp.kind == KD.FINE_KIND) ~= (self.half == "fine") then
+					if self.half and (tp.kind == KD.FINE_KIND or tp.kind == "HNG") ~= (self.half == "fine") then
 						continue
 					end
 					local q = tp.part:Clone()

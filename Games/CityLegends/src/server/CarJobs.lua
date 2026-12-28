@@ -316,6 +316,9 @@ end
 ---------------------------------------------------------------------
 -- a hit: the player's game reports it (Main.server's Crash), and the loop below sees the hard ones by itself
 function CarJobs.hit(player: Player)
+	if not Config.Robberies.CrashCost then
+		return -- (28 Dec, owner: a crash costs no money)
+	end
 	local job = jobs[player]
 	if job and job.phase == "drive" and job.car and os.clock() - job.lastHit >= D.HitGap then
 		job.lastHit = os.clock()

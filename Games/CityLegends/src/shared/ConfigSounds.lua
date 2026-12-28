@@ -14,6 +14,8 @@ return function(Config)
 	-- Every id is test-loaded at startup and only used if it loads; anything that
 	-- fails falls back to the built-in sound. Swap in your own ids any time.
 	---------------------------------------------------------------------
+	-- (28 Dec, owner) nothing made by code or AI in here. An event that is in shared/SoundBank names its first recording there: Audio
+	-- takes the cut and the loudness from the bank when it has to stand in
 	Config.Sounds = {
 		-- engine set by the verified "Roblox Resources" group (public domain)
 		Engine = "rbxassetid://80317022777602", -- Car-Engine-Loop (pitch follows RPM)
@@ -36,117 +38,112 @@ return function(Config)
 		CutUp = "rbxassetid://9126229255", -- Whoosh By Fast Airy Swooshing
 		PassBy = "rbxassetid://9113003539", -- Race Car Pass By (cutscene)
 		Impact = "rbxassetid://9120769331", -- Sonic Boom Low End Impact (title hit)
-		-- (27 Nov) street sounds, code-made (tools/street_sounds/cl_street.py; vault City Legends/2026-11-27 Traffic
+		-- (27 Nov) street sounds (vault City Legends/2026-11-27 Traffic
 		-- pass-by and footstep sounds.md): traffic roar loop, horns, slipper steps, a person bumped by a car
 		StreetRoar = "rbxassetid://9112794422", -- Highway Traffic 1 (Pro Sound Effects, 27 Dec); its steady piece: client/TrafficSounds
 		Rain = "rbxassetid://9112855439", -- rain on a street (Pro Sound Effects); its volume: client/Weather
-		HornCar = "rbxassetid://123306159679736",
+		HornCar = "rbxassetid://9120385573",
 		CustomerWhistle = "rbxassetid://9120687117", -- (27 Dec, Pro Sound Effects: a person whistles two notes) client/FirstCustomer
-		HornBus = "rbxassetid://134615287932247",
-		Step = { "rbxassetid://96298460174140", "rbxassetid://78290550392105", "rbxassetid://124790381652670", "rbxassetid://73974542726865" },
-		ThudSoft = "rbxassetid://95173200422307",
-		ThudHeavy = "rbxassetid://98925219324457",
-		Tumble = "rbxassetid://123280563435719",
+		HornBus = "rbxassetid://9114661361",
+		Step = { "rbxassetid://9114523161", "rbxassetid://9114523636", "rbxassetid://9114523612", "rbxassetid://9114523358", "rbxassetid://9114523345" },
+		ThudSoft = "rbxassetid://9119671579",
+		ThudHeavy = "rbxassetid://9114186969",
+		Tumble = "rbxassetid://9113476851",
 		-- (27 Dec) the punch (client/Punch: volume and pitch there), Pro Sound Effects
 		PunchSwing = { "rbxassetid://9113612424", "rbxassetid://9113612888", "rbxassetid://9125412528" }, -- Buggy Whip Quick Swish 2 / 11, Light Crack Swish 1
 		PunchHit = { "rbxassetid://9113819357", "rbxassetid://9113819607", "rbxassetid://9113819689" }, -- Cloth Flap, whump, muffled 5 / 9 / 12
 		PunchMetal = { "rbxassetid://9125681862", "rbxassetid://9125681841" }, -- Metal Pole Grabs, single smacking thunk
 		PunchWood = { "rbxassetid://9120880067", "rbxassetid://9120880314" }, -- Wood Grab Muted Thuds 15 / 17
-		-- (26 Dec) the made-up guns, code-made (tools/guns/sounds/gun_sounds.py)
-		GunLight = "rbxassetid://91142260935158",
-		GunHeavy = "rbxassetid://111613799932286",
-		GunReload = "rbxassetid://102274440332535",
-		-- (27 Dec) the ladder and the police's tools (client/GunsClient, ToolFx, GunShop): ids we had stand in until real recordings
-		-- are found (then in shared/SoundBank: a gun = 3 layers for the shot: snap, body, thump; 4 for the hit: impact, texture, spray, its own)
-		GunFast = "rbxassetid://91142260935158", -- the Cicada's shot, 10 a second: short, dry
-		GunHitFast = "rbxassetid://128216837344411", -- ...its hit
-		GunReloadFast = "rbxassetid://102274440332535", -- ...a long magazine out and in
-		GunFar = "rbxassetid://111613799932286", -- the Padauk's shot: a crack that rolls down the street
-		GunHitFar = "rbxassetid://113701506707392", -- ...its hit
-		GunReloadFar = "rbxassetid://102274440332535", -- ...a curved magazine out and in, the bolt
-		GunReloadHeavy = "rbxassetid://102274440332535", -- the Monsoon: shells pushed in one by one
-		GunPump = "rbxassetid://113701506707392", -- ...its pump, back and forward, after every shot
-		GunDraw = "rbxassetid://102274440332535", -- any gun comes out (lower: away)
-		StunShot = "rbxassetid://80356405597160", -- the stun gun: a pop of gas, two darts
-		StunHit = "rbxassetid://133207606771535", -- ...they hold
-		StunSparks = "rbxassetid://108754652957310", -- ...the buzz on somebody stunned (a loop, 2 s)
-		StunLoad = "rbxassetid://128216837344411", -- ...empty: it starts to load
-		StunReady = "rbxassetid://115420114148280", -- ...loaded again, 6 s later
-		StunSafe = "rbxassetid://128216837344411", -- ...he is still safe from the last one: nothing happens
-		CuffsDraw = "rbxassetid://117049731563556", -- the handcuffs come out: a light chain
-		CuffsClick = "rbxassetid://117049731563556", -- ...round his wrists (heard by everybody near)
-		CuffsLock = "rbxassetid://113701506707392", -- ...shut: arrested
-		CuffsSlip = "rbxassetid://134511625896751", -- ...nobody there, or he got away
-		ShieldHit = "rbxassetid://95173200422307", -- a police player's shield loses a piece
-		ShieldDown = "rbxassetid://98925219324457", -- ...is gone: no arrests for a moment
-		GunLocker = "rbxassetid://113701506707392", -- the shop opens: a locker's door, a crate's lid
-		GunRack = "rbxassetid://128216837344411", -- another gun picked from the rack
-		GunBought = "rbxassetid://95995876561607", -- bought: yours
-		-- (26 Dec) the robberies' hand games, code-made (tools/guns/sounds/hand_sounds.py)
-		HandSnap = "rbxassetid://117049731563556",
-		HandTick = "rbxassetid://128216837344411",
-		HandClunk = "rbxassetid://113701506707392",
-		HandThud = "rbxassetid://134511625896751",
-		HandCut = "rbxassetid://108754652957310",
-		HandCrack = "rbxassetid://133207606771535",
-		HandPop = "rbxassetid://80356405597160",
-		HandBeep = "rbxassetid://115420114148280",
+		-- (26 Dec) the guns
+		GunLight = "rbxassetid://9114695742",
+		GunHeavy = "rbxassetid://9112912106",
+		GunReload = "rbxassetid://9117396574",
+		-- (27 Dec) the ladder and the police's tools (client/GunsClient, ToolFx, GunShop): their recordings
+		-- are in shared/SoundBank (a gun = 3 layers for the shot: snap, body, thump; 4 for the hit: impact, texture, spray, its own)
+		GunFast = "rbxassetid://9113029078", -- the Cicada's shot, 10 a second: short, dry
+		GunHitFast = "rbxassetid://9116649209", -- ...its hit
+		GunReloadFast = "rbxassetid://9116344663", -- ...a long magazine out and in
+		GunFar = "rbxassetid://9113177553", -- the Padauk's shot: a crack that rolls down the street
+		GunHitFar = "rbxassetid://9116750726", -- ...its hit
+		GunReloadFar = "rbxassetid://9116347612", -- ...a curved magazine out and in, the bolt
+		GunReloadHeavy = "rbxassetid://9112912000", -- the Monsoon: shells pushed in one by one
+		GunPump = "rbxassetid://9112913564", -- ...its pump, back and forward, after every shot
+		GunDraw = "rbxassetid://9114701864", -- any gun comes out (lower: away)
+		StunShot = "rbxassetid://9113075128", -- the stun gun: a pop of gas, two darts
+		StunHit = "rbxassetid://9119579178", -- ...they hold
+		StunSparks = "rbxassetid://9119992547", -- ...the buzz on somebody stunned (a loop, 2 s)
+		StunLoad = "rbxassetid://9117048518", -- ...empty: it starts to load
+		StunReady = "rbxassetid://9116341721", -- ...loaded again, 6 s later
+		StunSafe = "rbxassetid://9116342509", -- ...he is still safe from the last one: nothing happens
+		CuffsDraw = "rbxassetid://9114764854", -- the handcuffs come out: a light chain
+		CuffsClick = "rbxassetid://9114764696", -- ...round his wrists (heard by everybody near)
+		CuffsLock = "rbxassetid://9114764147", -- ...shut: arrested
+		CuffsSlip = "rbxassetid://9114764148", -- ...nobody there, or he got away
+		ShieldHit = "rbxassetid://9119075382", -- a police player's shield loses a piece
+		ShieldDown = "rbxassetid://9119072363", -- ...is gone: no arrests for a moment
+		GunLocker = "rbxassetid://9116742347", -- the shop opens: a locker's door, a crate's lid
+		GunRack = "rbxassetid://9116362330", -- another gun picked from the rack
+		GunBought = "rbxassetid://9113728758", -- bought: yours
+		-- (26 Dec) the robberies
+		HandClunk = "rbxassetid://9114884923",
+		HandThud = "rbxassetid://9120370893",
+		HandBeep = "rbxassetid://9117060347",
 		-- ...one name for every moment of a robbery (client/HandGames, TruckClient, GunsClient, RobClient, Police, server/Crime)
-		RobStart = "rbxassetid://135771630138075", -- the bag opens: his hands begin
-		RobNoteOut = "rbxassetid://128216837344411", -- a note flies out of the ATM's slot
-		RobRedOut = "rbxassetid://128216837344411", -- a red paint pack flies out
-		RobNote = "rbxassetid://117049731563556", -- he snatched a note (higher with every one in a row)
-		RobMiss = "rbxassetid://128216837344411", -- a note got away
-		RobRed = "rbxassetid://133207606771535", -- he took a red pack: paint
-		RobTick = "rbxassetid://128216837344411", -- the vault's wheel, every few numbers
-		RobGreen = "rbxassetid://115420114148280", -- the lamp on the door turns green
-		RobBolt = "rbxassetid://113701506707392", -- let go on green: a bolt slides back
-		RobSlip = "rbxassetid://134511625896751", -- let go too early: the wheel runs back
-		RobTooFast = "rbxassetid://113701506707392", -- turned too fast: heard
-		RobCash = "rbxassetid://134511625896751", -- a bundle from the cart into the bag
-		RobWatch = "rbxassetid://115420114148280", -- the camera is about to look
-		RobStare = "rbxassetid://115420114148280", -- the camera looks
-		RobSeen = "rbxassetid://133207606771535", -- it saw him
-		RobCut = "rbxassetid://108754652957310", -- the cutter on the glass (a loop)
-		RobCrack = "rbxassetid://133207606771535", -- off the line: the glass cracks
-		RobGlassOut = "rbxassetid://80356405597160", -- the cut piece comes out
-		RobStone = "rbxassetid://80356405597160", -- a stone from a broken case into the bag
-		RobLane = "rbxassetid://128216837344411", -- the cash truck's lane of light jumps
-		RobLaneIn = "rbxassetid://128216837344411", -- the car is in the lane
-		RobTruckHit = "rbxassetid://113701506707392", -- a shot from inside the lane hits its doors
+		RobStart = "rbxassetid://9113260699", -- the bag opens: his hands begin
+		RobNoteOut = "rbxassetid://9126143504", -- a note flies out of the ATM's slot
+		RobRedOut = "rbxassetid://9113948784", -- a red paint pack flies out
+		RobNote = "rbxassetid://9113948676", -- he snatched a note (higher with every one in a row)
+		RobMiss = "rbxassetid://9126143504", -- a note got away
+		RobRed = "rbxassetid://9120590829", -- he took a red pack: paint
+		RobTick = "rbxassetid://9114071134", -- the vault's wheel, every few numbers
+		RobGreen = "rbxassetid://9117060349", -- the lamp on the door turns green
+		RobBolt = "rbxassetid://9114144270", -- let go on green: a bolt slides back
+		RobSlip = "rbxassetid://9118046636", -- let go too early: the wheel runs back
+		RobTooFast = "rbxassetid://9118046636", -- turned too fast: heard
+		RobCash = "rbxassetid://9113246043", -- a bundle from the cart into the bag
+		RobWatch = "rbxassetid://9113085665", -- the camera is about to look
+		RobStare = "rbxassetid://9113085623", -- the camera looks
+		RobSeen = "rbxassetid://9119717286", -- it saw him
+		RobCut = "rbxassetid://9114613552", -- the cutter on the glass (a loop)
+		RobCrack = "rbxassetid://9114597147", -- off the line: the glass cracks
+		RobGlassOut = "rbxassetid://9114596533", -- the cut piece comes out
+		RobStone = "rbxassetid://9114596112", -- a stone from a broken case into the bag
+		RobLane = "rbxassetid://9116363186", -- the cash truck's lane of light jumps
+		RobLaneIn = "rbxassetid://9120089728", -- the car is in the lane
+		RobTruckHit = "rbxassetid://9120371080", -- a shot from inside the lane hits its doors
 		RobAlarm = "rbxassetid://9113085114", -- an ATM's alarm (a loop, in the street): Alarm Bell On Hard Surface 1 (Pro Sound Effects, 27 Dec)
-		RobFull = "rbxassetid://95995876561607", -- the bag is full
-		RobAway = "rbxassetid://91647225836817", -- out of the building with the bag
-		RobCaught = "rbxassetid://114795028112011", -- BUSTED
-		-- (27 Dec) the big prison (client/JailClient, PrisonBits). Its own recordings are in shared/SoundBank; these stand in until then
-		PrisonDoor = "rbxassetid://113701506707392", -- a cell door slides
-		PrisonGate = "rbxassetid://113701506707392", -- a gate starts to roll
-		PrisonGateEnd = "rbxassetid://134511625896751", -- ...and hits its stop
-		GratePull = "rbxassetid://134511625896751", -- one strong pull at the drain's lid
-		GrateOpen = "rbxassetid://113701506707392", -- the lid falls over
-		DrainDrip = "rbxassetid://128216837344411", -- a drop in the drain
+		RobFull = "rbxassetid://9113244919", -- the bag is full
+		RobAway = "rbxassetid://9114434686", -- out of the building with the bag
+		RobCaught = "rbxassetid://9114763574", -- BUSTED
+		-- (27 Dec) the big prison (client/JailClient, PrisonBits). Its recordings are in shared/SoundBank
+		PrisonDoor = "rbxassetid://9117908810", -- a cell door slides
+		PrisonGate = "rbxassetid://9113560795", -- a gate starts to roll
+		PrisonGateEnd = "rbxassetid://9113560502", -- ...and hits its stop
+		GratePull = "rbxassetid://9116756938", -- one strong pull at the drain's lid
+		GrateOpen = "rbxassetid://9116756301", -- the lid falls over
+		DrainDrip = "rbxassetid://9126190364", -- a drop in the drain
 		DrainWater = "rbxassetid://9112855439", -- water in the drain (a loop)
-		DrainGate = "rbxassetid://113701506707392", -- a water gate moves
-		CableGrab = "rbxassetid://117049731563556", -- both hands on the handle
+		DrainGate = "rbxassetid://9116635534", -- a water gate moves
+		CableGrab = "rbxassetid://9117185720", -- both hands on the handle
 		CableZip = "rbxassetid://9126229255", -- down the cable
-		CableLand = "rbxassetid://98925219324457", -- feet on the ground
-		FusePull = "rbxassetid://134511625896751", -- one fuse handle down
+		CableLand = "rbxassetid://9113469641", -- feet on the ground
+		FusePull = "rbxassetid://9113808115", -- one fuse handle down
 		PowerDown = "rbxassetid://9120769331", -- every lamp goes out
-		PowerUp = "rbxassetid://113701506707392", -- ...and on again
+		PowerUp = "rbxassetid://9117882918", -- ...and on again
 		PrisonSiren = "rbxassetid://9113085114", -- the siren in the dark (a loop)
-		PrisonBreakout = "rbxassetid://91647225836817", -- out
-		PrisonSpotted = "rbxassetid://114795028112011", -- a camera or a lamp has you: back to the cell
+		PrisonBreakout = "rbxassetid://9113085114", -- out
+		PrisonSpotted = "rbxassetid://9113086473", -- a camera or a lamp has you: back to the cell
 		PrisonHum = "rbxassetid://9112794422", -- the cell house (a loop, very quiet)
-		-- (2026-11-26) the UI sound family "night drive" (code-made: tools/ui_sounds/cl_ui.py; vault
+		-- (2026-11-26) the UI sounds: switches, latches, a seat belt, coins (28 Dec, owner: only real recordings, was code-made; vault
 		-- City Legends/2026-11-26 UI pass - sounds, HUD buttons, guide pill.md). Before: one built-in tick for everything
-		UIClick = { "rbxassetid://86747139108751", "rbxassetid://125513135454735", "rbxassetid://126667847847217" },
-		UITab = "rbxassetid://115513551178968",
-		UIOpen = "rbxassetid://95577240285283",
-		UIClose = "rbxassetid://107719827280501",
-		UIConfirm = "rbxassetid://79545227579857",
-		UICash = "rbxassetid://133517145681997",
-		UILevelUp = "rbxassetid://124355330848730",
-		UIError = "rbxassetid://100566362650239",
+		UIClick = { "rbxassetid://9117982250", "rbxassetid://9117981857", "rbxassetid://9117982418", "rbxassetid://9117981967", "rbxassetid://9117982203" },
+		UITab = "rbxassetid://9125609743",
+		UIOpen = "rbxassetid://9112979402",
+		UIClose = "rbxassetid://9112979748",
+		UIConfirm = "rbxassetid://9125920873",
+		UICash = "rbxassetid://9113849011",
+		UILevelUp = "rbxassetid://9114058693",
+		UIError = "rbxassetid://9114138749",
 		-- night-drive playlist from Roblox's licensed music partners (public domain)
 		Music = {
 			"rbxassetid://140215257631273", -- Eclipse Drift (DistroKid)

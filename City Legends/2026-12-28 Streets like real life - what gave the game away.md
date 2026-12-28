@@ -49,7 +49,25 @@ pattern, pavement the same), no life (people, stalls, motorbikes), plastic cars 
 - **Blurry lanes:** each concrete street mesh had ONE picture stretched over 64 studs. Now a shared material at 26 studs (Organic pattern hides the repeat).
 - **White van windows:** the repaint also painted the detail part (glass, lamps). Only bodywork is painted now.
 - **Parked cars:** 13,740 along the kerbs, 60 around the camera at most.
-- **Draw calls** (`SceneDrawcallCount`, wait 15-20 s for streaming first): shop pictures 20, plinths under 12, tints none. The Central's ~304 Texture decals cost about
-  215 draws even seen from downtown: turn them into materials.
+- **Draw calls** (`SceneDrawcallCount`, wait 15-20 s for streaming first): shop pictures 20, plinths under 12, tints none. The Central's stickers cost about
+  215 draws downtown only because the test player had started beside it: it is 20,000 studs away and streams out (Opportunistic) on a phone. For true numbers
+  start the test in the street you measure.
 - Lesson: hiding a whole group to measure it misleads, because what was behind it gets drawn.
 - Owner, 28 Dec: do not study only their own clips; look up more videos and photos from everywhere.
+
+**Saved as version 3238** (28 Dec, SHORT check 14 of 14 PASS, not published).
+
+## 28 Dec, evening: house fronts, ground, night (after 3238)
+- **House fronts** (AC units, tin hoods, dishes, washing, cages, plants, cables, mildew under sills): 13 templates `HNG_h*` in `YgnKit.Templates`, one picture sheet.
+  `KD.HANG` says per house kind which windows are free; `hangOn` in `YangonKitData` hangs them. Only built within 450 studs. Cost downtown on this PC: about 80 draws
+  and 0.01M triangles, 60 fps with and without. Undo: `KD.HANG_SHARE = 0` keeps only mildew, cables and shop eaves.
+- **Lesson, imported meshes stand right way round here.** I turned them half round and saw black undersides from above. Test: read a known face (the AC fan) with
+  `EditableMesh` and look which way its normal points. Do not switch `DoubleSided` on to hide it.
+- **Lesson, soft see-through pictures:** a SurfaceAppearance with AlphaMode Transparency on a part with Transparency 0 is drawn in 4 or 5 hard steps. That made the dark blots
+  on all main roads. Part Transparency 0.02 = truly soft (344 `RMeshW` lane-wear parts, mildew sheets).
+- **Lesson, night sky:** Roblox shows a night sky picture about 5 times darker than the file. Draw it brighter (`sky_real.py`).
+- **Ground under pavements** raised to just below the drawn pavement (`PaveGround28`), 648 slabs over deep holes (`PaveSink28`), grass poking through the road cleaned
+  (`RoadPoke26`: 101,374 points to 51). Eight spots that used to swallow the car: it stands on the pavement and drives.
+- **Underground car parks:** the ramps were invisible staircases; smooth slabs now (`RampSmooth28`).
+- **Ground not loaded yet:** the car stays on a safety floor and slows until the ground is there (`Driving/Step.lua`).
+- **Calmer lane surface** (normal 114772951342659), a dark shadow under every parked car, stalls on the footway (`FootwayKit`).

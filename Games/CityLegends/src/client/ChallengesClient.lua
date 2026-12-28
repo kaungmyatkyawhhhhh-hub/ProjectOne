@@ -159,7 +159,7 @@ local function endRun(lost: boolean)
 	if runOn and not lost and points >= 50 and report then
 		report:FireServer("drift", math.floor(points), os.clock() - runStart)
 	elseif runOn and lost and points >= 50 then
-		showPopup("DRIFT LOST", "you crashed: " .. math.floor(points) .. " points gone", Theme.Danger)
+		-- (28 Dec, owner: "remove the drift pop up") nothing on the screen for a drift: it still counts and pays, quietly
 	end
 	runOn = false
 	points = 0
@@ -229,7 +229,7 @@ local function step(dt: number)
 			mult = math.min(mult + K.DriftMultStep, K.DriftMultMax)
 		end
 		points += dt * mph * (math.min(angle, 60) / 30) * mult
-		driftFrame.Visible = points >= 25 and not popup.Visible -- (never on top of a result; a bump over a kerb isn't a drift: "DRIFT 0")
+		driftFrame.Visible = false -- (28 Dec, owner: "remove the drift pop up")
 		driftScore.TextTransparency = 0
 		driftInk.Transparency = 0
 		driftScore.Text = tostring(math.floor(points))
@@ -308,7 +308,6 @@ local function onResult(info: any)
 		showPopup(title, sub, if medal then MEDAL_COLOR[medal] else Pack.WHITE)
 		Audio.cutUp(if medal == "GOLD" then 10 elseif medal == "SILVER" then 6 else 2, "TRAP")
 	elseif info.kind == "drift" then
-		showPopup(string.format("DRIFT  %d", info.score), "+" .. money(info.cash) .. (if info.newBest then "  ·  NEW BEST" else ""))
 		Audio.cutUp(8, "DRIFT")
 	elseif info.kind == "stunt" then
 		showPopup(string.format("BIG AIR  %.1fs", info.air), string.format("%d studs  +%s%s", math.floor(info.dist), money(info.cash), if info.newBest then "  ·  NEW BEST" else ""))

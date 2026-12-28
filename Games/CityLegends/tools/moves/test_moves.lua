@@ -41,7 +41,8 @@ end
 v3.__div = function(a, b) return a * (1 / b) end
 Vector3 = { new = V, zero = V(), one = V(1, 1, 1), xAxis = V(1), yAxis = V(0, 1), zAxis = V(0, 0, 1) }
 Vector2 = { new = function(x, y) return { X = x or 0, Y = y or 0 } end }
-UDim2 = { new = function(a, b, c, d) return { a, b, c, d } end, fromScale = function(a, b) return { a, 0, b, 0 } end, fromOffset = function(a, b) return { 0, a, 0, b } end }
+local function udim2(a, b, c, d) return { a, b, c, d, X = { Scale = a, Offset = b }, Y = { Scale = c, Offset = d } } end
+UDim2 = { new = udim2, fromScale = function(a, b) return udim2(a, 0, b, 0) end, fromOffset = function(a, b) return udim2(0, a, 0, b) end }
 local C = {}
 local function frame(p, x, y, z) return setmetatable({ Position = p, XVector = x, YVector = y, ZVector = z, X = p.X, Y = p.Y, Z = p.Z }, C) end
 local function turned(c, v) return c.XVector * v.X + c.YVector * v.Y + c.ZVector * v.Z end
@@ -645,6 +646,39 @@ for _, e in ipairs({ { "ronin_cp9a", true }, { "audy_r8_4s", false } }) do
 	check((t.Transparency < 1) == e[2], e[1] .. " tail lamp goes out wrong")
 	for _ = 1, 12 do tick(1 / 60) end
 	check(t.Transparency == 1, e[1] .. " tail lamp stays on")
+end
+
+-- (28 Dec) LampLife.LOOK reaches the lamps: the low beam's shape, the small glow, the white light while reversing
+do
+	local LOOK = LampLife.LOOK
+	local model, P = lampCar("bnw_330i_g20")
+	services.Lighting.ClockTime = 22
+	hum.SeatPart = make("Seat", "Seat", model)
+	local at = make("Attachment", "TailRoadGlow", model.PrimaryPart)
+	local l = make("SpotLight", "TailRoadGlow", at, { Color = LOOK.RoadGlow.colour, Range = LOOK.RoadGlow.range })
+	local function run(rev) for _ = 1, 30 do CarLamps.drive(model, "low", "", false, rev) tick(1 / 60) end end
+	run(false)
+	local low = {}
+	for _, d in ipairs(model.PrimaryPart.kids) do
+		local s = d.Name == "LampLow" and d:FindFirstChildOfClass("SpotLight")
+		if s then low[#low + 1] = d check(s.Angle == LOOK.Low.angle and s.Brightness == LOOK.Low.b, "low beam not LOOK's") end
+	end
+	check(#low == 2, "low beams: " .. #low)
+	for _, d in ipairs(low) do
+		local v = d.CFrame.LookVector
+		check(math.abs(math.deg(math.asin(v.Y)) - LOOK.Low.tilt) < 0.01, "low beam's tilt")
+		check(v.X * d.CFrame.Position.X > 0, "low beam doesn't turn outwards")
+	end
+	check(l.Color == LOOK.RoadGlow.colour, "road light not red")
+	run(true)
+	check(l.Color == LOOK.RevLed and l.Range == LOOK.RevRange, "road light not white in reverse")
+	LampLife.brake(model, true) run(true)
+	check(l.Color == LOOK.RoadGlow.colour and l.Range == LOOK.RoadGlow.range, "road light not red on the brake")
+	LampLife.brake(model, false) run(false)
+	CarLamps.drive(nil, "off", "", false, false)
+	services.Lighting.ClockTime = 13
+	hum.SeatPart = nil
+	model.Parent = nil
 end
 
 ------------------------------------------------ 5. the cutter

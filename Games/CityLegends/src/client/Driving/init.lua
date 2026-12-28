@@ -754,7 +754,9 @@ local function exhaustTips(model: Model, root: BasePart, id: string?): { Vector3
 	if rows and skin then
 		local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
 		for _, d in skin:GetDescendants() do
-			if d:IsA("BasePart") and d.Transparency < 1 then
+			-- (28 Dec: not the doors, one still open as you sit down moved the middle and the flames beside the pipes; nor the lamps' light shells)
+			local src = d:GetAttribute("SrcName")
+			if d:IsA("BasePart") and d.Transparency < 1 and d.Name:sub(1, 8) ~= "SkinDoor" and not (type(src) == "string" and src:sub(1, 7) == "LampFx_") then
 				local cf = root.CFrame:ToObjectSpace(d.CFrame)
 				local h = d.Size / 2
 				for _, c in { Vector3.new(h.X, h.Y, h.Z), Vector3.new(-h.X, h.Y, h.Z), Vector3.new(h.X, -h.Y, h.Z), Vector3.new(h.X, h.Y, -h.Z), Vector3.new(-h.X, -h.Y, h.Z), Vector3.new(-h.X, h.Y, -h.Z), Vector3.new(h.X, -h.Y, -h.Z), Vector3.new(-h.X, -h.Y, -h.Z) } do
@@ -1579,11 +1581,12 @@ local function indicatorState(s: State): { [string]: any }
 end
 
 -- tail lamps: off with the lights, dim red with them on, bright red while braking
-local TAIL_DIM, TAIL_BRAKE = Color3.fromRGB(150, 0, 6), Color3.fromRGB(255, 22, 22)
+-- (28 Dec: the numbers are in LampLife.LOOK)
+local TAIL_DIM, TAIL_BRAKE = LampLife.LOOK.TailThin, LampLife.LOOK.Brake
 -- (owner, 2026-12-24: "the gtr lights and reverse lights and brake lights and signal lights are glitching") a half see-through
 -- glow in front of a see-through lens: Roblox draws the two in the order of their middles, so the lens covered the glow from
 -- one side and not from the other and it jumped as the camera moved. A lamp shell cut from the lens is opaque while lit
-local TAIL_DIM_SOLID = Color3.fromRGB(104, 0, 5)
+local TAIL_DIM_SOLID = LampLife.LOOK.Tail
 -- (owner, 2026-12-08: the lamps' glow looked bad) a soft red bloom just behind each glowing tail lamp, facing back, like
 -- the headlights' (CarLamps.makeHalos): faint with the lights on, strong when braking
 local tailHalo: { [BasePart]: ImageLabel } = setmetatable({}, { __mode = "k" }) :: any
@@ -1602,7 +1605,8 @@ local function haloFor(t: BasePart): ImageLabel?
 	end
 	local back = -root.CFrame.LookVector
 	local s = t.Size
-	local d = math.clamp(math.max(s.X, s.Y, s.Z) * 1.6, 0.7, 2.4)
+	local look = LampLife.LOOK.TailHalo
+	local d = math.clamp(math.max(s.X, s.Y, s.Z) * look.scale, look.min, look.max)
 	local plate = Instance.new("Part")
 	plate.Name = "TailHalo"
 	plate.Transparency = 1
@@ -1616,7 +1620,7 @@ local function haloFor(t: BasePart): ImageLabel?
 	local g = Instance.new("SurfaceGui")
 	g.Face = Enum.NormalId.Front
 	g.LightInfluence = 0
-	g.Brightness = 2
+	g.Brightness = look.bright
 	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	g.PixelsPerStud = 40
 	g.Parent = plate
@@ -1650,14 +1654,14 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 			local lit = lightsOn or hard
 			t.Transparency = 1
 			pic.Enabled = lit
-			pic.Brightness = if hard then 2.6 else 1
+			pic.Brightness = if hard then LampLife.LOOK.DrawnBrake else 1
 			local lens = pic:FindFirstChildWhichIsA("ImageLabel")
 			if lens then
 				lens.ImageColor3 = if hard then Color3.fromRGB(255, 150, 140) else Color3.fromRGB(176, 120, 120)
 			end
 			local h = if not ring and (lit or tailHalo[t]) then haloFor(t) else nil
 			if h then
-				h.ImageTransparency = if hard then 0.3 elseif lit then 0.8 else 1
+				h.ImageTransparency = 1 - (if hard then LampLife.LOOK.TailHalo.brake elseif lit then LampLife.LOOK.TailHalo.tail else 0)
 				local hg = h.Parent :: SurfaceGui
 				hg.Enabled = lit
 			end
@@ -1675,7 +1679,7 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 			end
 			local h = if lit or tailHalo[t] then haloFor(t) else nil
 			if h then
-				h.ImageTransparency = if braking then 0.2 elseif lit then 0.72 else 1
+				h.ImageTransparency = 1 - (if braking then LampLife.LOOK.TailHalo.brake elseif lit then LampLife.LOOK.TailHalo.tail else 0)
 				local hg = h.Parent :: SurfaceGui
 				hg.Enabled = lit
 			end
@@ -1688,7 +1692,7 @@ local function tailsLook(tails: { BasePart }, rearGlow: { any }, lightsOn: boole
 	local dark = 0.12 + 0.88 * CarLamps.night()
 	for _, g in rearGlow do
 		g.Enabled = lightsOn or braking
-		g.Brightness = (if braking then 2.2 else 0.35) * dark -- (27 Dec: 0.6 drew a red disc on the road)
+		g.Brightness = (if braking then LampLife.LOOK.RearGlow.brake else LampLife.LOOK.RearGlow.tail) * dark -- (27 Dec: 0.6 drew a red disc on the road)
 	end
 end
 local function setTails(s: State)
@@ -1944,9 +1948,9 @@ local function otherCar(model: Model): OtherCar?
 			att.Position = Vector3.new(if side == "L" then -size.X * 0.46 else size.X * 0.46, 0, z)
 			att.Parent = root
 			local light = Instance.new("PointLight")
-			light.Color = Color3.fromRGB(255, 150, 20)
-			light.Range = 7
-			light.Brightness = 3
+			light.Color = LampLife.LOOK.Corner.colour
+			light.Range = LampLife.LOOK.Corner.range
+			light.Brightness = LampLife.LOOK.Corner.bright
 			light.Shadows = false
 			light.Enabled = false
 			light.Parent = att
@@ -2569,9 +2573,9 @@ function Driving.attach(model: Model)
 				att.Parent = root
 				table.insert(flameParts, att)
 				local light = Instance.new("PointLight")
-				light.Color = Color3.fromRGB(255, 150, 20)
-				light.Range = 7
-				light.Brightness = 3
+				light.Color = LampLife.LOOK.Corner.colour
+				light.Range = LampLife.LOOK.Corner.range
+				light.Brightness = LampLife.LOOK.Corner.bright
 				light.Shadows = false
 				light.Enabled = false
 				light.Parent = att
@@ -2896,9 +2900,9 @@ function Driving.attach(model: Model)
 		att.Parent = root
 		local l = Instance.new("SpotLight")
 		l.Name = "TailRoadGlow" -- (code that looks for a car's headlights skips this name)
-		l.Color = Color3.fromRGB(255, 28, 18)
-		l.Range = 14
-		l.Angle = 90
+		l.Color = LampLife.LOOK.RoadGlow.colour
+		l.Range = LampLife.LOOK.RoadGlow.range
+		l.Angle = LampLife.LOOK.RoadGlow.angle
 		l.Brightness = 0
 		l.Shadows = false
 		l.Enabled = false
@@ -2959,9 +2963,11 @@ function Driving.attach(model: Model)
 		s.airRide = tune.air
 		s.popTune = tune.pop
 		s.popLoud = tune.loud >= 2 or tune.decat
-		s.flameLevel = CarStats.flameLevel(tune)
+		-- (28 Dec: a car no flame exists for gave the bang alone, with a decat pipe)
+		s.flameLevel = if FlameRule.can(id, (spec :: any).BaseId) then CarStats.flameLevel(tune) else 0
 		local hot = s.flameRule.hot -- (new parts don't cool the exhaust down)
-		s.flameRule = FlameRule.new(FlameRule.row(id, (spec :: any).BaseId, CarStats.redlineOf(id, parts) * 1000), s.flameLevel, tune.pop == "antilag")
+		local red, stock = CarStats.redlineOf(id, parts) * 1000, CarStats.redline(id) * 1000
+		s.flameRule = FlameRule.new(FlameRule.row(id, (spec :: any).BaseId, red), s.flameLevel, tune.pop == "antilag", { red = red, stock = stock, sprint = tuned.ZeroToSixty, gears = gearsNow() })
 		s.flameRule.hot = hot
 		flameLook(s)
 		s.popGap = if tune.pop == "crackle" then 0.05 elseif tune.pop == "burble" then 0.14 else 0.08
@@ -3075,8 +3081,7 @@ local function reportCrash(s: State, severity: number, push: Vector3?)
 		RoadFx.burst(s.root.Position + push.Unit * reach, push, severity, fxQuality())
 		workspace:SetAttribute("LoudAt", os.clock())
 	end
-	UI.setCombo(0)
-	remote("Crash"):FireServer()
+	-- (28 Dec, owner: "remove losing money when crashing") the combo stays, the server is not told: only the sound, sparks and shake
 	Audio.crash(severity)
 end
 
