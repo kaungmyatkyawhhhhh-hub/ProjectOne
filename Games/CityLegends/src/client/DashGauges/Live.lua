@@ -87,6 +87,8 @@ Live.WHOLE = { evox = true, brz = true, evo6b = true, evo6c = true, gc8 = true }
 -- movement function"), the 458 and the California do (owners: "just for show"). Nothing reliable was found for the others, and
 -- the old cars had plain needles: those do NOT sweep. "all" = every needle, "rpm" = only the rev counter.
 Live.SWEEP = { gdb = "all", brz = "rpm", f458 = "rpm", california = "rpm" } :: { [string]: string }
+-- the same for cars whose own needle parts turn (their new insides, client/DialNeedles), by car id
+Live.SWEEP_PARTS = { pleiad_gdb = "all", pleiad_zc6 = "rpm" } :: { [string]: string }
 Live.SWEEP_TIME = 1.7
 
 -- the digital dashboards: how the drawing wakes up (our own: its lines draw themselves, then the light comes up) and in

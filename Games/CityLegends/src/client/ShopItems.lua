@@ -42,7 +42,7 @@ ShopItems.ART = {
 	cash4 = "rbxassetid://104580980287920",
 	cash5 = "rbxassetid://95165009369861",
 	-- (tools/ui_pack/job_photos.py: the JOBS cards, the main menu's bars, HOUSES)
-	job_delivery = "rbxassetid://80785002745802",
+	job_delivery = "rbxassetid://79701405610353",
 	job_taxi = "rbxassetid://77769673624323",
 	job_police = "rbxassetid://98011042938036",
 	job_tea = "rbxassetid://76624245243600",

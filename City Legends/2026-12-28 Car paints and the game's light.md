@@ -20,3 +20,5 @@ How it was found: two judges compared 58 repaired cars with real photos and both
 - 25 cars got a new number from it: `tools/cars/paints.json`. It wins over the field `paint` in `tools/cars/carfix/<car>.json`, and `shared/Cars.lua` already has it.
 - Calculated, not seen: put one red, one yellow and one blue car in Studio first, look, then the rest.
 - A new sky or light setting means measuring again.
+
+**One table (28 Dec, later):** `tools/cars/paints.json` is the only place for a car's repaired colour. `carfix.py` puts it into every repair list by itself (eight cars had their new colour in no list, so it would never have reached the game). A new colour = change `paints.json` and `Cars.lua`, nothing else. New in it: `bnw_m3_e92` 240,97,8 (was too red beside photos). The three Chirons get their factory colour from their body picture, not from this table: look at them in Studio.

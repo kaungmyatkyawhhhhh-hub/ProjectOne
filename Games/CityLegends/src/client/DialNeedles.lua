@@ -107,6 +107,8 @@ local function start(d: any, units: string): Work
 		p.h = OwnDials.hand(function(a)
 			p.turn = a
 		end, bind, if n.kind == "fuel" then { 0, pts[2], 1, pts[#pts] } else pts, pts[#pts - 1])
+		local sweep = Live.SWEEP_PARTS[d.spec.Id]
+		p.h.sweeps = sweep == "all" or (sweep == "rpm" and bind == "rpm")
 		if p.share then
 			p.h.pts = if n.kind == "speed" then { 0, 0, if n.unit == "kmh" then 257 else 160, 240 } else { 0, 0, 8000, 240 }
 		end

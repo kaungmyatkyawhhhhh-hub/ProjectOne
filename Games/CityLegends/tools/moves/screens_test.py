@@ -131,7 +131,7 @@ for _, id in ids do
 	for _, M in cur.mirrors do
 		if M.lamps then check(M.lamps[1].on or M.lamps[2].on, id .. ": the car behind shines in the mirror") end
 	end
-	check(#cur.mirrors == (if id == "nisun_r34" then 2 else 3), id .. " mirrors built")
+	check(#cur.mirrors == 3, id .. " mirrors built")
 	for _, M in cur.mirrors do -- the car behind never hangs over the mirror's rim
 		if M.side == "I" then
 			for z = 11, 100, 6 do for x = -14, 14, 2 do

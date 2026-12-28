@@ -255,7 +255,7 @@ end
 -- Builder
 ---------------------------------------------------------------------
 -- (27 Dec 2026) cars with the steering wheel on the right, like the real ones from Japan
-CarBuilder.RIGHT_HAND = { toyoka_chaser = true } :: { [string]: boolean }
+CarBuilder.RIGHT_HAND = { nisun_350z = true, nisun_gtr = true, nisun_r34 = true, pleiad_gdb = true, pleiad_zc6 = true, ronin_ct9a = true, ronin_cz4a = true, toyoka_chaser = true } :: { [string]: boolean }
 
 function CarBuilder.build(spec: Cars.CarSpec, options: BuildOptions?): Model
 	local opts: BuildOptions = options or {}

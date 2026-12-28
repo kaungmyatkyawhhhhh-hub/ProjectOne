@@ -32,7 +32,7 @@ local VARIANTS = {
 	YgnOakVeneer = { 112106611257801, 85350884133372, "Wood", 10.8 },
 }
 -- tools/yangon/materials/interior_signs.py
-local PICTURES = { SG1 = 122672224223330, SG2 = 75834413282515, RB1 = 135864269253665, RB3 = 101245642633104 }
+local PICTURES = { SG1 = 122672224223330, SG2 = 75834413282515, RB1 = 128877613449179, RB3 = 128700531994871 }
 -- the mall floor and its band: grey polished granite and the amber inlay
 local FLOOR = { MAR = Color3.fromRGB(152, 144, 133), CAR = Color3.fromRGB(188, 128, 66) }
 -- the class meshes' tints. Never tint CEL, MUW, RAL or GLS: those meshes run through the whole building, so the white

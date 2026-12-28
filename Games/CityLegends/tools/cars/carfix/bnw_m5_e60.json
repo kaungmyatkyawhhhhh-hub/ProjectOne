@@ -25,6 +25,7 @@
     "door gaps are uneven where the skin was cut into pieces: needs a new import",
     "chrome bars inside the grille and the badge places (ring on bonnet and boot) need new shapes",
     "climate knobs are right in shape but small: dials, not a part",
-    "black torn strip behind the front wheels in the preview: only there, the game has a newer mesh (Body_Paint_p1) that covers it" ],
+    "black torn strip behind the front wheels in the preview: only there, the game has a newer mesh (Body_Paint_p1) that covers it",
+    "small dark smear low at the front edge of the driver's door in today's game picture: not the door's shading (its exact mesh is clean in the preview, smoothing it changed nothing), so most likely the front wing's newer mesh Body_Paint_p1, which we have no copy of: look at it in Studio" ],
   "pictures": [
     { "part": "Body_Screen", "at": [-1.11, 0.61, -2.26], "png": "bnw_m5_e60_dials.png", "kind": "colour", "why": "a real maker's three stripes and letter in the right dial: plain dial face, nothing else changed" } ] }

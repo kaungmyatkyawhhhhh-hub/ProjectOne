@@ -214,7 +214,7 @@ CarSkin.CLUSTER_RECT = {
 -- a second screen on the dash, the same way as CLUSTER_RECT (from the steering wheel's middle, metres right / up /
 -- back): the BNR34's multi-function display on top of the dash (client/R34Mfd draws it), 2026-11-21
 CarSkin.MFD_RECT = {
-	nisun_r34 = { at = Vector3.new(-0.335, 0.1273, -0.2081), face = Vector3.new(0, 0.087, 0.996), w = 0.150, h = 0.052 },
+	nisun_r34 = { at = Vector3.new(-0.3496, 0.1309, -0.2107), face = Vector3.new(0, 0.087, 0.996), w = 0.128, h = 0.072 },
 } :: { [string]: { at: Vector3, face: Vector3, w: number, h: number } }
 
 -- live needles over a car's own dials, for models whose needles are only painted on (the
@@ -238,6 +238,7 @@ CarSkin.NEEDLE_LENGTH = {
 -- (aspect: a read-out's height over its width, default 0.45; clear: no plate, only the text; font: its Enum.Font name)
 export type DialSpec = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, bg: Color3?, fg: Color3?, grow: number?, withGear: boolean?, aspect: number?, clear: boolean?, font: string? }
 CarSkin.DIAL_NEEDLES = {
+	pleiad_zc6 = { { kind = "digits", unit = "kmh", at = Vector3.new(0.0300, 0.0137, -0.2552), face = Vector3.new(0, 0.2588, 0.9659), length = 0.0296, scale = "" } }, -- (28 Dec 2026) the speed in its new dials
 	-- the Dearborn C346 (2026-11-06): its own dials, painted needles out (tools/logo_paint/dearb_focus_rs*)
 	dearb_focus_rs = {
 		{ kind = "rpm", unit = "rpm", at = Vector3.new(-0.1041, 0.0343, -0.2566), face = Vector3.new(0, 0.3149, 0.9491), length = 0.0358, scale = "0:-127.3,1000:-94.9,2000:-62.6,3000:-30.2,4000:2.1,5000:34.5,6000:66.8,7000:99.2,8000:131.5" },
@@ -364,11 +365,54 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	ronin_cz4a = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0905, 0.0074, -0.3196), face = Vector3.new(-0.0000, 0.2545, 0.9671), length = 0.0450, scale = "0:-180,300:90", rest = -180 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0875, 0.0074, -0.3196), face = Vector3.new(-0.0000, 0.2545, 0.9671), length = 0.0450, scale = "0:-180,9000:90", rest = -180 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0285, -0.0042, -0.3165), face = Vector3.new(-0.0000, 0.2545, 0.9671), length = 0.0568, scale = "0:75.1,1:104.9", rest = 104.9 },
+	},
+	ronin_ct9a = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.1015, 0.0011, -0.2588), face = Vector3.new(-0.0000, 0.3420, 0.9397), length = 0.0385, scale = "0:-112,260:110", rest = -112 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0030, 0.0051, -0.2603), face = Vector3.new(-0.0000, 0.3420, 0.9397), length = 0.0410, scale = "0:-110,9000:67", rest = -110 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.0906, -0.0207, -0.2508), face = Vector3.new(-0.0000, 0.3420, 0.9397), length = 0.0195, scale = "0:-136,1:-44", rest = -136 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.0996, 0.0254, -0.2676), face = Vector3.new(-0.0000, 0.3420, 0.9397), length = 0.0195, scale = "0:-132,1:-45", rest = -132 },
+	},
+	pleiad_zc6 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0866, 0.0063, -0.2532), face = Vector3.new(-0.0000, 0.2588, 0.9659), length = 0.0345, scale = "0:138,260:383.2", rest = 138 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0000, 0.0208, -0.2571), face = Vector3.new(-0.0000, 0.2588, 0.9659), length = 0.0425, scale = "0:-137.5,7400:31.6,9000:68.15", rest = -137.5 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.0994, 0.0171, -0.2561), face = Vector3.new(-0.0000, 0.2588, 0.9659), length = 0.0190, scale = "0:90,1:0", rest = 90 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.0986, -0.0096, -0.2490), face = Vector3.new(-0.0000, 0.2588, 0.9659), length = 0.0175, scale = "0:180,1:90", rest = 180 },
+	},
+	pleiad_gdb = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0020, 0.0539, -0.2739), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0375, scale = "0:-126,9000:126", rest = -126 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0965, 0.0321, -0.2659), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0320, scale = "0:-125,260:125", rest = -125 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1160, 0.0312, -0.2654), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0145, scale = "0:-134,1:-46", rest = -62 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.0850, 0.0312, -0.2654), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0145, scale = "0:127,1:53", rest = 127 },
+	},
+	nisun_r34 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0526, 0.0676, -0.1579), face = Vector3.new(-0.0000, 0.3300, 0.9440), length = 0.0378, scale = "0:-125,1000:-116,2000:-100,3000:-86,4000:-56,5000:-23,6000:5,7000:36,8000:67,9000:95,10000:123", rest = -125 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0535, 0.0676, -0.1579), face = Vector3.new(-0.0000, 0.3300, 0.9440), length = 0.0378, scale = "0:-125,180:125", rest = -125 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.1256, 0.0374, -0.1473), face = Vector3.new(-0.0000, 0.3300, 0.9440), length = 0.0193, scale = "0:129,1:52", rest = 129 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.1256, 0.0374, -0.1473), face = Vector3.new(-0.0000, 0.3300, 0.9440), length = 0.0193, scale = "0:-131,1:-50", rest = -131 },
+	},
+	nisun_gtr = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0820, 0.0243, -0.2299), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0345, scale = "0:-232.5,20:-211.0,40:-189.5,60:-168.0,80:-146.5,100:-125.0,130:-103.5,160:-82.0,190:-60.5,220:-39.0,250:-17.5,280:4.0,310:25.5,340:47.0", rest = -232.5 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0020, 0.0331, -0.2304), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0440, scale = "0:-133,8000:71", rest = -133 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(0.0810, 0.0092, -0.2247), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0215, scale = "0:-131,1:-48", rest = -72 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1165, 0.0300, -0.2319), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0205, scale = "0:-131,1:-48", rest = -92 },
+	},
+	nisun_350z = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0035, 0.0554, -0.1575), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0440, scale = "0:-125,8000:125", rest = -125 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.1100, 0.0373, -0.1540), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0370, scale = "0:-126,180:108", rest = -126 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1390, 0.0373, -0.1540), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0200, scale = "0:132,1:46", rest = 132 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.0940, 0.0373, -0.1540), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0200, scale = "0:-137,1:-51", rest = -137 },
+		{ kind = "volt", unit = "volt", at = Vector3.new(-0.4844, 0.0850, -0.2524), face = Vector3.new(0.2502, 0.0500, 0.9669), length = 0.0226, scale = "8:-60,16:60", rest = -60 },
+		{ kind = "oilBar", unit = "bar", at = Vector3.new(-0.4069, 0.0850, -0.2729), face = Vector3.new(0.2502, 0.0500, 0.9669), length = 0.0226, scale = "0:-60,8:60", rest = -60 },
+	},
 	toyoka_chaser = { -- (27 Dec 2026) its new cabin, tools/cabins
-		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0590, 0.0548, -0.2532), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0360, scale = "0:-135,180:135", rest = -135 },
-		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0770, 0.0548, -0.2532), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0360, scale = "0:-135,8000:135", rest = -135 },
-		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1230, 0.0529, -0.2525), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0190, scale = "0:-145,1:-35", rest = -52 },
-		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1590, 0.0529, -0.2525), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0190, scale = "0:-145,1:-35", rest = -145 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0590, 0.0554, -0.2515), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0360, scale = "0:-135,180:135", rest = -135 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0770, 0.0554, -0.2515), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0360, scale = "0:-135,8000:135", rest = -135 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1230, 0.0535, -0.2508), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0190, scale = "0:-145,1:-35", rest = -52 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1590, 0.0535, -0.2508), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0190, scale = "0:-145,1:-35", rest = -145 },
 	},
 	bugotti_veyron = {
 		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0010, 0.0546, -0.2309), face = Vector3.new(-0.0006, 0.3105, 0.9506), length = 0.0511, scale = "0:-123.9,1000:-93.5,2000:-62.7,3000:-32.0,4000:0.0,5000:33.4,6000:63.4,7000:93.5,8000:124.1", rest = 125.8 },
@@ -992,7 +1036,7 @@ end
 -- wheelbase wb, +Z towards the driver; w = across). It fills the round pad, so it reads as the pad itself. No words on it.
 -- (28 Dec 2026: the Focus's square plate is gone, its hub has a blank oval of its own; measured with tools/cars/carfix_geo.py)
 local HUB_PLATES: { [string]: { at: Vector3, w: number, wb: number } } = {
-	bentlee_bentayga = { at = Vector3.new(0.001, -0.0277, 0.0567), w = 0.0873, wb = 2.995 },
+	bentlee_bentayga = { at = Vector3.new(0, -0.0296, 0.0592), w = 0.091, wb = 2.995 },
 }
 
 local function hubPlateParts(plate: { at: Vector3, w: number, wb: number }, spm: number): { Template }

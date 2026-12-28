@@ -273,9 +273,10 @@ def wheel(c):
     add = c.add; tilt = 20; W_ = Fr.look((.35, .1025, -.3675), (0, np.sin(rad(tilt)), np.cos(rad(tilt)))); c.wh = W_; R, G = .1815, .0163; BLK, PAD = (30, 30, 33), (40, 41, 44); P2 = lambda r, a: (r*np.cos(rad(a)), r*np.sin(rad(a)))
     n, m = 50, 9; a = np.linspace(0, 2*pi, n, endpoint=False); t = np.linspace(0, 2*pi, m, endpoint=False); b = sum(.17*np.exp(-((a-rad(q)+pi) % (2*pi)-pi)**2/.018) for q in (33, 147)); g_ = G*(1+b)[:, None]; rr = R-G+g_*np.cos(t)*.95; q = grid(np.stack([rr*np.cos(a)[:, None], rr*np.sin(a)[:, None], g_*np.sin(t)*1.06], -1), cu=True, cv=True)
     V = q[0]; h = np.arctan2(V[:, 1], V[:, 0]); k = sum(np.exp(-((h-rad(x))/rad(16))**2) for x in (30, 150))*np.clip(.4+V[:, 2]/G*.7, 0, 1); add('Wheel', q, A(*BLK)*(1-k[:, None])+A(*BLK)*1.55*k[:, None], W_, 60, tag='rim')                      # (polished by hands at ten and two)
-    for s in (0, 1):                                                                         # the red cross seam on the inner side of the rim, half turned to the driver
-        for a_ in (np.arange(23)*2+.5+s)/46*2*pi:
-            u, t_ = A(np.cos(a_), np.sin(a_), 0), A(-np.sin(a_), np.cos(a_), 0); g0 = G*(1+.0); n_ = unit(-u*.80+A(0, 0, .60)); x_ = t_*.90+np.cross(n_, t_)*(.43 if s else -.43); w3_ = lambda v: W_.x*v[0]+W_.y*v[1]+W_.z*v[2]; add('Wheel', bar(.0060, .0013, .0008, faces='F'), RED, Fr(W_((R-G)*u+n_*[g0*.95, g0*.95, g0*1.06]+n_*.0007), w3_(x_), w3_(np.cross(n_, x_))))
+    w3_ = lambda v: W_.x*v[0]+W_.y*v[1]+W_.z*v[2]; k_ = 156                                   # one fine, close red seam along the inner side of the rim, half turned to the driver; none where the arms run into it
+    for i, a_ in enumerate((np.arange(k_)+.5)/k_*2*pi):
+        if abs(np.sin(a_)) < .235 or np.sin(a_) < -.965 or min(abs((a_-rad(x)+pi) % (2*pi)-pi) for x in (52, 128, 214, 326)) < .012: continue
+        u, t_ = A(np.cos(a_), np.sin(a_), 0), A(-np.sin(a_), np.cos(a_), 0); n_ = unit(-u*.80+A(0, 0, .60)); x_ = unit(t_+np.cross(n_, t_)*(.16 if i % 2 else -.16)); add('Wheel', bar(.0050, .00115, .0006, faces='F'), RED, Fr(W_((R-G)*u+n_*[G*.95, G*.95, G*1.06]+n_*.0008), w3_(x_), w3_(np.cross(n_, x_))))
     for x in (52, 128, 214, 326): c_ = A(*P2(R-G, x), 0); u = A(*P2(1, x), 0); e = np.linspace(0, 2*pi, 11); add('Wheel', tube(np.array([c_+u*np.cos(y)*(G+.0002)+A(0, 0, 1)*np.sin(y)*(G*1.06+.0002) for y in e]), .0009, 3, A(-u[1], u[0], 0), caps=False), (14, 14, 15), W_)
     zc = lambda r: np.interp(r, [.30*R, .50*R, .74*R, .92*R], [-.0130, -.0150, -.0095, -.0030]); bend = lambda x, y: zc(np.hypot(x, y))
     # the round middle: an outer collar, a fine gap, the airbag lid with its soft dome
@@ -588,6 +589,19 @@ def lean(c, seen=False):
         old = l['tag'] == 'old'; e = LEAN.get(k, .0008)*(3. if old else 1.); p, k_ = thin(np.asarray(l['p'], float), np.asarray(l['c'], float), e); tot[0] += len(l['p']); tot[1] += len(p)
         if len(p) < len(l['p'])*.97: V = p.reshape(-1, 3); _, i = np.unique((V*20000).round().astype(np.int64), axis=0, return_inverse=True); l.update(p=p, c=k_, uv=np.broadcast_to(u[0], (len(p), 3, 2)).copy(), n=normals(V, np.arange(len(V)).reshape(-1, 3), 28 if (l['c'] == 255).all() and '.' in l['part'] else 50))
     print('  fewer triangles: plain pieces %d -> %d' % tuple(tot))
+def belts(c, car):
+    """The front belt's strap and the seat's rail hung on the doors: they come over to the body (the door parts lose them and their black backs, see round2_hooks.md)."""
+    from car import comps
+    for D in ('DR', 'DL'):
+        for k in [k for k in car.P if k.startswith(D+'__') and ('Body_Trim' in k or 'JambCover' in k)]:
+            p = np.asarray(car.P[k], float); l = comps(p); drop = np.zeros(len(p), bool)
+            for i in range(l.max()+1):
+                m = l == i; v = p[m].reshape(-1, 3); x = np.abs(v[:, 0]); strap = x.min() > .600 and x.max() < .650 and v[:, 2].min() > .18 and v[:, 2].max() < .37 and v[:, 1].max() > .34; rail = x.min() > .515 and x.max() < .585 and v[:, 1].max() < -.41
+                if not (strap or rail): continue
+                drop |= m
+                if 'Trim' in k: c.raw('Hard', p[m], (33, 33, 36) if strap else (24, 24, 26), 40, 'old'); print('  to the body: %s %s, %d faces' % (k, 'strap' if strap else 'rail', m.sum()))
+            car.P[k] = car.P[k][~drop]
+            if k in getattr(car, 'UV', {}) and car.UV[k] is not None and len(car.UV[k]) == len(drop): car.UV[k] = car.UV[k][~drop]
 def cowl(c):
     """Seen from outside through the windscreen's foot: the slot between the dash's front edge and the wiper trim was open (street and red paint below). One dark apron, 12 mm under both sides."""
     r = A((0, -1.205, .118, -1.085, .147), (.2, -1.200, .118, -1.078, .147), (.3, -1.180, .118, -1.066, .147), (.4, -1.175, .116, -1.042, .149), (.5, -1.145, .118, -1.012, .153), (.55, -1.120, .122, -.996, .153), (.6, -1.095, .127, -.972, .155),
@@ -622,11 +636,11 @@ def flange(c, car):
         c.raw('Hard', w[left < .35], (17, 17, 19), 40, 'flange'); print('  door openings: %d faces, %.0f cm2, still close to something %.0f cm2, left as paint %.0f cm2' % (len(w), ar.sum(), (ar*left)[left < .35].sum(), ar[left >= .35].sum()))
 def build(car, side=1):
     car.P.pop('SeeThrough_Window3', None)                                                    # the mesh glass in the bonnet's scoop is no window of the cabin: the paint under it stays paint, no rubber skin
-    c = Cabin(ID, side, pictures(Sheet())); O = Old(car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; cowl(c); flange(c, car); lean(c)
+    c = Cabin(ID, side, pictures(Sheet())); O = Old(car); belts(c, car); dash(c, O); low(c, O); pod(c, O); cluster(c, O); wheel(c); tunnel(c); feet(c); seat_(c, O); n = len(c.L); c.m = -1; seat_(c, O); c.m = 1; bench_(c, O, car); shell(c, car, O); [door(c, car, s) for s in (1, -1)]; [reardoor(c, car, s) for s in (1, -1)]; cowl(c); flange(c, car); lean(c)
     eye = [.3500, .3550, .0450]; hide = ['Paint', 'Trim', 'old', 'Cover', 'Window']
     c.info.update(cover=['Body_JambCover', 'Body_JambCover2'], room=((-.80, -.41, -1.02), (.80, .62, 1.45), .70), merge=dict(Carpet='Suede'), tilt=20, eye=eye, wheel=c.wh.o.round(5).tolist(), needles=c.needles, dial=c.D, scales=dict(speed=('kmh', '0:-180,300:90'), rpm=('redline', '0:-180,9000:90'), fuel=('share', '0:75.1,1:104.9')),
         ref=['Body_Base', 'Body_Engine_p1', 'Body_Grille', 'Body_Lamp', 'Body_Plate', 'SeeThrough_Lens_Clear', 'SeeThrough_Lens_Red', 'Body_Chrome'], old=['Body_Cabin_p1', 'Body_Cabin_p2', 'Body_Cabin_p3', 'Body_Cabin_p4', 'Body_CabinTile', 'Body_CabinCarbonTrim', 'Body_Screen', 'SteeringWheel_t20'],
-        views=dict(eye=dict(eye=eye, down=12, fov=62), dials=dict(eye=[.35, .235, -.16], at=[.3515, .115, -.69], fov=34), console=dict(eye=[.22, .33, .16], at=[-.01, -.12, -.44], fov=52), dash=dict(eye=[0, .36, .34], at=[0, .03, -.60], fov=72), wheel=dict(eye=[.35, .24, .02], at=[.35, .10, -.40], fov=52), doorR=dict(eye=[-.10, .24, -.14], at=[.70, -.05, -.22], fov=62), doorL=dict(eye=[.10, .24, -.14], at=[-.70, -.05, -.22], fov=62), reardoor=dict(eye=[-.10, .30, .55], at=[.70, -.03, .66], fov=66), seats=dict(eye=[0, .34, -.62], at=[0, .0, .5], fov=74), rear=dict(eye=[0, .42, .20], at=[0, .0, 1.1], fov=72), feet=dict(eye=[.34, .00, -.18], at=[.36, -.36, -.86], fov=62), roof=dict(eye=[0, .02, .20], at=[0, .60, -.12], fov=95), top=dict(eye=[0, 2.4, .1], at=[0, 0, .1], fov=52, hide=hide),
+        views=dict(eye=dict(eye=eye, down=12, fov=62), k1=dict(eye=[1.4, .5, -.55], at=[.55, 0, .2], fov=60, hide=['DR__', 'Door_R.']), k3=dict(eye=[-.2, .2, -.2], at=[.75, -.1, -.1], fov=70, only=['DR__', 'Door_R.']), dials=dict(eye=[.35, .235, -.16], at=[.3515, .115, -.69], fov=34), console=dict(eye=[.22, .33, .16], at=[-.01, -.12, -.44], fov=52), dash=dict(eye=[0, .36, .34], at=[0, .03, -.60], fov=72), wheel=dict(eye=[.35, .24, .02], at=[.35, .10, -.40], fov=52), doorR=dict(eye=[-.10, .24, -.14], at=[.70, -.05, -.22], fov=62), doorL=dict(eye=[.10, .24, -.14], at=[-.70, -.05, -.22], fov=62), reardoor=dict(eye=[-.10, .30, .55], at=[.70, -.03, .66], fov=66), seats=dict(eye=[0, .34, -.62], at=[0, .0, .5], fov=74), rear=dict(eye=[0, .42, .20], at=[0, .0, 1.1], fov=72), feet=dict(eye=[.34, .00, -.18], at=[.36, -.36, -.86], fov=62), roof=dict(eye=[0, .02, .20], at=[0, .60, -.12], fov=95), top=dict(eye=[0, 2.4, .1], at=[0, 0, .1], fov=52, hide=hide),
             back=dict(eye=[.05, .40, 1.0], at=[.36, .05, .25], fov=56), p_press=dict(eye=[.03, .37, .24], at=[.05, -.075, -.60], fov=58), p_through=dict(eye=[1.10, .56, .42], at=[.12, -.03, -.36], fov=48, hide=['Door_R.', 'DR__']), p_seat=dict(eye=[.98, .50, -.52], at=[.34, .07, .17], fov=46, hide=['Door_R.', 'DR__']), p_rear=dict(eye=[1.02, .44, 1.12], at=[-.42, .0, .66], fov=58, hide=['Door_R2.', 'DR2__']), p_dials=dict(eye=[.35, .20, -.22], at=[.3515, .118, -.69], fov=34, hide=['Wheel']),
             p_door=dict(eye=[-.02, .30, .30], at=[.72, -.075, -.26], fov=52, only=['Door_R.', 'DR__']), p_wide=dict(eye=[.02, .50, .36], at=[.02, .02, -.36], fov=84),
             outR=dict(eye=[2.6, .75, -.5], at=[0, .15, 0], fov=40), outF=dict(eye=[1.1, 1.1, -2.7], at=[0, .2, -.2], fov=40), outB=dict(eye=[1.3, 1.1, 3.0], at=[0, .2, .5], fov=40))); return c

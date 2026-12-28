@@ -52,7 +52,7 @@ def own_stalks(c, wh, n0, w=.112, reach=-.062, stalk=.135):
         c.L[i]['part'] = part; a, b = A(sx*w*.42, .014, reach-.022), A(sx*(w*.42+stalk), .03, reach-.012); d = unit(b-a)
         signs(c, part, Fr(wh(a+(b-a)*.79+A(0, 0, .0114)), wh.x*d[0]*sx+wh.y*d[1]*sx, wh.y), o, (36, 11), S[part], (26, 26, 28), ((-.0004, -.002), (-.0004, -.0004), (0, 0)))
 def pictures(s):
-    s.put('cloth', 400, 400, cloth(base=(74, 75, 92), line=(40, 41, 53), cell=38), 1.02, r=.95)
+    s.put('cloth', 400, 400, cloth(base=(60, 61, 77), line=(34, 35, 46), cell=19), 1.45, r=.95)
     def dials(p):                                                                       # 386 x 100 mm, black, no rings, everything glows orange
         p.box(0, 0, p.w, p.h, (7, 7, 8), .62); X, Y = p.w/2, 51
         dial(p, X-68, Y, 41, -135, 135, 9, 4, [0, 20, 40, 60, 80, 100, 120, 140, 160, 180], size=6.3, inside=.70); p.text(X-68, Y+13.5, 'km/h', 3.6, ORANGE, 'din'); p.box(X-68-23, Y+20.5, X-68+9, Y+28, (212, 84, 26), .3); seg7(p, X-68-20, Y+22.3, '086421', 4, (30, 12, 6), .17)
@@ -212,7 +212,7 @@ def build(car, side=1):
         sx = .7225 if s*side > 0 else .7135; q = grid(np.array([[[s*sx, y, z] for z in (.965, 1.0, 1.05, 1.09)] for y in (.10, .20, .262)])); add('Suede', q if s < 0 else flip(q), PILLAR)      # the lining beside the bench's top
         belt(c, [(s*.56, .335, 1.17), (s*.545, .2, 1.085), (s*.53, 0, .985), (s*.52, -.13, .905)], nrm=(1, 0, 0), col=(70, 71, 74)); add('Hard', rbox(.07, .02, .05, .006), (40, 41, 44), Fr((s*.56, .345, 1.185)))
     # ---- 8. what stays from the old model: lining, pillars, window frames, floor, shelf
-    old(c, car)
+    pillars(c, car); old(c, car); posts(c, car)
     visor(c, Fr((.285, .6040, -.287), (1, -.055, 0), (0, -.2, -1)), .40, .145, LINER, t=.012); visor(c, Fr((-.285, .6040, -.287), (1, .055, 0), (0, -.2, -1)), .40, .145, LINER, t=.012)
     picture(c, 'note', Fr.look((.335, .5970, -.287), (.055, -1, .2), (0, -.2, -1)), .115, .05, .003, .002, .0006)
     roomlamp(c, Fr.look((0, .619, -.29), (0, -1, -.12), (0, 0, -1))); mirror_in(c, Fr.look((0, .523, -.372), (.28, -.06, 1)), w=.235, h=.062, stem=(0, .618, -.375), part='Detail')
@@ -225,7 +225,7 @@ def build(car, side=1):
     for s in (-1, 1): reardoor(c, car, s)
     eye = [.379, .443, -.08]
     c.info = dict(cover=['Body_JambCover', 'Body_JambCover2'], merge=dict(Leather='Hard'), tilt=tilt, eye=eye, ref=['Body_Chrome', 'Body_Base', 'Body_Exhaust', 'Body_ExhaustHole', 'Body_LampTail', 'SeeThrough_Lens_Clear', 'SeeThrough_Lens_Red', 'SeeThrough_Lens_Orange'], old=['Body_Cabin_p1', 'Body_Cabin_p2', 'Body_CabinTile', 'Body_CabinTrim', 'Body_CabinLamp', 'SteeringWheel_t18'], needles=needles, dial=D, scales=dict(speed=('kmh', '0:-135,180:135'), rpm=('redline', '0:-135,8000:135'), fuel=('share', '0:-145,1:-35'), waterCH=('share', '0:-145,1:-35')), wheel=wh.o.tolist(),
-        views=dict(eye=dict(eye=eye, down=12, fov=60), console=dict(eye=[.36, .46, .12], at=[.0, -.05, -.62], fov=55), doorR=dict(eye=[.10, .30, -.15], at=[.75, .02, -.42], fov=62), dash=dict(eye=[0, .42, .12], at=[0, .06, -.78], fov=66), wide=dict(eye=[-.42, .50, .22], at=[.18, .0, -.70], fov=66), wheel=dict(eye=[.30, .33, -.10], at=[.40, .12, -.70], fov=50),
+        views=dict(eye=dict(eye=eye, down=12, fov=60), pil=dict(eye=eye, at=[.62, .42, -.62], fov=52), pilL=dict(eye=eye, at=[-.62, .42, -.62], fov=40), through=dict(eye=[1.5, .35, -.5], at=[.6, 0, .18], fov=46, hide=['DR__', 'Door_R.']), throughL=dict(eye=[-1.5, .35, -.5], at=[-.6, 0, .18], fov=46, hide=['DL__', 'Door_L.']), console=dict(eye=[.36, .46, .12], at=[.0, -.05, -.62], fov=55), doorR=dict(eye=[.10, .30, -.15], at=[.75, .02, -.42], fov=62), dash=dict(eye=[0, .42, .12], at=[0, .06, -.78], fov=66), wide=dict(eye=[-.42, .50, .22], at=[.18, .0, -.70], fov=66), wheel=dict(eye=[.30, .33, -.10], at=[.40, .12, -.70], fov=50),
             seats=dict(eye=[0, .42, -.62], at=[0, -.05, .5], fov=78), rear=dict(eye=[0, .42, .10], at=[0, -.02, 1.1], fov=70), top=dict(eye=[0, 2.4, -.05], at=[0, 0, -.05], fov=50, hide=['Paint', 'Trim', 'old']), pov=dict(eye=[.379, .47, .0], down=5, fov=75), feet=dict(eye=[.36, .1, -.25], at=[.36, -.25, -1], fov=70), edge=dict(eye=eye, at=[.62, .42, -.72], fov=52), edgeL=dict(eye=eye, at=[-.60, .30, -1.0], fov=40), real1=dict(eye=[.379, .475, .0], down=9, yaw=-6, fov=62), real29=dict(eye=[-.62, .52, -.12], at=[.16, -.05, -.72], fov=66, hide=['DL', 'Door_L']), real33=dict(eye=[-.75, .06, -.37], at=[.75, -.045, -.40], fov=42, only=['DR__', 'Door_R.']), real28=dict(eye=[.16, .36, -.16], at=[.385, .10, -.66], fov=46), outR=dict(eye=[2.6, .7, -.6], at=[0, .15, 0], fov=40), outF=dict(eye=[1.1, 1.1, -2.7], at=[0, .2, -.2], fov=40)))
     return c
 def knob_dimmer(): g = lathe_x(.011, .007, 14); return g
@@ -233,11 +233,36 @@ def old(c, car):
     """Pieces of the old model that close the car up: they come over with a new colour."""
     c.taken = {}
     def take(part, want, to, col, crease=40):
-        p = car.P[part]; l = comps(p); n = l.max()+1; ids = [i for i in range(n) if want(p[l == i].reshape(-1, 3).min(0), p[l == i].reshape(-1, 3).max(0), (l == i).sum())]; m = np.isin(l, ids); c.taken[part] = m; c.raw(to, p[m], col, crease, 'old')
+        p = car.P[part]; l = comps(p); n = l.max()+1; ids = [i for i in range(n) if want(p[l == i].reshape(-1, 3).min(0), p[l == i].reshape(-1, 3).max(0), (l == i).sum())]; m = np.isin(l, ids)
+        if col == PILLAR: q = p.mean(1); t, h = c.trim.hit(q, unit(A(0, .35, -.2)-q), .045); m &= ~((h >= 0) & (t < .045))      # what lies under the new pillar trim is not needed
+        c.taken[part] = m; c.raw(to, p[m], col, crease, 'old')
     take('Body_CabinTile', lambda a, b, n: n > 500, 'Suede', LINER, 45)
     take('Body_Cabin_p1', lambda a, b, n: a[1] > .19 and b[2] < -.3 and b[0]-a[0] > 1.2, 'Hard', (24, 24, 26))
     take('Body_Cabin_p2', lambda a, b, n: a[1] > .2 and n not in (368, 115, 175, 48) and abs(a[0]) > .5 or (n == 144), 'Suede', PILLAR)
     take('Body_Cabin_p2', lambda a, b, n: n in (223, 166), 'Suede', PILLAR); take('Body_Cabin_p2', lambda a, b, n: n in (208,), 'Carpet', CARPET); take('Body_Cabin_p2', lambda a, b, n: n in (72, 175), 'Suede', (52, 53, 58))
+def rows_of(want, spare):
+    """How far each point of a net must come towards you: the largest need of its neighbours, softened."""
+    from scipy.ndimage import maximum_filter, gaussian_filter
+    return np.maximum(gaussian_filter(maximum_filter(want, (3, 3), mode='nearest'), (.8, .6), mode='nearest'), want)+spare
+def pillars(c, car):
+    """One smooth wide trim over each front pillar, from the windscreen's glass to the door's seal, with one seam to the roof (the old one was torn along the glass)."""
+    T = Tree(car.tris(lambda k: k.split('__')[-1] in ('Body_Cabin_p2', 'Body_JambCover2', 'Body_JambCover', 'Body_Paint_p7', 'Body_Paint_p8', 'Body_Trim_p2') and '__' not in k and not k.startswith('src/')))
+    Y = A(.28, .36, .44, .52, .58); f = lambda *v: np.polynomial.Polynomial.fit(Y, v, 2); GX, GZ, CX, CZ, EX, EZ = f(.696, .660, .623, .584, .546), f(-.870, -.744, -.616, -.485, -.381), f(.715, .677, .638, .599, .566), f(-.795, -.672, -.545, -.412, -.300), f(.715, .677, .639, .598, .566), f(-.741, -.622, -.493, -.352, -.240)
+    ys = np.r_[.225, np.linspace(.250, .575, 8)]; c.trim = []
+    for s in (-1, 1):
+        G = []
+        for y in ys:
+            p = A((GX(y)-.013, GZ(y)+.011), (CX(y)-.0045, CZ(y)), (EX(y)-.0085, EZ(y)+.003)); m = (p[0]+p[1])/2+[-.0035, .001]; k = p[1]+(p[2]-p[1])*.5+[-.0035, 0]; q = spline(np.array([p[0], m, p[1], k, p[2]]), 9); q = np.r_[[p[0]+[.004, -.004]], q, [p[2]+[.004, .003], p[2]+[.020, .005]]]; G.append([[s*x, y, z] for x, z in q])
+        G = np.array(G); n = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)); n = unit(n); n = n*np.sign((n*(A(0, .35, -.2)-G)).sum(-1, keepdims=True)); I = G[:, 1:-2]; ni = n[:, 1:-2]; O = (I+ni*.05).reshape(-1, 3); t, h = T.hit(O, -ni.reshape(-1, 3), .12); gap = np.tile(np.where(np.arange(I.shape[1]) < 5, .0545, .0595), I.shape[0]); need = np.where((h >= 0) & (t < gap), gap-t, 0).reshape(I.shape[:2]); print('  pillar trim', s, 'comes in by up to %.1f mm' % (need.max()*1000)); d = np.minimum(rows_of(need, 0), .022); G[:, 1:-2] += ni*d[..., None]; G[:, 0] += ni[:, 0]*d[:, :1]; G[:, -2:] += ni[:, -1:]*d[:, -1:, None]
+        g = grid(G); fn = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]]); g = g if (fn*(A(0, .35, -.2)-g[0][g[1]].mean(1))).sum() > 0 else flip(g); c.raw('Hard', g[0][g[1]], PILLAR, 70, 'pillar'); c.trim.append(g[0][g[1]])
+        e = np.concatenate([G[-1:, 1:-2], G[-1:, 1:-2]-n[-1:, 1:-2]*.012+[0, .004, 0]]); g = grid(e); t_ = g[0][g[1]]; fn = np.cross(t_[:, 1]-t_[:, 0], t_[:, 2]-t_[:, 0]); t_ = t_ if fn[:, 1].sum() > 0 else t_[:, ::-1]; c.raw('Hard', t_, (30, 30, 31), 40, 'pillar')        # its upper edge: the dark seam to the roof
+    c.trim = Tree(np.concatenate(c.trim))
+def posts(c, car):
+    """A black cover over the inner half of each middle post, seen when a front door is open: before, two strips of body paint stood there with a hole between them."""
+    T = Tree(car.tris(lambda k: ('Paint' in k or 'JambCover' in k or 'Trim' in k) and '__' not in k and not k.startswith('src/'))); Y = A(-.290, -.24, -.19, -.13, -.06, .03, .12, .17, .20, .228); X = A(0, .5, 1)
+    for s in (-1, 1):
+        dy = np.linspace(-.02, .02, 5); O = np.array([[s*x, min(y+e, .236), -.14] for y in Y for e in dy for x in (.757, .765, .775, .785, .795, .802)]); t, h = T.hit(O, np.tile([0, 0, 1.], (len(O), 1)), .32); z = np.where(h >= 0, t-.14, np.nan).reshape(len(Y), -1); z = np.nanmin(z, 1)-.0035; print('  post', s, (z*1000).round())
+        P = np.array([[[s*(x0+(.815-x0)*x), y, d] for x in X] for y, d, x0 in zip(Y, z, np.interp(Y, [-.2, .10, .20], [.753, .7515, .7450]))]); P = np.concatenate([P[:, :1]+[0, 0, .022], P, P[:, -1:]+[0, 0, .022]], 1); g = grid(P); q = g[0][g[1]]; fn = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); q = q if fn[:, 2].sum() < 0 else q[:, ::-1]; c.raw('Hard', q, (20, 20, 22), 40, 'post')
 def inward(c, n0, s):
     """This model's left doors stand 10 mm closer to the middle than its right ones (measured): the left cards follow."""
     if s*c.side < 0:

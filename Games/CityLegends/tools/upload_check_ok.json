@@ -599,5 +599,119 @@
   ],
   "reason": "made-up tyre brand and type names in dark rubber, looked at, no code, no real maker",
   "date": "2026-12-28"
+ },
+ "2fcd88cca1e6581ef21477b3baf8d8fa55bacdcf5f1ba5a74aff247247868906": {
+  "file": "ronin_cz4a_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (64 x 21 pixels) at pixel 588, 55, 128 wide",
+   "text: 86.4 km | TRIPA | x1000 | km/h | r/min | 8642km | MENU | MUTE | AUTQ | INT LO HI | OFF AUTO 三D | PASS AIRBAG"
+  ],
+  "reason": "looked at full size 28 Dec: own drawn dials, switches, cloth; the code spot is the numbers 160-200 of the speedometer",
+  "date": "2026-12-28"
+ },
+ "21be61a879e9628a047599207223b51926fbd69fb4ea64c61ce1978d4787c485": {
+  "file": "nisun_350z_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: EJECT | LOAD | SCAN | SEEK | x1000r/min | TAPE | TUNE | DISP | START | 160  | TEMP | VOLT | OIL x100kPa | km/h ... 19 lines"
+  ],
+  "reason": "looked at full size 28 Dec: own drawn dials, switches, cloth; the code spot is the numbers 160-200 of the speedometer",
+  "date": "2026-12-28"
+ },
+ "ef642af6e070235da20810c5c89c169e344e93edea3c8e17c08d736369e23b9f": {
+  "file": "nisun_r34_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: x1000r/min | km/h | 01.81 h | PLL SYNTHESIZED TUNER | 2PROG | TAPE | SOUND | FM/AM | ON-OFF | DISC SYSTEM | DISC | TITLE | REV. | RESET ... 22 lines"
+  ],
+  "reason": "looked at full size 28 Dec: own drawn dials, switches, cloth; the code spot is the numbers 160-200 of the speedometer",
+  "date": "2026-12-28"
+ },
+ "6add8028c13ab0b2066b428a585d6bcc97a18266eb8d4f6545c93e311f286632": {
+  "file": "bugotti_chiron_pursport_wheel.png",
+  "was": "LOOK",
+  "found": [
+   "text: EMCIME"
+  ],
+  "reason": "28 Dec: seen: button symbols, the model name painted out",
+  "date": "2026-12-28"
+ },
+ "a87e9907acfd40fae8631bddd131cd5f5aecbc2f79e9745ad008ce7bbebf8bfd": {
+  "file": "bugotti_veyron_lamp.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (36 x 19 pixels) at pixel 172, 49, 72 wide"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
+ },
+ "cd2f5c4f1a0b2ca58126691303903fa6dc7123e08bae2139ab408507e6c5b9e1": {
+  "file": "bugotti_veyron_sport_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (26 x 13 pixels) at pixel 134, 551, 52 wide",
+   "maybe a tiny code (21 x 15 pixels) at pixel 516, 376, 42 wide",
+   "maybe a tiny code (18 x 18 pixels) at pixel 806, 628, 36 wide",
+   "upside down, text: 1001 | 280. | miles | Power/PS | 1/min x 1000 | ARSYSTEM | prssto | Park | ECON | AUTO | START",
+   "text: TAAT? | OTUA | ECON | 29lim"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
+ },
+ "2528253118f28d470017096614d979cb5304624c5231ab8f8db243612dbf9250": {
+  "file": "bugotti_veyron_sport_under.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AIRBAG- | TIREANDLOADINGINFORMATION | SEATING CAPACITY TOTAL 2 FRONT 2 REAR D) | The combined weight of.occupants and | cargo should never exceed 205 kg or 452 Ibs. | WARNINGATTENTION |  hesits ths tuek may saceed 2: 121F (9PC)",
+   "text: bns znsqu33o-to 1rigisw bsnidmo3 srfT | 0000000"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
+ },
+ "f9db5ff50d1c88a3d6558ff272676cd63de0cd2b54cb06f95d20c79f0822420a": {
+  "file": "bugotti_veyron_top_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (25 x 13 pixels) at pixel 134, 552, 50 wide",
+   "maybe a tiny code (21 x 15 pixels) at pixel 516, 376, 42 wide",
+   "upside down, text: 1001 | 280. | miles | Power/PS | 1/min x 1000 | ARSYSTEM | press to | Park | 150  | ECON | AUTO | START",
+   "text: TAAT? | OTUA | ECON | 29hgwog | w[62 | JOOI"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
+ },
+ "68f7f6a3a5939a13020bee4984bcb42e8c517154c079c7c8bcad5d9f0c0cf879": {
+  "file": "dearb_focus_rs_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: AUTO | TUNE- | TUNE+ | START | OFF RES | ENGINE | STOP | 7OK  | VOL-",
+   "text: WODE | DBIAE | EMCIME | TAT2 | +3WUT | OTUA"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
+ },
+ "1b0fd9814cda208c15c5524313b77eeaa5eac7e1d54b5a36c9a14aa9594e9698": {
+  "file": "ronin_cp9a_champ_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (38 x 20 pixels), at double size at pixel 346, 471, 19 wide"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
+ },
+ "8e77ecca8a4a6313929d98e7c40d33cd5a7833a7db538f3ae07b656e65b67ab8": {
+  "file": "toyoka_supra_mk4_cabin.png",
+  "was": "LOOK",
+  "found": [
+   "maybe a tiny code (9 x 11 pixels) at pixel 385, 192, 11 wide",
+   "maybe a tiny code (24 x 20 pixels) at pixel 447, 12, 24 wide",
+   "maybe a tiny code (8 x 10 pixels) at pixel 436, 193, 10 wide",
+   "maybe a tiny code (10 x 9 pixels) at pixel 30, 194, 10 wide",
+   "upside down, text: 120- | 140- | x1000RPV | FONC | BOOST | HORN | BAND | POWEH | WIDE | BRT PWR | OPEN | SECURITY | POWER | MLBOOST ... 49 lines",
+   "text: qRAH8 | NRAIA | bOMEB | CY22ELLEIM | 21EBE0 | QMIWER OTUA | 口210b | EMHVWCE | LNBE2IWCH COFOB FC DrEbPYA | qd BEA | ZETECI | IMCHMDETCD WOAULOS | niT odhuT | ObEW ... 17 lines"
+  ],
+  "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
+  "date": "2026-12-28"
  }
 }

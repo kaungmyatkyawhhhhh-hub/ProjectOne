@@ -282,31 +282,40 @@ end
 local function facesOf(m, row)
 	local list = {}
 	for _, b in row.boxes do
-		local n = 0
-		local function take(fc)
-			if m.used[fc] then return end
-			m.used[fc] = true
-			n += 1
-			table.insert(list, fc)
-		end
-		if row.single then
-			for _, fc in m.faces do
-				local lo, hi = V(1, 1, 1) * math.huge, V(1, 1, 1) * -math.huge
-				for _, v in m.em:GetFaceVertices(fc) do lo, hi = lo:Min(m.pos[v]), hi:Max(m.pos[v]) end
-				if inside(lo, hi, b) then take(fc) end
+		local slack = if row.about then 0.3 * b[7] + 2 else math.max(2, 0.05 * b[7])
+		local n, mine
+		-- (Studio's mesh can stand a hair wider than the offline copy: a wider edge is tried while the count does not fit)
+		for _, more in { 0, 0.03, 0.06 } do
+			n, mine = 0, {}
+			local wide = { b[1] - more, b[2] - more, b[3] - more, b[4] + more, b[5] + more, b[6] + more }
+			local function take(fc)
+				if m.used[fc] then return end
+				m.used[fc] = true
+				n += 1
+				table.insert(mine, fc)
 			end
-		else
-			for _, is in m.islands do
-				if inside(is.lo, is.hi, b) then
-					for _, fc in is.faces do take(fc) end
+			if row.single then
+				for _, fc in m.faces do
+					local lo, hi = V(1, 1, 1) * math.huge, V(1, 1, 1) * -math.huge
+					for _, v in m.em:GetFaceVertices(fc) do lo, hi = lo:Min(m.pos[v]), hi:Max(m.pos[v]) end
+					if inside(lo, hi, wide) then take(fc) end
+				end
+			else
+				for _, is in m.islands do
+					if inside(is.lo, is.hi, wide) then
+						for _, fc in is.faces do take(fc) end
+					end
 				end
 			end
+			if n > 0 and math.abs(n - b[7]) <= slack then break end
+			for _, fc in mine do m.used[fc] = nil end
+			if row.single then break end
 		end
-		local slack = if row.about then 0.3 * b[7] + 2 else math.max(2, 0.05 * b[7])
 		if n == 0 or math.abs(n - b[7]) > slack then
 			for _, fc in list do m.used[fc] = nil end
 			return nil, string.format("%d faces, not %d, in box %.2f %.2f %.2f", n, b[7], b[1], b[2], b[3])
 		end
+		for _, fc in mine do table.insert(list, fc) end
 	end
 	if row.mode == "smooth" then
 		for _, fc in list do m.used[fc] = nil end -- (new shading takes no faces away from later rows)

@@ -27,6 +27,9 @@ def files(cid):
     return [f for f in [DATA+cid+".json"]+[DATA+d+"/"+cid+".json" for d in sorted(os.listdir(DATA)) if os.path.isdir(DATA+d)] if os.path.exists(f)]
 
 
+TABLE = json.load(open(ROOT+"tools/cars/paints.json", encoding="utf-8"))
+
+
 def rows(cid):
     R = {}
     for f in files(cid):
@@ -36,6 +39,7 @@ def rows(cid):
             if k in ("looks", "cuts", "pictures", "left"): R[k] = R.get(k, [])+v
             elif k != "id" and k in R: R["paint twice"] = True
             elif k != "id": R[k] = v
+    if cid in TABLE and not cid.startswith("bugotti_chiron"): R["paint"] = TABLE[cid]; R.setdefault("paint_why", "tools/cars/paints.json")  # (one table for every car's colour: paints.json = Cars.lua; 28 Dec, eight cars' new colour was in no list)
     return R
 
 
@@ -306,7 +310,7 @@ def main():
                 r["key"] = "%08x" % zlib.crc32(json.dumps(r, sort_keys=True).encode())
                 if "rough" in r: r["roughId"] = {"soft": "124520579962048", "mid": "85527799959709", "hard": "86510053406253"}.get(r["rough"]) or str(rough[min(rough, key=lambda k: abs(float(k)-r["rough"]))])
             for cid, R in good.items(): R.pop("left", None); R["refs"] = [[q["name"], q["at"], q["size"]] for q in sorted((q for q in geo.parts(cid)[1] if q["name"] != "Hinge" and not q["name"].startswith("LampFx") and q["name"] not in geo.source(cid).get("changed", [])), key=lambda q: -max(q["size"]))[:24]]
-            t = json.dumps(dict(cars=good, ids={k: str(v) for k, v in ids.items()}), separators=(",", ":"), ensure_ascii=True); assert "]==]" not in t; open(ROOT+"build/CarFixData.luau", "w", newline="\n").write("return [==["+t+"]==]\n"); print("build/CarFixData.luau", len(t), "characters,", len(good), "cars", "(a script holds 200,000: pack fewer cars at a time)" if len(t) > 190000 else "")
+            t = json.dumps(dict(cars=good, ids={k: str(v) for k, v in ids.items()}), separators=(",", ":"), ensure_ascii=True); assert "]==]" not in t; open(ROOT+"build/CarFixData%s.luau" % os.environ.get("CF_PART", ""), "w", newline="\n").write("return [==["+t+"]==]\n"); print("build/CarFixData.luau", len(t), "characters,", len(good), "cars", "(a script holds 200,000: pack fewer cars at a time)" if len(t) > 190000 else "")
         sys.exit(1 if wrong else 0)
     else: sys.exit(__doc__)
 

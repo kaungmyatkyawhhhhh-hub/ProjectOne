@@ -77,7 +77,16 @@ end
 function OwnDials.move(h: Hand, sim: any, mph: number, on: boolean, dt: number)
 	local pts = h.pts
 	local first, last = pts[2], pts[#pts]
-	local a = EngineSim.swing(h.s, if on then EngineSim.at(pts, reading(h.bind, sim, mph, h.top)) else first, dt, h.hz, h.damp)
+	local target, hz = if on then EngineSim.at(pts, reading(h.bind, sim, mph, h.top)) else first, h.hz
+	if on and h.sweeps then -- (just switched on: to the end and back, like the drawn dials)
+		local t = Live.since()
+		if t < Live.SWEEP_TIME then
+			local there = first + (last - first) * math.sin(math.clamp(t / Live.SWEEP_TIME, 0, 1) * math.pi)
+			target = if last > first then math.max(target, there) else math.min(target, there)
+			hz = math.max(hz, 4)
+		end
+	end
+	local a = EngineSim.swing(h.s, target, dt, hz, h.damp)
 	local lo, hi = math.min(first, last), math.max(first, last)
 	if a < lo or a > hi then -- (the stop at the end of the scale: it bounces a little)
 		a = math.clamp(a, lo, hi)
