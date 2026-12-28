@@ -39,3 +39,23 @@ The machine already loads it: getting back on in the same visit brings the same 
 - TricepPushdown camera hides most of your body behind the stack (not known if new).
 
 Pictures (not in the vault): side-session-notes `local_8a77ca2e...\side_plates_28dec\`.
+
+## Round 2, 29 Dec: after Power Lifters' layout (v5366, switched OFF)
+Owner on the live column: "This is not like powerlifters". Then: "make our stamina bar like theirs with the cash like theirs too ... dont forget the auto train button."
+
+- `GlowUI.Switch.IconSidePanel` (`Shared.UI.PlatePanel`): panel lower right, six plates and a seventh peeking, Remove Weight above, reps and total left of it, AUTO above them, STOP small in the corner.
+- `GlowUI.Switch.IconStatCard` (`Shared.UI.StatCard`): stamina pill, coins and + bottom left; + opens the Store's Coins tab; replaces the round face and the coin pill. On a phone it steps right of the left buttons while walking, and above TRAIN on small phones.
+- Both on: set true. Studio look: `workspace.TestIconSidePanel` / `TestIconStatCard`.
+- Checked: short test 16 of 16 switched off; layout block passes switched on. Not checked: real phone and touch, FULL.
+- Lesson: match a rival by measuring their screen (share of width and height, button shape, text size), not by describing it.
+- v5368, Device Simulator (Galaxy A06), 3 faults the hand-sized window never showed, fixed: card on the walking stick, STOP touching Remove Weight (now top left on phones), timing bar under the reps (column raised on phones).
+- Lesson: take phone pictures with `StudioDeviceSimulatorService:SetDeviceAsync` (Client), not `TestPhoneSize`. The MCP mouse tool's clicks don't land while the simulator is on: click on the normal view.
+
+## Round 3, 29 Dec: lined up, switched ON (v5376)
+Owner on the a06 picture: "Whys our one here looks like the positions are random"; to the drawing: "Yes, like that"; "also u forgot remove button in the phone version".
+- One margin and one gap for every piece (`StatCard.Margin`, `LiftSoul` `ui.box`): STOP and card on one left line, card, bar, AUTO and panel on one bottom line, STOP top = top of Remove Weight.
+- Remove Weight always there, grey on an empty bar. Flame hidden at 0 %. A locked treadmill speed says RUN MORE!.
+- Walking on a phone the card sits between the left buttons and the walking stick (bottom middle it hid the word TRAIN).
+- Lesson: place a screen's pieces from one margin and gap; never one hand number per piece.
+- Small, left: Shop opened by the card's + while lifting leaves the lifting controls drawn over it; a new coach card covers the lift screen.
+

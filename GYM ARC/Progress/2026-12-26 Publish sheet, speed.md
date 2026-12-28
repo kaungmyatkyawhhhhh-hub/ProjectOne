@@ -4,7 +4,21 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # Ready: publish v5349
+> # Live since 29 Dec, night: v5383. Nothing to publish now
+> (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off. v5383 = v5381 plus one changed comment. **Never publish or restore v5382** (autosave with a test switch on).
+> **Looked at by the coordinator:** lifting screen on the Galaxy A06 and PC; the Shop hides the lifting buttons, X brings them back, and they stay away after getting off with the Shop open.
+> **New since v5376:** the phone floor check now acts like a real phone; the pit floor is a bit lighter on phones and no longer turns white if graphics change mid-game; the lifting buttons hide while a window (like the Shop) is open.
+> **Checked:** phone floor, place and errors PASS in v5381's code (darkest floor 88, wants 80, no light pictures). SHORT on a PC-size window: 15 pass, 1 fail ("a rival: his line is not in the speech box"; it passed in the run before). Test switches off.
+> **Not proven:** a real phone.
+> **Seen in a phone-size test window, not looked into:** text spilling on the lifting screen, the Physique window's X off the screen, one Items card (Frost Scarf) without a picture.
+> **Never publish or restore v5377 to v5380** (autosaves with test switches on).
+> 
+> **Also in it, from v5376:** the plate panel like Power Lifters' with Remove Weight always above it, lifting screen lined up, stamina and coins in one card, AUTO button.
+> **Checked:** FULL 28 pass, 2 fail (the phone floor check, and my test switches, which are off in the save); separate checker on how the pieces work; then SHORT 16 of 16 and test switches off. The checker saw the layout before it was redrawn.
+> **Not proven:** a real phone and touch, the pieces on a large phone and tablet after the redraw, dumbbell and stack panels after the redraw.
+> **Never publish or restore v5372 to v5375** (autosaves with test switches on).
+> 
+> # Before that: v5349
 > (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off.
 > **New in it:** the new font in every window, gold rank bar at full size, screen repairs, bigger names and gene line, smaller rank word, "train together" removed, and plate buttons at the side of the lifting screen instead of CHANGE.
 > **Checked:** one FULL and a separate checker on v5345 (29 pass, 1 fail that passed when run again). The checker found two faults: with Auto Rep on the plate buttons did nothing, and the new-player guide still said "Tap Change Weight". Both repaired in v5349; short test 16 of 16. FULL not run again after the repair. Test switches are off.
@@ -13,6 +27,11 @@ created: 2026-12-26
 > **Never publish or restore any number from v5316 to v5348**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: older builds with the two faults above, or automatic saves that may have test switches on.
 > **Also never publish or restore v5350 and v5352 to v5355** (29 Dec): automatic saves made while test switches were on. v5356 is the clean one.
 > **Also never publish or restore v5357 to v5361** (29 Dec, autosaves with test switches on). **v5362** is clean: phone floor repaired (phone picture before and after waits for your yes).
+> **Also never publish or restore v5369 and v5370** (29 Dec, autosaves with test switches on). **v5371** is clean: lag tip removed, walkway lighter on phones, no near name tags while lifting.
+>
+> **v5366** (29 Dec): v5362 plus the new plate panel and the stamina-and-coins card, both **switched off** until you've seen the pictures, so in the game it looks as before. Short test 16 of 16. **Never publish or restore v5363 to v5365** (autosaves with test switches on).
+>
+> **v5368** (29 Dec): phone fixes to the new panel and card (still **switched off**). Clean. **Never publish or restore v5367** if it exists (autosave with test switches on).
 >
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
@@ -36,7 +55,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5349**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5383**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
