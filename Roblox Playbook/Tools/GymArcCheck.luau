@@ -54,6 +54,12 @@ end
 -- faults of the live version that were looked at and are no fault for a player: counted as "known", never a FAIL
 -- { Doctor check, words that must be in the line, why }
 Check.Known = {
+	{ "CENTRE", "LiftSoul.Screen.Go.Panel covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.Remove covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.Total covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.RepsLine covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "CENTRE", "LiftSoul.Screen.Go.Beat covers", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
+	{ "SPILL", "LiftSoul.Screen.Go.AutoBox.TextLabel draws", "the lifting layout the owner asked for (29 Dec, plates on the right like Power Lifters): judged by picture, nothing covered" },
 	{ "BACKUP", "", "old backup folders in ServerStorage" },
 	{ "OVERLAP", "LiftSoul.Screen.TopShade", "a dark shade behind the weight, meant to lie under things" },
 	{ "SPILL", "LiftSoul.Screen.TopShade", "the same shade" },
@@ -2325,7 +2331,7 @@ function Check.ClientMain(holder)
 			if not grid then table.insert(bad, tab .. ": the page is gone again") continue end -- (28 Dec: a 3D piece is there only while its card is on the screen)
 			for y = 0, grid.AbsoluteCanvasSize.Y, math.max(60, grid.AbsoluteSize.Y * 0.5) do
 				grid.CanvasPosition = Vector2.new(0, y)
-				task.wait(0.1)
+				task.wait(0.4) -- (29 Dec) a live 3D card came after 0.1 s: the Frost Scarf read as "no picture"
 				for _, v in ipairs(grid:GetDescendants()) do
 					if v.Name == "Icon" and v:IsA("ViewportFrame") and v:FindFirstChildWhichIsA("BasePart", true) then
 						while v.Parent ~= grid do v = v.Parent :: any end
