@@ -38,6 +38,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 
 ## Log
 - 28 Dec 2026: verify-gymarc: Items window: where it hangs on PC and phone, how to photograph it, cards number their own ZIndex, what needs real clicks. Installed and vault copy are equal.
+- 28 Dec 2026: roblox-3d-model-from-sheet: a lighter stand-in copies the original's brightness; compare both in one light before upload (GYM ARC plate passed the gate 4 of 4 and was still too dark). Vault copy only: re-upload by the owner.
 - 28 Dec 2026: roblox-3d-model-from-sheet: change only the muscle the owner names, prove the rest moved 0, show old and new from the changed side (GYM ARC back). Vault copy only: re-upload by the owner.
 - 28 Dec 2026: roblox-3d-model-from-sheet: 3D-printed toys need something kids already know plus a rare version to flex, before any modelling. Vault copy only: re-upload by the owner.
 - 28 Dec 2026: verify-gymarc: heights in SHORT, measure with and without a safeguard, floor at graphics 1, 7, 10 and 21, path finder checks in two Plays
@@ -475,3 +476,6 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-27: roblox-icon-thumbnail: a Home upload can be there although the list doesn't show it: check before repeating. Vault copy only: re-upload by the owner.
 - 2026-12-27: roblox-vfx-reveal: owner "the tower attack vfx should be reworked to a realistic one": section 4h, real hits for physical weapons (dust, falling chips, sparks, no drawn bursts). Installed and vault copy are equal.
 - 2026-12-27: roblox-vfx-reveal: section 4h, real hits for all eight weapons (owner "Yes, all towers"): pale on pale disappears, dust in the map's colour, no drawn streaks, rewrite old checks by purpose. Installed and vault copy are equal.
+- 2026-12-26: roblox-vfx-reveal (4h) + overstimulated-kid-sim: an ordinary fight is calm, one effects budget for the whole screen, measure the fullest fight (overstimulated-kid-sim: installed plugin copy, re-upload).
+- 2026-12-27: roblox-3d-model-from-sheet: how to repair a point under the arm (measure every size, one smooth sheet held to a planned outline). Vault copy only: re-upload the plugin skill.
+- 2026-12-28: roblox-3d-model-from-sheet: change only the part the owner names, print the largest movement outside it, show old and new from the changed side. Vault copy only: re-upload by the owner.

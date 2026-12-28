@@ -7701,3 +7701,4 @@ Owner: "The pathfinding sucks" (NPCs crowding the pit stairs, bosses bunched at 
 - **For cheap phones:** a page is made when it opens and removed when it closes; on a phone only the tapped skin loads.
   - **Don't:** build a window at join, show a price on something the player owns, or leave a tried skin on after the window closes.
 - Patch, numbers, known limits: `Patches/2026-12-28 items window nine skins/README.md`.
+- **27 Dec, owner:** "Yes, fix and upload" (torso rounded under raised arms, 25 files) and "change the north star pack display character guy too": the stand figure wears size 24 of the October body. In v5089.

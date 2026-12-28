@@ -69,6 +69,7 @@ try("a list instead of spots", function(p) p.s = { 1, 2, 3 } end)
 try("no spots", function(p) p.s = {} end)
 try("time of the groups changed", function(p) p.s.Gym.gt[12] = 5 end)
 try("time of the groups missing", function(p) p.s.Gym.gt = nil end)
+try("20 frames a second that say they were never slow", function(p) p.s = take(count("Gym", play(20, 3))).s p.s.Gym.s30 = 0 p.s.Gym.s55 = 0 end)
 try("groups missing", function(p) p.s.Gym.g = {} end)
 try("spot data is a function", function(p) p.s.Gym = print end)
 -- 4. nothing else goes along
@@ -76,9 +77,20 @@ w = world() w.t = 60 local p = good() p.name = "Kevin123" p.UserId = 77 p.s.Gym.
 w.k:Take("anna", p) w.k:Leave("anna")
 local clean = true
 for _, e in w.sent do
-	if not table.find(M.Names, e[2]) or type(e[3]) ~= "number" or #e[4] ~= 3 or not M.Spots[e[4][1]] or not M.Devices[e[4][2]] or not (e[4][3] == "Light, Auto") then clean = false end
+	if not table.find(M.Names, e[2]) or type(e[3]) ~= "number" or #e[4] ~= 3 or not M.Spots[e[4][1]] or not M.Devices[e[4][2]] or not (e[4][3] == "Light Auto") then clean = false end
 end
 out(clean and #w.sent == 4, "a name, id and chat put in by hand: only our own words go out")
+-- Roblox takes no comma or quote mark in a field (28 Dec: every third field was thrown away, only the console said so)
+do
+	local wrong, seen = {}, 0
+	for s in M.Spots do for d in M.Devices do for l in M.Looks do for q in M.Graphics do
+		local x = world() x.t = 60
+		local c2 = count(s, play(60, 20)) x.k:Take("anna", c2:Take(d, l, q)) x.k:Where("anna", { s, d }) x.k:Leave("anna")
+		for _, list in { x.sent, x.left } do for _, e in list do for _, field in e[4] do seen += 1 if string.find(field, "[,\"']") then wrong[field] = true end end end end
+	end end end end
+	local names = {} for f in wrong do table.insert(names, f) end
+	out(#names == 0 and seen > 100, #names .. " of " .. seen .. " fields have a comma or quote mark " .. table.concat(names, " | "))
+end
 -- where he was last
 local function gone(text, want, value, run)
 	local w3 = world() local closing = run(w3) w3.k:Leave("anna", closing)
@@ -86,13 +98,16 @@ local function gone(text, want, value, run)
 	local got = if e then table.concat(e[4], " / ") .. " = " .. e[3] else "nothing"
 	out(got == (if want then want .. " = " .. value else "nothing") and #w3.left <= 1, "Left, " .. text .. ": " .. got)
 end
-gone("a normal goodbye in the gym", "Gym / Phone / normal, 1-3 min", 2, function(x) for t = 10, 110, 10 do x.t = t x.k:Where("anna", { "Gym", "Phone" }) end x.t = 118 end)
-gone("no sign for 40 s", "Lifting / Tablet / silent, 3-10 min", 4, function(x) x.t = 200 x.k:Where("anna", { "Lifting", "Tablet" }) x.t = 240 end)
-gone("gone before our scripts ran", "NoSign / Unknown / silent, 0-1 min", 0.5, function(x) x.t = 30 end)
-gone("a made-up spot with a name is not believed", "Gym / PC / normal, 0-1 min", 0.3, function(x) x.t = 10 x.k:Where("anna", { "Gym", "PC" }) x.t = 15 x.k:Where("anna", { "Kevin123", "PC" }) x.k:Where("anna", { "Gym", "Kevin123" }) x.k:Where("anna", "Kevin123") x.t = 20 end)
+gone("a normal goodbye in the gym", "Gym / Phone / normal 1-3 min", 2, function(x) for t = 10, 110, 10 do x.t = t x.k:Where("anna", { "Gym", "Phone" }) end x.t = 118 end)
+gone("no sign for 40 s", "Lifting / Tablet / silent 3-10 min", 4, function(x) x.t = 200 x.k:Where("anna", { "Lifting", "Tablet" }) x.t = 240 end)
+gone("gone before our scripts ran", "NoSign / Unknown / silent 0-1 min", 0.5, function(x) x.t = 30 end)
+gone("a made-up spot with a name is not believed", "Gym / PC / normal 0-1 min", 0.3, function(x) x.t = 10 x.k:Where("anna", { "Gym", "PC" }) x.t = 15 x.k:Where("anna", { "Kevin123", "PC" }) x.k:Where("anna", { "Gym", "Kevin123" }) x.k:Where("anna", "Kevin123") x.t = 20 end)
 local share = M.Share M.Share = 0.5
 gone("only half the devices report, this one never did", nil, nil, function(x) x.t = 100 end)
 M.Share = share
+w = world() w.t = 60 w.k:Take("anna", take(count("Gym", play(60, 30)))) M.On = false w.k:Leave("anna") M.On = true
+out(#w.sent == 0, "switched off: what was already collected doesn't go out either, " .. #w.sent .. " events")
+M.On = false gone("switched off while he plays", nil, nil, function(x) x.t = 100 end) M.On = true
 gone("the server shuts down", nil, nil, function(x) x.t = 100 return true end)
 -- 5. cost
 local c5 = M.Counter() c5:At("Gym") local t0 = os.clock() for i = 1, 200000 do c5:Add(0.016 + (i % 7) * 0.004) end

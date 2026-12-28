@@ -6,7 +6,10 @@
 import math, struct, json, os
 RATIO = 0.175 * 1.5 / 2.7
 # (x as share of the thickness, radius, sides, shade): bore, insert, face, step, band, rim chamfer
-PROF = [(0.50, 0.056, 24, .80), (0.50, 0.182, 24, 1.0), (0.365, 0.204, 24, .74), (0.36, 0.398, 48, .80), (0.49, 0.426, 48, 1.0), (0.50, 0.476, 48, 1.0), (0.42, 0.5, 48, .92)]
+PROF = [(0.50, 0.056, 24, .80), (0.50, 0.182, 24, 1.0), (0.365, 0.204, 24, 1.0), (0.36, 0.398, 48, 1.0), (0.49, 0.426, 48, 1.0), (0.50, 0.476, 48, 1.0), (0.42, 0.5, 48, 1.0)]
+# (28 Dec: today's plates are drawn at full brightness everywhere; .74-.80 on the face made this one 20-40% darker.
+#  Soft shade only at the foot of the two narrow steps. plate_bright.py must PASS.)
+FOOT = {0.204: .82, 0.398: .82}
 pos, nor, uv, col, idx = [], [], [], [], []
 def ring(x, r, n, sh, m, front, rim):
     out = []
@@ -19,6 +22,9 @@ def ring(x, r, n, sh, m, front, rim):
         uv.append((u, 1 - v)); out.append(len(pos) - 1)
     return out
 def band(p, q, front, rim=False):
+    if not rim and abs(p[0] - q[0]) > .05:   # a step wall: darker where it meets the face
+        foot = lambda e, o: (e[0], e[1], e[2], FOOT[e[1]]) if e[1] in FOOT and abs(e[0]) < abs(o[0]) else e
+        p, q = foot(p, q), foot(q, p)
     dx, dr = (q[0] - p[0]) * RATIO, q[1] - p[1]
     m = (dr, -dx); L = math.hypot(*m); m = (m[0] / L, m[1] / L)
     if (m[1] < 0) if rim else (m[0] < 0) if front else (m[0] > 0): m = (-m[0], -m[1])

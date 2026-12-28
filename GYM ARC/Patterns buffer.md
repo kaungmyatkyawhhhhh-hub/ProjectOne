@@ -2,6 +2,11 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 28 Dec | legends td | the winning rough icon was redrawn tidier with empty space all round and lost to the old one | after every redraw test the finished picture again; big faces beat a tidy margin
+28 Dec, GYM ARC speed: a lighter stand-in mesh must copy the original's vertex colours; baked shading made the light plate's face 26-40% darker (found by the checker, not the author).
+- 28 Dec | legends td | staff, ropes and flames looked right to the maker, a fresh checker saw gaps and loose bits in the side view | held and worn pieces: look at the side view for a gap to the hand or body before calling it done
+- 27 Dec | gym-arc-october-body | pictures of six sizes looked clean, my own number check still failed at the middle sizes, and it was right (two small points left) | look at every size the check fails, before doubting the check
+- 26 Dec | legends td | made every hit loud and judged it alone; the owner played a full fight and was overstimulated, and random spam won 100% because I only tested careful players -> measure the fullest fight, and let a spam bot play before calling a game balanced | tested the part, not the play
 - 28 Dec | legends td | rarity said Epic, the test match said weaker than Uncommon | rank every tower with the same start in matches without a screen before adding new ones
 - 28 Dec | legends td | numbered birds by the order of a map's children, which changes when a place reopens and is incomplete while the map arrives | number things by position, wait until all are there, and test every one as the first
 - 28 Dec | legends td | spent time on cheaper shadows for weak phones, which have their shadows switched off anyway | before saving a cost, ask if the target device pays it at all
@@ -37,8 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | gym-arc-october-body | uploaded 25 bodies before looking at arms straight up; the armpit corner showed only in the game | pose missing from the check list
 - 26 Dec | October body | owner had already called the upper traps weird, I restored October's big ones and never asked myself if they were the same fault | old complaint not checked against the new version
 - 26 Dec | October body | rebuilt the look from a simplified copy instead of the owner's own files; light forearm full of broken points passed a triangle count | wrong source, soft check
-- 26 Dec | legends td | a phone player who tapped a card got neither PLACE nor CANCEL, and I had only ever tested placing with a mouse; play one whole turn by touch before every publish, and set a button from the state, not once in an event | order of touch events
-- 26 Dec | legends td | asked for another texture, I also flattened the colours, glow and rim the owner liked | change only the layer that was named; put the old one beside the new one in the first picture
-- 26 Dec | legends td | the first win landed exactly on a level, so the full bar jumped to empty | tune XP so a win ends on a part-filled bar, and look at the end picture, not only the numbers
-- 26 Dec | october-body | smoothed the old arms until they were balloons and told myself 'big and simple'; two blind viewers saw it, I had not -> put the reference beside each part, not only beside the whole body | looked at my own picture without the original next to it
-- 26 Dec | car-jobs (Myanmar City) | the code reused the normal way into a car, and its loading logo ate 8 s of a 2-minute job; two code reads missed it, the first Play showed it at once | reused a step without timing it inside the new thing
