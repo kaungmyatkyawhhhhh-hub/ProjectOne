@@ -4,11 +4,12 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # WAIT. v5381 is not cleared yet
-> (29 Dec) The coordinator looks at it first, then takes WAIT off.
+> # Ready: publish v5383
+> (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off. v5383 = v5381 plus one changed comment. **Never publish or restore v5382** (autosave with a test switch on).
+> **Looked at by the coordinator:** lifting screen on the Galaxy A06 and PC; the Shop hides the lifting buttons, X brings them back, and they stay away after getting off with the Shop open.
 > **New since v5376:** the phone floor check now acts like a real phone; the pit floor is a bit lighter on phones and no longer turns white if graphics change mid-game; the lifting buttons hide while a window (like the Shop) is open.
 > **Checked:** phone floor, place and errors PASS in v5381's code (darkest floor 88, wants 80, no light pictures). SHORT on a PC-size window: 15 pass, 1 fail ("a rival: his line is not in the speech box"; it passed in the run before). Test switches off.
-> **Not proven:** that the lifting buttons come back after closing the Shop with X; a real phone.
+> **Not proven:** a real phone.
 > **Seen in a phone-size test window, not looked into:** text spilling on the lifting screen, the Physique window's X off the screen, one Items card (Frost Scarf) without a picture.
 > **Never publish or restore v5377 to v5380** (autosaves with test switches on).
 > 
@@ -17,7 +18,7 @@ created: 2026-12-26
 > **Not proven:** a real phone and touch, the pieces on a large phone and tablet after the redraw, dumbbell and stack panels after the redraw.
 > **Never publish or restore v5372 to v5375** (autosaves with test switches on).
 > 
-> # Ready: publish v5349
+> # Live since 29 Dec: v5349
 > (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off.
 > **New in it:** the new font in every window, gold rank bar at full size, screen repairs, bigger names and gene line, smaller rank word, "train together" removed, and plate buttons at the side of the lifting screen instead of CHANGE.
 > **Checked:** one FULL and a separate checker on v5345 (29 pass, 1 fail that passed when run again). The checker found two faults: with Auto Rep on the plate buttons did nothing, and the new-player guide still said "Tap Change Weight". Both repaired in v5349; short test 16 of 16. FULL not run again after the repair. Test switches are off.
@@ -54,7 +55,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5349**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5383**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
