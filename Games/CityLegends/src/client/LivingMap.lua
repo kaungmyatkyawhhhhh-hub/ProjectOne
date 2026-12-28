@@ -5,7 +5,8 @@
 
 	One loop for everything; one file per item, each { id, start(L), step(L, dt), reset(L), stats() }:
 	  crows = LivingCrows, leaves = LivingLeaves, wind = LivingWind, puddles = LivingPuddles, nightsound = LivingNight,
-	  loudwake = LivingRattle
+	  loudwake = LivingRattle; second round (28 Dec, City Legends/2026-12-28 Living map - second round.md): wake = LivingWake,
+	  moths = LivingMoths, alarm = LivingAlarm, drops = LivingDrops
 	Items never open a loop, cast a ray, move a part or play a sound themselves: they ask L (below), and L keeps the limits:
 	  * L.move (one BulkMoveTo a frame for all), L.put (must arrive: parking, lying down; waits for room), L.ray, L.emit,
 	    L.shot, L.loop. Over a limit = it does not happen.
@@ -60,6 +61,11 @@ local SOUNDS = {
 	Water = { near = 15, ear = 120, takes = { { id = 9120392288, volume = 0.6, from = 4, len = 2 }, { id = 9120392589, volume = 0.4, from = 5.5, len = 1.3 }, { id = 9120392725, volume = 0.4, from = 5, len = 2.2 } } },
 	WetStep = { near = 10, ear = 50, takes = { { id = 9117941991, volume = 0.4, from = 0, len = 0.5 } } },
 	Gust = { near = 40, ear = 180, takes = { { id = 9114518779, volume = 4, from = 4, len = 4.5 }, { id = 9114518070, volume = 0.12, from = 0.34, len = 1.5, speed = 0.8 } } },
+	-- (28 Dec) a car's wind in the median plants; water shaken out of a tree (rain on canvas: drops on something soft);
+	-- a parked car's alarm: always the same horn, its pitch comes with the call
+	Swish = { near = 14, ear = 90, takes = { { id = 9114518077, volume = 0.8, from = 0.05, len = 1.2 }, { id = 9114518245, volume = 0.14, from = 0.14, len = 1.4 } } },
+	Shower = { near = 14, ear = 80, takes = { { id = 9112853981, volume = 4, len = 1.3, piece = true }, { id = 9112853972, volume = 4.2, len = 1.3, piece = true } } },
+	Alarm = { near = 14, ear = 200, fade = 0.04, takes = { { id = 9113019386, volume = 1.3, from = 0.146, len = 0.2 } } },
 }
 
 -- the limits for all items together (alive.json: budget_all_items_together, budget_low_end)
@@ -69,6 +75,8 @@ local CAP_LOW = { ms = 2.5, parts = 20, loops = 2, shots = 2, drops = 20, rays =
 local NEAR = 125 -- studs: trees, wires and shutters are known this far
 local TILE = 256 -- YangonKitStream's tiles
 local CHUNK = 192 -- YangonRoadside's
+local MEDIAN = 160 -- YangonMedians'
+local PIECE = 6 -- a median piece costs as much reading as so many others
 local JUMP = 150 -- studs in one step: a teleport
 local FADE = 0.05 -- a loop's volume moves this much a second at most
 local WET_UP, WET_DOWN = 60, 480 -- s: puddles full after a minute of rain, gone 8 minutes later
@@ -84,6 +92,10 @@ local ITEMS = {
 	require(script.Parent:WaitForChild("LivingPuddles")),
 	require(script.Parent:WaitForChild("LivingNight")),
 	require(script.Parent:WaitForChild("LivingRattle")),
+	require(script.Parent:WaitForChild("LivingWake")),
+	require(script.Parent:WaitForChild("LivingMoths")),
+	require(script.Parent:WaitForChild("LivingAlarm")),
+	require(script.Parent:WaitForChild("LivingDrops")),
 }
 local DOORS = require(script.Parent:WaitForChild("LivingRattle")).DOORS
 
@@ -108,6 +120,7 @@ local L = {
 	running = false, -- on foot and fast
 	hour = 12,
 	rain = 0, -- how wet the road is, 0..1
+	raining = false, -- it rains now
 	wet = 0, -- the puddles: slower than the road, 0..1
 	holy = false, -- you are inside a holy circle
 	gust = 0, -- the wind where you are, 0..1
@@ -117,6 +130,7 @@ local L = {
 	trees = {} :: { any }, -- near ones, the nearest to the camera first: { q, cf, foot, d, phase }
 	wires = {} :: { any }, -- { beam, at, c0, c1, d, phase }
 	doors = {} :: { any }, -- closed shop shutters: { at, top, out, last }
+	plants = {} :: { any }, -- plants on the middle strips: { parts, cfs, foot }
 	panels = 0, -- shop and house fronts near you: how much of a city this is
 	perch = nil :: any, -- the wire birds sit on: it hangs still
 }
@@ -146,6 +160,11 @@ end
 -- sure to arrive, in this frame or one of the next
 function L.put(part: any, cf: CFrame)
 	pending[part] = cf
+end
+-- at once, for a part whose particles come out in this frame (and an older L.put must not take it away again)
+function L.place(part: any, cf: CFrame)
+	pending[part] = nil
+	part.CFrame = cf
 end
 local function flush(): number
 	for part, cf in pending do
@@ -322,6 +341,16 @@ function L.cars(p: Vector3, r: number, f: (Vector3, Vector3, number, number, num
 	end
 end
 
+-- the parked cars that stand now (YangonStreetLife's pool: models with a PrimaryPart, Width, Length)
+local parkedCars: Instance? = nil
+function L.parked(): { any }
+	if not (parkedCars and parkedCars.Parent) then
+		local life = Workspace:FindFirstChild("YangonStreetLife")
+		parkedCars = life and life:FindFirstChild("ParkedCars")
+	end
+	return if parkedCars then parkedCars:GetChildren() else {}
+end
+
 -- wind: one gust after another runs down the street ------------------
 local gustAt, gustFrom, gustPower, nextGust = -100, Vector3.zero, 1, 0
 function L.gustAt(p: Vector3): number
@@ -364,7 +393,7 @@ local loopList: { any } = {}
 local voices: { [any]: Sound } = {} -- take -> its Sound
 local lastTake: { [string]: any } = {}
 local shotList: { any } = {} -- playing now: { s, stop, fade }
--- a loop for the whole game: set its .goal, the volume follows slowly. The last one made is the first to go on weak phones
+-- a loop for the whole game: set its .goal, the volume follows slowly (.down = how fast it may fall, a second). The last one made is the first to go on weak phones
 function L.loop(id: number, name: string): any
 	local s = Instance.new("Sound")
 	s.Name = name
@@ -381,7 +410,7 @@ local function stepLoops(dt: number, off: boolean)
 	for i, l in loopList do
 		local goal = if off or L.covered or i > cap.loops then 0 else l.goal
 		local was = l.volume
-		l.volume = if off or i > cap.loops then 0 else was + math.clamp(goal - was, -FADE * dt, FADE * dt)
+		l.volume = if off or i > cap.loops then 0 else was + math.clamp(goal - was, -(l.down or FADE) * dt, FADE * dt)
 		if l.volume ~= was then
 			l.s.Volume = l.volume
 			if l.volume > 0 and not l.s.IsPlaying then
@@ -394,12 +423,13 @@ local function stepLoops(dt: number, off: boolean)
 	end
 end
 -- one sound at a place, loud = 0..1; false = not now (too many, too far, a holy place, not loaded yet)
-function L.shot(kind: string, where: Vector3, loud: number): boolean
+-- pitch: only for a sound that must stay the same from one play to the next; else it changes by itself
+function L.shot(kind: string, where: Vector3, loud: number, pitch: number?): boolean
 	local def = SOUNDS[kind]
 	if L.covered or #shotList >= cap.shots or (where - L.eye).Magnitude > def.ear or L.holy or HolyPlaces.at(where) then
 		return false
 	end
-	local took, bank = SoundPlay.play("Living" .. kind, loud, nil, where)
+	local took, bank = SoundPlay.play("Living" .. kind, loud, pitch, where)
 	if took then
 		if bank then
 			table.insert(shotList, { s = nil, stop = L.now + math.min(bank.TimeLength or 2, 4) })
@@ -424,10 +454,10 @@ function L.shot(kind: string, where: Vector3, loud: number): boolean
 	local at = s.Parent :: Attachment
 	at.WorldPosition = where
 	s.Volume = take.volume * loud
-	s.PlaybackSpeed = (take.speed or 1) * SoundPlay.pitch("Living" .. kind)
+	s.PlaybackSpeed = (take.speed or 1) * (pitch or SoundPlay.pitch("Living" .. kind))
 	s.TimePosition = if take.piece then math.random() * math.max(long - len, 0) else take.from or 0
 	s:Play()
-	table.insert(shotList, { s = s, stop = L.now + len / s.PlaybackSpeed, volume = s.Volume })
+	table.insert(shotList, { s = s, stop = L.now + len / s.PlaybackSpeed, volume = s.Volume, fade = def.fade or 0.3 })
 	return true
 end
 local function stepShots(off: boolean)
@@ -439,8 +469,8 @@ local function stepShots(off: boolean)
 				v.s:Stop()
 			end
 			table.remove(shotList, i)
-		elseif v.s and left < 0.3 then
-			v.s.Volume = v.volume * left / 0.3 -- (a piece out of a recording ends softly)
+		elseif v.s and left < v.fade then
+			v.s.Volume = v.volume * left / v.fade -- (a piece out of a recording ends softly)
 		end
 	end
 end
@@ -481,14 +511,32 @@ function L.want(p: Vector3)
 end
 
 local function addArea(key: Instance, kids: { Instance }, x: number, z: number)
-	local a = { x = x, z = z, trees = {}, wires = {}, doors = {}, panels = 0 }
+	local a = { x = x, z = z, trees = {}, wires = {}, doors = {}, plants = {}, panels = 0 }
 	areas[key] = a
 	table.insert(queue, { a = a, kids = kids, i = 0 })
 end
 
+local PLANTS = { Shrub = true, Low = true, Spiky = true } -- (ReplicatedStorage.MedianKit)
 local function read(a: any, q: any)
 	local name = q.Name
-	if name == "Beam" then
+	if name == "Piece" then -- (YangonMedians: 8 studs of strip with its plants)
+		for _, m in q:GetChildren() do
+			if PLANTS[m.Name] and m:IsA("Model") then
+				local parts, cfs = {}, {}
+				for _, p in m:GetDescendants() do
+					if p:IsA("BasePart") then
+						table.insert(parts, p)
+						table.insert(cfs, p.CFrame)
+					end
+				end
+				if #parts > 0 and #parts <= 4 then -- (more would eat the whole limit)
+					local mid, size = m:GetBoundingBox()
+					local at = m:GetPivot().Position
+					table.insert(a.plants, { parts = parts, cfs = cfs, foot = Vector3.new(at.X, mid.Position.Y - size.Y / 2, at.Z) })
+				end
+			end
+		end
+	elseif name == "Beam" then
 		local a0, a1 = q.Attachment0, q.Attachment1
 		if a0 and a1 then
 			local p0, p1 = a0.WorldPosition, a1.WorldPosition
@@ -528,6 +576,7 @@ local function findAreas()
 	end
 	local kit = Workspace:FindFirstChild("YgnKitNear")
 	local side = Workspace:FindFirstChild("YangonRoadside")
+	local medians = Workspace:FindFirstChild("YangonMedians")
 	for _, p in spots do
 		if kit then
 			for i = math.floor((p.X - NEAR) / TILE), math.floor((p.X + NEAR) / TILE) do
@@ -555,6 +604,14 @@ local function findAreas()
 				end
 			end
 		end
+		for i = math.floor((p.X - NEAR) / MEDIAN), if medians then math.floor((p.X + NEAR) / MEDIAN) else -math.huge do
+			for j = math.floor((p.Z - NEAR) / MEDIAN), math.floor((p.Z + NEAR) / MEDIAN) do
+				local m = (medians :: Instance):FindFirstChild("Median_" .. i .. "," .. j)
+				if m and not areas[m] then
+					addArea(m, m:GetChildren(), (i + 0.5) * MEDIAN, (j + 0.5) * MEDIAN)
+				end
+			end
+		end
 	end
 end
 local function readSome()
@@ -567,6 +624,7 @@ local function readSome()
 			table.remove(queue, 1)
 		elseif q.Parent then
 			read(job.a, q)
+			left -= if q.Name == "Piece" then PIECE - 1 else 0
 		end
 		left -= 1
 	end
@@ -590,12 +648,14 @@ local function nearLists()
 	table.clear(L.trees)
 	table.clear(L.wires)
 	table.clear(L.doors)
+	table.clear(L.plants)
 	L.panels = 0
 	for key, a in areas do
 		if key.Parent and math.abs(a.x - L.eye.X) < NEAR + TILE / 2 and math.abs(a.z - L.eye.Z) < NEAR + TILE / 2 then
 			collect(L.trees, a.trees, "foot")
 			collect(L.wires, a.wires, "at")
 			collect(L.doors, a.doors, "at")
+			collect(L.plants, a.plants, "foot")
 			L.panels += a.panels
 		end
 	end
@@ -671,7 +731,8 @@ local function readSlow(dt: number)
 	L.covered = covered
 	L.hour = DayCycle.hour()
 	L.rain = math.clamp(Driving.wet or 0, 0, 1)
-	L.wet = math.clamp(L.wet + (if Weather.isRaining() then dt / WET_UP else -dt / WET_DOWN), 0, 1)
+	L.raining = Weather.isRaining()
+	L.wet = math.clamp(L.wet + (if L.raining then dt / WET_UP else -dt / WET_DOWN), 0, 1)
 	L.holy = HolyPlaces.at(L.pos)
 end
 
@@ -844,16 +905,16 @@ function LivingMap.stats(): any
 		on = #conns > 0, low = L.low, covered = L.covered, held = before.held,
 		msTotal = before.total, msWorst = before.worst, ms = table.clone(before.ms), limit = cap.ms, moved = before.moved,
 		loops = playing, shots = #shotList, rays = cap.rays - room(rayLog, cap.rays), drops = cap.drops - room(dropLog, cap.drops),
-		trees = #L.trees, wires = #L.wires, shutters = #L.doors, panels = L.panels, waiting = #queue, gust = L.gust, wet = L.wet,
+		trees = #L.trees, wires = #L.wires, shutters = #L.doors, plants = #L.plants, panels = L.panels, waiting = #queue, gust = L.gust, wet = L.wet,
 		items = items,
 	}
 end
 function LivingMap.text(): string
 	local s = LivingMap.stats()
 	local out = {
-		string.format("%s%s%s | %.2f ms a second of %.1f (worst %.2f), held back %d | parts moved %d | loops %d, shots %d, rays %d, drops %d | trees %d, wires %d, shutters %d, fronts %d | gust %.2f, wet %.2f",
+		string.format("%s%s%s | %.2f ms a second of %.1f (worst %.2f), held back %d | parts moved %d | loops %d, shots %d, rays %d, drops %d | trees %d, wires %d, shutters %d, plants %d, fronts %d | gust %.2f, wet %.2f",
 			if s.on then "on" else "off", if s.low then " low-end" else "", if s.covered then " (menu)" else "", s.msTotal, s.limit, s.msWorst, s.held, s.moved,
-			s.loops, s.shots, s.rays, s.drops, s.trees, s.wires, s.shutters, s.panels, s.gust, s.wet),
+			s.loops, s.shots, s.rays, s.drops, s.trees, s.wires, s.shutters, s.plants, s.panels, s.gust, s.wet),
 		string.format("core %.2f", s.ms.core or 0),
 	}
 	for _, it in ITEMS do

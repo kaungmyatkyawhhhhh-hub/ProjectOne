@@ -35,11 +35,13 @@ def armrest(c):
     """Two red wings that open to the sides, the red catch in front, thread along the outer edges."""
     A0 = Fr.look((0, -.1130, .0250), (0, 1, 0), (0, 0, -1)); W, L, H = .1260, .345, .062
     for s in (-1, 1):
-        n = 12; ys = A(-L/2, -L/2+.010, -L/2+.03, -.05, .05, L/2-.05, L/2-.024, L/2-.008, L/2); G = []
+        n = 12; ys = A(-L/2, -L/2+.010, -L/2+.03, -.08, -.02, .04, .09, L/2-.05, L/2-.024, L/2-.008, L/2); G = []
         for y in ys:
             e = min(1, (L/2-abs(y))/.024); r = np.sqrt(max(0, 1-(1-e)**2)); w = W-.012*(1-r); top = H*(.55+.45*r)+.004*np.cos(y/L*2); G.append([(s*.0012, y, top-.010), (s*.0012, y, top-.003), (s*.0044, y, top), (s*.040, y, top+.0040), (s*(w-.040), y, top+.0030), (s*(w-.016), y, top-.002), (s*(w-.005), y, top-.010), (s*w, y, top-.022), (s*(w-.001), y, .012), (s*(w-.008), y, 0)])
-        G = np.array(G); n0 = len(c.L); g = facing(grid(G), (s*.3, 0, 1)); c.add('Leather', g, tone(A0(g[0]), RED, .04, .1, 6), A0, 60); K = Lay(c, n0)
-        for y, sg in ((ys[-1], 1), (ys[0], -1)): q = A0(G[-1 if sg > 0 else 0]); m = q.mean(0); t = np.array([[q[i], q[(i+1) % len(q)], m] for i in range(len(q))]); nn = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]).sum(0); t = t if nn@A(0, 0, -sg) > 0 else t[:, ::-1]; c.add('Leather', (t.reshape(-1, 3), np.arange(len(t)*3).reshape(-1, 3)), RED)
+        G = np.array(G); n0 = len(c.L); w_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(G[4], axis=0), axis=1))]; ST = np.stack([np.broadcast_to(w_, G.shape[:2]), G[..., 1]], -1); G, ST = (G[::-1], ST[::-1]); E.quilt(c, G, np.full((len(ys)-1, 9), 'R'), dict(R=('Detail', 'redl')), A0, 60, ST)
+        if np.concatenate([np.cross(l['p'][:, 1]-l['p'][:, 0], l['p'][:, 2]-l['p'][:, 0]) for l in c.L[n0:]]).sum(0)[1] < 0: c.L[n0:] = []; E.quilt(c, G[::-1], np.full((len(ys)-1, 9), 'R'), dict(R=('Detail', 'redl')), A0, 60, ST[::-1])
+        K = Lay(c, n0)
+        for y, sg in ((ys[-1], 1), (ys[0], -1)): q = A0(G[0 if sg > 0 else -1]); m = q.mean(0); t = np.array([[q[i], q[(i+1) % len(q)], m] for i in range(len(q))]); nn = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]).sum(0); t = t if nn@A(0, 0, -sg) > 0 else t[:, ::-1]; c.add('Leather', (t.reshape(-1, 3), np.arange(len(t)*3).reshape(-1, 3)), RED)
         q, m = K([(s*.2, -.0760, z) for z in np.linspace(.185, -.128, 10)], (-s, 0, 0), 0); ribbon(c, 'Detail', q, m, 'seamr', .0085, .0038, .03)
     f = A0.at(0, L/2+.010, .036); G = np.array([ring3(rect(w, l, r, 4)+[0, dy], z) for w, l, z, r, dy in ((.074, .070, -.020, .014, 0), (.078, .078, -.004, .016, 0), (.078, .080, .012, .018, 0), (.072, .074, .024, .018, -.001), (.056, .058, .0305, .016, -.002), (.030, .034, .0330, .012, -.002))]); c.add('Leather', loft(G, cap1=True), tone(G.reshape(-1, 3), RED, .03, .1).max(0), f, 60); c.add('Detail', rbox(.040, .010, .012, .004), fr=f.at(0, .0390, .004), sw='chrome')
     c.add('Leather', facing(grid(np.array([[[x, y, z] for x in (-.120, 0, .120)] for y, z in ((-.1545, -.140), (-.1575, .240))])), (0, 1, 0)), LOW); c.add('Leather', bar(.236, .060, .004, faces='F'), LOW, Fr.look((0, -.126, -.1380), (0, 0, -1)))

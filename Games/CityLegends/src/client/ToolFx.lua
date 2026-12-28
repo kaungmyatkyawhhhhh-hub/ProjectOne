@@ -97,6 +97,49 @@ function ToolFx.slide(tool: Tool, name: string, travel: number, seconds: number)
 	end)
 end
 
+-- the small pieces of the real-looking guns (28 Dec, tools/guns/real28/GunReal28.luau wrote their attributes): trigger, slide, hammer,
+-- bolt and pump with the shot; the magazine out and in while it is loaded. Pivot stands in the gun's own directions
+local function piece(tool: Tool, handle: BasePart, part: BasePart, seconds: number, ramp: number)
+	local pivot = part:FindFirstChild("Pivot") :: Attachment?
+	local joint = part:FindFirstChild("Slide") :: Weld?
+	if not pivot or not joint or sliding[part] then
+		return
+	end
+	sliding[part] = true
+	local rest, p = joint.C0, pivot.CFrame
+	local back, down = part:GetAttribute("Back") or 0, part:GetAttribute("Down") or 0
+	local turn = math.rad(part:GetAttribute("Turn") or 0)
+	local t = 0
+	while t < seconds and part.Parent and tool.Parent do
+		t += RunService.PreRender:Wait()
+		local k = math.clamp(math.min(t, seconds - t) / ramp, 0, 1)
+		k = k * k * (3 - 2 * k)
+		-- (it turns out first, then goes down)
+		joint.C0 = rest * p * CFrame.new(0, -down * k * k, back * k) * CFrame.Angles(turn * k, 0, 0) * p:Inverse()
+	end
+	sliding[part] = nil
+	joint.C0 = rest
+end
+-- on = "shot" or "load" (then seconds = how long loading takes); true if this gun has such pieces
+function ToolFx.pieces(tool: Tool, on: string, seconds: number?): boolean
+	local handle = tool:FindFirstChild("Handle") :: BasePart?
+	if not handle then
+		return false
+	end
+	local any = false
+	local near = (handle.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 60
+	for _, part in handle:GetChildren() do
+		if part:IsA("BasePart") and part:GetAttribute("On") == on then
+			any = true
+			if near then
+				local s = if seconds then seconds * 0.6 else part:GetAttribute("Secs") or 0.1
+				task.delay(if seconds then seconds * 0.12 else part:GetAttribute("Wait") or 0, piece, tool, handle, part, s, if seconds then s * 0.3 else s / 2)
+			end
+		end
+	end
+	return any
+end
+
 ---------------------------------------------------------------------
 -- stunned
 ---------------------------------------------------------------------
@@ -387,9 +430,18 @@ end
 ---------------------------------------------------------------------
 function ToolFx.init()
 	local function body(character: Model)
+		local function out(tool: Tool)
+			task.spawn(shoulder, tool)
+			tool:GetAttributeChangedSignal("LoadTill"):Connect(function()
+				local till = tool:GetAttribute("LoadTill")
+				if type(till) == "number" then
+					ToolFx.pieces(tool, "load", math.clamp(till - workspace:GetServerTimeNow(), 0.3, 4))
+				end
+			end)
+		end
 		character.ChildAdded:Connect(function(tool)
 			if tool:IsA("Tool") then
-				shoulder(tool)
+				out(tool)
 			end
 		end)
 		character.ChildRemoved:Connect(function(tool)
@@ -399,7 +451,7 @@ function ToolFx.init()
 		end)
 		local tool = character:FindFirstChildOfClass("Tool")
 		if tool then
-			task.spawn(shoulder, tool)
+			out(tool)
 		end
 	end
 	local function watch(p: Player)

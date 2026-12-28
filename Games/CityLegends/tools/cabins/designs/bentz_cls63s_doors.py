@@ -30,7 +30,7 @@ def trim(c, D, K, rear):
     for i in range(n):
         z = (Z[i]+Z[i+1])/2; sm = any(abs(z-s) < .0010 for s in K['seams']); pad, arm = K['padz'][0] < z < far, K['armz'][0] < z < far; pk = K['pk'][0][0] < z < K['pk'][0][-1]
         for j in range(m): r = m-1-j; M[i, j] = 'n' if r in (6, 11) and (r == 6 or pad) else ('k' if sm else 'R') if 12 <= r <= 14 and pad else 'R' if 15 <= r <= 20 and arm else 'C' if 21 <= r <= 23 and pk else 'S' if r > 24 else 'B'
-    L = {k: (D+'.'+a, b) for k, (a, b) in LOOKS.items()}; L['C'] = (D+'.Leather', (15, 15, 16));
+    L = {k: (D+'.'+a, b) for k, (a, b) in LOOKS.items()}; L['C'] = (D+'.Leather', (15, 15, 16)); L['k'] = L['R'] = (D+'.Detail', 'redl');
     if rear: L.update({k: (D+'.Detail', b) for k, b in dict(R='redl', k='redl', B='blkl', S='blkl', C=('sw', 'black'), n=('sw', 'black')).items()})
     n0 = len(c.L); E.quilt(c, P, M, L, None, 48, np.stack([P[..., 2], P[..., 1]], -1)); 
     for l in c.L[n0:]:                                                                       # on the mirrored side the corners of a face turn round: the net of the picture follows
@@ -42,9 +42,12 @@ def thread(c, D, T, pts, pic, lift=.0037):
     if len(q) > 1: ribbon(c, D+'.Detail', q, n, pic, .0080, lift, .034)
 def pull(c, D, f, sg):
     """The release: a slanted well, dark inside, a satin rim, and the bright wing that sweeps along its lower edge."""
-    d = D+'.Detail'; O = lambda q, r: (lambda o: poly(o if sg > 0 else o[::-1], r if sg > 0 else r[::-1], 3))(np.array(q, float)*[sg*.00112, .00112])
-    o = O([(-46, -11), (-20, 19), (-11, 21), (38, 19), (44, 13), (48, -17), (42, -21), (-37, -15)], [.004, .008, .008, .006, .006, .006, .006, .008]); c.add(d, plate(o, .006, .0014), fr=f.at(0, 0, .0038), sw='satin'); i = inset(o, .0020); c.add(d, plate(i, .003, .0004), fr=f.at(0, 0, .0076), sw='black'); c.add(d, plate(inset(O([(-20, 17), (36, 17), (41, 2), (-4, 2)], [.004]*4), .001), .003, .0010), fr=f.at(0, 0, .0116), sw='dark')
-    g = O([(-42, -5), (-38, 1), (-18, 16), (-13, 15.4), (-3, 2.4), (10, -3), (42, -8), (43, -16), (14, -16.4), (-34, -10.4)], [.002, .006, .004, .003, .016, .03, .003, .003, .05, .006]); c.add(d, plate(g, .016, .0036, seg=2, back=True, xs=(-.03, -.01, .01, .03), bend=lambda x, y: .0225-.0060*smooth(.0, .050, x*sg)), fr=f, sw='chrome')
+    d = D+'.Detail'; O = lambda q, r: (lambda o: poly(o if sg > 0 else o[::-1], r if sg > 0 else r[::-1], 5))(np.array(q, float)*[sg*.00112, .00112])
+    o = O([(-46, -11), (-20, 19), (-11, 21), (38, 19), (44, 13), (48, -17), (42, -21), (-37, -15)], [.004, .010, .008, .008, .006, .006, .006, .008]); c.add(d, plate(o, .006, .0014), fr=f.at(0, 0, .0038), sw='satin'); i = inset(o, .0020); c.add(d, plate(i, .003, .0004), fr=f.at(0, 0, .0076), sw='black'); c.add(d, plate(inset(O([(-20, 17), (36, 17), (41, 2), (-4, 2)], [.004]*4), .001), .003, .0010), fr=f.at(0, 0, .0116), sw='dark')
+    X = np.r_[-43.5, -42, -37.5, -30, -23.5, -18.5, -15, -11.5, -7.5, -2.5, 5, 18, 33, 41, 43.2]; lo = curve([-44, -40, -30, -18, -5, 14, 30, 44], [-7.6, -9.6, -11.6, -13.2, -14.6, -15.8, -16.4, -16.0]); hi = curve([-44, -40, -36, -30, -24, -19, -16, -13, -9.5, -6, -1, 6, 16, 30, 40, 44], [-6.6, -3.2, .6, 6.2, 11.6, 15.0, 15.6, 14.4, 9.4, 4.6, .6, -1.8, -3.6, -5.6, -7.2, -9.4]); t = np.linspace(-.10, 1.10, 7)*pi; G = []
+    for x in X:                                                                              # the wing: one smooth skin, its section an ellipse all the way; the lower edge rolls away from you
+        e = min(1, .35+.65*smooth(-43.5, -39, x))*min(1, .45+.55*smooth(43.2, 38, x)); y0, y1 = float(lo(x)), float(hi(x)); m, r = (y0+y1)/2, (y1-y0)/2*e; z = 20.5-5.6*smooth(-2, 46, x)-3.0*smooth(-20, -44, x); G.append([(sg*x, m+r*np.cos(a_), z+(3.0+.16*r)*e*np.sin(a_)-1.6*(np.cos(a_) < 0)*np.cos(a_)**2) for a_ in t])
+    g = grid(np.array(G)*.00112); c.add(d, facing(g, (0, 0, 1)), fr=f, sw='chrome', crease=80, tag='fine')
 def frontdoor(c, car, s):
     c.m = s; drv = s < 0; D = 'Door_L' if drv else 'Door_R'; T, I = trim(c, D, FR, False); add = c.add; d = D+'.Detail'
     F = lambda z, y, x=.7560: Fr.look((x, y, z), (-1, 0, 0), (0, 1, 0))                       # x of this frame runs towards the windscreen (-z)... or away, see f.x

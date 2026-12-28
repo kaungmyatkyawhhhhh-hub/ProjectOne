@@ -1,4 +1,4 @@
-"""test_living.py (26 Dec 2026): LivingMap and its six items without Studio: a fake street that streams in and out, 5 minutes of
+"""test_living.py (26 Dec 2026): LivingMap and its ten items without Studio: a fake street that streams in and out, 5 minutes of
 driving, walking, rain, night, menus, respawn, another car and a jump at 60 frames a second, on a good and on a weak phone.
 Checks the limits every frame, that the birds, leaves and drops stay out of the way, and that everything is back in its place at the end.
 It can't see or hear anything, and it does not know Roblox's own times: LivingMap.stats() in Studio does.
@@ -17,7 +17,7 @@ import luau
 
 mods = own_tmp()
 SRC = os.environ.get("LIVING_SRC") or os.path.join(ROOT, "src", "client")  # (another folder: does the test fail on an old version?)
-for path in [(SRC if n.startswith("Living") else "src/client") + "/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
+for path in [(SRC if n.startswith("Living") else "src/client") + "/%s.lua" % n for n in "LivingMap LivingNight LivingRattle LivingLeaves LivingCrows LivingWind LivingPuddles LivingWake LivingMoths LivingAlarm LivingDrops SoundPlay Frame".split()] + ["src/shared/SoundBank.lua"]:
     name = os.path.basename(path)[:-4]
     open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(open(os.path.join(ROOT, path), encoding="utf-8").read(), name)[0])
 

@@ -229,6 +229,9 @@ type State = {
 	yaw: number,
 	vel: Vector3,
 	steer: number,
+	steerV: number, -- how fast the steering moves (Step's soft follow)
+	bite: number?, -- the biggest angle of the front wheels the tyres can use now (CarPhysics.step), and how much it counts
+	biteK: number,
 	keyHold: number, -- how long a steering key has been held (s, right +): Step's keySteer
 	wheelSpin: number,
 	wheels: { Motor6D },
@@ -2616,6 +2619,8 @@ function Driving.attach(model: Model)
 		yaw = yawFromLook(root.CFrame.LookVector),
 		vel = Vector3.zero,
 		steer = 0,
+		steerV = 0,
+		biteK = 1,
 		keyHold = 0,
 		wheelSpin = 0,
 		wheels = wheels,

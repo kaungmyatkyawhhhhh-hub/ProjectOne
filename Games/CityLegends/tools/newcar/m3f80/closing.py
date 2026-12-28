@@ -3,6 +3,7 @@ import sys; sys.argv = [sys.argv[0], 'raw']
 import numpy as np, check as C
 FILE = C.OUT+'parts.npz'; solid = np.array([not k.startswith('SeeThrough') for k in C.K])[C.own]; hit = np.zeros(len(C.P), int)
 V = [(np.cos(a)*np.cos(e), np.sin(a)*np.cos(e), np.sin(e)) for e in np.radians((-14, 0, 12, 30, 55)) for a in np.radians(np.arange(0, 360, 30)+7)]
+V += [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (.3, 1, .1), (-.3, 1, .1), (.1, 1, .2), (-.1, 1, .2), (1, .2, .4), (-1, .2, .4), (1, .5, 0), (1, -.5, 0), (-1, .5, 0), (-1, -.5, 0)]
 for v in V:
     w, a, b, c, W, z, ix = C.look(v, sel=solid); i = ix[..., 0]; hole = (i >= 0)&((C.f[i]*w).sum(-1) < -.02); z2 = C.look(v, sel=~solid)[5]; hole &= (z2[..., 0] > 1e8)&(z[..., 0] < 1e8)
     n = np.bincount(i[hole], minlength=len(C.P)); hit = np.maximum(hit, n)

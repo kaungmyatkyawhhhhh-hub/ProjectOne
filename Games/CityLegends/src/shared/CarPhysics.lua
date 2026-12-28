@@ -539,6 +539,8 @@ function CarPhysics.step(p: Params, s: StepIn, dt: number): StepOut
 		lock = lock,
 		tcCut = tcCut,
 		beta = beta,
+		-- (28 Dec) how far the front wheels are any use at this speed: past this angle the tyres turn the car no quicker
+		bite = if slipMax > 0 then math.atan(p.L * (capF + capR) * turnK / math.max(speed, 5) ^ 2) + slipMax * P.BiteSlip + math.max(0, math.abs(beta) - p.peakR * 0.8) else nil,
 	}
 end
 

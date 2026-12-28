@@ -128,6 +128,7 @@ end
 ---------------------------------------------------------------------
 local lastHit: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
 local voicesOut: { number } = {}
+local lastVoice = 1
 
 local function oneShot(id: string, part: BasePart, volume: number, speed: number, maxD: number)
 	local s = Instance.new("Sound")
@@ -172,7 +173,8 @@ function PedSounds.hit(w: any, part: BasePart, speed: number, knocked: boolean)
 		-- (each person keeps one voice pitch: grown-ups lower, kids higher; Roblox-style, never a scream)
 		local pitch = w.voicePitch or (0.95 + math.random() * 0.3)
 		w.voicePitch = pitch
-		oneShot(VOICES[math.random(1, #VOICES)], part, if knocked then 0.75 else 0.55, pitch, 80)
+		lastVoice = lastVoice % #VOICES + 1 -- (never the same one twice running, never quite the same pitch)
+		oneShot(VOICES[lastVoice], part, if knocked then 0.75 else 0.55, pitch * SoundPlay.pitch("Oof"), 80)
 	end
 	if knocked then
 		task.delay(0.3 + 0.2 * (1 - k), function()

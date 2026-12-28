@@ -18,12 +18,12 @@ local G = {
 
 	-- one picture per tool (weapon bar and shop). "" = not made yet: its name stands there
 	Icons = {
-		cuffs = "rbxassetid://126386783759778",
-		stungun = "rbxassetid://131519528269366",
-		kite = "rbxassetid://78884807702938",
-		monsoon = "rbxassetid://123842473570725", -- (the pump gun, model Shotgun; the first Monsoon was 83839369400180)
-		cicada = "rbxassetid://109096734623568",
-		padauk = "rbxassetid://136958424906988",
+		cuffs = "rbxassetid://116539580650692",
+		stungun = "rbxassetid://131311020153002",
+		kite = "rbxassetid://79615918582344",
+		monsoon = "rbxassetid://99610315466436", -- (the pump gun, model Shotgun; the first Monsoon was 83839369400180)
+		cicada = "rbxassetid://95040903749103",
+		padauk = "rbxassetid://92558602007521",
 	} :: { [string]: string },
 
 	Guns = {

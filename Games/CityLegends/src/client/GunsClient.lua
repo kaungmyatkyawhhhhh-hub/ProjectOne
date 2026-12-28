@@ -7,7 +7,7 @@
 	    elsewhere. The best target near the middle (phone, pad) or the mouse gets an arrow and a bar with what it has left
 	  * in the car behind the cash truck: one FIRE button, a tap keeps firing while the truck is in reach (the client of the
 	    truck gives the target: GunsClient.extra)
-	  * the handcuffs and the stun gun use the same FIRE (it says CUFF / STUN) and the same mark
+	  * the handcuffs and the stun gun use the same FIRE (it says CUFF / ZAP) and the same mark
 	Nothing runs while no gun is out.
 ]]
 
@@ -376,7 +376,7 @@ local function looks(who: Player, id: string, from: Vector3, to: Vector3)
 	if tool then
 		ToolFx.kick(tool)
 	end
-	if gun.moves and tool then
+	if tool and not ToolFx.pieces(tool, "shot") and gun.moves then
 		task.delay(gun.pump or 0, ToolFx.slide, tool, gun.moves[1], gun.moves[2], gun.moves[3])
 	end
 	if gun.stun then
@@ -891,10 +891,8 @@ local function onPush(m: any)
 			Audio.play("tick", 0.35, 1.7 * SoundPlay.pitch("HitTick"))
 		end
 		local own = G.Guns[myGun].hit
-		if own and (Config.Sounds :: any)[own] then
-			Audio.play(own, 0.5)
-		elseif own then
-			SoundPlay.play(own, 1, 1, m.at) -- (nothing while the bank has it off)
+		if own and not SoundPlay.play(own, 1, 1, m.at) and (Config.Sounds :: any)[own] then
+			Audio.play(own, 0.5) -- (the bank's four layers are not in yet)
 		end
 	elseif m.kind == "first" then
 		UI.popup("THE KITE IS YOURS", 0, Config.Theme.Money)

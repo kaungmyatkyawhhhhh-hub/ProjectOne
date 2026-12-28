@@ -97,6 +97,28 @@ local function footsteps(h: Humanoid, speed: number, dt: number)
 	end
 end
 
+-- (28 Dec) the same for everybody else near by (Roblox's loop never changes), and for every landing, my own too
+local otherIn = 0
+local function otherSteps(dt: number)
+	otherIn -= dt
+	if otherIn > 0 then
+		return
+	end
+	otherIn = STEP
+	for _, who in Players:GetPlayers() do
+		local root = who.Character and who.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - camera.CFrame.Position).Magnitude < 150 then
+			local run, land = root:FindFirstChild("Running"), root:FindFirstChild("Landing")
+			if who ~= player and run and run:IsA("Sound") then
+				run.PlaybackSpeed = SoundPlay.pitch("OtherStep")
+			end
+			if land and land:IsA("Sound") and not land.IsPlaying then
+				land.PlaybackSpeed = SoundPlay.pitch("Landing")
+			end
+		end
+	end
+end
+
 local function puff(h: Humanoid)
 	if LowEnd.on then
 		return
@@ -194,6 +216,7 @@ end
 local function step(dt: number)
 	local h = humanoid()
 	local ok = allowed(h)
+	otherSteps(dt)
 	local tester = RunService:IsStudio() and player:GetAttribute("TestSprint") == true
 	if toggled and h and h.MoveDirection.Magnitude > 0.1 then
 		movedOn = true

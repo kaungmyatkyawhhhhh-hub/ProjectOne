@@ -233,7 +233,7 @@ local function where(root, p, point) -- point: in the car, with the piece at res
 	return new * (rest:Inverse() * point)
 end
 -- (their insides are built anew: the new kit brings the pieces, with the attributes Move, MovePivot and MoveAxes)
-local NEWCABIN = { toyoka_chaser = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_zc6 = true, pleiad_gdb = true, pleiad_gc8 = true, nisun_350z = true, nisun_gtr = true, nisun_r34 = true, nisun_gtr_nismo = true, toyoka_ae86 = true, toyoka_supra_mk4 = true, ronin_cp9a = true, ronin_cp9a_champ = true, bnw_m4_f82 = true }
+local NEWCABIN = { lexis_lfa = true, lexis_lfa_circuit = true, toyoka_chaser = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_zc6 = true, pleiad_gdb = true, pleiad_gc8 = true, nisun_350z = true, nisun_gtr = true, nisun_r34 = true, nisun_gtr_nismo = true, toyoka_ae86 = true, toyoka_supra_mk4 = true, ronin_cp9a = true, ronin_cp9a_champ = true, bnw_m4_f82 = true }
 Data.nisun_gtr_nismo = {} for k, x in pairs(Data.nisun_gtr) do if not k:match("^Wiper") then Data.nisun_gtr_nismo[k] = x end end -- (a trim on the R35's body: the wipers are cut there)
 local tested, moved = 0, {}
 for id, d in pairs(CUT) do

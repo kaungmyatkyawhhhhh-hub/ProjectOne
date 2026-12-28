@@ -3,7 +3,8 @@
 	one wind sound that was the same everywhere (Audio.init).
 	  * two city loops of different length (46 s and 65.5 s): the pair only repeats after about 100 minutes; louder between
 	    houses, soft where there are none
-	  * crickets near trees after dark
+	  * crickets near trees after dark. (28 Dec) They hear you: walk up or make a bang and they stop at once; stand still
+	    for some seconds and they begin again
 	  * a gust in the nearest tree while the wind blows; now and then one far sound from the side you are not looking at
 	Softer late at night, in a fast car, in rain; in a holy circle only the soft loops. Weak phones: one city loop and the
 	crickets, no far sounds.
@@ -16,6 +17,7 @@ local CITY_A, CRICKETS, CITY_B = 9112757705, 9112762653, 9112757815
 -- (from the files' measured loudness: the city about -44 dB downtown, the crickets -50; music is about -27)
 local CITY_LOW, CITY_FULL = 0.05, 0.22 -- volume with no houses near, and downtown
 local CRICKET = 0.14
+local HUSH, HUSH_LEFT, HUSH_DOWN = 5, 0.06, 0.45 -- s of quiet before they begin again; what is left; how fast they stop (volume a second)
 local FRONTS, TREES = 40, 8 -- so many house fronts / trees near you = full
 local FAST, FAST_K, RAIN_K, LATE_K = 40, 0.4, 0.5, 0.6 -- studs/s; what is left of it
 local FAR_MIN, FAR_MAX = 20, 60 -- s between two far sounds
@@ -24,12 +26,14 @@ local FROM, TO = 60, 140 -- studs away
 local cityA: any, cityB: any, crickets: any
 local wind: any -- (Audio's one wind sound: silent while this is on, back when it is off)
 local wait, farAt, heardGust = 0, 0, 0
+local quietTill, hushes = 0, 0
 local rng = Random.new()
 
 function Night.start(L: any): boolean
 	wind = game:GetService("SoundService"):FindFirstChild("Ambience")
 	cityA = L.loop(CITY_A, "CityHum")
 	crickets = L.loop(CRICKETS, "Crickets")
+	crickets.down = HUSH_DOWN
 	cityB = L.loop(CITY_B, "CityHum2") -- (the last one is the one a weak phone does without)
 	farAt = L.now + rng:NextNumber(FAR_MIN, FAR_MAX)
 	return true
@@ -55,7 +59,11 @@ function Night.step(L: any, dt: number)
 	local late = if L.hour >= 23 or L.hour < 5 then LATE_K else 1
 	local city = (CITY_LOW + (CITY_FULL - CITY_LOW) * math.min(L.panels / FRONTS, 1)) * k * late * (if L.holy then 0.5 else 1)
 	cityA.goal, cityB.goal = city, city * 0.8
-	crickets.goal = CRICKET * dark(L.hour) * math.min(#L.trees / TREES, 1) * k
+	if L.running or L.now - L.loudAt < 0.6 then
+		hushes += if L.now > quietTill and crickets.volume > 0.02 then 1 else 0
+		quietTill = L.now + HUSH
+	end
+	crickets.goal = CRICKET * dark(L.hour) * math.min(#L.trees / TREES, 1) * k * (if L.now < quietTill then HUSH_LEFT else 1)
 
 	if fast or L.low then
 		return
@@ -84,7 +92,7 @@ function Night.reset(_L: any)
 end
 
 function Night.stats(): any
-	return { city = string.format("%.3f", cityA.volume), crickets = string.format("%.3f", crickets.volume) }
+	return { city = string.format("%.3f", cityA.volume), crickets = string.format("%.3f", crickets.volume), hushes = hushes }
 end
 
 return Night

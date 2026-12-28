@@ -363,6 +363,12 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	lexis_lfa_circuit = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0036, 0.0323, -0.2115), face = Vector3.new(-0.0000, 0.1409, 0.9900), length = 0.0440, scale = "0:-180,9000:90", rest = -180 },
+	},
+	lexis_lfa = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0036, 0.0323, -0.2115), face = Vector3.new(-0.0000, 0.1409, 0.9900), length = 0.0440, scale = "0:-180,9000:90", rest = -180 },
+	},
 	ronin_cp9a_champ = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0011, -0.0033, -0.3179), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0385, scale = "0:-124,180:99.2", rest = -124 },
 		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0998, -0.0084, -0.3153), face = Vector3.new(-0.0000, 0.4472, 0.8944), length = 0.0310, scale = "0:-132,9000:130", rest = -132 },

@@ -23,11 +23,21 @@ Everything in [[inside lexis_lfa]] counts here too (texts line, ring slide). Car
 
 The ten small carbon rings round the old console buttons go too (118 faces each, five left, five right): `[-0.41, 0.05, -0.84, -0.31, 0.08, -0.75]`, `[-0.39, 0.04, -0.72, -0.32, 0.06, -0.65]`, `[-0.38, 0.02, -0.65, -0.31, 0.05, -0.59]`, `[-0.36, -0.05, -0.37, -0.26, -0.01, -0.27]`, `[-0.35, -0.07, -0.27, -0.25, -0.04, -0.18]` and the same five with X turned round.
 
+The passenger's old belt and tongue go too: they sit twice in the body and would stick out of the new bucket. Box in `Body_Trim2` and in `Body_Trim_p2`, 304 faces each: `[1.51, -0.88, 0.83, 1.92, 0.99, 2.80, 304]`.
+
 ## Not the same as the photos
 No photo shows the back of the bucket: its carbon back is plain, with the two slots. In one photo the whole lower door is carbon too; ours is suede.
+
+## Still open
+- Gas pedal: clear of the carpet at rest (4 mm higher and 10 mm further back than in the normal car). Fully pressed (13 degrees) 3 of its 20 corners touch the carpet.
+- A small patch of body paint shows in the switch panel left of the wheel, seen from the feet.
+- The test pictures show little of the clear lacquer's shine: judge that in Studio.
 
 ## Photos
 - lexusenthusiast.com: "Full Lexus LFA Nürburgring Package Details"
 - carbuzz.com: "Japanese Cars Faster Than A Corvette C8"
 - rmsothebys.com: Monterey 2021
 - supercarnostalgia.com/blog/lexus-lfa (numbers built)
+
+## In the game (28 Dec)
+Placed, shares the pictures of the LFA (darker metal, bigger digits). Not looked at on its own yet: the belt piece in Body_Trim2.

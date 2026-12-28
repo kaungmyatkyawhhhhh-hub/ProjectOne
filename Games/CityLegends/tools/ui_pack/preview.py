@@ -25,7 +25,7 @@ VAULT = os.path.join(HERE, "..", "..", "..", "..", "City Legends")
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 out = os.path.abspath(sys.argv[1])
 only = sys.argv[2] if len(sys.argv) > 2 else ""
-sizes = {"phone": (812, 375, 58, 1), "small": (667, 375, 58, 1), "pc": (1600, 900, 58, 0), "hd": (1280, 720, 58, 0)}
+sizes = {"phone": (812, 375, 58, 1), "small": (667, 375, 58, 1), "wide": (844, 390, 58, 1), "pc": (1600, 900, 58, 0), "hd": (1280, 720, 58, 0)}
 if len(sys.argv) > 3 and sys.argv[3]:
     sizes = {k: v for k, v in sizes.items() if k in sys.argv[3].split(",")}
 langs = sys.argv[4].split(",") if len(sys.argv) > 4 else ["en", "my"]
@@ -84,6 +84,8 @@ for n, f in (("car_starter", "ae_c"), ("car_cash2x", "svj2_c"), ("car_doublepay"
         pics[n] = url(VAULT + "/Pack tricks GUI 24 Dec/cars/" + f + ".png")
 for k, f in {"78884807702938": "kit/icon_kite", "123842473570725": "ladder/icon_Shotgun", "109096734623568": "ladder/icon_Smg", "136958424906988": "ladder/icon_Rifle", "126386783759778": "ladder/icon_Handcuffs", "131519528269366": "ladder/icon_StunGun"}.items():  # (GunData.Icons)
     pics["rbxassetid://" + k] = url(HERE + "/../guns/" + f + ".png")
+for k, f in {"79615918582344": "kite", "99610315466436": "monsoon", "95040903749103": "cicada", "92558602007521": "padauk", "131311020153002": "stungun", "116539580650692": "cuffs"}.items():  # (28 Dec, GunData.Icons)
+    pics["rbxassetid://" + k] = url(ART + "/../sync/guns28/icon_" + f + ".png")
 back = url(VAULT + "/2026-11-18 rebuild P3 - Strand Road - after.jpg")
 
 

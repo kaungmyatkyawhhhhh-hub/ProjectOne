@@ -87,13 +87,13 @@ return function(E: any)
 		roadOverlap.MaxParts = 0
 		return any
 	end
-	-- (27 Dec, owner: "make it easier to microsteer") a key or a phone's arrow is all or nothing, so the time it is held says
-	-- how much: a tap opens the steering a little (Tap), held longer it opens on to full. Let go = straight at once, but a
-	-- key pressed again right away goes on from where it was (keyHold runs back Back times as fast)
+	-- a key or a phone's arrow is all or nothing, so the time it is held says how much: a tap opens the steering a little, held longer
+	-- it opens on to full. (28 Dec, a tester: "the turning feels weird, can you make it smooth": it stood still for 0.08 s, then
+	-- jumped to full within 0.1 s) now it opens in one soft curve. Let go: the held time runs back Back times as fast
 	local function keySteer(s: any, want: number, dt: number): number
 		local K = Config.DrivingFeel.SteerKey
 		local fast = math.clamp((s.vel.Magnitude - K.FastFrom) / (K.FastTo - K.FastFrom), 0, 1)
-		local tap, tapT, full = K.Tap + (K.TapFast - K.Tap) * fast, K.TapTime, K.Full + (K.FullFast - K.Full) * fast
+		local full = K.Full + (K.FullFast - K.Full) * fast
 		local h, dir = s.keyHold, math.sign(want)
 		local left = dt
 		if h * dir <= 0 and h ~= 0 then
@@ -110,8 +110,8 @@ return function(E: any)
 		if h * dir <= 0 then
 			return 0
 		end
-		local open = math.clamp((mid - tapT) / (full - tapT), 0, 1) ^ K.Curve
-		return want * (tap + (1 - tap) * open)
+		local x = math.clamp(mid / full, 0, 1)
+		return want * x ^ K.Curve
 	end
 	-- how much higher a slope (its normal n) is, v further on
 	local function along(v: Vector3, n: Vector3): number
@@ -779,14 +779,23 @@ return function(E: any)
 			-- steering: speed-sensitive wheel angle, capped by lateral grip; the wheel turns slower and
 			-- finer at speed
 			local speedAbs = math.abs(fwdSpeed)
-			local steerRate = DF.SteerRate * (if math.abs(steerIn) > math.abs(s.steer) then 1 else 1.4) / (1 + speedAbs / DF.SteerSlowdown)
-			if shaped and steerIn ~= 0 then
-				steerRate = DF.SteerKey.Follow -- (the key's own curve is the slow part)
-			end
-			s.steer += (steerIn - s.steer) * (1 - math.exp(-dt * steerRate))
+			local K = DF.SteerKey
+			-- the wheels follow softly, without a jerk at the start or the end (a damped spring, solved exactly: the same at any frame rate)
+			local w = (if steerIn == 0 then K.SoftBack elseif shaped then K.Soft else DF.SteerRate * 2) / (1 + speedAbs / (DF.SteerSlowdown * 3))
+			local off, e = s.steer - steerIn, math.exp(-w * dt)
+			local pull = s.steerV + w * off
+			s.steer = math.clamp(steerIn + (off + pull * dt) * e, -1, 1)
+			s.steerV = (s.steerV - w * pull * dt) * e
 			-- (owner, 2026-11-22: "make the car steering lighter ... going fast in a curve the car understeer alot": the lock
 			-- fell away with speed from 70 studs/s; now from 96, about a third more lock at 150 mph)
 			local maxAngle = math.rad(36) * s.steerK / (1 + (speedAbs / 96) ^ 1.3)
+			-- (28 Dec) and full steering is what the tyres can use at this speed, so the whole way from a tap to a held key does something
+			-- (they were at their limit after a tenth of it). A slide keeps the whole lock for catching it
+			local free = s.drifting or handbrake or not s.bite
+			s.biteK += ((if free then 0 else 1) - s.biteK) * (1 - math.exp(-dt * (if free then 20 else 5)))
+			if s.bite then
+				maxAngle += (math.min(maxAngle, s.bite * K.Bite) - maxAngle) * s.biteK
+			end
 			local angle = s.steer * maxAngle
 			local yawRate = fwdSpeed * math.tan(angle) / s.wheelbase
 			local out: any = nil
@@ -852,6 +861,7 @@ return function(E: any)
 					out.spin = 1
 				end
 				s.axleOut = out
+				s.bite = out.bite or (if Driving.help > 0 then s.bite else nil)
 				s.axAxle = out.ax
 				-- the TC light: flashes while the aids are working (steady when TC is off), HUD and the live cluster
 				if s.tc and out.tcCut > 0.12 then

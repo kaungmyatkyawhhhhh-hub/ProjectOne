@@ -1749,7 +1749,7 @@ local HOARD_BLUE = Color3.fromRGB(28, 86, 168)
 local HOARD_H = 7.5 -- 2.5 m
 
 local function buildHoarding(m: Instance, sets, panels: { any }): number
-	local made = 0
+	local made, good = 0, {} :: { any }
 	for _, pn in panels do
 		local y, kind = ground(pn.c)
 		if y and kind ~= "R" and kind ~= "D" and kind ~= "M" then
@@ -1770,9 +1770,30 @@ local function buildHoarding(m: Instance, sets, panels: { any }): number
 				end
 			end
 			if ok then
-				part(m, Vector3.new(pn.w, HOARD_H, 0.25), cf * CFrame.new(0, HOARD_H / 2, 0), HOARD_BLUE, Enum.Material.DiamondPlate)
-				made += 1
+				table.insert(good, { cf = cf, w = pn.w })
 			end
+		end
+	end
+	-- (28 Dec: trees took boards out and single blue boards stood about in the grass) a fence is four boards in a row or more
+	local run: { [any]: { any } } = {}
+	for _, first in good do
+		if not run[first] then
+			local row = { first }
+			run[first] = row
+			local i = 1
+			while row[i] do
+				for _, g in good do
+					if not run[g] and (g.cf.Position - row[i].cf.Position).Magnitude < (g.w + row[i].w) / 2 + 2 then
+						run[g] = row
+						table.insert(row, g)
+					end
+				end
+				i += 1
+			end
+		end
+		if #run[first] >= 4 then
+			part(m, Vector3.new(first.w, HOARD_H, 0.25), first.cf * CFrame.new(0, HOARD_H / 2, 0), HOARD_BLUE, Enum.Material.DiamondPlate)
+			made += 1
 		end
 	end
 	return made

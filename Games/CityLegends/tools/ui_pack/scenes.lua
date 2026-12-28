@@ -110,7 +110,7 @@ return function(R, page, PHONE)
 	-- guns and robberies (26 Dec): the crate, the gun's tile with FIRE, the lock's card, the pay card
 	do
 		local keep, page0, foot = R.stubs.Driving, UI.setOnFoot, nil
-		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(bag, out, car) player:SetAttribute('GunBag', bag) player:SetAttribute('Gun', out) build() readBag() barOn = not car paintBar() fireHolder.Visible = out ~= nil or car placeFire() if out and G.Guns[out].cuffs then fireWord.Text = 'CUFF' elseif out and G.Guns[out].stun then fireWord.Text = 'STUN' end end, load = function(id, s) readyAt[id] = os.clock() + s end, hide = function() GunBar.clear() fireHolder:Destroy() player:SetAttribute('GunBag', nil) player:SetAttribute('Gun', nil) end }"
+		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(bag, out, car) player:SetAttribute('GunBag', bag) player:SetAttribute('Gun', out) build() readBag() barOn = not car paintBar() fireHolder.Visible = out ~= nil or car placeFire() if out and G.Guns[out].cuffs then fireWord.Text = 'CUFF' elseif out and G.Guns[out].stun then fireWord.Text = 'ZAP' end if loadButton then loadButton.Visible = out ~= nil and not car and not G.Guns[out].police end end, load = function(id, s) readyAt[id] = os.clock() + s end, hide = function() GunBar.clear() fireHolder:Destroy() player:SetAttribute('GunBag', nil) player:SetAttribute('Gun', nil) end }"
 		R.stubs.OnFoot = R.stubs.OnFoot or R.stubs.Traffic
 		local okC, Cards = pcall(require, "RobCards")
 		local okN, Guns = pcall(require, "GunsClient")

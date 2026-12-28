@@ -1,5 +1,6 @@
 """bentz_cls63s: dash, dials, middle, column, wheel. Metres, the car as it is: driver at X < 0."""
 from bentz_cls63s_pics import *
+from bentz_cls63s_mats import dress, flat_st
 import ct9a as E
 from ct9a import facing, rays, lay
 from nisun_gtr import ribbon, res, Lay
@@ -23,7 +24,7 @@ def deep(x): return 1-smooth(.172, .196, abs(x-CX))
 def sect(x):
     b = float(bump(np.array(x))); d = float(deep(x)); m = np.exp(-(x/.155)**4)*(1-d); L = .238+.046*b-.006*smooth(.35, .72, abs(x)); zl = -.602+.020*m+.016*b*d; e = -.016*smooth(.55, .725, abs(x))**1.5
     P = [(-1.035, .192), (-1.020, .2050), (-.960, .2240), (-.880, .2360+.004*b), (-.800, .2400+.016*b), (-.720, .2400+.034*b), (zl-.055, L+.002), (zl-.024, L+.0010), (zl-.008, L-.0045), (zl, L-.0150), (zl-.004, L-.0240)]
-    P += [(zl-.010-.052*d, L-.0300-.004*d), (-.614-.074*d, .185+.050*d), (-.612-.070*d, .150-.030*d), (-.610-.052*d, .140-.064*d)]; return np.array([(x, y+(.25 if z < -.7 else 1)*0, z+e*(z > -.7)) for z, y in P])
+    P += [(zl-.010-.052*d, L-.0300-.004*d), (-.614-.074*d, .185+.050*d), (-.612-.070*d, .150-.030*d), (-.610+.010*d, .140-.066*d)]; return np.array([(x, y+(.25 if z < -.7 else 1)*0, z+e*(z > -.7)) for z, y in P])
 XS = np.unique(np.round(np.r_[-.728, -.720, -.700, np.linspace(-.66, -.60, 3), np.linspace(-.575, -.535, 6), np.linspace(-.52, -.22, 11), np.linspace(-.210, -.160, 6), np.linspace(-.14, .18, 9), np.linspace(.24, .66, 6), .700, .720, .728], 4))
 def leather(c):
     n0 = len(c.L); P = np.swapaxes(np.array([sect(x) for x in XS]), 0, 1); P[..., 1] -= .010*smooth(.700, .728, np.abs(P[..., 0]))*(P[..., 1] > .19); g = facing(grid(P), (0, .5, 1)); c.add('Leather', g, tone(g[0], TOP, .08, .16), crease=48)
@@ -43,7 +44,7 @@ BL = poly([(-.722, .096), (-.716, .090), (-.560, .076), (-.490, .062), (-.478, .
 UO = poly([(-.147, -.033), (0, -.0405), (.147, -.033), (.149, .033), (0, .0335), (-.149, .033)], [.012, .6, .012, .012, .6, .012], 5)
 def louvre(c, f, w, h, n=4):
     """A vent of this car: thin satin bars in front, dark blades behind, a bright grip in the middle."""
-    c.add('Hard', recess(rect(w, h, .004, 2), .027, .001), (10, 10, 11), f.at(0, 0, -.0076))
+    c.add('Hard', recess(rect(w, h, .004, 2), .025, .001), (10, 10, 11), f.at(0, 0, -.0102))
     for x in np.linspace(-w/2, w/2, 7)[1:-1]: c.add('Hard', bar(.0018, h, .008, faces='FLR'), (17, 17, 19), f.at(x, 0, -.016))
     for i in range(n): y = -h/2+h*(i+.5)/n; c.add('Hard', bar(w-.001, .0050, .012, faces='FUD'), (22, 22, 24), f.at(0, y, -.0030).turn('x', -14)); c.add('Detail', bar(w-.0012, .0030, .0040, .0009), fr=f.at(0, y, .0008), sw='chrome')
     c.add('Detail', rbox(.030, .0066, .0090, .0026), fr=f.at(0, -h/2+h*(1.5 if n < 5 else 2.5)/n, .0044), sw='chrome')
@@ -52,13 +53,14 @@ def thumb(c, f):
     c.add('Hard', disc(rect(.0110, .046, .0054, 4), .0004), HOLE, f.at(0, 0, .0036)); g = lathe_x(.0190, .0072, 22); c.add('Detail', g, fr=f.at(0, 0, -.0100), sw='satin'); [c.add('Hard', bar(.0076, .0011, .001, faces='F'), (40, 40, 43), f.at(0, y, .0094-(y/.019)**2*.0090+.0010)) for y in (-.009, -.0045, 0, .0045, .009)]
 def band(c):
     xs = np.r_[np.linspace(-.70, -.50, 6), np.linspace(-.16, .16, 5), np.linspace(.22, .70, 9)]; ys = (.06, .085, .11, .14, .17)
-    f = Fr((0, 0, 0)); c.add('Gloss', plate(BR, .016, .0050, [(SH, .016, .0022)], seg=2, xs=xs, ys=ys, bend=zb), CARB, f, 60); c.add('Gloss', plate(BL, .016, .0050, seg=2, xs=xs, ys=ys, bend=zb), CARB, f, 60)
+    f = Fr((0, 0, 0)); n0 = len(c.L); c.add('Detail', plate(BR, .016, .0050, [(SH, .016, .0022)], seg=1, xs=xs, ys=ys, bend=zb), CARB, f, 60); c.add('Detail', plate(BL, .016, .0050, seg=1, xs=xs, ys=ys, bend=zb), CARB, f, 60)
+    for l in c.L[n0:]: dress(c, l, 'weave', flat_st(l['p']), (.072, .072), (.012, .012))     # carbon, true size
     # vents in one silver frame, the square clock between them
     V = Fr.look((0, .0860, zb(0, .086)+.0108), (0, .20, 1)); hs = [(rect(.100, .0500, .005, 3, s*.0765, 0), .008, .0016) for s in (-1, 1)]; c.add('Detail', plate(UO, .012, .0034, hs, seg=2), fr=V, sw='satin', crease=50)
     for s in (-1, 1): louvre(c, V.at(s*.0765, 0, 0), .100, .0500, 4); thumb(c, V.at(s*.1365, 0, 0))
     K = V.at(0, -.0005, .0060); c.add('Detail', plate(rect(.0440, .0520, .004, 3), .008, .0016), fr=K, sw='gloss'); picture(c, 'clock', K.at(0, 0, .0042), .0400, .0400, .004, .004, .0008); c.look('cls63Clock', fg=(228, 230, 232), cap=(180, 182, 186), painted=True); c.screen('needle', 'cls63Clock', K.at(0, 0, .0042), .0360, .0360, glass=False)
     for s in (-1, 1):
-        x = s*.6300; f = Fr.look((x, .1360, float(zb(x, .136))+.0118), (-s*.10, .20, 1)); o = rect(.150, .0700, .012, 4); c.add('Detail', plate(o, .012, .0034, [(rect(.106, .0500, .005, 3, s*.0120, 0), .008, .0016)], seg=2), fr=f, sw='satin', crease=50); louvre(c, f.at(s*.0120, 0, 0), .106, .0500, 4); thumb(c, f.at(-s*.0580, 0, 0))
+        x = s*.6300; f = Fr.look((x, .1360, float(zb(x, .136))+.0100), (s*.055, .22, 1)); o = rect(.150, .0700, .012, 4); c.add('Detail', plate(o, .012, .0034, [(rect(.106, .0500, .005, 3, s*.0120, 0), .008, .0016)], seg=2), fr=f, sw='satin', crease=50); louvre(c, f.at(s*.0120, 0, 0), .106, .0500, 4); thumb(c, f.at(-s*.0580, 0, 0))
     # the screen: a hood of dark mesh, wider on the passenger's side
     S = Fr.look((0, .1640, -.6000), (0, .16, 1)); q = S.inv(np.c_[SH, zb(SH[:, 0], SH[:, 1])-.0172]); c.add('Detail', facing(grid(np.array([S(q), S(np.c_[inset(q[:, :2], .004), 0*q[:, 0]+.001])]), cv=True), (0, 0, 1)), sw='dark'); i = inset(q[:, :2], .004); m = plate(i, .003, .0004, uvbox=(-.14, -.05, -.14+.06*5, -.05+.06*5, 0, 0, 1, 1)); st = m[0][:, :2]*1.; T = st[m[1]]; u = c.sheet.uv['mesh']; k = T-np.floor(T.min(1)/.06)[:, None]*.06
     tri = m[0][m[1]]; tri, w = split(tri, .05); T = tri[..., :2]; k = np.clip((T-np.floor(T.min(1)/.06)[:, None]*.06)/.0601, .01, .99) if False else np.clip((T-T.min(1)[:, None])/.0601, .01, .99); c.add('Detail', (tri.reshape(-1, 3), np.arange(len(tri)*3).reshape(-1, 3), (A(u[0], u[1])+k*A(u[2]-u[0], u[3]-u[1])).reshape(-1, 2)), fr=S)
@@ -78,7 +80,7 @@ def stackz(y): return np.interp(y, [-.120, -.115, -.107, -.097, -.0915, -.0910, 
 def lowz(x, y): hw = np.interp(y, [-.11, .03], [.116, .127]); k = 1-smooth(hw, hw+.082, np.abs(x)); kn = smooth(-.18, -.27, x)*smooth(-.62, -.56, x); return base(y)*(1-k)+np.maximum(stackz(y), base(y)*1.)*k-.030*kn*smooth(.03, -.06, y)-.016*smooth(.60, .728, np.abs(x))**1.5
 def lower(c):
     xs = np.unique(np.round(np.r_[-.724, -.700, -.64, -.58, -.52, -.45, -.37, -.29, -.25, np.linspace(-.21, -.100, 7), 0, np.linspace(.100, .21, 7), .26, .34, .44, .54, .63, .700, .724], 4)); ys = A(.128, .095, .060, .030, 0, -.030, -.060, -.0910, -.0915, -.097, -.107, -.115, -.120, -.128, -.138, -.150, -.160)
-    P = np.array([[[x, y, float(lowz(x, y))] for x in xs] for y in ys]); n0 = len(c.L); g = facing(grid(P), (0, 0, 1)); c.add('Leather', g, tone(g[0], BLK, .07, .14, 4), crease=50); L = Lay(c, n0)
+    yt = lambda x, y: min(y, .128-.044*float(deep(x))); P = np.array([[[x, yt(x, y)-.0004*i, float(lowz(x, yt(x, y)))] for x in xs] for i, y in enumerate(ys)]); n0 = len(c.L); g = facing(grid(P), (0, 0, 1)); c.add('Leather', g, tone(g[0], BLK, .07, .14, 4), crease=50); L = Lay(c, n0)
     # head unit: its picture as a plate, all keys standing forward
     c.add('Detail', plate(rect(.240, .115, .003, 2), .006, .0010, uvbox=(-.120, -.0575, .120, .0575, *c.sheet.uv['unit'])), fr=U, keep=True); pic_keys(c, 'unit', U, .240, .115, LK+RK+[(50, 4, 23, 11), (146, 4, 23, 11)], .0036, mm=(222, 110)); pic_keys(c, 'unit', U, .240, .115, SK, .0056, mm=(222, 110))
     K = U.at(.0015, .0125, 0); o = poly([(-.0390, -.0100), (.0390, -.0100), (.0405, 0), (.0390, .0100), (-.0390, .0100), (-.0405, 0)], .003, 2); c.add('Detail', plate(o, .005, .0014), fr=K.at(0, 0, .0044), sw='chrome')

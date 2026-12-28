@@ -135,15 +135,14 @@ return function(Config)
 		-- (27 Dec, owner: "make it easier to microsteer ... when i steer and i press A or D, it turns alot") keys and phone arrows: the
 		-- time they are held says how far the steering opens. Speeds in studs/s (1 = 0.783 mph). Sticks don't use this
 		SteerKey = {
-			Tap = 0.08, -- a tap opens the steering this much (share of full lock): smaller = finer taps...
-			TapFast = 0.045, -- ...and at speed (from FastFrom to FastTo studs/s)
-			TapTime = 0.08, -- it stays that small for this long (s); held longer it opens on...
-			Full = 0.3, -- ...to full lock at this time (s)...
-			FullFast = 0.18, -- ...and sooner at speed
+			Full = 0.28, -- full steering after this time (s)...
+			FullFast = 0.3, -- ...and at speed (from FastFrom to FastTo studs/s)
 			FastFrom = 40,
 			FastTo = 100,
-			Curve = 1.3, -- how it opens: 1 = evenly, more = gently first
-			Follow = 25, -- the front wheels and the hands follow the key's curve this fast (per second): no jumps
+			Curve = 1.3, -- how it opens: more = finer taps, later turning
+			Soft = 32, -- the front wheels and the hands follow the key this fast (more = sharper)...
+			SoftBack = 13, -- ...and back to straight
+			Bite = 1.05, -- full steering at speed = this x what the tyres can use
 			Back = 3, -- let go: the held time runs back this much faster than it ran up
 		},
 		StickCurve = 1.3, -- a controller's stick: 1 = even, more = finer near the middle
@@ -310,6 +309,7 @@ return function(Config)
 			-- further past the car's path than this x the angle where they grip best (full lock used to scrub them at 2.4 x).
 			-- 0 = off (the old way); more = the fronts scrub more at full lock (more understeer)
 			SteerSlipMax = 1.1,
+			BiteSlip = 0.3, -- (28 Dec) full steering at speed: this share of that slip on top of the bend itself (more = the nose darts in first)
 			SlideGrip = 0.72, -- grip left well past the peak (falls off smoothly, never ice)
 			LoadSens = 0.12, -- a tyre with more load grips a little less per kg (weight transfer matters)
 			LongGrip = 1.15, -- drive and braking grip over cornering grip (a tyre grips a little more straight ahead)

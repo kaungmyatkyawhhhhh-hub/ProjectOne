@@ -10,6 +10,10 @@
 			(from / to in seconds of the recording; only id is needed),
 		max = 3 plays of it at once, gap = 0 s between two plays, ear = 200 studs, near = 10 studs (full volume),
 		gain = 1: on top of the volume the game asks for (how hard the hit is), to make old and new equally loud,
+		roles = what each layer is (a gun, the owner's 7 layers: snap, body, thump for the shot; impact, texture, spray, signature for the hit);
+			only tools/sound/test_layers.py reads it,
+		roles = what each layer is (a gun, the owner's 7 layers: snap, body, thump for the shot; impact, texture, spray, signature for the hit);
+			only tools/sound/test_layers.py reads it,
 		tune = true: keeps the pitch the game asks for (a horn, a melody, RobTick: the vault wheel tells by its pitch); a number: only that share of the change (RobNote climbs),
 		on = false: today's sound plays,
 	}
@@ -472,61 +476,98 @@ SoundBank.Events = {
 	-- (28 Dec, owner: "if a sound is from real life, then find the real life audio") the guns, stun gun and handcuffs, by hand:
 	-- tools/guns/real28/sound_rows.lua, vault "City Legends/Guns against the real ones/sounds.md"
 	-- Kite: a 9 mm pistol, close, dry; the street answers a little
-	GunLight = { on = true, level = "Feedback", max = 4, ear = 260, layers = {
-		{ -- shot: 9 mm, close
-			{ id = 9113028513, volume = 4.344, speed = 1, from = 0, to = 0.276 }, -- 9 Mm Gun Cu 2
-			{ id = 9113029017, volume = 4.763, speed = 1, from = 0, to = 0.276 }, -- 9 Mm Gun Cu 8
-			{ id = 9113028846, volume = 4.593, speed = 1, from = 0, to = 0.276 }, -- 9 Mm Gun Cu 7
-			{ id = 9113028770, volume = 4.267, speed = 1, from = 0, to = 0.276 }, -- 9 Mm Gun Cu 5
-			{ id = 9113028436, volume = 4.45, speed = 1, from = 0, to = 0.276 }, -- 9 Mm Gun Cu 1
+	GunLight = { on = true, level = "Feedback", max = 3, ear = 260, roles = { "snap", "body", "thump", "street" }, layers = {
+		{ -- snap: 9 mm Beretta, live rounds, outside
+			{ id = 9114695742, volume = 0.571, speed = 1, from = 0.002, to = 0.066 }, -- Gun 9 Mm Beretta 1001
+			{ id = 9114695711, volume = 0.602, speed = 1, from = 0.002, to = 0.066 }, -- Gun 9 Mm Beretta 501
+			{ id = 9114695708, volume = 0.605, speed = 1, from = 0.002, to = 0.066 }, -- Gun 9 Mm Beretta 301
+			{ id = 9114695874, volume = 0.581, speed = 1, from = 0.002, to = 0.066 }, -- Gun 9 Mm Beretta 1101
+		},
+		{ -- body: 9 mm, close
+			{ id = 9113028513, volume = 3.655, speed = 1, from = 0.001, to = 0.277 }, -- 9 Mm Gun Cu 2
+			{ id = 9113029017, volume = 4.008, speed = 1, from = 0.001, to = 0.277 }, -- 9 Mm Gun Cu 8
+			{ id = 9113028846, volume = 3.865, speed = 1, from = 0.001, to = 0.277 }, -- 9 Mm Gun Cu 7
+			{ id = 9113028770, volume = 3.59, speed = 1, from = 0.001, to = 0.277 }, -- 9 Mm Gun Cu 5
+			{ id = 9113028436, volume = 3.744, speed = 1, from = 0.001, to = 0.277 }, -- 9 Mm Gun Cu 1
+		},
+		{ -- sub thump: 9 mm Beretta, close, most of it under 250 Hz
+			{ id = 9114689054, volume = 0.309, speed = 0.9, from = 0.001, to = 0.133 }, -- Gun 9 Mm 302
+			{ id = 9114689605, volume = 0.307, speed = 0.9, from = 0.001, to = 0.133 }, -- Gun 9 Mm 802
+			{ id = 9114689310, volume = 0.309, speed = 0.9, from = 0.001, to = 0.133 }, -- Gun 9 Mm 402
 		},
 		{ -- street: 9 mm Beretta heard from far, only its echo
-			{ id = 9114692962, volume = 0.443, speed = 1, from = 0.324, to = 0.692 }, -- Gun 9 Mm Beretta 302
-			{ id = 9114692719, volume = 0.399, speed = 1, from = 0.084, to = 0.452 }, -- Gun 9 Mm Beretta 102
-			{ id = 9114692761, volume = 0.432, speed = 1, from = 0.084, to = 0.452 }, -- Gun 9 Mm Beretta 202
+			{ id = 9114692962, volume = 0.372, speed = 1, from = 0.324, to = 0.692 }, -- Gun 9 Mm Beretta 302
+			{ id = 9114692719, volume = 0.336, speed = 1, from = 0.084, to = 0.452 }, -- Gun 9 Mm Beretta 102
+			{ id = 9114692761, volume = 0.363, speed = 1, from = 0.084, to = 0.452 }, -- Gun 9 Mm Beretta 202
 		},
 	} },
 	-- Monsoon: a 12 gauge
-	GunHeavy = { on = true, level = "Feedback", max = 3, ear = 320, layers = {
-		{ -- shot: 12 gauge, straight at the microphone
-			{ id = 9112912379, volume = 2.459, speed = 1, from = 0, to = 0.46 }, -- 12 Gauge Shotgun 101
-			{ id = 9112912936, volume = 2.678, speed = 1, from = 0.004, to = 0.464 }, -- 12 Gauge Shotgun 101
-			{ id = 9112912844, volume = 2.436, speed = 1, from = 0, to = 0.46 }, -- 12 Gauge Shotgun 301
+	GunHeavy = { on = true, level = "Feedback", max = 2, ear = 320, roles = { "snap", "body", "thump", "street" }, layers = {
+		{ -- snap: 12 gauge, the first crack
+			{ id = 9112912106, volume = 1.861, speed = 1, from = 0.011, to = 0.085 }, -- 12 Gauge Shotgun 1
+			{ id = 9112910526, volume = 1.756, speed = 1, from = 0.005, to = 0.079 }, -- 12 Gauge Shotgun 4
+			{ id = 9112910429, volume = 1.821, speed = 1, from = 0.012, to = 0.086 }, -- 12 Gauge Shotgun 1
+		},
+		{ -- body: 12 gauge, straight at the microphone
+			{ id = 9112912379, volume = 1.578, speed = 1, from = 0.003, to = 0.463 }, -- 12 Gauge Shotgun 101
+			{ id = 9112912936, volume = 1.719, speed = 1, from = 0.011, to = 0.471 }, -- 12 Gauge Shotgun 101
+			{ id = 9112912844, volume = 1.564, speed = 1, from = 0.004, to = 0.464 }, -- 12 Gauge Shotgun 301
+		},
+		{ -- sub thump: a deep boom
+			{ id = 9113551983, volume = 0.57, speed = 1, from = 0.004, to = 0.372 }, -- Boom Thump Rattling Impacts Light Crunch 4
+			{ id = 9113551773, volume = 0.621, speed = 1, from = 0.011, to = 0.379 }, -- Boom Thump Rattling Impacts Light Crunch 1
+			{ id = 9113551901, volume = 0.665, speed = 1, from = 0.012, to = 0.38 }, -- Boom Thump Rattling Impacts Light Crunch 3
 		},
 		{ -- street: the same gun thrown back by walls, its echo
-			{ id = 9112912621, volume = 1.349, speed = 1, from = 0.088, to = 0.778 }, -- 12 Gauge Shotgun 102
-			{ id = 9112912848, volume = 1.2, speed = 1, from = 0.098, to = 0.788 }, -- 12 Gauge Shotgun 302
-			{ id = 9112912731, volume = 1.185, speed = 1, from = 2.888, to = 3.578 }, -- 12 Gauge Shotgun 202
+			{ id = 9112912621, volume = 0.866, speed = 1, from = 0.088, to = 0.778 }, -- 12 Gauge Shotgun 102
+			{ id = 9112912848, volume = 0.77, speed = 1, from = 0.098, to = 0.788 }, -- 12 Gauge Shotgun 302
+			{ id = 9112912731, volume = 0.761, speed = 1, from = 2.888, to = 3.578 }, -- 12 Gauge Shotgun 202
 		},
 	} },
-	-- Cicada: last rounds of real bursts, so nothing else is in them
-	GunFast = { on = true, level = "Feedback", max = 4, ear = 290, layers = {
-		{ -- crack: M-11, 9 mm
-			{ id = 9116341181, volume = 1.421, speed = 1, from = 0.89, to = 1.01 }, -- Machine Gun 3
-			{ id = 9116341076, volume = 1.422, speed = 1, from = 0.68, to = 0.8 }, -- Machine Gun 2
-			{ id = 9116341103, volume = 1.427, speed = 1, from = 1.92, to = 2.04 }, -- Machine Gun 1
+	-- Cicada: every layer is over before the next shot (0.1 s)
+	GunFast = { on = true, level = "Feedback", max = 3, ear = 290, roles = { "snap", "body", "thump" }, layers = {
+		{ -- snap: 9 mm, live round
+			{ id = 9113029078, volume = 2.43, speed = 1, from = 0.001, to = 0.047 }, -- 9 Mm Gun Firing 1
+			{ id = 9113029162, volume = 2.546, speed = 1, from = 0.001, to = 0.047 }, -- 9 Mm Gun Firing 3
+			{ id = 9113029310, volume = 2.506, speed = 1, from = 0.001, to = 0.047 }, -- 9 Mm Gun Firing 6
+			{ id = 9113029337, volume = 2.529, speed = 1, from = 0.001, to = 0.047 }, -- 9 Mm Gun Firing 8
 		},
-		{ -- body: Mini Uzi, 9 mm
-			{ id = 9114725672, volume = 0.383, speed = 1, from = 0.2, to = 0.31 }, -- Gun Short Automatic Fire Bursts 2
-			{ id = 9114725775, volume = 0.419, speed = 1, from = 0.196, to = 0.306 }, -- Gun Short Automatic Fire Bursts 3
-			{ id = 9114725780, volume = 0.412, speed = 1, from = 0.2, to = 0.31 }, -- Gun Short Automatic Fire Bursts 4
-			{ id = 9114725778, volume = 0.406, speed = 1, from = 0.248, to = 0.358 }, -- Gun Short Automatic Fire Bursts 5
-			{ id = 9114725964, volume = 0.37, speed = 1, from = 0.072, to = 0.182 }, -- Gun Short Automatic Fire Bursts 6
+		{ -- body: M-11, 9 mm machine pistol, last round of a burst
+			{ id = 9116341181, volume = 1.41, speed = 1, from = 0.901, to = 0.993 }, -- Machine Gun 3
+			{ id = 9116341076, volume = 1.408, speed = 1, from = 0.688, to = 0.78 }, -- Machine Gun 2
+			{ id = 9116341103, volume = 1.411, speed = 1, from = 1.93, to = 2.022 }, -- Machine Gun 1
+		},
+		{ -- sub thump: Mini Uzi, single shot, nearly all of it under 250 Hz
+			{ id = 9114726253, volume = 0.468, speed = 1, from = 0.038, to = 0.107 }, -- Gun Single Shots 3
+			{ id = 9114725984, volume = 0.466, speed = 1, from = 0.038, to = 0.107 }, -- Gun Single Shots 1
+			{ id = 9114726284, volume = 0.462, speed = 1, from = 0.038, to = 0.107 }, -- Gun Single Shots 4
+			{ id = 9114726052, volume = 0.465, speed = 1, from = 0.038, to = 0.107 }, -- Gun Single Shots 2
 		},
 	} },
 	-- Padauk: an AK-47, single shots, then a long tail
-	GunFar = { on = true, level = "Feedback", max = 3, ear = 320, layers = {
-		{ -- shot: AK-47, close
-			{ id = 9116337462, volume = 0.769, speed = 1, from = 0, to = 0.322 }, -- Machine Gun 6
-			{ id = 9116337319, volume = 1.056, speed = 1, from = 0.002, to = 0.324 }, -- Machine Gun 4
-			{ id = 9116337104, volume = 1.778, speed = 1, from = 0.002, to = 0.324 }, -- Machine Gun 1
-			{ id = 9116337196, volume = 1.783, speed = 1, from = 0.002, to = 0.324 }, -- Machine Gun 2
-			{ id = 9116343569, volume = 1.972, speed = 1, from = 0.002, to = 0.324 }, -- Machine Gun 4
+	GunFar = { on = true, level = "Feedback", max = 2, ear = 320, roles = { "snap", "body", "thump", "street" }, layers = {
+		{ -- snap: short-barrel rifle, the crack
+			{ id = 9113177553, volume = 0.921, speed = 1, from = 0.003, to = 0.067 }, -- Assault Rifle 2
+			{ id = 9113177537, volume = 0.924, speed = 1, from = 0.003, to = 0.067 }, -- Assault Rifle 1
+			{ id = 9113177561, volume = 0.924, speed = 1, from = 0.003, to = 0.067 }, -- Assault Rifle 3
 		},
-		{ -- tail: short-barrel rifle, only its echo
-			{ id = 9113177553, volume = 1.575, speed = 1, from = 0.148, to = 0.7 }, -- Assault Rifle 2
-			{ id = 9113177537, volume = 1.603, speed = 1, from = 0.148, to = 0.7 }, -- Assault Rifle 1
-			{ id = 9113177561, volume = 1.527, speed = 1, from = 0.148, to = 0.7 }, -- Assault Rifle 3
+		{ -- body: AK-47, close
+			{ id = 9116337462, volume = 0.601, speed = 1, from = 0.008, to = 0.284 }, -- Machine Gun 6
+			{ id = 9116337319, volume = 0.825, speed = 1, from = 0.008, to = 0.284 }, -- Machine Gun 4
+			{ id = 9116337104, volume = 1.39, speed = 1, from = 0.009, to = 0.285 }, -- Machine Gun 1
+			{ id = 9116337196, volume = 1.394, speed = 1, from = 0.008, to = 0.284 }, -- Machine Gun 2
+			{ id = 9116343569, volume = 1.541, speed = 1, from = 0.008, to = 0.284 }, -- Machine Gun 4
+		},
+		{ -- sub thump: another AK-47, nearly all of it under 250 Hz
+			{ id = 9114727430, volume = 0.336, speed = 1, from = 0.008, to = 0.164 }, -- Gun Single Shots 16
+			{ id = 9114727268, volume = 0.332, speed = 1, from = 0.008, to = 0.164 }, -- Gun Single Shots 14
+			{ id = 9114727096, volume = 0.325, speed = 1, from = 0.007, to = 0.163 }, -- Gun Single Shots 10
+			{ id = 9114726684, volume = 0.326, speed = 1, from = 0.008, to = 0.164 }, -- Gun Single Shots 4
+		},
+		{ -- street: short-barrel rifle, only its echo
+			{ id = 9113177553, volume = 1.232, speed = 1, from = 0.148, to = 0.562 }, -- Assault Rifle 2
+			{ id = 9113177537, volume = 1.253, speed = 1, from = 0.148, to = 0.562 }, -- Assault Rifle 1
+			{ id = 9113177561, volume = 1.194, speed = 1, from = 0.148, to = 0.562 }, -- Assault Rifle 3
 		},
 	} },
 	-- (new) Kite from another street
@@ -571,58 +612,100 @@ SoundBank.Events = {
 			{ id = 9116341103, volume = 1.222, speed = 1, from = 2.008, to = 2.514 }, -- Machine Gun 1
 		},
 	} },
-	-- Kite: one bullet on metal
-	GunHitLight = { on = true, level = "Feedback", max = 4, ear = 200, layers = {
-		{ -- impact: bullet on metal
-			{ id = 9118168612, volume = 1.529, speed = 1.05, from = 0.184, to = 0.474 }, -- Ricochet Metal 1
-			{ id = 9118168610, volume = 1.683, speed = 1.05, from = 0.184, to = 0.474 }, -- Ricochet Metal 2
-			{ id = 9118168962, volume = 1.661, speed = 1.05, from = 0.184, to = 0.474 }, -- Ricochet Metal 5
+	-- Kite: one pistol bullet on metal
+	GunHitLight = { on = true, level = "Feedback", max = 2, ear = 200, roles = { "impact", "signature", "texture", "spray" }, layers = {
+		{ -- impact: a dull hit on sheet metal
+			{ id = 9116649209, volume = 0.447, speed = 1, from = 0.003, to = 0.132 }, -- Metal Hit Metal Sheet Hit Slapped 9
+			{ id = 9116649016, volume = 0.697, speed = 1, from = 0.005, to = 0.134 }, -- Metal Hit Metal Sheet Hit Slapped 4
+			{ id = 9126268045, volume = 0.463, speed = 1, from = 0.002, to = 0.131 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
 		},
-		{ -- bits fall
-			{ id = 9116557113, volume = 1.115, speed = 1.1, from = 0.186, to = 0.54 }, -- Metal Debris 3
-			{ id = 9116559060, volume = 1.255, speed = 1.1, from = 0.332, to = 0.686 }, -- Metal Debris 29
-			{ id = 9116557959, volume = 3.837, speed = 1.1, from = 0.542, to = 0.8 }, -- Metal Debris 15
+		{ -- signature: the ping of a pistol bullet on metal
+			{ id = 9118168612, volume = 1.216, speed = 1.05, from = 0.19, to = 0.48 }, -- Ricochet Metal 1
+			{ id = 9118168610, volume = 1.339, speed = 1.05, from = 0.19, to = 0.48 }, -- Ricochet Metal 2
+			{ id = 9118168962, volume = 1.321, speed = 1.05, from = 0.189, to = 0.479 }, -- Ricochet Metal 5
+		},
+		{ -- texture: a stone on steel bars, hard and rough
+			{ id = 9118602165, volume = 0.672, speed = 1, from = 0.004, to = 0.114 }, -- Rock Hit Metal 3
+			{ id = 9118600998, volume = 1.095, speed = 1, from = 0.001, to = 0.111 }, -- Rock Hit Metal 5
+			{ id = 9118600420, volume = 1.109, speed = 1, from = 0.002, to = 0.112 }, -- Rock Hit Metal 7
+		},
+		{ -- spray: bits fall
+			{ id = 9116557113, volume = 0.996, speed = 1.1, from = 0.191, to = 0.545 }, -- Metal Debris 3
+			{ id = 9116559060, volume = 1.12, speed = 1.1, from = 0.337, to = 0.691 }, -- Metal Debris 29
+			{ id = 9116557959, volume = 3.425, speed = 1.1, from = 0.548, to = 0.8 }, -- Metal Debris 15
 		},
 	} },
 	-- Monsoon: a load of shot on metal
-	GunHitHeavy = { on = true, level = "Feedback", max = 3, ear = 260, layers = {
+	GunHitHeavy = { on = true, level = "Feedback", max = 2, ear = 260, roles = { "impact", "signature", "texture", "spray" }, layers = {
 		{ -- impact: heavy metal
-			{ id = 9116673944, volume = 0.703, speed = 0.95, from = 0.014, to = 0.27 }, -- Metal Impact Heavy Clunking Hits Scraping 4
-			{ id = 9116673771, volume = 1.05, speed = 0.95, from = 0, to = 0.27 }, -- Metal Impact Heavy Clunking Hits Scraping 2
-			{ id = 9116673678, volume = 0.53, speed = 0.95, from = 0.002, to = 0.352 }, -- Metal Impact Heavy Clunking Hits Scraping 1
+			{ id = 9116673944, volume = 0.832, speed = 0.95, from = 0.034, to = 0.27 }, -- Metal Impact Heavy Clunking Hits Scraping 4
+			{ id = 9116673771, volume = 1.052, speed = 0.95, from = 0.026, to = 0.27 }, -- Metal Impact Heavy Clunking Hits Scraping 2
+			{ id = 9116673678, volume = 0.499, speed = 0.95, from = 0.02, to = 0.37 }, -- Metal Impact Heavy Clunking Hits Scraping 1
 		},
-		{ -- shot rings
-			{ id = 9118168943, volume = 1.188, speed = 0.88, from = 0.184, to = 0.589 }, -- Ricochet Metal 4
-			{ id = 9118168949, volume = 1.766, speed = 0.88, from = 0.184, to = 0.589 }, -- Ricochet Metal 3
-			{ id = 9118168612, volume = 1.296, speed = 0.88, from = 0.184, to = 0.589 }, -- Ricochet Metal 1
+		{ -- signature: many small shot at once, steel nails rain on metal
+			{ id = 9117055791, volume = 0.432, speed = 1, from = 0.488, to = 0.856 }, -- Nails Drop Metal Fall To Surface 1
+			{ id = 9117055998, volume = 0.476, speed = 1, from = 0.566, to = 0.934 }, -- Nails Drop Metal Fall To Surface 2
+			{ id = 9117056001, volume = 0.635, speed = 1, from = 1.672, to = 2.04 }, -- Nails Drop Metal Fall To Surface 4
 		},
-		{ -- bits fall
-			{ id = 9116557113, volume = 1.984, speed = 1, from = 0.186, to = 0.6 }, -- Metal Debris 3
-			{ id = 9116559060, volume = 2.231, speed = 1, from = 0.332, to = 0.746 }, -- Metal Debris 29
-			{ id = 9116557959, volume = 6.823, speed = 1, from = 0.542, to = 0.8 }, -- Metal Debris 15
+		{ -- texture: it rings, a board on a car fender
+			{ id = 9126267953, volume = 0.538, speed = 0.9, from = 0.002, to = 0.292 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126268060, volume = 0.419, speed = 0.9, from = 0.001, to = 0.291 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126267738, volume = 0.456, speed = 0.9, from = 0.001, to = 0.291 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126267730, volume = 0.518, speed = 0.9, from = 0.002, to = 0.292 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+		},
+		{ -- spray: bits fall
+			{ id = 9116557113, volume = 2.057, speed = 1, from = 0.191, to = 0.6 }, -- Metal Debris 3
+			{ id = 9116559060, volume = 2.313, speed = 1, from = 0.337, to = 0.75 }, -- Metal Debris 29
+			{ id = 9116557959, volume = 7.075, speed = 1, from = 0.548, to = 0.8 }, -- Metal Debris 15
 		},
 	} },
-	-- Cicada: small, over at once
-	GunHitFast = { on = true, level = "Feedback", max = 3, ear = 200, layers = {
-		{ -- impact: ricochet, dry
-			{ id = 9118169272, volume = 1.252, speed = 1.06, from = 0.094, to = 0.24 }, -- Ricochet Reverberant 3
-			{ id = 9118169263, volume = 1.466, speed = 1.06, from = 0.08, to = 0.226 }, -- Ricochet Reverberant 2
-			{ id = 9118169504, volume = 0.978, speed = 1.06, from = 0.122, to = 0.268 }, -- Ricochet Reverberant 4
-			{ id = 9118169505, volume = 1.145, speed = 1.06, from = 0.16, to = 0.306 }, -- Ricochet Reverberant 5
+	-- Cicada: small, every layer is over before the next one (0.1 s)
+	GunHitFast = { on = true, level = "Feedback", max = 2, ear = 200, roles = { "impact", "signature", "texture", "spray" }, layers = {
+		{ -- impact: a dull hit on sheet metal
+			{ id = 9116649209, volume = 0.291, speed = 1, from = 0.003, to = 0.086 }, -- Metal Hit Metal Sheet Hit Slapped 9
+			{ id = 9116649016, volume = 0.453, speed = 1, from = 0.005, to = 0.088 }, -- Metal Hit Metal Sheet Hit Slapped 4
+			{ id = 9116751108, volume = 0.375, speed = 1, from = 0.001, to = 0.084 }, -- Metal Plate Impact Manhole Hit 2
+		},
+		{ -- signature: a small dry ricochet, ten a second
+			{ id = 9118169272, volume = 1.05, speed = 1.06, from = 0.099, to = 0.197 }, -- Ricochet Reverberant 3
+			{ id = 9118169263, volume = 1.228, speed = 1.06, from = 0.087, to = 0.185 }, -- Ricochet Reverberant 2
+			{ id = 9118169504, volume = 0.82, speed = 1.06, from = 0.128, to = 0.226 }, -- Ricochet Reverberant 4
+			{ id = 9118169505, volume = 0.959, speed = 1.06, from = 0.165, to = 0.263 }, -- Ricochet Reverberant 5
+		},
+		{ -- texture: a rattle on a table top
+			{ id = 9116787608, volume = 0.177, speed = 1.05, from = 0.003, to = 0.08 }, -- Metal Rattle 2
+			{ id = 9116787345, volume = 0.184, speed = 1.05, from = 0.003, to = 0.08 }, -- Metal Rattle 1
+			{ id = 9116792540, volume = 0.338, speed = 1.05, from = 0.114, to = 0.191 }, -- Metal Rattle 15
+		},
+		{ -- spray: bits fall
+			{ id = 9116557113, volume = 1.366, speed = 1.1, from = 0.191, to = 0.292 }, -- Metal Debris 3
+			{ id = 9116559060, volume = 0.903, speed = 1.1, from = 0.337, to = 0.438 }, -- Metal Debris 29
+			{ id = 9116557959, volume = 2.762, speed = 1.1, from = 0.548, to = 0.649 }, -- Metal Debris 15
 		},
 	} },
 	-- Padauk: a hard zing on metal
-	GunHitFar = { on = true, level = "Feedback", max = 3, ear = 260, layers = {
-		{ -- impact: sharp ricochet on metal
-			{ id = 9113633916, volume = 0.935, speed = 1, from = 0.14, to = 0.554 }, -- Bullets Metallic 1
-			{ id = 9113633912, volume = 0.974, speed = 1, from = 0.14, to = 0.554 }, -- Bullets Metallic 2
-			{ id = 9113634070, volume = 0.764, speed = 1, from = 0.14, to = 0.554 }, -- Bullets Metallic 3
-			{ id = 9113634065, volume = 0.726, speed = 1, from = 0.14, to = 0.554 }, -- Bullets Metallic 5
+	GunHitFar = { on = true, level = "Feedback", max = 2, ear = 260, roles = { "impact", "signature", "texture", "spray" }, layers = {
+		{ -- impact: an iron plate
+			{ id = 9116750726, volume = 0.261, speed = 1, from = 0.001, to = 0.14 }, -- Metal Plate Impact Manhole Hit 1
+			{ id = 9116751108, volume = 0.56, speed = 1, from = 0.001, to = 0.185 }, -- Metal Plate Impact Manhole Hit 2
+			{ id = 9126267743, volume = 0.383, speed = 1, from = 0.002, to = 0.186 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
 		},
-		{ -- bits fall
-			{ id = 9116557113, volume = 1.115, speed = 1, from = 0.186, to = 0.508 }, -- Metal Debris 3
-			{ id = 9116559060, volume = 1.255, speed = 1, from = 0.332, to = 0.654 }, -- Metal Debris 29
-			{ id = 9116557959, volume = 3.837, speed = 1, from = 0.542, to = 0.8 }, -- Metal Debris 15
+		{ -- signature: the zing of a rifle bullet
+			{ id = 9113633916, volume = 0.542, speed = 1, from = 0.147, to = 0.515 }, -- Bullets Metallic 1
+			{ id = 9113633912, volume = 0.564, speed = 1, from = 0.147, to = 0.515 }, -- Bullets Metallic 2
+			{ id = 9113634070, volume = 0.443, speed = 1, from = 0.146, to = 0.514 }, -- Bullets Metallic 3
+			{ id = 9113634065, volume = 0.421, speed = 1, from = 0.151, to = 0.519 }, -- Bullets Metallic 5
+		},
+		{ -- texture: it rings, a board on a car fender
+			{ id = 9126267953, volume = 0.213, speed = 1.05, from = 0.002, to = 0.176 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126268060, volume = 0.166, speed = 1.05, from = 0.001, to = 0.175 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126267738, volume = 0.18, speed = 1.05, from = 0.001, to = 0.175 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+			{ id = 9126267730, volume = 0.205, speed = 1.05, from = 0.002, to = 0.176 }, -- Wood Hit Metal Board Impacts On Vehicle Fend
+		},
+		{ -- spray: bits fall
+			{ id = 9116557113, volume = 0.725, speed = 1, from = 0.191, to = 0.467 }, -- Metal Debris 3
+			{ id = 9116559060, volume = 0.816, speed = 1, from = 0.337, to = 0.613 }, -- Metal Debris 29
+			{ id = 9116557959, volume = 2.495, speed = 1, from = 0.548, to = 0.8 }, -- Metal Debris 15
 		},
 	} },
 	-- (new) a car, a gate, a lamp
@@ -798,24 +881,45 @@ SoundBank.Events = {
 		},
 	} },
 	-- a pop of gas, then the current
-	StunShot = { on = true, level = "Feedback", max = 2, ear = 140, layers = {
-		{ -- pop: air stapler
-			{ id = 9113075128, volume = 2.02, speed = 1.1, from = 0.062, to = 0.204 }, -- Air Stapler Gun 1
-			{ id = 9113075143, volume = 2.671, speed = 1.1, from = 0.078, to = 0.22 }, -- Air Stapler Gun 2
-			{ id = 9113075139, volume = 2.839, speed = 1.1, from = 0.076, to = 0.218 }, -- Air Stapler Gun 3
+	StunShot = { on = true, level = "Feedback", max = 2, ear = 140, roles = { "snap", "body", "thump" }, layers = {
+		{ -- snap: a pop, air stapler
+			{ id = 9113075128, volume = 1.999, speed = 1.1, from = 0.079, to = 0.221 }, -- Air Stapler Gun 1
+			{ id = 9113075143, volume = 2.665, speed = 1.1, from = 0.095, to = 0.237 }, -- Air Stapler Gun 2
+			{ id = 9113075139, volume = 2.882, speed = 1.1, from = 0.093, to = 0.235 }, -- Air Stapler Gun 3
 		},
-		{ -- current: electric zaps
-			{ id = 9114277338, volume = 0.998, speed = 1, from = 0.13, to = 0.452 }, -- Electric Zaps 4
-			{ id = 9114277402, volume = 0.904, speed = 1, from = 0.142, to = 0.464 }, -- Electric Zaps 6
-			{ id = 9114277623, volume = 1.065, speed = 1, from = 0.116, to = 0.438 }, -- Electric Zaps 8
+		{ -- body: the current, electric zaps
+			{ id = 9114277338, volume = 0.999, speed = 1, from = 0.136, to = 0.458 }, -- Electric Zaps 4
+			{ id = 9114277402, volume = 0.905, speed = 1, from = 0.147, to = 0.469 }, -- Electric Zaps 6
+			{ id = 9114277623, volume = 1.066, speed = 1, from = 0.14, to = 0.462 }, -- Electric Zaps 8
+		},
+		{ -- sub thump: the push of the gas, a small deep boom
+			{ id = 9113551983, volume = 0.334, speed = 1.2, from = 0.004, to = 0.159 }, -- Boom Thump Rattling Impacts Light Crunch 4
+			{ id = 9113551773, volume = 0.364, speed = 1.2, from = 0.011, to = 0.166 }, -- Boom Thump Rattling Impacts Light Crunch 1
+			{ id = 9113551901, volume = 0.39, speed = 1.2, from = 0.012, to = 0.167 }, -- Boom Thump Rattling Impacts Light Crunch 3
 		},
 	} },
 	-- the darts hold
-	StunHit = { on = true, level = "Feedback", max = 2, ear = 140, layers = {
-		{ -- electric zaps
-			{ id = 9114277235, volume = 1.581, speed = 1, from = 0.08, to = 0.54 }, -- Electric Zaps 2
-			{ id = 9114277239, volume = 1.836, speed = 1, from = 0.084, to = 0.5 }, -- Electric Zaps 3
-			{ id = 9114277528, volume = 1.222, speed = 1, from = 0.124, to = 0.584 }, -- Electric Zaps 7
+	StunHit = { on = true, level = "Feedback", max = 2, ear = 140, roles = { "impact", "signature", "texture", "spray" }, layers = {
+		{ -- impact: two darts stick, a staple gun into wood
+			{ id = 9119579178, volume = 0.697, speed = 1, from = 0.2, to = 0.329 }, -- Staple Gun 1
+			{ id = 9119577909, volume = 1.255, speed = 1, from = 0.054, to = 0.168 }, -- Staple Gun 2
+			{ id = 9119578188, volume = 1.189, speed = 1, from = 0.051, to = 0.17 }, -- Staple Gun 3
+			{ id = 9119578642, volume = 0.933, speed = 1, from = 0.075, to = 0.2 }, -- Staple Gun 10
+		},
+		{ -- signature: an arc that ticks 20 times a second
+			{ id = 9114237487, volume = 1.812, speed = 1, from = 0.664, to = 1.124 }, -- Electric Arcing 4
+			{ id = 9114237705, volume = 2.903, speed = 1, from = 0.827, to = 1.287 }, -- Electric Arcing 6
+			{ id = 9114237693, volume = 3.814, speed = 1, from = 0.459, to = 0.919 }, -- Electric Arcing 5
+		},
+		{ -- texture: electric zaps
+			{ id = 9114277235, volume = 0.791, speed = 1, from = 0.085, to = 0.453 }, -- Electric Zaps 2
+			{ id = 9114277239, volume = 0.919, speed = 1, from = 0.104, to = 0.472 }, -- Electric Zaps 3
+			{ id = 9114277528, volume = 0.611, speed = 1, from = 0.129, to = 0.497 }, -- Electric Zaps 7
+		},
+		{ -- spray: sparks, static
+			{ id = 9114247527, volume = 1.102, speed = 1, from = 0.001, to = 0.259 }, -- Electricity Static 23
+			{ id = 9114246999, volume = 1.174, speed = 1, from = 0.003, to = 0.261 }, -- Electricity Static 14
+			{ id = 9114246407, volume = 1.121, speed = 1, from = 0.195, to = 0.453 }, -- Electricity Static 3
 		},
 	} },
 	-- the crackle, 2 s, never a loop

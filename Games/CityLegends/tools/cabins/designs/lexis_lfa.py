@@ -178,7 +178,7 @@ def dial(c, O, o):
     f = D.at(0, 0, .0005); W = .107; mm = lambda x, y, z: ((x+W/2)*1000, (W/2-y)*1000, z)
     c.lamps(f, W, W, gap=3.4, left=mm(-.0225, .0150, 7), right=mm(.0225, .0150, 7), high=mm(-.0215, -.0045, 6), low=mm(.0215, -.0045, 6), engine=mm(-.0190, -.0150, 5.5), oil=mm(-.0114, -.0150, 5.5), battery=mm(-.0038, -.0150, 5.5), hand=mm(.0038, -.0150, 5.5), belt=mm(.0114, -.0150, 5.5), fuel=mm(.0190, -.0150, 5.5))
     c.info.update(dial=D, needles=dict(rpm=(0, 0, L, -180, 0)), scales=dict(rpm=('redline', '0:-180,9000:90')))
-    c.info['texts'] = 'texts = { { 535, 385, 400, 190, "speed", { 240, 244, 250 }, "SourceSansBold", "m" }, { 535, 640, 160, 150, "gear", { 240, 244, 250 }, "SourceSansBold", "m" } }, size = { 1070, 1070 }'      # for the OwnDials row of the same plate: speed above the line, gear below
+    # speed above the line, gear below: the export's json carries them under living > lamps > texts, size 1070 (added by hand 28 Dec: a new export needs them again)
 
 # ---------------------------------------------------------------- steering wheel, stalks, paddles
 def letters(t, h):

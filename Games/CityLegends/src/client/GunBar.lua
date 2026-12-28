@@ -35,8 +35,10 @@ local function make(i: number, id: string, alone: boolean): Slot
 	local b: any = Pack.piece("tile", nil, { Name = "Slot" .. i, Position = at, Size = UDim2.fromOffset(w, h), Parent = holder }, "ImageButton")
 	local s: Slot = { b = b, id = id } :: any
 	-- (square with air above and below the gun)
-	local size = if alone then q(98, 50) else q(80, 50)
-	s.pic = Pack.new("ImageLabel", { Name = "Picture", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Image = G.Icons[id] or "", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, if alone then q(8, 4) else q(9, 6), 0.5, 0), Size = UDim2.fromOffset(size, size), ZIndex = 2, Parent = b })
+	local size = if alone then q(98, 50) else q(80, 52)
+	s.pic = Pack.new("ImageLabel", { Name = "Picture", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Image = G.Icons[id] or "", AnchorPoint = Vector2.new(0.5, 0.5), Position = if alone then UDim2.new(0, q(8, 4) + size / 2, 0.5, 0) else UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), ZIndex = 2, Parent = b })
+	-- (28 Dec: a soft light behind it, as in the shop: black steel was lost on the dark glass)
+	Pack.new("ImageLabel", { Name = "Light", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = Color3.fromRGB(176, 186, 200), ImageTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = s.pic.Position, Size = UDim2.fromOffset(size, h - 4), ZIndex = 1, Parent = b })
 	if (G.Icons[id] or "") == "" then
 		s.name = Pack.text(G.Guns[id].name, q(17, 10.5), 0, { Name = "Tool", TextWrapped = true, Position = UDim2.fromOffset(q(8, 4), 0), Size = UDim2.new(1, -q(16, 8), 1, 0), ZIndex = 2, Parent = b })
 	end
@@ -88,7 +90,7 @@ function GunBar.show(list: { string }, visible: boolean, out: string?, words: (i
 	holder.Visible = true
 	for _, s in slots do
 		local word, warn = words(s.id)
-		local loading = word ~= "" and s.id ~= out
+		local loading = word == "..." or (word ~= "" and G.Guns[s.id].stun) -- (dim until it can fire again, out or not)
 		s.word.Text = word
 		s.word.TextColor3 = if warn then Pack.RED else Pack.WHITE
 		s.pic.ImageTransparency = if loading then 0.5 else 0

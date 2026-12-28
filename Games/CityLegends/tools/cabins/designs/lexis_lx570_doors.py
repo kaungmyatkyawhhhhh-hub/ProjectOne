@@ -22,7 +22,7 @@ tiled_ = lambda c, look, st: E.tiled(c, look, st)
 def thread(c, s, P, name, part, w=.0085, step=.04):
     """Thread on a door (points of a right door, mirrored here because the surface already is where it belongs)."""
     P = (np.asarray(P, float)+A(.4, 0, 0))*[c.m, 1, 1]; Q, N = s(P, (c.m, 0, 0), .02)
-    if len(Q) > 1: ribbon(c, part, Q*[c.m, 1, 1], N*[c.m, 1, 1], name, w, .0036, step)
+    if len(Q) > 1: ribbon(c, part, Q*[c.m, 1, 1], N*[c.m, 1, 1], name, w, .0036, step); c.L[-1]['tag'] = 'sew'
     else: print('  no surface under door thread', name)
 def switches(c, P, f, pic, w, h, keys):
     lay(c, P, rect(w+.006, h+.006, .007, 3), f, .0040, .008, .0014, sw='satin'); lay(c, P, rect(w, h, .005, 3), f, .0088, .005, .0010, pic=pic); picture_keys(c, pic, f.at(0, 0, .0092), w, h, keys, .0040, part=P)

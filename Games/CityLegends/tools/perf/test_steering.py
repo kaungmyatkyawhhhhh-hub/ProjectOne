@@ -30,7 +30,7 @@ def build(old=None):
     def put(name, text):
         open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(text, name)[0])
 
-    for n in "Config ConfigFeel ConfigSounds Credits Cars CarMeta CarStats PartData CarBuilder CarPhysics CarPhysicsData CrimeData ExhaustRB26".split():
+    for n in "Config ConfigFeel ConfigSounds Credits Cars CarMeta CarStats PartData CarBuilder CarPhysics CarPhysicsData CrimeData ExhaustRB26 FlameRule".split():
         put(n, src("shared/" + n + ".lua"))
     put("Step", src("client/Driving/Step.lua"))
     init = src("client/Driving/init.lua")
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     steer, slopes = os.path.join(HERE, "test_steering_checks.lua"), os.path.join(HERE, "test_slopes.lua")
     jobs = [(slopes, c + p) for c in "1234" for p in "abc"] + [(slopes, "more")]
     if not old:
-        jobs = [(steer, p) for p in "lane4 130,lane2 130,lane3 130,lane1 130,lane4 80,lane2 80,lane3 80,lane1 80,4,2,3,1,ways,launch1,launch2,launch3,launch4,launch5,launch6".split(",")] + jobs
+        jobs = [(steer, p) for p in "lane4 130,lane2 130,lane3 130,lane1 130,lane4 80,lane2 80,lane3 80,lane1 80,4,2,3,1,smooth1,smooth2,smooth3,smooth4,ways,launch1,launch2,launch3,launch4,launch5,launch6".split(",")] + jobs
     with concurrent.futures.ProcessPoolExecutor() as pool:
         words = [] if old else [pool.submit(grammar, n) for n in TOUCHED]
         mods = build(old)
@@ -85,8 +85,8 @@ if __name__ == "__main__":
         lines = [w.result()[1] for w in words]
     for r, j in zip(parts, jobs):
         lines += r.stdout.splitlines()
-        if r.returncode and "FAIL  " not in r.stdout:
-            lines.append("FAIL  the part " + j[1] + " stopped: " + r.stderr[-1500:])
+        if r.returncode and "FAIL  " not in r.stdout: # (only the end of the story)
+            lines.append("FAIL  the part " + j[1] + " stopped: " + r.stderr.split("stack traceback")[0][-300:])
     print("\n".join(lines))
     good, bad = (sum(x.startswith(w) for x in lines) for w in ("PASS", "FAIL"))
     print("\n%s: %d pass, %d fail, %.0f s" % ("SOMETHING FAILS" if bad else "ALL PASS", good, bad, time.time() - t0))

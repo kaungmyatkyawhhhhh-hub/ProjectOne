@@ -8,12 +8,17 @@ def nap(p, base, much, size, seed):
     for q, w, k in size: a = np.real(np.fft.ifft2(np.fft.fft2(g)*np.exp(-((f-q)/w)**2))); out = out+np.clip(a/a.std(), -2.2, 2.2)*k
     I = np.asarray(Image.fromarray(np.tile(out, (3, 3)).astype(np.float32)).resize((p.I[0].size[0]*3//1, p.I[0].size[1]*3//1), Image.BICUBIC)); h, w = p.I[0].size[::-1]; return A(*base)*(1+much*I[h:2*h, w:2*w])[..., None]
 def put_(p, C): p.I[0] = Image.fromarray(np.clip(C, 0, 255).astype(np.uint8)); p.D[0] = ImageDraw.Draw(p.I[0])
-SUEDE_SIZE = ((.05, .03, .6), (.20, .10, .6)); SUEDE_ = (43, 41, 40); RIB = 24.
+SUEDE_SIZE = ((.05, .03, .6), (.20, .10, .6)); SUEDE_ = (47, 45, 44); RIB = 24.
 def ribpic(p):
     """Three soft ribs of the seat's suede, 24 mm each, a sewn valley between them."""
     C = nap(p, SUEDE_, .10, SUEDE_SIZE, 4); h = C.shape[0]; v = ((p.h-(np.arange(h)+.5)/h*p.h) % RIB)/RIB; e = np.minimum(v, 1-v)*2; k = .60+.44*np.sqrt(np.clip(1-(1-np.clip(e/.55, 0, 1))**2, 0, 1)); k = k+.16*np.exp(-((v-.74)/.16)**2)-.40*np.exp(-(np.minimum(v, 1-v)/.035)**2); put_(p, C*k[:, None, None])
 def suedepic(p): put_(p, nap(p, SUEDE_, .13, SUEDE_SIZE, 7))
-def plainpic(p): put_(p, nap(p, (45, 45, 47), .11, ((.17, .05, 1.),), 5))
+def plainpic(p): put_(p, nap(p, (40, 40, 42), .11, ((.17, .05, 1.),), 5))
+def hidepic(p): put_(p, nap(p, (29, 28, 28), .16, ((.10, .04, .7), (.24, .08, .5)), 11))
+def brushpic(p):
+    """Brushed aluminium: fine lines along the dash, a soft broad shine that wanders from the vents to the right end."""
+    w, h = p.I[0].size; g = np.random.default_rng(6).normal(size=(h, w)); f = np.fft.fftfreq(w)[None]; n = np.real(np.fft.ifft(np.fft.fft(g, axis=1)*np.exp(-(f/.012)**2), axis=1)); n = n/n.std(); x, y = np.linspace(0, 1, w)[None], np.linspace(0, 1, h)[:, None]
+    put_(p, (A(146, 146, 147)*(1+.045*np.clip(n, -2, 2)+.16*np.exp(-((x-.42+.18*y)/.20)**2)-.10*smooth(.6, 1, x)-.10*smooth(.55, 1, y))[..., None]))
 def btn(p, x, y, w, h, t=None, size=2.7, ic=None, col=KEYC, fg=WHITE_, font='narrow'):
     p.box(x-.4, y-.4, x+w+.4, y+h+.4, (7, 7, 8), .5, rad=1.); p.box(x, y, x+w, y+h, col, .45, rad=.8); p.line([(x+.8, y+.35), (x+w-.8, y+.35)], .3, tuple(min(255, int(i*1.7)) for i in col))
     if t: p.text(x+w/2, y+h/2, t, size, fg, font)
@@ -21,7 +26,7 @@ def btn(p, x, y, w, h, t=None, size=2.7, ic=None, col=KEYC, fg=WHITE_, font='nar
 def alu(p, x0, y0, x1, y1, rad=1.2):
     p.box(x0, y0, x1, y1, (176, 177, 180), .34, 1, rad=rad); p.soft(x0+1, y0+.6, x1-1, y0+(y1-y0)*.3, (214, 215, 218), 1.6, .8); p.soft(x0+1, y1-(y1-y0)*.22, x1-1, y1, (140, 141, 145), 1.6, .7)
 def ang(v, t): return np.interp(v, [q[0] for q in t], [q[1] for q in t])
-DW, DH, DX, DY, DR = 300, 122, 90, 64, 43.5                                                  # the picture; the dials' middles left and right, their height, their radius
+DW, DH, DX, DY, DR = 300, 122, 90, 63, 46.5                                                  # the picture; the dials' middles left and right, their height, their radius
 SUBX, SUBY, SUBR = 23.5, 21., 14.5                                                           # the small dial inside each big one
 def dials(p):
     p.box(0, 0, p.w, p.h, (8, 8, 9), .5)
@@ -108,4 +113,4 @@ def meshpic(p):
     put_(p, nap(p, (25, 25, 27), .22, ((.36, .05, 1.),), 9))
 def pictures(s):
     s.put('dials', DW, DH, dials, 2.05); s.put('unit', 222, 78, headunit, 1.95); s.put('row7', 182, 17, row7, 1.9); s.put('clima', 168, 50, clima, 2.2); s.put('gate', 62, 74, gate, 2.1); s.put('ctl', 62, 86, ctl, 1.5); s.put('seatsw', 112, 50, seatsw, 1.9); s.put('lights', 44, 44, lights, 2.); s.put('win4', 140, 48, win4, 1.7); s.put('win1', 34, 24, win1, 1.9); s.put('over', 200, 120, over, 1.05)
-    s.put('ribs', 76, 72, ribpic, 2.5, r=.86); s.put('suede', 90, 90, suedepic, 1.7, r=.88); s.put('plain', 90, 90, plainpic, 1.7, r=.60); s.put('seam', 100, 9.4, seam_((41, 41, 43), (214, 50, 42)), 2.6); s.put('seam1', 100, 4.8, one_((41, 41, 43), (214, 50, 42)), 2.6); s.put('mesh', 60, 60, meshpic, 1.4, r=.8); return s.pack()
+    s.put('ribs', 76, 72, ribpic, 2.5, r=.86); s.put('suede', 90, 90, suedepic, 1.7, r=.88); s.put('plain', 90, 90, plainpic, 1.7, r=.66); s.put('hide', 90, 90, hidepic, 1.7, r=.42); s.put('brush', 734, 138, brushpic, .9, r=.36, m=1); s.put('seam', 100, 9.4, seam_((33, 33, 34), (222, 48, 40)), 2.6); s.put('seam1', 100, 4.8, one_((33, 33, 34), (222, 48, 40)), 2.6); s.put('mesh', 60, 60, meshpic, 1.4, r=.8); return s.pack()

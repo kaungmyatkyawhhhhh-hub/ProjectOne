@@ -791,10 +791,16 @@ local function setZzz(on: boolean)
 	b.Parent = head
 end
 
+local oofPitch = 1
 local function oof()
+	-- (a hit: another pitch every time, 0.92 to 1.08; both sounds together)
+	local was = oofPitch
+	repeat
+		oofPitch = 0.92 + math.random() * 0.16
+	until math.abs(oofPitch - was) >= 0.02
 	for _, id in { "rbxasset://sounds/uuhhh.mp3", "rbxasset://sounds/action_jump_land.mp3" } do
 		local s = Instance.new("Sound")
-		s.SoundId, s.Volume = id, 1.2
+		s.SoundId, s.Volume, s.PlaybackSpeed = id, 1.2, oofPitch
 		s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 10, 50
 		s.Parent = root
 		s:Play()

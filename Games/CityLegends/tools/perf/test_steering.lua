@@ -17,6 +17,8 @@ function require(name)
 	return loaded[name]
 end
 Config, CarPhysics, Cars, CarStats, CarBuilder, CrimeData = require("Config"), require("CarPhysics"), require("Cars"), require("CarStats"), require("CarBuilder"), require("CrimeData")
+FlameRule = require("FlameRule")
+flameLook = function() end
 local DF = Config.DrivingFeel
 loaded.Traffic = { laneAt = function() return nil end, near = function() return {} end }
 
@@ -60,7 +62,7 @@ local function forwardFromYaw(y) return Vector3.new(-math.sin(y), 0, -math.cos(y
 local want = { throttle = 0, brake = 0, own = false } -- (own: the pedals come from the keys too)
 local E = setmetatable({
 	Audio = Audio, CarPhysics = CarPhysics, Config = Config, DashGauges = {}, Driving = Driving, Players = Players, RunService = RunService, UI = UI,
-	HARD_SURFACE = { [ASPHALT] = true }, LOOSE_SURFACE = {}, WaterRescue = { Every = 1e9 }, rayParams = {}, roadOverlap = {}, roadRay = {},
+	FlameRule = FlameRule, HARD_SURFACE = { [ASPHALT] = true }, LOOSE_SURFACE = {}, WaterRescue = { Every = 1e9 }, rayParams = {}, roadOverlap = {}, roadRay = {},
 	cruisePedals = function(_, t, b) return t, b end,
 	evPull = CarPhysics.evPull, torqueCurve = CarPhysics.torqueCurve,
 	gearHi = function(g) return CarPhysics.gearHi(curP, g) end, gearMul = function(g) return CarPhysics.gearMul(curP, g) end, gearsNow = gearsNow,
@@ -108,6 +110,7 @@ local function car(id, opt)
 		launchClean = 0, burnArmed = false, burnout = false, driftTyres = false, weightK = 1, brakeK = 1, shiftK = 1, steerK = 1, driftK = 0, launchK = 1.15, launchRev = 0.62, bumpK = 1, downK = 0,
 		rallyK = 0, rideDrop = 0, rideWant = 0, popLoud = false, flameLevel = 0, nitroDrain = 1, lonGReal = 0, yawRate = 0, groundUp = Vector3.yAxis, fovPunch = 0, blurPulse = 0, keyHold = 0, launchT = 0, launchPush = 0,
 		cls = DF.ClassFeel[spec.Class] or DF.ClassFeel.Sedan, drive = DF.AllDrive[id] and "AWD" or DF.FrontDrive[id] and "FWD" or "RWD", drifting = false, driftAngle = 0, driftCalm = 0,
+		flameRule = FlameRule.new(FlameRule.row(spec.Id, spec.BaseId, 7000), 0, false), steerV = 0, biteK = 1,
 		absT = 0, airT = 0, airVy = 0, nitro = 0.5, boosting = false, skidT = 0,
 	}
 	state, curP = s, nil
@@ -142,7 +145,7 @@ local function rolling(id, speed, opt)
 	s.root.AssemblyLinearVelocity, s.lastCommand = s.vel, s.vel
 	for g = 1, curP.gears do if v / s.topSpeed < CarPhysics.gearHi(curP, g) * 0.8 then s.agear = g break end s.agear = g end
 	for i = 1, 15 do s.keep = v want.throttle = math.clamp(0.35 + (v - fwdOf()) * 0.25, 0, 1) frame(1 / 60) end
-	s.root.Position, s.yaw, s.yawRate, s.steer, s.keyHold = Vector3.new(0, 2, 0), 0, 0, 0, 0
+	s.root.Position, s.yaw, s.yawRate, s.steer, s.keyHold, s.steerV = Vector3.new(0, 2, 0), 0, 0, 0, 0, 0
 	s.vel = forwardFromYaw(0) * v
 	s.root.AssemblyLinearVelocity, s.lastCommand = s.vel, s.vel
 	return v
@@ -195,6 +198,23 @@ function M.hold(id, speed, opt, seconds, fps)
 	for i = #log, 1, -1 do if opt and opt.reach and log[i][2] >= opt.reach then reach = log[i][1] end end
 	for _, p in ipairs(log) do if p[2] >= rate * 0.9 then return p[1], rate, big, jump, side, nose, hand, reach end end
 	return 9, rate, big, jump, side, nose, hand, reach
+end
+-- how smooth the car turns: the biggest jerk of the sideways pull (g per second, over 1/20 s: what a player feels as a kick) when a key is
+-- pressed, let go, and changed for the other one; and how even the way in is: the share of the turning that comes in its fastest 0.05 s
+function M.smooth(id, speed, opt)
+	rolling(id, speed, opt)
+	local g, most, lump = {}, { 0, 0, 0 }, 0
+	drive(3, function(t) return t < 1 and 1 or t < 1.8 and 0 or t < 2.4 and 1 or -1 end, function(t)
+		g[#g + 1] = s.yawRate * s.vel.Magnitude / DF.G
+		local n = #g
+		if n > 3 then
+			local d = math.abs(g[n] - g[n - 3])
+			local k = t < 1.02 and 1 or t < 1.8 and 2 or t > 2.42 and 3
+			if k then most[k] = math.max(most[k], d * 20) end
+			if t < 1.02 then lump = math.max(lump, d) end
+		end
+	end)
+	return most[1], most[2], most[3], lump / math.max(math.abs(g[60]), 0.01)
 end
 -- a quick left-right, then hands off: the turning rate and slide left, the biggest slide
 function M.flick(id, speed, opt)

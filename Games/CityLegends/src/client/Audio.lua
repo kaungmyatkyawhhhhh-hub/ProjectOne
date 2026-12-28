@@ -51,10 +51,17 @@ local BUILTIN = {
 -- ids from Config.Sounds that passed the load check (each slot may be a list)
 local custom: { [string]: { string } } = {}
 
+local lastPick: { [string]: number } = {}
 local function pickCustom(key: string): string?
 	local list = custom[key]
 	if list and #list > 0 then
-		return list[math.random(1, #list)]
+		local i = math.random(1, #list)
+		-- (28 Dec: never the same take twice running; a car's own sounds stay as they were)
+		if i == lastPick[key] and #list > 1 and not (string.find(key, "^E[nx][gh]") or string.find(key, "^Shared") or key == "TyreSqueal" or key == "FlamePop") then
+			i = i % #list + 1
+		end
+		lastPick[key] = i
+		return list[i]
 	end
 	return nil
 end
@@ -401,7 +408,7 @@ end
 -- Not here: music, windows and buttons (tunes), the vault's wheel and its lamp (their pitch tells the player something)
 -- RobNote climbs with every note in a row (0.05 a note): a fifth of the change, so the next one is always higher
 local VARIES: { [string]: number } = { RobNote = 0.2 }
-for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit" } do
+for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit", "RobFull", "Impact", "ShieldHit", "ShieldDown", "GunHitFast", "GunHitFar", "StunHit" } do
 	VARIES[key] = 1
 end
 local unheard = Instance.new("Sound") -- what a caller gets when the bank kept quiet (too far, too many)
@@ -466,7 +473,7 @@ function Audio.uiNow(name: string, pitch: number?)
 		Audio.play(key, UI_VOLUME[name] or 0.5, pitch)
 	else
 		local f = UI_FALLBACK[name] or { "tick", 1.6 }
-		Audio.play(f[1], 0.35, f[2] * (pitch or 1))
+		Audio.play(f[1], 0.35, f[2] * (pitch or 1) * (if name == "Cash" then SoundPlay.pitch("UICash") else 1))
 	end
 	if name == "LevelUp" then
 		duck(0.35, 1.3)
@@ -488,14 +495,16 @@ function Audio.click()
 	end)
 end
 
--- cut-up reward: swoosh + a chime that climbs with the combo
+-- cut-up reward: swoosh + a chime that climbs with the combo (a fifth of the pitch change, so it still climbs; all of it when
+-- something is picked up)
+local PICKED_UP = { CASH = true, CHIP = true, GIFT = true }
 function Audio.cutUp(combo: number, label: string?)
 	if custom.CutUp then
 		Audio.play("CutUp", 0.55, 1.05)
 	else
 		Audio.play("swoosh", 0.55, 1.42 * SoundPlay.pitch("CutUp"))
 	end
-	local pitch = 1.4 + math.min(combo, 12) * 0.08
+	local pitch = (1.4 + math.min(combo, 12) * 0.08) * SoundPlay.pitch("Chime", if label and PICKED_UP[label] then 1 else 0.2)
 	Audio.play("tick", 0.5, pitch)
 	task.delay(0.07, function()
 		Audio.play("tick", 0.35, pitch * 1.26)

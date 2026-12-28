@@ -17,14 +17,14 @@ return {
 	},
 	lexis_lfa = {
 		Wiper1 = { drv = "wiper", axis = { -0.074, 0.8892, -0.4514 }, sweep = -88, rock = { 0, -2.74, -2.66, -2.48, -2.27, -2.18, -2.18, -2.34, -2.88 }, rockAxis = { -0.2714, 0.4176, 0.8671 }, tip = { 2.983, 0.197, 0.793 } },
+		Wing = { drv = "wing", pose = { up = { -9, 0.27, 0.05 } }, at = { up = 80, down = 40 } },
+		WingStrut = { drv = "wing", pose = { up = { -4, 0.3, 0.03 } }, at = { up = 80, down = 40 } },
 		PaddleL = { drv = "paddle", axis = { 0, 0.9397, -0.342 }, deg = 7 },
 		PaddleR = { drv = "paddle", axis = { 0, 0.9397, -0.342 }, deg = -7 },
 		StalkTurn = { drv = "stalk", axis = { 0, -0.342, -0.9397 }, axis2 = { 0, 0.9397, -0.342 } },
 		StalkWipe = { drv = "wipestalk", axis = { 0, -0.342, -0.9397 }, axis2 = { 0, -0.9397, 0.342 } },
-		PedalGas = { drv = "gas", deg = 13 },
+		PedalGas = { drv = "gas", deg = 10 },
 		PedalBrake = { drv = "brake", deg = 9 },
-		Wing = { drv = "wing", pose = { up = { -9, 0.27, 0.05 } }, at = { up = 80, down = 40 } },
-		WingStrut = { drv = "wing", pose = { up = { -4, 0.3, 0.03 } }, at = { up = 80, down = 40 } },
 	},
 	lambrini_countach = {
 		Wiper1 = { drv = "wiper", axis = { -0.0219, 0.9538, -0.2995 }, sweep = -88, rock = { 0, -3.44, -3.09, -2.84, -2.66, -2.57, -2.65, -2.97, -3.48 }, rockAxis = { -0.5245, 0.2441, 0.8157 }, tip = { 2.381, 0.318, 1.179 } },

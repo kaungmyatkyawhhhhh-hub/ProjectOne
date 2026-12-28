@@ -28,7 +28,7 @@ Built offline 28 Dec 2026, driver on the LEFT. Not in Studio yet. Design: `Games
 - **Carbon you can see:** the shared carbon material is too soft to read. The weave now sits in this inside's own picture: 2 x 2 twill, true size (bundles of 3 mm), light bundles against nearly black ones, and a very smooth roughness picture for the clear lacquer. On the wheel it runs along the rim.
 - **Metal:** satin, brushed one way, streaks in the roughness picture too.
 - **Wheel frame:** the dents came from thinning it out. It is no longer thinned.
-- **Gas pedal:** stands 11 mm higher and 44 mm further back, clear of the carpet.
+- **Gas pedal:** stands 11 mm higher and 44 mm further back, clear of the carpet, also when pressed 10 of the wanted 13 degrees.
 - **Middle screen:** a dark frame with a pane of sleeping glass (both in part `Body_Cabin_Detail`). Its middle is 0.029 m above and 0.41 m in front of the car's root, 177 x 78.5 mm, leaning back 13 degrees. The game's picture lands on it: row `main` under `living` in the build's json.
 
 ## When it goes into the game
@@ -48,3 +48,6 @@ Nothing was seen in Studio: the light, the moving needle, the ring slide, the li
 - carscoops.com, November 2023; supercarnostalgia.com/blog/lexus-lfa (seats, numbers built)
 - broadarrowauctions.com am24_r106; edmunds.com 2012 LFA
 - The owner's own dial photo: `City Legends/LFA cluster - photo and redraw.jpg`
+
+## In the game (28 Dec)
+Placed and seen from the driver's seat. Metal in the colour picture darkened (223 to 134): it burned out to white in the sun. Digits on the dial doubled (Roblox stops text at 100 px, so the canvas is 535, not 1070).

@@ -5,7 +5,9 @@ _B = sys.modules.get('__main__')                                                
 if hasattr(_B, 'KINDS'):
     for _k, _v in dict(StalkTurn='Hard', PaddleL='Metal', PaddleR='Metal').items(): _B.KINDS.setdefault(_k, _B.KINDS[_v])
 from bentz_cls63s_shell import *
-from ct9a import thin
+import bentz_cls63s_mats as MT
+MT.hook(_B)
+from bentz_cls63s_mats import thin
 ID = 'bentz_cls63s'
 def views():
     H = ['Paint', 'Trim', 'JambCover', 'Cover', 'band']; W = ['Wheel', 'Pad', 'Stalk']; e = CX
@@ -18,6 +20,8 @@ def build(car, side=1):
     rearseats(c); shell(c, car)
     for s in (-1, 1): frontdoor(c, car, s); reardoor(c, car, s)
     for l in c.L:
-        if 'seats' in str(l['src']) or (str(l['src']).startswith('ct9a.py') and l['part'] in ('Leather', 'Detail')): l['tol'] = .0014
+        if 'seats' in str(l['src']) or (str(l['src']).startswith('ct9a.py') and l['part'] in ('Leather', 'Detail')): l['tol'] = .0018 if l['p'][..., 2].mean() < .6 else .0031
+        if l['part'].startswith('Door') and l.get('look') in ('redl', 'blkl'): l['tol'] = .0017
+        if l['tag'] == 'fine': l['tol'] = .0002
     thin(c); mg = dict(Hard='Leather', Carpet='Suede'); mg.update({'Door_%s.Hard' % d: 'Door_%s.Leather' % d for d in ('L', 'R', 'L2', 'R2')})
     c.info.update(eye=[CX, .42, .06], old=[], old_wheel=None, merge=mg, ref=['Body_Chrome', 'Body_Trim', 'Body_Trim2', 'Body_Dark', 'SeeThrough_Window'], views=views()); return c

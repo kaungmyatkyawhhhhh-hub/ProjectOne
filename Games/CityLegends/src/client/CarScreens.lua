@@ -2019,7 +2019,8 @@ local function mirror(car: any, side: string, row: any)
 		local l, r = l12[i] + (l12[i + 1] - l12[i]) * k, r12[i] + (r12[i + 1] - r12[i]) * k
 		return clamp(l, 0, 1), clamp(r, 0, 1)
 	end
-	local n = if LowEnd and LowEnd.on then 20 else 30
+	-- (28 Dec: 20 and 30 showed stairs along the slanted edge of a door mirror)
+	local n = if side == "I" then (if LowEnd and LowEnd.on then 20 else 30) else (if LowEnd and LowEnd.on then 40 else 64)
 	local last, vlast = 0, 0
 	for i = 1, n do
 		local v1 = math.min(rh, math.max(vlast + 1, floor(rh / 2 - rh / 2 * cos(math.pi * i / n) + 0.5)))

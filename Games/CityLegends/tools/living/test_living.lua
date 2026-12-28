@@ -1,4 +1,5 @@
 -- test_living.lua: see test_living.py. arg: 1 = folder of converted modules, 2 = roblox.lua, 3 = good | weak | slow | empty
+local clock, real = os.clock, {} -- (the real clock, before the frames take it over)
 local R = dofile(arg[2])
 local HOW = arg[3]
 local WEAK = HOW == "weak"
@@ -58,10 +59,10 @@ end
 local mt = getmetatable(R.gui)
 local BASE = "Anchored CanCollide CanQuery CanTouch CastShadow CFrame Size Color Material Transparency Reflectance Position AssemblyLinearVelocity Name Parent "
 local HAS = {
-	Part = BASE, MeshPart = BASE .. "TextureID DoubleSided", Attachment = "WorldPosition WorldCFrame Name Parent",
+	Part = BASE, MeshPart = BASE .. "TextureID DoubleSided", Attachment = "WorldPosition WorldCFrame Position Name Parent",
 	Beam = "Attachment0 Attachment1 CurveSize0 CurveSize1 Width0 Width1 Name Parent",
 	Sound = "SoundId Looped Volume SoundGroup PlaybackSpeed TimePosition RollOffMode RollOffMinDistance RollOffMaxDistance Name Parent IsLoaded IsPlaying TimeLength",
-	ParticleEmitter = "Texture Rate EmissionDirection Lifetime Speed SpreadAngle Acceleration Drag Rotation Size Transparency Color LightInfluence Name Parent",
+	ParticleEmitter = "TimeScale Shape ShapeStyle ShapeInOut Squash Orientation RotSpeed LightEmission Texture Rate EmissionDirection Lifetime Speed SpreadAngle Acceleration Drag Rotation Size Transparency Color LightInfluence Name Parent",
 }
 for k, v in pairs(HAS) do HAS[k] = {} for w in v:gmatch("%S+") do HAS[k][w] = true end end
 local index, newindex = mt.__index, mt.__newindex
@@ -88,6 +89,8 @@ end
 local M
 for i = 1, 9 do local name, v = debug.getupvalue(index, i) if name == "M" then M = v end end
 
+local isA = M.IsA
+function M.IsA(o, c) return c == "BasePart" and (o.p.ClassName == "Part" or o.p.ClassName == "MeshPart") or isA(o, c) end
 local loopsMade, playedShots, lastPitch, born = {}, {}, {}, {}
 local function holy(p) return p.X > 9000 and p.X < 9500 end
 function M.Play(o)
@@ -103,16 +106,20 @@ function M.Play(o)
 	local speed = o.p.PlaybackSpeed
 	if idOf(o) == 9114518070 then speed = speed / 0.8 end
 	never(speed < 0.92 - 1e-9 or speed > 1.08 + 1e-9, "pitch outside 0.92 to 1.08", kind .. " " .. speed)
-	never(lastPitch[kind] and math.abs(lastPitch[kind] - speed) < 0.02 - 1e-9, "the same pitch twice", kind)
+	-- (one alarm keeps its pitch: it is one horn)
+	never(kind ~= "LivingAlarm" and lastPitch[kind] and math.abs(lastPitch[kind] - speed) < 0.02 - 1e-9, "the same pitch twice", kind)
 	lastPitch[kind] = speed
 end
 function M.Stop(o) o.p.began = nil end
 local emitted = {}
 function M.Emit(o, n)
 	never(n % 1 ~= 0 or n < 1, "half a drop", n)
-	never(o.Parent.CFrame.Position.Y < 0, "drops from a parked part", o.Parent.Name)
+	local p = o.Parent
+	if p.ClassName == "Attachment" then p = p.Parent end
+	never(p.CFrame.Position.Y < 0, "drops from a parked part", p.Name)
+	never(p.Name ~= "PuddleSplash" and p.Name ~= "ShutterDust" and holy(p.CFrame.Position), "particles in a holy place", p.Name)
 	emitted[#emitted + 1] = { t = R.now, n = n }
-	born[o.Parent.Name] = (born[o.Parent.Name] or 0) + 1
+	born[p.Name] = (born[p.Name] or 0) + 1
 end
 
 ---------------------------------------------------------------------
@@ -149,6 +156,7 @@ workspace.p.Spherecast = function(_, from, r, way)
 end
 workspace.p.GetPartBoundsInRadius = function(_, p, r) for dx = -r, r, r do if house(p + V(dx, -r, p.Z > 0 and r or -r)) then return { box.P } end end return {} end
 
+local plants, plantMoves = {}, {}
 local trees, beams, broken, moved, moves = {}, {}, 0, 0, 0
 local mine = {} -- our parts -> true
 local ours
@@ -161,8 +169,14 @@ workspace.p.BulkMoveTo = function(_, parts, cfs)
 		never(twice[q], "a part moved twice in one frame", q.Name)
 		twice[q] = true
 		never(not sound(cfs[i]), "a broken CFrame", q.Name)
-		local t = trees[q]
-		if t then
+		local t, pl = trees[q], plants[q]
+		if pl then
+			never(cfs[i].YVector:Dot(Y) < math.cos(math.rad(11)), "a plant that leans too far")
+			never((cfs[i] * pl.foot - pl.at).Magnitude > 0.01, "a plant that leaves its foot")
+			plantMoves[R.now] = (plantMoves[R.now] or 0) + 1
+			never(plantMoves[R.now] > (WEAK and 8 or 24), -- (those that swing, and those put back in the same frame)
+				 "too many plants at once", plantMoves[R.now])
+		elseif t then
 			never(cfs[i].YVector:Dot(Y) < math.cos(math.rad(1)) and t.up, "a tree that leans more than a degree")
 			never((cfs[i] * t.foot - t.at).Magnitude > 0.01, "a tree that leaves its foot")
 		else
@@ -233,6 +247,50 @@ local function buildChunk(k, l)
 	m.Parent = side
 	return { m, ready = 0 }
 end
+-- the planted middle strip: pieces of 8 studs in chunks of 160, a plant of two meshes on each
+local medians = Instance.new("Folder")
+medians.Name, medians.Parent = "YangonMedians", workspace
+local function buildMedian(k)
+	local m = Instance.new("Model")
+	m.Name = "Median_" .. k .. ",0"
+	for n = 0, 19 do
+		local x = k * 160 + 4 + n * 8
+		if not bridge(x) then
+			local pc, shrub = Instance.new("Model"), Instance.new("Model")
+			pc.Name, shrub.Name = "Piece", n % 3 == 0 and "Low" or "Shrub"
+			local at = V(x, 10.5, 0)
+			for h = 0, 1 do
+				local cf = CFrame.new(at + V(0, 0.5 + h, 0)) * CFrame.Angles(0, n, 0)
+				local q = piece("Leaves", cf, V(2, 1, 2))
+				q.Parent = shrub
+				plants[q] = { cf = cf, at = at, foot = cf:PointToObjectSpace(at) }
+			end
+			shrub.p.GetPivot = function() return CFrame.new(at) end
+			shrub.p.GetBoundingBox = function() return CFrame.new(at + V(0, 1, 0)), V(2, 2, 2) end
+			shrub.Parent, pc.Parent = pc, m
+		end
+	end
+	m.Parent = medians
+	return { m, ready = 0 }
+end
+-- parked cars at the kerb, every 40 studs
+local life, parked = Instance.new("Folder"), Instance.new("Folder")
+life.Name, parked.Name = "YangonStreetLife", "ParkedCars"
+life.Parent, parked.Parent = workspace, life
+local function buildParked(k)
+	local list = { ready = 0 }
+	for n = 0, 3 do
+		local m, root = Instance.new("Model"), Instance.new("Part")
+		root.CFrame, root.Size, root.Parent = CFrame.new(k * 160 + n * 40, 12.5, -18) * CFrame.Angles(0, math.pi / 2, 0), V(5.5, 4, 14), m
+		root.p.Position = root.CFrame.Position
+		m.p.PrimaryPart = root
+		m:SetAttribute("Width", 5.5)
+		m:SetAttribute("Length", 14)
+		m.Parent = parked
+		list[#list + 1] = m
+	end
+	return list
+end
 local lamps = {}
 for x = -4000, 60000, 60 do
 	local s = (x // 60) % 2 == 0 and 1 or -1
@@ -246,11 +304,12 @@ local function stream(x)
 	local want = {}
 	for i = x // 256 - 1, x // 256 + 2 do for j = -1, 0 do want["t" .. i .. "_" .. j] = { buildTile, i, j } end end
 	for k = x // 192 - 1, x // 192 + 2 do for l = -1, 0 do want["c" .. k .. "_" .. l] = { buildChunk, k, l } end end
+	for k = x // 160 - 1, x // 160 + 2 do want["m" .. k] = { buildMedian, k } want["p" .. k] = { buildParked, k } end
 	for key, w in pairs(want) do if not tiles[key] then tiles[key] = w[1](math.floor(w[2]), w[3]) end end
 	for key, t in pairs(tiles) do
 		if not want[key] then
 			for _, f in ipairs({ table.unpack(t) }) do
-				for _, q in ipairs(f:GetDescendants()) do trees[q], beams[q] = nil, nil end
+				for _, q in ipairs(f:GetDescendants()) do trees[q], beams[q], plants[q] = nil, nil, nil end
 				f:Destroy()
 			end
 			tiles[key] = nil
@@ -350,14 +409,15 @@ local function step()
 	n = 0
 	for s in pairs(loopsMade) do
 		local v = s.Volume
-		never(math.abs(v - (loopWas[s] or 0)) > 0.05 * 0.26 + 1e-9 and v > 0, "a loop that jumps", v - (loopWas[s] or 0))
+		never(math.abs(v - (loopWas[s] or 0)) > (s.p.Name == "Crickets" and v < (loopWas[s] or 0) and 0.45 or 0.05) * 0.26 + 1e-9 and v > 0, "a loop that jumps", v - (loopWas[s] or 0))
 		loopWas[s] = v
 		if s.IsPlaying then n = n + 1 end
 	end
 	most.loops = math.max(most.loops, n)
 	never(n > LIMIT.loops, "more loops than allowed", n)
 	n = 0
-	for i = #playedShots, 1, -1 do if playedShots[i].IsPlaying then n = n + 1 else table.remove(playedShots, i) end end
+	local once = {} -- (stopped and played again in one frame: it is in the list twice)
+	for i = #playedShots, 1, -1 do if playedShots[i].IsPlaying and not once[playedShots[i]] then n = n + 1 once[playedShots[i]] = true else table.remove(playedShots, i) end end
 	most.shots = math.max(most.shots, n)
 	never(n > LIMIT.shots, "more one-shots than allowed", n)
 	-- in nobody's way
@@ -447,6 +507,11 @@ stream(x)
 for f in pairs(tiles) do tiles[f].ready = 0 end
 stream(x)
 LivingMap = require(HOW == "empty" and "LivingMap" or "LivingMapFull")
+for _, name in ipairs({ "LivingCrows", "LivingLeaves", "LivingWind", "LivingPuddles", "LivingNight", "LivingRattle", "LivingWake", "LivingMoths", "LivingAlarm", "LivingDrops" }) do
+	local it = require(name)
+	local own = it.step
+	it.step = function(...) local t = clock() own(...) real[it.id] = (real[it.id] or 0) + clock() - t end
+end
 LivingMap.start(function() return 1 end)
 ours = workspace:FindFirstChild("LivingMap")
 local seen = {}
@@ -496,6 +561,15 @@ if HOW ~= "empty" then
 		check(type(crows) == "table" and crows.flights == before + 1, "you ran past a sitting flock and it stayed")
 	end
 end
+-- on the roof of a parked car: its alarm, once
+do
+	local rung = LivingMap.stats().items.alarm.alarms
+	x = (x // 160) * 160 + 40
+	stream(x)
+	part(9, function() v = 0 z = -18 place() you.CFrame = CFrame.new(x, 17.5, -18) you.p.Position = you.CFrame.Position end)
+	check(LivingMap.stats().items.alarm.alarms == rung + 1, "you stood on a parked car and its alarm did not go off once")
+	z = 22
+end
 newCar()
 raining = true
 part(30, drive(70))
@@ -504,9 +578,13 @@ part(15, drive(50))
 newCar()
 part(15, drive(55))
 raining = false
+plantMoves = {}
 part(10, drive(130))
 car = nil -- (on foot through the wet)
 part(20, walk(25))
+part(12, walk(0)) -- (stand still in the wet night: crickets, moths)
+part(3, walk(16))
+part(10, walk(0))
 x = 8700 -- (a jump to another part of the town)
 stream(x)
 part(5, walk(16))
@@ -532,6 +610,8 @@ local function atRest(when)
 	end
 	check(n == 0, when .. ": " .. n .. " trees are not exactly back")
 	n = 0
+	for q, t in pairs(plants) do local c = q.CFrame if (c.Position - t.cf.Position).Magnitude > 1e-9 or (c.YVector - t.cf.YVector).Magnitude > 1e-9 then n = n + 1 end end
+	check(n == 0, when .. ": " .. n .. " plants are not exactly back")
 	for b in pairs(beams) do if b.CurveSize0 ~= 16 or b.CurveSize1 ~= 16 then n = n + 1 end end
 	check(n == 0, when .. ": " .. n .. " wires are not exactly back")
 	check((workspace.GlobalWind - V(1, 0, 0)).Magnitude < 1e-9, when .. ": GlobalWind is not back")
@@ -571,6 +651,18 @@ local function happened(n, what) check((n or 0) > 0, "it never happened in five 
 happened(seen.trees, "trees in the wind")
 happened(seen.city, "the city loops")
 happened(seen.crickets, "crickets")
+happened(seen.hushes, "crickets that stop when you walk")
+happened(seen.bows, "a median plant that bows")
+check(seen.swinging <= (WEAK and 4 or 12), "more plants swing than allowed: " .. seen.swinging)
+check(seen.alarms <= 5, "too many car alarms: " .. seen.alarms)
+happened(born.LivingSwish, "the sound of the plants")
+happened(born.Moths, "moths at a lamp")
+happened(seen.scares, "moths that fly off")
+happened(seen.alarms, "a car alarm")
+happened(born.LivingAlarm, "the sound of the alarm")
+happened(born.AlarmGlow, "blinking corners")
+happened(seen.showers, "a wet tree")
+happened(born.LivingShower, "the sound of a wet tree")
 happened(seen.splashes, "a splash")
 happened(seen.rattles, "a shutter")
 happened(born.LivingWater, "the sound of a splash")
@@ -578,7 +670,7 @@ happened(born.LivingRattle, "the sound of a shutter")
 if not WEAK then happened(born.LivingGust, "a gust in a tree") happened(seen.wires, "wires in the wind") end
 if HOW == "empty" then
 	check(LivingMap.stats().items.crows == "off" and LivingMap.stats().items.leaves == "off", "no mesh id, but the birds or leaves are on")
-	check(#ours.p._kids == 10, "no mesh id, but there are parts of them: " .. #ours.p._kids)
+	check(#ours.p._kids == 14, "no mesh id, but there are parts of them: " .. #ours.p._kids)
 else
 	happened(seen.flights, "birds going up")
 	happened(seen.hops, "a leaf that hops")
@@ -591,6 +683,10 @@ else
 	end
 end
 if HOW == "slow" then check(seen.held > 0, "slow, but nothing was held back") end
+-- what it cost on this PC, by the real clock (plain Lua with tables for vectors: Roblox is faster, so an upper bound)
+local costs = {}
+for _, id in ipairs({ "nightsound", "crows", "leaves", "wind", "puddles", "loudwake", "wake", "moths", "alarm", "drops" }) do if real[id] then costs[#costs + 1] = string.format("%s %.2f", id, real[id] * 1000 / (frames * DT)) end end
+print("      ms of Lua per second played, this PC: " .. table.concat(costs, ", ") .. string.format(" | %d bows, %d moth scares, %d alarms, %d showers, %d hushes", seen.bows or 0, seen.scares or 0, seen.alarms or 0, seen.showers or 0, seen.hushes or 0))
 print(string.format("%s %s: %.1f minutes, %d frames | most: %d parts a frame, %d loops, %d one-shots, %d drops/s, %d rays/s, %.2f ms/s (fake clock) | %d flocks up, %d hops, %d splashes, %d rattles, held back %d/s | %s",
 	bad == 0 and "PASS " or "FAIL ", HOW, minutes, frames, most.parts, most.loops, most.shots, most.drops, most.rays, most.ms,
 	seen.flights or 0, seen.hops or 0, seen.splashes or 0, seen.rattles or 0, seen.held, "all parked, LivingOff = no work"))
