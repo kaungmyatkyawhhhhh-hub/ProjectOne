@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 28 Dec | body-limbs | offline test bodies had a guessed height scale (1.30, real 1.38) and the root a stud too low, so the first tuning was wrong in the real game | before tuning anything offline, measure the real rig in one Play and build the test bodies from it
 - 28 Dec | legends td | the first gameplay video showed pretty shots but not what the player does | a game video shows one tap by the player and its result in the first 5 seconds, and a fresh viewer must be able to say what you do
 - 28 Dec | legends td | a new map light with more contrast also made the bosses' faces black in their entrance | after changing a shared look, play every scene that puts its own look on top of it
 - 28 Dec | body-limbs | one look-up searched every script with gmatch in one go and froze Studio for 5 minutes; and Team Create saved two versions by itself during the tests, with FreshPlayer ON | small steps with a short timeout; after a test always make a clean save, and name the automatic versions so nobody publishes them
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | three-fixes | the boxes that keep NPCs out of machines stood in the place for 9 days without any effect | a safeguard counts only when measured with it and without it
 - 27 Dec | legends td | every thumbnail and the icon got stamped words in the same default font, and AI judges praised it; no rival has a slogan at all | look at what the real pages do before copying our own habit; judges that reward words can't decide about words
 - 27 Dec | legends td | the mouse pointer was baked into three finished pictures, and "ONLY 5%!" read as a sale | look at every corner at full size; a number needs its meaning beside it
-- 27 Dec | coordinator | vault.sh get wiped a sound lesson that another session had saved only on this PC; now get stops when the PC has something the web never saw | a fetch may never overwrite the only copy
