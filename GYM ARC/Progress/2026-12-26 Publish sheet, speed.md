@@ -10,9 +10,11 @@ created: 2026-12-26
 >
 > **v5338** on top of it: bigger names and gene line, smaller rank word, "train together" removed. Short test 16 of 16; FULL not run again yet.
 >
-> When the WAIT is off, publish **the newest number a session names here** (now v5338).
+> **v5344** on top of it: plate buttons at the side of the lifting screen, **switched off** until you've seen the pictures. So in the game it looks as before. Normal test 16 of 16 (one squat rack miss on the first run, passed again on its own); FULL not run.
 >
-> **Never publish or restore any number from v5316 to v5335, or v5337**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: automatic saves may have test switches on.
+> When the WAIT is off, publish **the newest number a session names here** (now v5344).
+>
+> **Never publish or restore any number from v5316 to v5335, v5337, or v5339 to v5343**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: automatic saves may have test switches on.
 >
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
