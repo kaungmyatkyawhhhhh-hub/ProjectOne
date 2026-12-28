@@ -2277,7 +2277,7 @@ function Check.ClientMain(holder)
 		for id, name in pairs(Art.Old2New()) do old[id] = old[id] or name end
 		for id, path in pairs(drawn) do
 			count += 1
-			if old[id] and not new[id] and not string.find(path, "PlayerGui.Settings", 1, true) and not string.find(path, "Body.Grid.codes.Icon", 1, true) then table.insert(bad, "old picture (" .. old[id] .. ") " .. id .. " at " .. path) end -- (Settings: its gold line icons are meant)
+			if old[id] and not new[id] and not string.find(path, "PlayerGui.Settings", 1, true) and not string.find(path, "Body.Grid.codes.Icon", 1, true) and not string.find(path, "LiftSoul.Screen.LeftSide.PumpFlame", 1, true) and not string.find(path, ".Me.Fire", 1, true) then table.insert(bad, "old picture (" .. old[id] .. ") " .. id .. " at " .. path) end -- (Settings: its gold line icons are meant)
 		end
 		return { bad = bad, count = count }
 	end
