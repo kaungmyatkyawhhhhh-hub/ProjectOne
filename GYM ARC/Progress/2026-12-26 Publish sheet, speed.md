@@ -4,8 +4,8 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # Live since 29 Dec, night: v5383. Publish now: v5401 (29 Dec: clearer windows, tidy small-phone lifting screen, real footsteps; no full test, owner stopped it)
-> (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off. v5383 = v5381 plus one changed comment. **Never publish or restore v5382** (autosave with a test switch on).
+> # Live since 29 Dec, morning: v5401. Nothing to publish now
+> (29 Dec) Published by the owner; way back: v5383. No full test was run (the owner stopped testing).
 > **Looked at by the coordinator:** lifting screen on the Galaxy A06 and PC; the Shop hides the lifting buttons, X brings them back, and they stay away after getting off with the Shop open.
 > **New since v5376:** the phone floor check now acts like a real phone; the pit floor is a bit lighter on phones and no longer turns white if graphics change mid-game; the lifting buttons hide while a window (like the Shop) is open.
 > **Checked:** phone floor, place and errors PASS in v5381's code (darkest floor 88, wants 80, no light pictures). SHORT on a PC-size window: 15 pass, 1 fail ("a rival: his line is not in the speech box"; it passed in the run before). Test switches off.
