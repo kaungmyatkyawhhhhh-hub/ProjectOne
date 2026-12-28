@@ -19,3 +19,9 @@ created: 2026-12-28
 - What a player picks by hand always wins (the owner keeps HIGHEST).
 - Cars are never simplified (standing rule). Memory counts as much as fps: a phone with too little memory closes the game.
 - Real proof needs a real cheap phone. Studio's phone view does not show a phone's speed.
+
+## The order after the cars (owner, 28 Dec, same evening)
+1. **Guns:** "Guns should be realistic and super high quality and identical to where if i post on social media, they wont know if its a game, the sounds too. Also for sounds, do not replace handpicked sounds. Also if a sound is from real life, then find the real life audio, then get it into the game because ai-produced-audio is inaccurate and bad quality. MEGA SWARM"
+2. **60 fps** (above).
+3. **Hard test:** "after everything, guns, fps optimization, do the ultimate fps test checker on a 2gb free ram simulation in roblox studio"
+4. **Trailer, with the best rendering:** "after having good optimization fixed, do the trailer with the Upgrade the entire rendering pipeline to AAA standards" (image lighting, real materials, contact shadows, depth in the air, reflections, tone mapping, subtle bloom, anti-aliasing, motion blur; same on everything; keep gameplay and speed).

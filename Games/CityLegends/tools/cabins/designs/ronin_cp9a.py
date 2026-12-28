@@ -10,15 +10,15 @@ _B = sys.modules.get('__main__')                                                
 for _k, _v in dict(StalkTurn='Hard', StalkWipe='Hard', Handbrake='Leather').items():
     if hasattr(_B, 'KINDS'): _B.KINDS.setdefault(_k, _B.KINDS[_v])
 # the blacks, none like the other: soft dash, the pod's plate, the hard lower half, leather, suede, holes
-DASH, POD, LOW, FACE, LEA, SUE, HOLE = (56, 58, 64), (45, 46, 51), (42, 43, 47), (26, 26, 29), (31, 31, 34), (37, 40, 50), (6, 6, 7)
+DASH, POD, LOW, FACE, LEA, SUE, HOLE = (60, 60, 64), (46, 46, 49), (43, 43, 46), (26, 26, 29), (31, 31, 34), (37, 40, 50), (6, 6, 7)
 CARD, FELT, LINER, PILLAR, CARPET, BELT = (43, 44, 49), (22, 28, 36), (160, 158, 154), (152, 150, 147), (24, 25, 30), (47, 47, 50)
 # what differs between the two sisters
-GSR = dict(id='ronin_cp9a', face=(33, 62, 150), face2=(33, 62, 150), num=(238, 240, 244), needle='needlered', tick=(238, 240, 244), small=(238, 240, 244), cloth=((70, 72, 140), (25, 25, 58), (150, 156, 214)), thread=(120, 124, 170), wheelthread=(96, 100, 128), gsr=True, name='cp9a')
+GSR = dict(id='ronin_cp9a', face=(27, 52, 128), face2=(27, 52, 128), num=(238, 240, 244), needle='needlered', tick=(238, 240, 244), small=(238, 240, 244), cloth=((70, 72, 140), (25, 25, 58), (150, 156, 214)), thread=(120, 124, 170), wheelthread=(96, 100, 128), gsr=True, name='cp9a')
 CHAMP = dict(GSR, id='ronin_cp9a_champ', face=(12, 12, 13), face2=(26, 19, 17), num=(255, 74, 42), tick=(255, 74, 42), small=(228, 224, 216), cloth=((150, 24, 30), (52, 10, 14), (214, 74, 74)), thread=(176, 32, 34), wheelthread=(190, 34, 34), gsr=False, name='cp9aT')
 REP.update(dots=.006); DL2_BELT, DL2_TONGUE = ('DL2.c1', 'DL2.c2', 'DL2.c4'), ('DL2.b2', 'DL2.b3')
 # the dial windows on their face, from the middle of the plate: x, y, radius (metres)
 DF = Fr.look((.3375, .1190, -.6757), (0, .4472, .8944)); RPM, KMH, TEMP, FUEL = (-.0976, -.0008, .0387), (.0011, .0050, .0484), (.1097, .0126, .0223), (.1097, -.0234, .0223)
-HT, HF = (.1245, .0126), (.1230, -.0234); FW, FH = 246., 104.
+HT, HF = (.1245, .0126), (.1230, -.0234); FW, FH = 284., 112.
 
 def pictures(s, o):
     X, Y = lambda x: FW/2+x*1000, lambda y: FH/2-y*1000
@@ -38,12 +38,12 @@ def pictures(s, o):
         for v in range(0, 181, 20): ital(p, *q(c, 34.6, a(v)), str(v), 6.4 if v < 100 else 6.0, N)
         ital(p, c[0]+35.5, c[1]+17.8, 'km/h', 3.6, N); [p.dot(c[0]+x, c[1]+.2, 1.2, (10, 10, 12)) for x in (-14.5, 14.5)]
         x, y = c[0]+1, c[1]+18.4; p.box(x-17, y-6, x+17, y+6, (16, 16, 17), .4, rad=.8); p.box(x-16, y-5.1, x+16, y+5.1, (147, 133, 92), .25); p.text(x+9, y-2.9, 'ODO', 2.4, (40, 36, 26), 'narrow'); seg7(p, x-12, y-1.2, '086421', 5, (40, 36, 26), .15)
-        for (cx, cy, _), h, hi, lo, ic, a0, a1 in ((TEMP, HT, 'H', 'C', 'temp', -128, -52), (FUEL, HF, 'F', 'E', 'pump', -128, -52)):
+        for (cx, cy, _), h, hi, lo, ic, a0, a1 in ((TEMP, HT, 'H', 'C', 'temp', -119, -60), (FUEL, HF, 'F', 'E', 'pump', -119, -60)):
             c = (X(cx), Y(cy)); p.box(c[0]-23, c[1]-(23 if ic == 'temp' else 17.8), c[0]+24, c[1]+(17.8 if ic == 'temp' else 23), o['face2'], .5); hh = (X(h[0]), Y(h[1])); S = o['small']
             for i, v in enumerate(np.linspace(a0, a1, 13)): p.line([q(hh, 22.6, v), q(hh, 19.4 if i % 6 == 0 else 20.6, v)], 1.5 if i in (0, 12) else .55, S)
-            ital(p, *q(hh, 26.6, a1+3), hi, 4.2, S); ital(p, *q(hh, 26.8, a0-1), lo, 4.2, S); icon(p, ic, hh[0]-28.4, hh[1], 5, S)
+            ital(p, *q(hh, 27.4, a1+3), hi, 3.9, S); ital(p, *q(hh, 27.4, a0-3), lo, 3.9, S); icon(p, ic, hh[0]-28.4, hh[1], 5, S)
         p.box(X(.0530), 2, X(.0850), p.h-4, (52, 47, 44), .42)                                # the grey lamp window: the lamps in it are dark until the game lights them
-    s.put('dials', FW, FH, dials, 2.95)
+    s.put('dials', FW, FH, dials, 2.75)
     btn = lambda p, x, y, w, h, t=None, ic=None, z=2.6, col=(31, 32, 35): (p.box(x-.4, y-.4, x+w+.4, y+h+.4, (7, 7, 8), .4, rad=1.2), p.box(x, y, x+w, y+h, col, .45, rad=1), [p.text(x+w/2, y+h/2+(i-(len(t.split())-1)/2)*z*1.05, u, z, LIT, 'narrow') for i, u in enumerate(t.split())] if t else None, icon(p, ic, x+w/2, y+h/2, z*1.9, LIT, .45) if ic else None)
     def climate(p):                                                                          # 216 x 62: keys, fan rocker, blue window, four keys, the ribbed knob
         p.box(0, 0, p.w, p.h, (27, 28, 31), .5)
@@ -92,7 +92,7 @@ CODE = dict(Body_Cabin_p1='a', Body_Cabin_p2='b', Body_Leather='l', Body_CabinCl
 class Shell:
     """The loose pieces of the 1999 car's old inside: 'l1' = the dash, 'DR.c0' = the cloth of the right front door ... (list and pictures: build/cabins27/ronin_cp9a/pieces.py). move = into the sister's body."""
     def __init__(s, c, car, move=None):
-        s.c, s.used, src = c, set(), car if car.id == ID else Car(ID); s.P, s.N = {}, {}; f = move or (lambda p: p); s.at = {}; s.kept = {}; c.taken = {k: np.zeros(len(car.P[k]), bool) for k in car.P if car.id == ID and k.startswith('Body_') and k in CODE}
+        s.c, s.used, src = c, set(), car if car.id == ID else Car(ID); s.P, s.N = {}, {}; f = move or (lambda p: p); s.at = {}; s.kept = {}; c.taken = {}
         for k in src.P:
             b = k.split('__')[-1]
             if k.startswith('src/') or b not in CODE: continue
@@ -155,14 +155,14 @@ def cut(c, fr, pic, w, h, keys):
     for x, y, a, b in keys: a, b, x, y = a/1000, b/1000, x/1000, y/1000; q = (u0+x/w*(u1-u0), v1-(y+b)/h*(v1-v0), u0+(x+a)/w*(u1-u0), v1-y/h*(v1-v0)); c.add('Detail', shift(key(a, b, .003, .0009, q, r=.0014), x+a/2-w/2, h/2-y-b/2, .0040), fr=fr, keep=True)
 def dials(c, S, o):
     """The printed faces 5 mm behind the windows of the grey plate, hubs, needles, lamps."""
-    add = c.add; W, H = FW/1000, FH/1000; D = DF.at(0, 0, -.0050); u = c.sheet.uv['dials']; add('Dials', plate(rect(.2420, .1000, .010, 2), .002, 0, uvbox=(-W/2, -H/2, W/2, H/2, *u)), fr=D, keep=True)
-    needles = dict(speed=(*KMH[:2], .0385, -124, 0), rpm=(*RPM[:2], .0310, -132, 0), fuel=(*HF, .0195, -128, 0), waterCH=(*HT, .0195, -128, 0))
+    add = c.add; W, H = FW/1000, FH/1000; D = DF.at(0, 0, -.0050); u = c.sheet.uv['dials']; add('Dials', plate(rect(.2800, .1100, .010, 2), .002, 0, uvbox=(-W/2, -H/2, W/2, H/2, *u)), fr=D, keep=True)
+    needles = dict(speed=(*KMH[:2], .0385, -124, 0), rpm=(*RPM[:2], .0310, -132, 0), fuel=(*HF, .0195, -119, 0), waterCH=(*HT, .0195, -119, 0))
     for k, (x, y, l, a, _) in needles.items():
         wd = .0013 if l > .03 else .0010; g = np.array([[-wd, -.004, 0], [wd, -.004, 0], [wd*.45, l, 0], [-wd*.45, l, 0]]); bl = (np.r_[g+[0, 0, .0062], g+[0, 0, .0050]], np.array([[0, 1, 2], [0, 2, 3], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]])); r = rad(-a); R = np.array([[np.cos(r), np.sin(r), 0], [-np.sin(r), np.cos(r), 0], [0, 0, 1]])
         add('Needle_'+k, (bl[0]@R+[x, y, 0], bl[1]), fr=D, sw='white' if k == 'waterCH' and not o['gsr'] else 'needlered', keep=True); q = dict(speed=.0100, rpm=.0100).get(k, .0066); add('Hard', shift(lathe([(0, .0110), (q*.86, .0108), (q, .0096), (q, 0)], 22), x, y, 0), (30, 30, 32), D, keep=True)
     L = lambda x, y, z: (W*500+x*1000, H*500-y*1000, z)
     c.lamps(D, W, H, gap=3.8, high=L(.0660, .0265, 7), oil=L(.0700, .0165, 7.5), battery=L(.0715, .0060, 7.5), hand=L(.0715, -.0045, 7.5), engine=L(.0705, -.0150, 7.5), abs=L(.0685, -.0250, 7), left=L(-.0476, .0505-.0010, 4.), right=L(.0484, .0510-.0010, 4.), fuel=L(.0985, -.0400, 4.5))
-    add('Hard', lathe([(0, .0200), (.0034, .0198), (.0042, .0184), (.0042, .0040)], 12), (20, 20, 22), D.at(.0400, -.0280)); c.info.update(needles=needles, dial=D, scales=dict(speed=('kmh', '0:-124,180:99.2'), rpm=('redline', '0:-132,9000:130'), fuel=('share', '0:-128,1:-52'), waterCH=('share', '0:-128,1:-52')))
+    add('Hard', lathe([(0, .0200), (.0034, .0198), (.0042, .0184), (.0042, .0040)], 12), (20, 20, 22), D.at(.0400, -.0280)); c.info.update(needles=needles, dial=D, scales=dict(speed=('kmh', '0:-124,180:99.2'), rpm=('redline', '0:-132,9000:130'), fuel=('share', '0:-119,1:-60'), waterCH=('share', '0:-119,1:-60')))
 
 # ---------------------------------------------------------------- 2. tunnel, lever, hand brake, pedals
 def console(c, S, o):
@@ -199,7 +199,7 @@ def feet(c, S):
 def mats(c, S):
     p, n = S.get('c0'); T = Tree(p); T.n = None
     for x, z0, z1, w in ((-.345, -.74, -.20, .44), (.345, -.66, -.20, .42), (-.33, .30, .56, .40), (.33, .30, .56, .40)):
-        zz = np.linspace(z0, z1, 5); t, _ = T.hit(np.array([[x, .0, z] for z in zz]), np.tile([0., -1., 0.], (5, 1)), 2.); y = 0-t; k = np.polyfit(zz, y, 1); m = (z0+z1)/2; f = Fr.look((x, np.polyval(k, m)+.0100, m), (0, 1, -k[0]), (0, 0, -1)); g = plate(rect(w, z1-z0, .045, 4), .008, .003, xs=(-.1, 0, .1), ys=(-.1, 0, .1), seg=1); c.add('Carpet', g, tone(g[0], (58, 60, 68), .42, .05, 5), f); o = rect(w, z1-z0, .045, 5); c.add('Hard', tube(np.c_[inset(o, .004), np.full(len(o), .0004)], .0042, 5, (0, 0, 1), closed=True), (20, 20, 23), f)
+        zz = np.linspace(z0, z1, 5); t, _ = T.hit(np.array([[x, .0, z] for z in zz]), np.tile([0., -1., 0.], (5, 1)), 2.); y = 0-t; k = np.polyfit(zz, y, 1); m = (z0+z1)/2; f = Fr.look((x, np.polyval(k, m)+.0100, m), (0, 1, -k[0]), (0, 0, -1)); g = plate(rect(w, z1-z0, .045, 4), .008, .003, xs=np.arange(-.18, .19, .06), ys=np.arange(-.24, .25, .06), seg=1); c.add('Carpet', g, tone(g[0], (70, 71, 78), .30, .05, 5), f); o = rect(w, z1-z0, .045, 5); c.add('Hard', tube(np.c_[inset(o, .004), np.full(len(o), .0004)], .0042, 5, (0, 0, 1), closed=True), (20, 20, 23), f)
 
 # ---------------------------------------------------------------- 3. the wheel: thick leather rim with thumb swellings, a shield of grained plastic, the silver ring with six bolts round a plain black middle
 TILT = 26; R_, G_ = .1870, .0158; DOME = lambda x, y: -.0225+.0125*np.sqrt(np.clip(1-(np.asarray(x)/.135)**2-((np.asarray(y)+.010)/.150)**2, .02, 1))

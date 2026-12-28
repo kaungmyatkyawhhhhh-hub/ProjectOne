@@ -47,7 +47,7 @@ def build(w):
     tongue = w.area(both([(0.10, 0.10), (0.395, 0.10)]), round=0.0)
     seats, small = w.hole(0.213, 0, 0.060), w.hole(0.243, 0, 0.020, turn=t2)
     w.layer(disc(0.32) | tongue, edge=0.016, wall=0.10, draft=0.08, bowl=[(0.12, 0.092), (0.18, 0.088), (0.30, 0.088), (0.42, 0.102)],
-            relief=[sink(seats, 0.10, 0.007), sink(w.hole(0.235, 0, 0.055, turn=t2), 0.018, 0.03, soft=True), sink(small, 0.06, 0.005), lift(disc(0.146), 0.020, 0.007)])
+            relief=[sink(seats, 0.10, 0.007), sink(w.hole(0.235, 0, 0.050, turn=t2), 0.014, 0.026), sink(small, 0.06, 0.005), lift(disc(0.146), 0.020, 0.007)])
     w.machined(crest | ring(0.1285, 0.1385))
-    w.bolts(r=0.213, n=5, turn=w.turn, level=0.108, size=0.034)
+    w.bolts(r=0.213, n=5, turn=w.turn, level=0.070, size=0.041)
     w.cap(r=0.128, height=0.030, dome=0.010)

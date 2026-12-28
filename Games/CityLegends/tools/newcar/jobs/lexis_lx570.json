@@ -1,0 +1,134 @@
+{
+ "id": "lexis_lx570",
+ "src": "imports/importing cars/new4/lexis_lx570/lexus_lx_570.glb",
+ "wheelbase": 2.85,
+ "wheel": {
+  "mat": [
+   "gum_001"
+  ],
+  "node": [
+   "gum_00"
+  ]
+ },
+ "drop": {
+  "mat": [
+   "sauditwoline",
+   "material_0"
+  ]
+ },
+ "parts": {
+  "body_color": [
+   "Body_Paint",
+   [
+    12,
+    12,
+    13
+   ],
+   0.2,
+   0
+  ],
+  "window": [
+   "SeeThrough_Window",
+   [
+    28,
+    32,
+    36
+   ],
+   0.05,
+   0
+  ],
+  "lamp_glass_red": [
+   "SeeThrough_Lens_Red",
+   [
+    120,
+    8,
+    8
+   ],
+   0.1,
+   0
+  ],
+  "lamp_glass": [
+   "SeeThrough_Lens",
+   [
+    220,
+    225,
+    230
+   ],
+   0.05,
+   0
+  ],
+  "tail_light_red": [
+   "Body_Lamp_Red",
+   [
+    140,
+    8,
+    8
+   ],
+   0.2,
+   0
+  ],
+  "light_": [
+   "Body_Lamp",
+   [
+    230,
+    232,
+    235
+   ],
+   0.2,
+   0
+  ],
+  "chrome": [
+   "Body_Chrome",
+   [
+    200,
+    202,
+    205
+   ],
+   0.12,
+   1
+  ],
+  "metal": [
+   "Body_Chrome",
+   [
+    200,
+    202,
+    205
+   ],
+   0.12,
+   1
+  ],
+  "black_plastic_gloss": [
+   "Body_Trim2",
+   [
+    14,
+    14,
+    15
+   ],
+   0.15,
+   0
+  ],
+  "black_plastic_matt": [
+   "Body_Trim",
+   [
+    24,
+    24,
+    25
+   ],
+   0.7,
+   0
+  ],
+  "internal": [
+   "Body_Cabin",
+   [
+    60,
+    52,
+    44
+   ],
+   0.7,
+   0
+  ]
+ },
+ "measure": [
+  "gum_00"
+ ]
+}

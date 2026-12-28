@@ -1,0 +1,199 @@
+{
+ "id": "bentz_g63",
+ "src": "imports/importing cars/new4/bentz_g63_a/mercedes-benz_g55w263_amg.glb",
+ "wheelbase": 2.85,
+ "wheel": {
+  "node": [
+   "wheel.",
+   "brake disk"
+  ]
+ },
+ "drop": {
+  "node": [
+   "signature",
+   "license plate"
+  ]
+ },
+ "parts": {
+  "body_chrome": [
+   "Body_Chrome",
+   [
+    200,
+    202,
+    205
+   ],
+   0.12,
+   1
+  ],
+  "exhaust_chrome": [
+   "Body_Chrome",
+   [
+    200,
+    202,
+    205
+   ],
+   0.12,
+   1
+  ],
+  "body_plastic": [
+   "Body_Trim",
+   [
+    24,
+    24,
+    25
+   ],
+   0.7,
+   0
+  ],
+  "body_int": [
+   "Body_Cabin",
+   [
+    40,
+    36,
+    34
+   ],
+   0.8,
+   0
+  ],
+  "body_black": [
+   "Body_Trim2",
+   [
+    14,
+    14,
+    15
+   ],
+   0.3,
+   0
+  ],
+  "body_signal": [
+   "Body_Lamp_Amber",
+   [
+    220,
+    120,
+    20
+   ],
+   0.2,
+   0
+  ],
+  "body_back_light": [
+   "Body_Lamp_Red",
+   [
+    140,
+    8,
+    8
+   ],
+   0.2,
+   0
+  ],
+  "body_light_goback": [
+   "Body_Lamp",
+   [
+    230,
+    232,
+    235
+   ],
+   0.2,
+   0
+  ],
+  "body_light_glass": [
+   "SeeThrough_Lens",
+   [
+    220,
+    225,
+    230
+   ],
+   0.05,
+   0
+  ],
+  "body_windows": [
+   "SeeThrough_Window",
+   [
+    28,
+    32,
+    36
+   ],
+   0.05,
+   0
+  ],
+  "body_mirror": [
+   "Body_Mirror",
+   [
+    180,
+    185,
+    190
+   ],
+   0.03,
+   1
+  ],
+  "body_resh": [
+   "Body_Grille",
+   [
+    16,
+    16,
+    17
+   ],
+   0.5,
+   0
+  ],
+  "body_rubber": [
+   "Body_Trim",
+   [
+    24,
+    24,
+    25
+   ],
+   0.7,
+   0
+  ],
+  "body_focus": [
+   "Body_Trim3",
+   [
+    30,
+    30,
+    31
+   ],
+   0.5,
+   0
+  ],
+  "material_45": [
+   "Body_Grille2",
+   [
+    30,
+    30,
+    32
+   ],
+   0.4,
+   1
+  ],
+  "body": [
+   "Body_Paint",
+   [
+    16,
+    17,
+    18
+   ],
+   0.2,
+   0
+  ],
+  "wiper": [
+   "Body_Trim",
+   [
+    24,
+    24,
+    25
+   ],
+   0.7,
+   0
+  ],
+  "mudflap": [
+   "Body_Trim",
+   [
+    24,
+    24,
+    25
+   ],
+   0.7,
+   0
+  ]
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "id": "bentz_cla45",
+ "src": "imports/importing cars/new4/bentz_cla45/2014_mercedes-benz_cla-class.glb",
+ "turn": 180,
+ "scale": 0.27388346643005024,
+ "axles": [
+  -1.35,
+  1.35,
+  0
+ ],
+ "parts": {
+  "Paint1": [
+   "Body_Paint",
+   [
+    150,
+    8,
+    12
+   ],
+   0.2,
+   0
+  ],
+  "Glass20021": [
+   "SeeThrough_Lens",
+   [
+    220,
+    225,
+    230
+   ],
+   0.05,
+   0
+  ],
+  "Glass11": [
+   "SeeThrough_Window",
+   [
+    28,
+    32,
+    36
+   ],
+   0.05,
+   0
+  ],
+  "Glass31": [
+   "Body_Lamp",
+   [
+    230,
+    232,
+    235
+   ],
+   0.2,
+   0
+  ],
+  "Lights1": [
+   "Body_Lamp2",
+   [
+    230,
+    232,
+    235
+   ],
+   0.2,
+   0
+  ],
+  "Chrome1": [
+   "Body_Chrome",
+   [
+    200,
+    202,
+    205
+   ],
+   0.12,
+   1
+  ],
+  "Plastic0021": [
+   "Body_Trim",
+   [
+    20,
+    20,
+    21
+   ],
+   0.6,
+   0
+  ],
+  "Plastic0041": [
+   "Body_Trim2",
+   [
+    14,
+    14,
+    15
+   ],
+   0.3,
+   0
+  ]
+ }
+}

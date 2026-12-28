@@ -252,3 +252,9 @@ The owner said: find them, download, use as a base. All free, all allowed in a p
 | G 63 | two to compare: [Sxi.Sai](https://sketchfab.com/3d-models/none-30abcc67e8664880b5c6e1a5a057cf2a) and [LC Design](https://sketchfab.com/3d-models/none-b59e1ae94fe9413cb68c57422abd8268) (7 million triangles, has an inside) | CC Attribution | depends on which is better |
 
 Badges come off all of them. The files must go to `Games/CityLegends/imports/importing cars/`. **Chrome that Claude steers can be the one on the owner's other PC: a download lands there, not here.**
+
+## 28 Dec, evening: the files are here
+- The owner sent them over Discord. Only model data inside, no scripts. They lie in `Games/CityLegends/imports/importing cars/new4/` (kept out of the public vault by its own `.gitignore`).
+- **G 63: Sxi.Sai's is the base.** The 94 MB one has 7 million triangles, a plain back and a boxy shape: only for looking things up.
+- New converter for a body without wheels and inside: `tools/newcar/prep.py` + one job per car in `tools/newcar/jobs/`. All four come out in the right size, front the right way. The older `auto_car.py` stops when a car has no wheels or no steering wheel.
+- One helper per car makes the outside (`tools/newcar/BRIEF.md`), then the inside with the cabin kit, then Studio.

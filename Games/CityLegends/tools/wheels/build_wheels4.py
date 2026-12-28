@@ -30,6 +30,6 @@ for i in infos:
     d = f"{OUT}/{i['cars'][0]}"
     if os.path.exists(f"{d}/{i['name']}_front.jpg"): sheet(i)
     if not quick and not r.returncode:
-        k = json.load(open(f"{d}/{i['name']}.json")); print(k['tris'], k['wheel_tris'], 'OVER BUDGET' if max(k['wheel_tris'].values()) > 10000 or k['tris']['Face'] > 7000 else 'budget OK')
+        k = json.load(open(f"{d}/{i['name']}.json")); print(k['tris'], k['wheel_tris'], 'OVER BUDGET' if max(k['wheel_tris'].values()) > 10000 or k['tris']['Face'] > 6000 else 'budget OK')
         subprocess.run([sys.executable, GATE] + [f"{d}/{i['name']}{q}.glb" for q in ('', '_wheel')])
 sys.exit(r.returncode)
