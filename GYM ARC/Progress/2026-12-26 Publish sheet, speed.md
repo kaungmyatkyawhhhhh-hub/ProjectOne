@@ -13,6 +13,7 @@ created: 2026-12-26
 > **Never publish or restore any number from v5316 to v5348**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: older builds with the two faults above, or automatic saves that may have test switches on.
 > **Also never publish or restore v5350 and v5352 to v5355** (29 Dec): automatic saves made while test switches were on. v5356 is the clean one.
 > **Also never publish or restore v5357 to v5361** (29 Dec, autosaves with test switches on). **v5362** is clean: phone floor repaired (phone picture before and after waits for your yes).
+> **Also never publish or restore v5369 and v5370** (29 Dec, autosaves with test switches on). **v5371** is clean: lag tip removed, walkway lighter on phones, no near name tags while lifting.
 >
 > **v5366** (29 Dec): v5362 plus the new plate panel and the stamina-and-coins card, both **switched off** until you've seen the pictures, so in the game it looks as before. Short test 16 of 16. **Never publish or restore v5363 to v5365** (autosaves with test switches on).
 >
