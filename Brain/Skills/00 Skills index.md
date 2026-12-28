@@ -38,6 +38,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 
 ## Log
 - 28 Dec 2026: verify-gymarc: Items window: where it hangs on PC and phone, how to photograph it, cards number their own ZIndex, what needs real clicks. Installed and vault copy are equal.
+- 28 Dec 2026: roblox-3d-model-from-sheet: a lighter stand-in copies the original's brightness; compare both in one light before upload (GYM ARC plate passed the gate 4 of 4 and was still too dark). Vault copy only: re-upload by the owner.
 - 28 Dec 2026: roblox-3d-model-from-sheet: change only the muscle the owner names, prove the rest moved 0, show old and new from the changed side (GYM ARC back). Vault copy only: re-upload by the owner.
 - 28 Dec 2026: roblox-3d-model-from-sheet: 3D-printed toys need something kids already know plus a rare version to flex, before any modelling. Vault copy only: re-upload by the owner.
 - 28 Dec 2026: verify-gymarc: heights in SHORT, measure with and without a safeguard, floor at graphics 1, 7, 10 and 21, path finder checks in two Plays
