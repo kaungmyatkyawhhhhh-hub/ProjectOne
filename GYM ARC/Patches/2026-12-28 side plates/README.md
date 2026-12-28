@@ -51,3 +51,11 @@ Owner on the live column: "This is not like powerlifters". Then: "make our stami
 - v5368, Device Simulator (Galaxy A06), 3 faults the hand-sized window never showed, fixed: card on the walking stick, STOP touching Remove Weight (now top left on phones), timing bar under the reps (column raised on phones).
 - Lesson: take phone pictures with `StudioDeviceSimulatorService:SetDeviceAsync` (Client), not `TestPhoneSize`. The MCP mouse tool's clicks don't land while the simulator is on: click on the normal view.
 
+## Round 3, 29 Dec: lined up, switched ON (v5376)
+Owner on the a06 picture: "Whys our one here looks like the positions are random"; to the drawing: "Yes, like that"; "also u forgot remove button in the phone version".
+- One margin and one gap for every piece (`StatCard.Margin`, `LiftSoul` `ui.box`): STOP and card on one left line, card, bar, AUTO and panel on one bottom line, STOP top = top of Remove Weight.
+- Remove Weight always there, grey on an empty bar. Flame hidden at 0 %. A locked treadmill speed says RUN MORE!.
+- Walking on a phone the card sits between the left buttons and the walking stick (bottom middle it hid the word TRAIN).
+- Lesson: place a screen's pieces from one margin and gap; never one hand number per piece.
+- Small, left: Shop opened by the card's + while lifting leaves the lifting controls drawn over it; a new coach card covers the lift screen.
+

@@ -4,6 +4,14 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
+> # WAIT. v5376 is not cleared yet
+> (29 Dec) The coordinator looks at it first, then takes WAIT off.
+> **New in it:** the plate panel like Power Lifters' with Remove Weight always above it, lifting screen lined up, stamina and coins in one card, AUTO button.
+> **Checked:** FULL 28 pass, 2 fail (the phone floor check, and my test switches, which are off in the save); separate checker on how the pieces work; then SHORT 16 of 16 and test switches off. The checker saw the layout before it was redrawn.
+> **Open:** the FULL still says the floor is too dark on a phone (value 51, wants 80) and light pictures still show. Not from the panel or card.
+> **Not proven:** a real phone and touch, the pieces on a large phone and tablet after the redraw, dumbbell and stack panels after the redraw.
+> **Never publish or restore v5372 to v5375** (autosaves with test switches on).
+> 
 > # Ready: publish v5349
 > (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off.
 > **New in it:** the new font in every window, gold rank bar at full size, screen repairs, bigger names and gene line, smaller rank word, "train together" removed, and plate buttons at the side of the lifting screen instead of CHANGE.
