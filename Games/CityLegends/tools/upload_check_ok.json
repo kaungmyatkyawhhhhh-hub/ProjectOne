@@ -713,5 +713,32 @@
   ],
   "reason": "28 Dec: seen enlarged: switch symbols, speaker holes, lamp glass, warning stickers; no code, no address, no maker's name",
   "date": "2026-12-28"
+ },
+ "3b5baded43effb4dc17ad8ee3243340a40a82f1f9a052c293fe85562eb7303c8": {
+  "file": "toyoka_chaser_cabin_r2_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: DEST | MENU | AUDIO | TAPE | 80 100 | 140- | 1000r/mi | 086421 | START | SWNG | 4 MIRROR > | MODE | AUTO | INT LO HI ... 16 lines"
+  ],
+  "reason": "looked at full size: own dials, plain key words, cloth in small crossing bundles, no maker, code or address",
+  "date": "2026-12-28"
+ },
+ "75da4baad15be404028a4b6352030dafb1eb0d748855de48ebd8ad490ce5eb50": {
+  "file": "nisun_350z_cabin_r2_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: EJECT | LOAD | SCAN | SEEK | x1000r/min | TAPE | TUNE | DISP | START | TEMP | VOLT | OIL x100kPa | km/h | INT LO H ... 19 lines"
+  ],
+  "reason": "looked at full size: own dials, plain key words, cloth in small crossing bundles, no maker, code or address",
+  "date": "2026-12-28"
+ },
+ "84739551844cbfe3f8e18ac7b4ec9069f8880c8a65766047c65e8b0286242323": {
+  "file": "pleiad_gc8_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "text: [km/h | 140- | x1000r/min | 18Q- | 482 16 | 800000 | AUTO | WATER | SPRAY"
+  ],
+  "reason": "dial numbers and switch words only, looked at full size",
+  "date": "2026-12-28"
  }
 }

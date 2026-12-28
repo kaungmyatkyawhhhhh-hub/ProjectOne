@@ -3,6 +3,7 @@ of the 58 cars sits, measured on the models) + the looks below. Change a look or
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = json.load(open(HERE + "/screens_measured.json"))
+PUSH = json.load(open(HERE + "/mirror_push.json")) # mirrors whose own glass bulges: mirror_check.py --write
 OUT = HERE + "/../../src/client/CarScreensData.lua"
 
 # the looks. Colours are {r, g, b}; what each field does: CarScreens.lua. One entry per kind of screen, never shared between makers
@@ -201,7 +202,7 @@ for car in sorted(M["M"]):
         m = M["M"][car].get(s)
         if m:
             assert len(m["o"]) == 48
-            o.append('\t\t\t%s = { at = %s, face = %s, w = %s, h = %s, push = %s, o = "%s" },' % (s, vec(m["at"]), vec(m["f"]), lua(float(m["w"])), lua(float(m["h"])), lua(float(m["push"])) or "0", m["o"]))
+            o.append('\t\t\t%s = { at = %s, face = %s, w = %s, h = %s, push = %s, o = "%s" },' % (s, vec(m["at"]), vec(m["f"]), lua(float(m["w"])), lua(float(m["h"])), lua(float(max(m["push"], PUSH.get(car, {}).get(s, 0)))) or "0", m["o"]))
     o.append("\t\t},\n\t},")
 o.append("} :: { [string]: any }\n\nreturn Data\n")
 assert not set(L) - used, set(L) - used

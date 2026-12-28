@@ -347,8 +347,8 @@ return {
 	pleiad_gc8 = {
 		Wiper1 = { drv = "wiper", axis = { 0.1503, 0.8296, -0.5378 }, sweep = 85, rock = { 0, -2.36, -2.55, -2.53, -2.37, -2.21, -1.97, -2.14, -2.51 }, rockAxis = { 0.0118, -0.5454, -0.8381 }, tip = { -2.172, 0.162, -0.141 } },
 		Wiper2 = { drv = "wiper", axis = { 0.0207, 0.8186, -0.5741 }, sweep = 88, rock = { 0, -2.24, -2.42, -2.16, -2.11, -1.81, -1.81, -1.94, -2.24 }, rockAxis = { -0.2064, -0.5583, -0.8035 }, tip = { -2.185, 0.158, 0.462 } },
-		StalkWipe = { drv = "wipestalk", axis = { 0, -0.4067, -0.9135 }, axis2 = { 0, 0.9135, -0.4067 } },
-		StalkTurn = { drv = "stalk", axis = { 0, -0.4067, -0.9135 }, axis2 = { 0, -0.9135, 0.4067 } },
+		StalkTurn = { drv = "stalk", axis = { 0, -0.3746, -0.9272 }, axis2 = { 0, -0.9272, 0.3746 } },
+		StalkWipe = { drv = "wipestalk", axis = { 0, 0.3746, 0.9272 }, axis2 = { 0, 0.9272, -0.3746 } },
 		PedalGas = { drv = "gas", deg = 13 },
 		PedalBrake = { drv = "brake", deg = 9 },
 		PedalClutch = { drv = "clutch", deg = 15 },

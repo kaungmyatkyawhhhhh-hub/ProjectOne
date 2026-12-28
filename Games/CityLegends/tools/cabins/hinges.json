@@ -107,7 +107,7 @@
    }
   },
   "say": [],
-  "stamp": "47e597320d89c26219dfed4584b4eda5"
+  "stamp": "2f780bc5c1e9b56a49297b8e866b3077"
  },
  "nisun_gtr": {
   "hinge": {
@@ -464,7 +464,7 @@
    }
   },
   "say": [],
-  "stamp": "e113ee4b83770b4680a081263daa42b2"
+  "stamp": "a20b736277b65fc57da66173d19bb80e"
  },
  "pleiad_gdb": {
   "hinge": {
@@ -480,7 +480,7 @@
     "StalkTurn",
     [
      0.406,
-     0.10333,
+     0.13533,
      -0.38923
     ]
    ],
@@ -488,7 +488,7 @@
     "StalkWipe",
     [
      0.294,
-     0.10333,
+     0.13533,
      -0.38923
     ]
    ],
@@ -574,7 +574,7 @@
    }
   },
   "say": [],
-  "stamp": "f66b61c7503740945ad50c5387ffee3c"
+  "stamp": "9b4f770875ff8d11a9a81da7b23624d0"
  },
  "pleiad_zc6": {
   "hinge": {
@@ -906,7 +906,7 @@
    }
   },
   "say": [],
-  "stamp": "031eee5c81d81679dcbbd0424d74c0e1"
+  "stamp": "0c27d2fe5e37b3c4371bad72e0588795"
  },
  "toyoka_chaser": {
   "hinge": {
@@ -1016,6 +1016,6 @@
    }
   },
   "say": [],
-  "stamp": "7dd77f16a44aabf95d55f39f65bf9249"
+  "stamp": "7c0f4570928a61522e0fe9eac33a050c"
  }
 }

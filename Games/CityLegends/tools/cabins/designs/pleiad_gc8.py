@@ -6,7 +6,7 @@ from kit import *
 from car import comps
 from shapely.ops import unary_union
 from scipy.interpolate import RegularGridInterpolator, griddata
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, maximum_filter
 ID = 'pleiad_gc8'
 DASH, LOW, FRAME, DARK, HOLE = (56, 56, 58), (42, 42, 45), (67, 68, 71), (25, 25, 27), (11, 11, 12)
 BLACK, POST, MAT, THREAD, CARPET = (29, 29, 31), (41, 41, 44), (24, 24, 26), (168, 34, 40), (44, 44, 47)
@@ -163,6 +163,7 @@ def dash(c, O):
     for s in (-1, 1): O.used |= set(O.within((-.14, .075, -.70), (.14, .155, -.605)))|set(O.within((s*.632-.065, .07, -.70), (s*.632+.065, .16, -.606)))
     for x in (-.0585, .0655): slats(c, Fr.look((x, .1130, -.6230), (0, .06, 1)), .108, .061, 6)
     for s in (-1, 1): slats(c, Fr.look((s*.6350, .1165, -.6420), (-s*.16, .06, 1)), .078, .058, 6)
+    for x, w in ((.0025, .276), (-.632, .136), (.632, .136)): c.add('Hard', disc(rect(w, .080, .004, 2)), (9, 9, 10), Fr((x, .1140, -.6560)))              # dark wall behind the vents: without it the sky shows through the dash
     for n, x, w in (('defog', .055, .033), ('hazard', .100, .033)): picture(c, n, Fr((x, .0600, -.5950)), w, .0110, .0015, .004, .001)
     f = Fr((.6085, .0070, -.5985)); add = c.add; add('Hard', plate(rect(.120, .0460, .004, 2), .006, .0015), (20, 20, 22), f)
     for i, k in enumerate((0, 1, 0, 2)): picture(c, 'sw%d' % k, f.at(-.0435+i*.029, 0, .0045), .0265, .0390, .002, .006, .0012)
@@ -249,18 +250,20 @@ def skin(c, O, i, lift=.0046, wall=.007):
     E = {}; [E.setdefault((x[j], x[(j+1) % 3]), (f, j)) for f, x in enumerate(T) for j in range(3)]; rim = [(f, j, (j+1) % 3) for (x, y), (f, j) in E.items() if (y, x) not in E]; P, M, V = [q], [n], [uv]
     for f, i0, i1 in rim: a0, a1, b0, b1 = q[f, i0], q[f, i1], q[f, i0]-n[f, i0]*wall, q[f, i1]-n[f, i1]*wall; g = np.array([[a1, a0, b0], [a1, b0, b1]]); P.append(g); z = unit(np.cross(g[0, 1]-g[0, 0], g[0, 2]-g[0, 0])); M.append(np.broadcast_to(z, g.shape)); V.append(np.array([[uv[f, i1], uv[f, i0], uv[f, i0]], [uv[f, i1], uv[f, i0], uv[f, i1]]]))
     c.raw('Detail', np.concatenate(P), (255, 255, 255), tag='skin', n=np.concatenate(M)); c.L[-1]['uv'] = np.concatenate(V)
-def shell(c, O, i):
+def shell(c, O, *i):
     """The back of a front seat (the old seats had none: from the bench one looked through them): the seat's own outline and opening, closed from behind, a little round."""
-    T = O.p[i]; V = T.reshape(-1, 3); o, hs = outline(T, 'z', -.004, .003, holes=True); B = np.concatenate([shapely.get_coordinates(shapely.segmentize(Polygon(q).exterior, .025)) for q in [o]+hs]); d = np.linalg.norm(V[None, :, :2]-B[:, None], axis=2); z = np.array([V[q < .026, 2].max() if (q < .026).any() else V[q.argmin(), 2] for q in d])
+    T = O.pick(*i); V = T.reshape(-1, 3); o, hs = outline(T, 'z', -.004, .003, holes=True); B = np.concatenate([shapely.get_coordinates(shapely.segmentize(Polygon(q).exterior, .025)) for q in [o]+hs]); d = np.linalg.norm(V[None, :, :2]-B[:, None], axis=2); z = np.array([V[q < .026, 2].max() if (q < .026).any() else V[q.argmin(), 2] for q in d])
     x0, x1, y0, y1 = o[:, 0].min(), o[:, 0].max(), o[:, 1].min(), o[:, 1].max(); X, Y = np.arange(x0-.02, x1+.03, .012), np.arange(y0-.02, y1+.03, .012); g, h = np.meshgrid(X, Y, indexing='ij'); Q = np.stack([g, h], -1).reshape(-1, 2); f = griddata(B, z, Q); f = np.where(np.isnan(f), griddata(B, z, Q, 'nearest'), f).reshape(g.shape); f = gaussian_filter(f, 2.2, mode='nearest')
-    t, _ = Tree(T).hit(np.c_[Q, np.full(len(Q), .7)], np.tile([0, 0, -1.], (len(Q), 1)), 9); s = np.where(np.isfinite(t), .7-np.where(np.isfinite(t), t, 0), -9).reshape(g.shape); L = shapely.MultiLineString([np.r_[q, q[:1]] for q in [o]+hs]); e = shapely.distance(shapely.points(Q), L).reshape(g.shape); f = gaussian_filter(np.maximum(f+.026*(1-np.exp(-e/.05)), s+.009), 1., mode='nearest'); I = RegularGridInterpolator((X, Y), f, bounds_error=False, fill_value=None)
-    c.add('Suede', plate(o, .016, .007, [(q, .016, .005) for q in hs], 2, None, np.linspace(x0, x1, 11)[1:-1], np.linspace(y0, y1, 17)[1:-1], bend=lambda x, y: I(np.stack(np.broadcast_arrays(x, y), -1).reshape(-1, 2)).reshape(np.shape(x))), BLACK, Fr((0, 0, 0), (1, 0, 0), (0, 1, 0)), 60)
+    t, _ = Tree(T).hit(np.c_[Q, np.full(len(Q), .7)], np.tile([0, 0, -1.], (len(Q), 1)), 9); s = np.where(np.isfinite(t), .7-np.where(np.isfinite(t), t, 0), -9).reshape(g.shape); L = shapely.MultiLineString([np.r_[q, q[:1]] for q in [o]+hs]); e = shapely.distance(shapely.points(Q), L).reshape(g.shape); f = gaussian_filter(np.maximum(f+.026*(1-np.exp(-e/.05)), s+.009), 1., mode='nearest'); rim = gaussian_filter(np.maximum(f, maximum_filter(s, 3)+.008), .6, mode='nearest'); s = gaussian_filter(maximum_filter(np.where(s > -1, s, f-.03), 5), 1.5, mode='nearest')          # the rim stays tight on the seat, only the middle is smoothed
+    for _ in range(12): f = np.maximum(gaussian_filter(f, 2., mode='nearest'), s+.008)
+    w = np.exp(-(e/.035)**2); f = w*rim+(1-w)*gaussian_filter(f, 1., mode='nearest'); I = RegularGridInterpolator((X, Y), f, bounds_error=False, fill_value=None)
+    c.add('Suede', plate(o, .045, .007, [(q, .045, .005) for q in hs], 2, None, np.linspace(x0, x1, 11)[1:-1], np.linspace(y0, y1, 17)[1:-1], bend=lambda x, y: I(np.stack(np.broadcast_arrays(x, y), -1).reshape(-1, 2)).reshape(np.shape(x))), BLACK, Fr((0, 0, 0), (1, 0, 0), (0, 1, 0)), 60)
 def seats(c, O):
     for s, back, cu, cb, cc in ((1, 'T4', 'T5', 'C3', 'C2'), (-1, 'T1', 'T2', 'C1', 'C0')):
         X = s*.3475; O.take(c, 'Suede', BLACK, back, cu, much=.06); O.used |= {cb, cc}; x0 = sorted((X-.27, X+.27)); B = field(O.pick(back, cb), 'z', x0, (-.29, .49), -.12, 1, .8, .009); C = field(O.pick(cu, cc), 'y', x0, (-.32, .20), .20, -1, .8, .009)
         o = outline(O.pick(cb), 'z'); lay(c, 'Detail', 'seat', B, o, .0042, .010, .003, 'blue', nx=6, ny=12, puff=.0025); m = o.mean(0); r = m+(o-m)*[1.075, 1.02]; r = r[r[:, 1] > -.23]; r = r[np.argsort(np.arctan2(r[:, 0]-m[0], r[:, 1]+.4))]; sew = lambda P: sewn(c, 'Suede', np.c_[P, B(P[:, 0], P[:, 1])-.0014], (0, 0, -1)); sew(r)
         up = poly([(X-.104, .122), (X+.104, .122), (X+.098, .200), (X+.090, .250), (X-.090, .250), (X-.098, .200)], [.004, .004, .02, .012, .012, .02], 3); lay(c, 'Detail', 'seat', B, up, .0042, .008, .003, 'blue', nx=6, ny=5, puff=.0015); a = np.linspace(X-.104, X+.104, 14); sew(np.c_[a, np.full(14, .114)])
-        skin(c, O, cc); o = outline(O.pick(cc), 'y'); m = o.mean(0); shell(c, O, back)
+        skin(c, O, cc); o = outline(O.pick(cc), 'y'); m = o.mean(0); shell(c, O, back, cb)
         for q in (-1, 1): e = o[(np.sign(o[:, 0]-m[0]) == q) & (o[:, 1] > -.27) & (o[:, 1] < .12)]; e = e[np.argsort(e[:, 1])]+[q*.009, 0]; sewn(c, 'Suede', np.c_[e[:, 0], C(e[:, 0], e[:, 1])+.0014, e[:, 1]], (0, 1, 0)) if len(e) > 1 else None
         # black side cover with its levers on the door's side, rails, buckle
         f = Fr.look((X+s*.2660, 0, 0), (s, 0, 0)); o = poly([(-.215, -.385), (.215, -.385), (.240, -.300), (.235, -.215), (.185, -.195), (.120, -.262), (-.020, -.300), (-.200, -.322)], [.02, .02, .03, .035, .035, .05, .06, .02], 3); o = o if s < 0 else (o*[-1, 1])[::-1]; c.add('Hard', plate(o, .030, .006, seg=2), LOW, f.at(0, 0, .0080), 50); k = lambda z, y, d=.0: f([-s*z, y, .0080+d])
@@ -312,8 +315,9 @@ def body(c, car, O):
     bd = lambda part, a, look, col=(24, 24, 26): add(part, to(grid(A(*a)), look), col)              # dark boards behind the slits: footwell ends, door front edges, beside the bench, window sills
     for s in (-1, 1):
         D = 'Door_%s.Hard' % ('R' if s > 0 else 'L'); bd('Carpet', [[(s*x, y, z) for x in (.49, .57, .66)] for y, z in ((-.38, -.941), (-.19, -.905), (-.04, -.875))], (0, 0, 1), (30, 30, 32))
-        bd('Hard', [[(s*x, y, -.8060) for x in (.69, .745, .80)] for y in (-.56, -.38, -.20)], (0, 0, 1)); bd('Suede', [[(s*.6915, y, z) for z in (.85, .95, 1.05)] for y in (-.33, -.22, -.11)], (-s, 0, 0), POST)
-        bd('Hard', [[(s*(x-.0055), y+q, z) for x, y, z in ((.7205, .226, .575), (.715, .231, .76), (.710, .235, .90), (.7045, .240, 1.045))] for q in (-.012, .004)], (-s, 0, 0)); bd(D, [[(s*x, y, z) for x, z in ((.722, -.752), (.742, -.743))] for y in (.125, .172)], (-s*.5, .2, .85)); bd(D, [[(s*.7600, y, z) for z in (.350, .395, .440)] for y in (-.470, -.420)], (-s, 0, 0))
+        bd('Hard', [[(s*x, y, -.8060) for x in (.69, .73, .770)] for y in (-.50, -.35, -.20)], (0, 0, 1)); bd('Suede', [[(s*.6915, y, z) for z in (.85, .95, 1.05)] for y in (-.33, -.22, -.11)], (-s, 0, 0), POST)
+        bd('Hard', [[(s*(x-.0055), y+q, z) for x, y, z in ((.7205, .226, .575), (.715, .231, .76), (.710, .235, .90), (.7045, .240, 1.045))] for q in (-.012, .004)], (-s, 0, 0)); bd(D, [[(s*x, y, z) for x, z in ((.722, -.752), (.742, -.743))] for y in (.125, .172)], (-s*.5, .2, .85))
+    bd('Hard', [[(x, y, .2550) for x in (-.076, .0015, .079)] for y in (-.44, -.29, -.136)], (0, 0, 1), LOW)                # the console's end, seen from the bench
     H = field(O.pick('F0'), 'y', (-.62, .62), (-.80, .46), -.10, -1, .6, .012, hide=[(-.17, .17, -.9, .5)])
     for x, z0, z1, w in ((-.385, -.700, -.270, .380), (.385, -.700, -.270, .380)): lay(c, 'Carpet', 'top', H, rect(w, z1-z0, .050, 3, x, (z0+z1)/2), .0085, .008, .003, col=MAT, nx=6, ny=8)
     for s in (-1, 1): S = Tree(O.pick('F0')); xx, zz = (.652, .664, .676, .688), np.linspace(-.42, .30, 6); add('Detail', to(grid(np.array([[[s*x, .1-float(S.hit(A([s*x, .1, z]), A([0, -1, 0]), 9)[0][0])+.0064, z] for x in xx] for z in zz])), (0, 1, 0)), sw='satin')
@@ -328,8 +332,12 @@ def door(c, car, O, s):
     sw = [i for i in g if O.box[i][1][1] < -.04 and O.box[i][0][1] > -.07]; b = O.box[max(sw, key=lambda i: np.ptp(A(*O.box[i]), 0)[2])]
     f = Fr.look((s*(abs(b[0][0]+b[1][0])/2), b[1][1]+.0008, -.449), (0, 1, 0), (0, 0, -1)); picture(c, 'win', f.at(0, 0, .0030), .024, .044, .003, .006, .0014, V)
 
+def foot(c, car):
+    """Left door, lower rear corner: two hidden triangles of door metal would get a rubber skin (build.py, seal) whose corner stands 3 mm out of the body. Covered by a slightly smaller piece they get none."""
+    p = car.P['DL__Body_Paint_p1']; n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])); m = (np.abs(p-A(-.7702, -.4445, .3962)).max(2) < .001).any(1) & (n@unit(A(-.82, .53, -.15)) > .97); q = p[m]; assert len(q) == 2, 'the door metal has changed'; mid = q.mean(1, keepdims=True); c.raw('Door_L.Hard', mid+(q-mid)*.90+n[m][:, None]*.0050, (17, 17, 19), tag='foot')
+
 def build(car, side=1):
-    c = Cabin(ID, side, pictures(Sheet())); c.taken = {}; O = Old(car); dash(c, O); dials(c, O); stack(c, O); wheel(c, O); pedals(c, O); seats(c, O); body(c, car, O); bench_(c, O); [door(c, car, O, s) for s in (1, -1)]
+    c = Cabin(ID, side, pictures(Sheet())); c.taken = {}; O = Old(car); dash(c, O); dials(c, O); stack(c, O); wheel(c, O); pedals(c, O); seats(c, O); body(c, car, O); bench_(c, O); [door(c, car, O, s) for s in (1, -1)]; foot(c, car)
     from pathlib import Path; sys.path.append(str(Path(__file__).parent)); from ct9a import thin                      # fewer triangles where the shape does not need them
     tags = [l['tag'] for l in c.L]; [l.update(tag='') for l in c.L]; thin(c, .0005); [l.update(tag=q) for l, q in zip(c.L, tags)]
     eye = [.3533, .420, .060]; hide = ['Paint', 'Trim', 'lining']; no = lambda s: ['Door_%s.' % s, 'D%s__' % s, 'Paint', 'Trim', 'JambCover', 'Cover']

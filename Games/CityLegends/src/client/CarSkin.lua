@@ -365,6 +365,12 @@ CarSkin.FACELESS_DIALS = {
 -- owner's "the cluster doesn't look smooth", the 16.4's whole binnacle in the Super Sport and GS Vitesse).
 export type OwnNeedle = { kind: string, unit: string, at: Vector3, face: Vector3, length: number, scale: string, rest: number }
 CarSkin.OWN_NEEDLES = {
+	pleiad_gc8 = { -- (27 Dec 2026) its new cabin, tools/cabins
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0082, 0.0267, -0.2810), face = Vector3.new(-0.0000, 0.3060, 0.9520), length = 0.0370, scale = "0:-137,9000:128", rest = -137 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.1092, 0.0200, -0.2789), face = Vector3.new(-0.0000, 0.3060, 0.9520), length = 0.0320, scale = "0:-134,180:124", rest = -134 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1183, 0.0203, -0.2796), face = Vector3.new(-0.0000, 0.3060, 0.9520), length = 0.0170, scale = "0:-91,1:4", rest = -91 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.0753, 0.0203, -0.2796), face = Vector3.new(-0.0000, 0.3060, 0.9520), length = 0.0170, scale = "0:-91,1:4", rest = -91 },
+	},
 	ronin_cz4a = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0905, 0.0074, -0.3196), face = Vector3.new(-0.0000, 0.2545, 0.9671), length = 0.0450, scale = "0:-180,300:90", rest = -180 },
 		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0875, 0.0074, -0.3196), face = Vector3.new(-0.0000, 0.2545, 0.9671), length = 0.0450, scale = "0:-180,9000:90", rest = -180 },
@@ -383,10 +389,10 @@ CarSkin.OWN_NEEDLES = {
 		{ kind = "waterCH", unit = "share", at = Vector3.new(0.0986, -0.0096, -0.2490), face = Vector3.new(-0.0000, 0.2588, 0.9659), length = 0.0175, scale = "0:180,1:90", rest = 180 },
 	},
 	pleiad_gdb = { -- (27 Dec 2026) its new cabin, tools/cabins
-		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0020, 0.0539, -0.2739), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0375, scale = "0:-126,9000:126", rest = -126 },
-		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0965, 0.0321, -0.2659), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0320, scale = "0:-125,260:125", rest = -125 },
-		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1160, 0.0312, -0.2654), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0145, scale = "0:-134,1:-46", rest = -62 },
-		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.0850, 0.0312, -0.2654), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0145, scale = "0:127,1:53", rest = 127 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0020, 0.0039, -0.2739), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0375, scale = "0:-126,9000:126", rest = -126 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0965, -0.0179, -0.2659), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0320, scale = "0:-125,260:125", rest = -125 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1160, -0.0188, -0.2654), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0145, scale = "0:-134,1:-46", rest = -62 },
+		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.0850, -0.0188, -0.2654), face = Vector3.new(-0.0000, 0.4833, 0.8755), length = 0.0145, scale = "0:127,1:53", rest = 127 },
 	},
 	nisun_r34 = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0526, 0.0676, -0.1579), face = Vector3.new(-0.0000, 0.3300, 0.9440), length = 0.0378, scale = "0:-125,1000:-116,2000:-100,3000:-86,4000:-56,5000:-23,6000:5,7000:36,8000:67,9000:95,10000:123", rest = -125 },
@@ -401,7 +407,7 @@ CarSkin.OWN_NEEDLES = {
 		{ kind = "waterCH", unit = "share", at = Vector3.new(0.1165, 0.0300, -0.2319), face = Vector3.new(-0.0000, 0.3256, 0.9455), length = 0.0205, scale = "0:-131,1:-48", rest = -92 },
 	},
 	nisun_350z = { -- (27 Dec 2026) its new cabin, tools/cabins
-		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0035, 0.0554, -0.1575), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0440, scale = "0:-125,8000:125", rest = -125 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0035, 0.0554, -0.1575), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0440, scale = "0:-125,9000:125", rest = -125 },
 		{ kind = "speed", unit = "kmh", at = Vector3.new(0.1100, 0.0373, -0.1540), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0370, scale = "0:-126,180:108", rest = -126 },
 		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1390, 0.0373, -0.1540), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0200, scale = "0:132,1:46", rest = 132 },
 		{ kind = "waterCH", unit = "share", at = Vector3.new(-0.0940, 0.0373, -0.1540), face = Vector3.new(-0.0000, 0.1908, 0.9816), length = 0.0200, scale = "0:-137,1:-51", rest = -137 },
@@ -3350,7 +3356,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 	-- hide the part bodywork (and, under an imported model, our whole cabin)
 	local ownInterior = generic ~= nil
 	local function hide(d: Instance)
-		if not d:IsA("BasePart") or d == root or d:IsDescendantOf(skin) or d.Name == "Underglow" then
+		if not d:IsA("BasePart") or d == root or d:IsDescendantOf(skin) or d.Name == "Underglow" or d.Name == "OwnDial" then -- (OwnDial: the small dials and lamps of client/OwnDials)
 			return
 		end
 		if not (d:GetAttribute("Ext") or ownInterior) then

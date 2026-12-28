@@ -600,8 +600,7 @@ def belts(c, car):
                 if not (strap or rail): continue
                 drop |= m
                 if 'Trim' in k: c.raw('Hard', p[m], (33, 33, 36) if strap else (24, 24, 26), 40, 'old'); print('  to the body: %s %s, %d faces' % (k, 'strap' if strap else 'rail', m.sum()))
-            car.P[k] = car.P[k][~drop]
-            if k in getattr(car, 'UV', {}) and car.UV[k] is not None and len(car.UV[k]) == len(drop): car.UV[k] = car.UV[k][~drop]
+            for part in (car.P, car.N, car.UV): part[k] = part[k][~drop]
 def cowl(c):
     """Seen from outside through the windscreen's foot: the slot between the dash's front edge and the wiper trim was open (street and red paint below). One dark apron, 12 mm under both sides."""
     r = A((0, -1.205, .118, -1.085, .147), (.2, -1.200, .118, -1.078, .147), (.3, -1.180, .118, -1.066, .147), (.4, -1.175, .116, -1.042, .149), (.5, -1.145, .118, -1.012, .153), (.55, -1.120, .122, -.996, .153), (.6, -1.095, .127, -.972, .155),

@@ -588,6 +588,13 @@ def make(mask):
          "lamps": {"left": (round(1000 * (rx + 176) / 1012), 330, 75), "right": (round(1000 * (sx - 176) / 1012), 330, 75), **{k: (round(1000 * (rx + dx) / 1012), round(1000 * (ry + dyy) / FOCUS_H), 62) for k, dx, dyy in (("engine", -44, 44), ("battery", -15, 56), ("oil", 15, 56), ("fuel", 44, 44), ("tc", -30, -52), ("tcoff", 30, -52))}, **{k: (round(1000 * (sx + dx) / 1012), round(1000 * (sy + dyy) / FOCUS_H), 56) for k, dx, dyy in (("hand", -30, 34), ("abs", 30, 34), ("airbag", 0, 48), ("high", -18, -36), ("low", 18, -36))}}},
         *({"at": a, "face": (-0.3612, 0.2769, 0.8904), "roll": -1.6, "w": 0.0322, "h": 0.0209, "gap": 8.0, "src": pods[k], "needles": [{"src": pod, "x": 100, "y": 121, "bind": b, "pts": pt}]}
           for k, a, b, pt in (("oilt", (0.3014, 0.1552, -0.3494), "oilF", [120, -48, 210, 0, 300, 48]), ("boost", (0.3428, 0.1547, -0.3324), "boostPsi", [0, -48, 30, 48]), ("oilp", (0.3844, 0.1556, -0.3158), "oilPsi", [0, -48, 70, 48])))]}
+    # (28 Dec, seen in a Play: the wheel's middle has moved since these were measured; the three little ones on top
+    # are drawn by CarScreens, in their pods)
+    F = cars["dearb_focus_rs"]
+    F["panels"] = F["panels"][:2]
+    for q in F["panels"]:
+        q["at"] = (q["at"][0], q["at"][1] - 0.0378, q["at"][2] + 0.0467)
+    F["panels"][1]["w"], F["panels"][1]["h"] = F["panels"][1]["w"] * 0.972, F["panels"][1]["h"] * 0.972
     # Chirons
     s = sheets["own_chiron"] = Sheet("own_chiron", 1024, 1024)
     left, right = s.put(cut(chiron_left(), mask, CX0, CX1)), s.put(cut(chiron_right(), mask, DX0, DX1))

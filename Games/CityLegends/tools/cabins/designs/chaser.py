@@ -234,7 +234,7 @@ def old(c, car):
     c.taken = {}
     def take(part, want, to, col, crease=40):
         p = car.P[part]; l = comps(p); n = l.max()+1; ids = [i for i in range(n) if want(p[l == i].reshape(-1, 3).min(0), p[l == i].reshape(-1, 3).max(0), (l == i).sum())]; m = np.isin(l, ids)
-        if col == PILLAR: q = p.mean(1); t, h = c.trim.hit(q, unit(A(0, .35, -.2)-q), .045); m &= ~((h >= 0) & (t < .045))      # what lies under the new pillar trim is not needed
+        if col == PILLAR: q = p.mean(1); t, h = c.trim.hit(q, unit(A(0, .35, -.2)-q), .08); m &= ~((h >= 0) & (t < .08))      # what lies under the new pillar trim is not needed
         c.taken[part] = m; c.raw(to, p[m], col, crease, 'old')
     take('Body_CabinTile', lambda a, b, n: n > 500, 'Suede', LINER, 45)
     take('Body_Cabin_p1', lambda a, b, n: a[1] > .19 and b[2] < -.3 and b[0]-a[0] > 1.2, 'Hard', (24, 24, 26))
@@ -248,21 +248,21 @@ def pillars(c, car):
     """One smooth wide trim over each front pillar, from the windscreen's glass to the door's seal, with one seam to the roof (the old one was torn along the glass)."""
     T = Tree(car.tris(lambda k: k.split('__')[-1] in ('Body_Cabin_p2', 'Body_JambCover2', 'Body_JambCover', 'Body_Paint_p7', 'Body_Paint_p8', 'Body_Trim_p2') and '__' not in k and not k.startswith('src/')))
     Y = A(.28, .36, .44, .52, .58); f = lambda *v: np.polynomial.Polynomial.fit(Y, v, 2); GX, GZ, CX, CZ, EX, EZ = f(.696, .660, .623, .584, .546), f(-.870, -.744, -.616, -.485, -.381), f(.715, .677, .638, .599, .566), f(-.795, -.672, -.545, -.412, -.300), f(.715, .677, .639, .598, .566), f(-.741, -.622, -.493, -.352, -.240)
-    ys = np.r_[.225, np.linspace(.250, .575, 8)]; c.trim = []
+    ys = np.r_[.225, np.linspace(.255, .575, 5)]; c.trim = []
     for s in (-1, 1):
         G = []
         for y in ys:
-            p = A((GX(y)-.013, GZ(y)+.011), (CX(y)-.0045, CZ(y)), (EX(y)-.0085, EZ(y)+.003)); m = (p[0]+p[1])/2+[-.0035, .001]; k = p[1]+(p[2]-p[1])*.5+[-.0035, 0]; q = spline(np.array([p[0], m, p[1], k, p[2]]), 9); q = np.r_[[p[0]+[.004, -.004]], q, [p[2]+[.004, .003], p[2]+[.020, .005]]]; G.append([[s*x, y, z] for x, z in q])
-        G = np.array(G); n = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)); n = unit(n); n = n*np.sign((n*(A(0, .35, -.2)-G)).sum(-1, keepdims=True)); I = G[:, 1:-2]; ni = n[:, 1:-2]; O = (I+ni*.05).reshape(-1, 3); t, h = T.hit(O, -ni.reshape(-1, 3), .12); gap = np.tile(np.where(np.arange(I.shape[1]) < 5, .0545, .0595), I.shape[0]); need = np.where((h >= 0) & (t < gap), gap-t, 0).reshape(I.shape[:2]); print('  pillar trim', s, 'comes in by up to %.1f mm' % (need.max()*1000)); d = np.minimum(rows_of(need, 0), .022); G[:, 1:-2] += ni*d[..., None]; G[:, 0] += ni[:, 0]*d[:, :1]; G[:, -2:] += ni[:, -1:]*d[:, -1:, None]
+            p = A((GX(y)-.013, GZ(y)+.011), (CX(y)-.0045, CZ(y)), (EX(y)-.0085, EZ(y)+.003)); m = (p[0]+p[1])/2+[-.0035, .001]; k = p[1]+(p[2]-p[1])*.5+[-.0035, 0]; q = spline(np.array([p[0], m, p[1], k, p[2]]), 8); q = np.r_[[p[0]+[.004, -.004]], q, [p[2]+[.006, -.012]]]; G.append([[s*x, y, z] for x, z in q])
+        G = np.array(G); n = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)); n = unit(n); n = n*np.sign((n*(A(0, .35, -.2)-G)).sum(-1, keepdims=True)); I = G[:, 1:-1]; ni = n[:, 1:-1]; O = (I+ni*.05).reshape(-1, 3); t, h = T.hit(O, -ni.reshape(-1, 3), .12); gap = np.tile(np.where(np.arange(I.shape[1]) < 4, .0545, .0635), I.shape[0]); need = np.where((h >= 0) & (t < gap), gap-t, 0).reshape(I.shape[:2]); print('  pillar trim', s, 'comes in by up to %.1f mm' % (need.max()*1000)); d = np.minimum(rows_of(need, 0), .022); G[:, 1:-1] += ni*d[..., None]; G[:, 0] += ni[:, 0]*d[:, :1]; G[:, -1:] += ni[:, -1:]*d[:, -1:, None]
         g = grid(G); fn = np.cross(g[0][g[1][:, 1]]-g[0][g[1][:, 0]], g[0][g[1][:, 2]]-g[0][g[1][:, 0]]); g = g if (fn*(A(0, .35, -.2)-g[0][g[1]].mean(1))).sum() > 0 else flip(g); c.raw('Hard', g[0][g[1]], PILLAR, 70, 'pillar'); c.trim.append(g[0][g[1]])
-        e = np.concatenate([G[-1:, 1:-2], G[-1:, 1:-2]-n[-1:, 1:-2]*.012+[0, .004, 0]]); g = grid(e); t_ = g[0][g[1]]; fn = np.cross(t_[:, 1]-t_[:, 0], t_[:, 2]-t_[:, 0]); t_ = t_ if fn[:, 1].sum() > 0 else t_[:, ::-1]; c.raw('Hard', t_, (30, 30, 31), 40, 'pillar')        # its upper edge: the dark seam to the roof
+        e = np.concatenate([G[-1:, 1:-1], G[-1:, 1:-1]-n[-1:, 1:-1]*.012+[0, .004, 0]]); g = grid(e); t_ = g[0][g[1]]; fn = np.cross(t_[:, 1]-t_[:, 0], t_[:, 2]-t_[:, 0]); t_ = t_ if fn[:, 1].sum() > 0 else t_[:, ::-1]; c.raw('Hard', t_, (30, 30, 31), 40, 'pillar')        # its upper edge: the dark seam to the roof
     c.trim = Tree(np.concatenate(c.trim))
 def posts(c, car):
     """A black cover over the inner half of each middle post, seen when a front door is open: before, two strips of body paint stood there with a hole between them."""
-    T = Tree(car.tris(lambda k: ('Paint' in k or 'JambCover' in k or 'Trim' in k) and '__' not in k and not k.startswith('src/'))); Y = A(-.290, -.24, -.19, -.13, -.06, .03, .12, .17, .20, .228); X = A(0, .5, 1)
+    T = Tree(car.tris(lambda k: ('Paint' in k or 'JambCover' in k or 'Trim' in k) and '__' not in k and not k.startswith('src/'))); Y = A(-.290, -.235, -.17, -.08, .03, .13, .185, .228); X = A(0, 1)
     for s in (-1, 1):
         dy = np.linspace(-.02, .02, 5); O = np.array([[s*x, min(y+e, .236), -.14] for y in Y for e in dy for x in (.757, .765, .775, .785, .795, .802)]); t, h = T.hit(O, np.tile([0, 0, 1.], (len(O), 1)), .32); z = np.where(h >= 0, t-.14, np.nan).reshape(len(Y), -1); z = np.nanmin(z, 1)-.0035; print('  post', s, (z*1000).round())
-        P = np.array([[[s*(x0+(.815-x0)*x), y, d] for x in X] for y, d, x0 in zip(Y, z, np.interp(Y, [-.2, .10, .20], [.753, .7515, .7450]))]); P = np.concatenate([P[:, :1]+[0, 0, .022], P, P[:, -1:]+[0, 0, .022]], 1); g = grid(P); q = g[0][g[1]]; fn = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); q = q if fn[:, 2].sum() < 0 else q[:, ::-1]; c.raw('Hard', q, (20, 20, 22), 40, 'post')
+        P = np.array([[[s*(x0+(.822-x0)*x), y, d] for x in X] for y, d, x0 in zip(Y, z, np.interp(Y, [-.2, .17, .20], [.7555, .7555, .7470]))]); P = np.concatenate([P[:, :1]+[s*.007, 0, .022], P, P[:, -1:]+[0, 0, .026]], 1); g = grid(P); q = g[0][g[1]]; fn = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); q = q if fn[:, 2].sum() < 0 else q[:, ::-1]; c.raw('Hard', q, (20, 20, 22), 40, 'post')
 def inward(c, n0, s):
     """This model's left doors stand 10 mm closer to the middle than its right ones (measured): the left cards follow."""
     if s*c.side < 0:
@@ -289,7 +289,7 @@ def door(c, car, s):
     from scipy.interpolate import RegularGridInterpolator
     ys = np.linspace(-.30, .235, 80); tab = np.array([np.interp(ys[::-1], np.array(prof(z))[::-1, 1], np.array(prof(z))[::-1, 0])[::-1] for z in Z]); I = RegularGridInterpolator((Z, ys), tab, bounds_error=False, fill_value=None); X = lambda z, y: I(np.stack([np.asarray(z, float), np.asarray(y, float)], -1)).reshape(np.shape(z))
     ins = poly([(-.640, .112), (-.634, .158), (-.585, .180), (.028, .2225), (.046, .204), (-.020, .026), (-.16, .031), (-.575, .049), (-.630, .068)], [.02, .02, .03, .02, .03, .03, 0, .03, .02], 3); on_card(c, D, X, ins, .0035, .006, .002, 'cloth', holes=[(rect(.114, .056, .014, 3, -.535, .1175), .002, .0005)])
-    c.add(D+'.Hard', tube(np.stack([X(ins[:, 0], ins[:, 1])-.002, ins[:, 1], ins[:, 0]], 1), .0055, 6, (1, 0, 0), closed=True), (50, 51, 55)); h = Fr.look((.7405, .1175, -.535), (-1, 0, 0)); door_handle(c, D, h, .108, .050, flipx=-1)
+    c.add(D+'.Hard', tube(np.stack([X(ins[:, 0], ins[:, 1])-.002, ins[:, 1], ins[:, 0]], 1), .0055, 6, (1, 0, 0), closed=True), (50, 51, 55)); h = Fr.look((.7380, .1175, -.535), (-1, 0, 0)); door_handle(c, D, h, .108, .050, flipx=-1)
     tweeter(c, D, Fr.look((X(-.677, .176)-.001, .176, -.677), (-1, 0, 0)), .023); w = poly([(-.764, -.150), (-.764, -.088), (-.36, -.083), (-.335, -.094), (-.365, -.148)], [.014, .02, .03, .03, .03], 4); on_card(c, D, X, w, .0025, .005, .0015, None, 'Hard', (33, 34, 37), nx=14, ny=3)   # the pocket's floor, a shade darker, with a clean round edge
     g = poly([(-.754, -.143), (-.752, -.110), (-.705, -.094), (-.520, -.097), (-.585, -.140), (-.65, -.144)], [.010, .012, .016, .025, .02, .01], 3); on_card(c, D, X, g, .0100, .010, .0035, 'mesh', col=(255, 255, 255))
     k = rect(.46, .058, .020, 3, -.565, -.226); on_card(c, D, X, k, .0025, .004, .0015, None, 'Hard', (30, 30, 34), nx=8, ny=1); l = Fr.look((X(-.255, -.238)-.0005, -.238, -.255), (-1, 0, 0)); bezel(c, D+'.Hard', l, rect(.072, .030, .005, 2), .004, .0025, .006); c.add(D+'.Detail', disc(rect(.071, .029, .005, 2), .0018), fr=l, sw='lamp')

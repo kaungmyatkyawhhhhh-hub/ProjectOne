@@ -459,7 +459,7 @@ return {
 	},
 	gt3rs = {
 		W = 1445, H = 543, A = 1.3, split = 722.5, idle = 0.9, redline = 9,
-		bg = { "rbxassetid://108981367971130", "rbxassetid://95363004368251" },
+		bg = { "rbxassetid://108981367971130", "rbxassetid://105089026729859" },
 		sheets = { "rbxassetid://108782027735612", "rbxassetid://97112581914126" },
 		clear = true,
 		blocks = {
@@ -2663,7 +2663,7 @@ return {
 	},
 	f458 = {
 		W = 1820, H = 690, A = 0.9, split = 910, idle = 0.7, redline = 9,
-		bg = { "rbxassetid://111816540047113", "rbxassetid://117582020638684" },
+		bg = { "rbxassetid://111816540047113", "rbxassetid://99238473771700" },
 		sheets = { "rbxassetid://109568585549735", "rbxassetid://140103284849192" },
 		clear = true,
 		blocks = {

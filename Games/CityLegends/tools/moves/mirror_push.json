@@ -1,0 +1,100 @@
+{
+ "astin_dbx": {
+  "L": 0.0042,
+  "R": 0.0038
+ },
+ "audy_r8_4s": {
+  "L": 0.0009,
+  "R": 0.0018
+ },
+ "audy_r8_lw": {
+  "L": 0.0005,
+  "R": 0.0013
+ },
+ "bentlee_bentayga": {
+  "L": 0.0008,
+  "R": 0.0014
+ },
+ "bentlee_contgt": {
+  "R": 0.0003
+ },
+ "bnw_m4_f82": {
+  "L": 0.0021,
+  "R": 0.0013
+ },
+ "bugotti_chiron_pursport": {
+  "L": 0.0004,
+  "R": 0.0011
+ },
+ "bugotti_veyron": {
+  "R": 0.0018
+ },
+ "bugotti_veyron_top": {
+  "L": 0.0013
+ },
+ "ferrara_458speciale": {
+  "R": 0.0004
+ },
+ "ferrara_458spider": {
+  "L": 0.0005,
+  "R": 0.0011
+ },
+ "ferrara_599": {
+  "L": 0.0015,
+  "R": 0.0012
+ },
+ "lambrini_huracan": {
+  "L": 0.0005
+ },
+ "lambrini_lp560": {
+  "R": 0.0004
+ },
+ "lambrini_lp570": {
+  "L": 0.0006
+ },
+ "lambrini_lp640": {
+  "R": 0.0017
+ },
+ "lambrini_lp700": {
+  "L": 0.0002
+ },
+ "lambrini_revuelto": {
+  "R": 0.0014
+ },
+ "lambrini_sterrato": {
+  "L": 0.0009,
+  "R": 0.0006
+ },
+ "lambrini_svj": {
+  "L": 0.0016,
+  "R": 0.0009
+ },
+ "lambrini_svj63": {
+  "L": 0.0018,
+  "R": 0.0009
+ },
+ "lambrini_urusp": {
+  "L": 0.0005
+ },
+ "nisun_r34": {
+  "R": 0.0067
+ },
+ "pleiad_zc6": {
+  "L": 0.0003
+ },
+ "ronin_cp9a": {
+  "L": 0.0004,
+  "R": 0.0005
+ },
+ "ronin_cp9a_champ": {
+  "R": 0.0042
+ },
+ "ronin_ct9a": {
+  "L": 0.0022,
+  "R": 0.0022
+ },
+ "toyoka_chaser": {
+  "L": 0.0075,
+  "R": 0.0075
+ }
+}

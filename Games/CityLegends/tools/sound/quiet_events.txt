@@ -87,3 +87,8 @@ client/LuxeClient LuxeEvent.openVip | a window without the opening sound that th
 client/Penthouse TowerFX.pickShowcase | a window without the opening sound that the others have
 client/PlateClient PlateOpen | a window without the opening sound that the others have
 missing Rain | Audio.rainLoop asks for it and gets the built-in wind
+client/PlayerDots Dots | players' places on the map, comes all the time and nothing is won or lost (28 Dec)
+client/PlayerDots DotsOpen | the answer to opening the map, the map's own press sounds already (28 Dec)
+client/Police PoliceEvent.turned | losing the police job shows only words, it still needs its own sound (28 Dec)
+missing ParkBeep | parking beep: candidates in moves_candidates.json, waits until the owner has listened (28 Dec)
+missing ScreenWake | dashboard screen wakes up: the same (28 Dec)

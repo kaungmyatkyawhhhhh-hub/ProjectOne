@@ -21,8 +21,9 @@
   {"part": "Body_Paint_p2", "at": [0, 0.2, -0.3], "mode": "split", "paint": true, "boxes": [[-2.62, -1.35, -3.0, 2.62, -0.74, 1.74, 68]], "look": "rubber", "why": "the floor under the car is black on the real car, was shiny body blue"},
   {"part": "Body_CabinDoor_p1", "at": [0, 0.23, -0.19], "mode": "split", "boxes": [[-2.61, -1.31, -3.04, -2.34, -0.92, 2.73, 197], [2.34, -1.31, -3.04, 2.61, -0.92, 2.73, 204]], "look": "rubber", "why": "the gap under the doors is dark on the real car, was a pale shiny line"},
   {"part": "Body_Exhaust", "mode": "split", "boxes": [[-1.49, -1.09, 6.1, -1.21, -0.81, 6.77, 614], [-1.17, -1.09, 6.1, -0.9, -0.81, 6.77, 614]], "look": "chrome", "why": "two polished steel tips on the real car, were chalk white"},
-  {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "mode": "drop", "about": true, "boxes": [[-2.62, -0.78, -2.6, -2.61, -0.7, -2.54, 8]], "why": "stray orange scrap at the lower rear corner of the left front wing, only on one side"}
- ],
+  {"part": "Body_Lens_Orange", "at": [0, -0.35, -4.5], "mode": "drop", "about": true, "boxes": [[-2.62, -0.78, -2.6, -2.61, -0.7, -2.54, 8]], "why": "stray orange scrap at the lower rear corner of the left front wing, only on one side"},
+    { "part": "Body_Paint_p3", "at": [1.09, 0.20, 3.92], "mode": "smooth", "single": true, "angle": 40, "paint": true, "about": true, "boxes": [[-0.7, 0.45, 6.3, 0.7, 1.0, 6.75, 155]], "why": "one black triangle under the third brake light: its shading points the wrong way (seen in a Play, 28 Dec)" },
+    { "part": "Body_Paint_p4", "at": [-0.38, 0.19, 3.92], "mode": "smooth", "single": true, "angle": 40, "paint": true, "about": true, "boxes": [[-0.7, 0.45, 6.3, 0.7, 1.0, 6.75, 285]], "why": "one black triangle under the third brake light: its shading points the wrong way (seen in a Play, 28 Dec)" } ],
  "left": [
   "small tail lamp: black centre, real one is amber in a red ring; left small lamp in the rear bumper is clear on the real car: tail lamp helper",
   "number plate sits on the boot lid, real one hangs in the bumper between the two small lamps: plate helper",

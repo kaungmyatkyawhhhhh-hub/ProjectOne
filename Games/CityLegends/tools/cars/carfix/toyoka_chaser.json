@@ -1,19 +1,265 @@
 {
  "id": "toyoka_chaser",
  "looks": [
-  {"part": "Body_ExhaustHole", "hide": true, "why": "only the last few faces stay here, everything else moves to the right with the pipe"}
+  {
+   "part": "Body_ExhaustHole",
+   "hide": true,
+   "why": "only the last few faces stay here, everything else moves to the right with the pipe"
+  }
  ],
  "cuts": [
-  {"part": "Body_LampDark", "about": true, "mode": "split", "look": "gloss", "colour": [128, 124, 127], "boxes": [[-2.57, -0.4, -6.71, -0.9, 0.08, -5.35, 7126], [0.9, -0.4, -6.71, 2.57, 0.08, -5.35, 7130]], "why": "inside of the headlamps is smoky silver on the real car (150, 147, 151), ours was black with two black holes; the bulbs and rings go with it"},
-  {"part": "Body_Trim_p2", "about": true, "mode": "split", "look": "chrome", "colour": [182, 179, 179], "boxes": [[-2.31, -1.16, -6.65, -1.78, -0.91, -6.1, 5190], [1.78, -1.16, -6.69, 2.31, -0.91, -6.14, 4746]], "why": "fog lamps are clear ribbed lamps with a bright bowl on the real car (118, 110, 108), ours were black holes", "at": [-0.01, -0.75, -0.13]},
-  {"part": "Body_Chrome", "about": true, "mode": "drop", "boxes": [[-0.075, -0.255, -6.71, 0.055, -0.115, -6.665, 578]], "why": "real maker's mark: engraved star plate of the grille shield; the chrome frame of the shield stays, plain and dark inside"},
-  {"part": "Body_Paint_p7", "paint": true, "about": true, "mode": "split", "look": "satin_black", "boxes": [[-2.33, -1.54, -3.66, 2.32, 0.67, -3.02, 98], [-2.25, -1.47, -6.32, -1.16, 0.74, -2.91, 508], [1.16, -1.47, -6.32, 2.25, 0.74, -2.91, 508]], "why": "wall behind the grille and the inner wings are black on the real car (grille 43, 41, 44, nothing light behind the bars; arch liner black), ours were body white and shone through the grille and the front arch", "at": [0, 0.15, -1.6]},
-  {"part": "Body_Exhaust", "about": true, "mode": "split", "look": "chrome", "move": [2.85, 0, 0], "boxes": [[-1.42, -1.61, 6.57, -0.97, -1.2, 7.09, 396]], "why": "tip is polished and sits on the RIGHT on the real car, about two thirds of the way out to the corner; ours was on the left"},
-  {"part": "Body_Exhaust", "about": true, "mode": "split", "move": [2.85, 0, 0], "boxes": [[-1.38, -1.73, 5.89, -0.78, -1.2, 6.74, 196]], "why": "silencer goes with the tip to the right"},
-  {"part": "Body_ExhaustHole", "about": true, "single": true, "mode": "split", "look": "satin_black", "colour": [10, 10, 11], "move": [2.85, 0, 0], "boxes": [[-1.4, -1.55, 6.69, -1.08, -1.262, 7.08, 86]], "why": "black inside of the pipe goes with it to the right"}
+  {
+   "part": "Body_LampDark",
+   "about": true,
+   "mode": "split",
+   "look": "gloss",
+   "colour": [
+    128,
+    124,
+    127
+   ],
+   "boxes": [
+    [
+     -2.57,
+     -0.4,
+     -6.71,
+     -0.9,
+     0.08,
+     -5.35,
+     7126
+    ],
+    [
+     0.9,
+     -0.4,
+     -6.71,
+     2.57,
+     0.08,
+     -5.35,
+     7130
+    ]
+   ],
+   "why": "inside of the headlamps is smoky silver on the real car (150, 147, 151), ours was black with two black holes; the bulbs and rings go with it"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "about": true,
+   "mode": "split",
+   "look": "chrome",
+   "colour": [
+    182,
+    179,
+    179
+   ],
+   "boxes": [
+    [
+     -2.31,
+     -1.16,
+     -6.65,
+     -1.78,
+     -0.91,
+     -6.1,
+     5190
+    ],
+    [
+     1.78,
+     -1.16,
+     -6.69,
+     2.31,
+     -0.91,
+     -6.14,
+     4746
+    ]
+   ],
+   "why": "fog lamps are clear ribbed lamps with a bright bowl on the real car (118, 110, 108), ours were black holes",
+   "at": [
+    -0.01,
+    -0.75,
+    -0.13
+   ]
+  },
+  {
+   "part": "Body_Chrome",
+   "about": true,
+   "mode": "drop",
+   "boxes": [
+    [
+     -0.075,
+     -0.255,
+     -6.71,
+     0.055,
+     -0.115,
+     -6.665,
+     578
+    ]
+   ],
+   "why": "real maker's mark: engraved star plate of the grille shield; the chrome frame of the shield stays, plain and dark inside"
+  },
+  {
+   "part": "Body_Paint_p7",
+   "paint": true,
+   "about": true,
+   "mode": "split",
+   "look": "satin_black",
+   "boxes": [
+    [
+     -2.33,
+     -1.54,
+     -3.66,
+     2.32,
+     0.67,
+     -3.02,
+     98
+    ],
+    [
+     -2.25,
+     -1.47,
+     -6.32,
+     -1.16,
+     0.74,
+     -2.91,
+     508
+    ],
+    [
+     1.16,
+     -1.47,
+     -6.32,
+     2.25,
+     0.74,
+     -2.91,
+     508
+    ]
+   ],
+   "why": "wall behind the grille and the inner wings are black on the real car (grille 43, 41, 44, nothing light behind the bars; arch liner black), ours were body white and shone through the grille and the front arch",
+   "at": [
+    0,
+    0.15,
+    -1.6
+   ]
+  },
+  {
+   "part": "Body_Exhaust",
+   "about": true,
+   "mode": "split",
+   "look": "chrome",
+   "move": [
+    2.85,
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     -1.42,
+     -1.61,
+     6.57,
+     -0.97,
+     -1.2,
+     7.09,
+     396
+    ]
+   ],
+   "why": "tip is polished and sits on the RIGHT on the real car, about two thirds of the way out to the corner; ours was on the left"
+  },
+  {
+   "part": "Body_Exhaust",
+   "about": true,
+   "mode": "split",
+   "move": [
+    2.85,
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     -1.38,
+     -1.73,
+     5.89,
+     -0.78,
+     -1.2,
+     6.74,
+     196
+    ]
+   ],
+   "why": "silencer goes with the tip to the right"
+  },
+  {
+   "part": "Body_ExhaustHole",
+   "about": true,
+   "single": true,
+   "mode": "split",
+   "look": "satin_black",
+   "colour": [
+    10,
+    10,
+    11
+   ],
+   "move": [
+    2.85,
+    0,
+    0
+   ],
+   "boxes": [
+    [
+     -1.4,
+     -1.55,
+     6.69,
+     -1.08,
+     -1.262,
+     7.08,
+     86
+    ]
+   ],
+   "why": "black inside of the pipe goes with it to the right"
+  },
+  {
+   "part": "Body_JambCover",
+   "at": [
+    2.37,
+    -0.03,
+    -1.21
+   ],
+   "mode": "drop",
+   "boxes": [
+    [
+     1.94,
+     -1.19,
+     -0.62,
+     2.0,
+     -0.97,
+     -0.19,
+     91
+    ],
+    [
+     1.92,
+     -1.17,
+     -1.0,
+     2.01,
+     -0.65,
+     -0.38,
+     12
+    ],
+    [
+     1.96,
+     -0.76,
+     -0.3,
+     1.97,
+     -0.72,
+     0.11,
+     1
+    ],
+    [
+     1.93,
+     -0.8,
+     0.18,
+     1.97,
+     -0.77,
+     0.22,
+     2
+    ]
+   ],
+   "why": "scraps of the door's black back under and behind the new card"
+  }
  ],
- "pictures": [
- ],
+ "pictures": [],
  "left": [
   "paint: no row, ours is right (bonnet 232, 232, 229 in the game, 241, 239, 237 on the real car)",
   "tail lamps (red, clear with amber, red bands, dark edge): tail lamp helper; Body_LampTail and the rear half of Body_Lamp / Body_LampDark are untouched here",
