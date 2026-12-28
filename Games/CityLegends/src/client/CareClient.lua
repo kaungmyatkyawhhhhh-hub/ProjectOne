@@ -190,7 +190,8 @@ local function showService(win: any, st: any)
 			end
 		end
 	end
-	local cardW = math.floor((W - 4 * gap) / 5)
+	local cards = if Config.CarDamage then 5 else 4 -- (28 Dec: cars take no damage any more, so there is no body to repair)
+	local cardW = math.floor((W - (cards - 1) * gap) / cards)
 	local cardH = H - topH - fullH - footH - gap - q(4)
 	local pad = q(8)
 	local btnH = q(50)
@@ -205,6 +206,9 @@ local function showService(win: any, st: any)
 			{ "body", "bonnet", "Body", "BODY REPAIR", st.h / 100, if st.marks == 1 then Strings.get("care.mark1") elseif st.marks > 0 then Strings.get("care.marks", st.marks) else nil },
 		} :: { any }
 	do
+		if i > cards then
+			break
+		end
 		local id, art, name, job = part[1], part[2], part[3], part[4]
 		local share = math.clamp(part[5], 0, 1)
 		local card = Pack.card(Pack.LOOK.grey, { Name = id, Position = UDim2.fromOffset((i - 1) * (cardW + gap), topH), Size = UDim2.fromOffset(cardW, cardH), Parent = page })

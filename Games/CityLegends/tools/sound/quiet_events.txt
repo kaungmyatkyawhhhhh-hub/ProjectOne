@@ -11,7 +11,6 @@ client/CarUpgrades CarProgress | the owner wants a car's level to come quietly
 client/CareClient CarePush.text | an answer in words
 client/ChauffeurClient ChauffeurPush.ended | the ride is over, an answer in words
 client/CrateShopUI CratePush.waiting | a reminder at the start
-client/CrimeClient CrimeEvent.free | only the black screen; what happened is in the events below it
 client/CrimeClient CrimeEvent.alarm | people run; the alarm itself hangs on the machine (server/Crime)
 client/Driving Earned.crash | puts the counter back; the crash has its own sound
 client/GoalsClient GoalsPush.state | only new numbers
@@ -71,8 +70,6 @@ client/HousingClient HouseFx.bell | a doorbell that does not ring
 client/HousingClient HouseFx.placed | your house stands
 client/Penthouse TowerFX.arrived | the lift arrives, no bell
 client/Penthouse TowerFX.bought | you bought a penthouse
-client/CrimeClient CrimeEvent.free/bail | out of the lockup
-client/CrimeClient CrimeEvent.free/time | out of the lockup
 client/JailClient CrimeEvent.free/bail | out of the lockup
 client/JailClient CrimeEvent.free/time | out of the lockup
 client/PhotoMode photo mode | no camera sound anywhere in it
@@ -86,7 +83,6 @@ client/LuxeClient LuxeEvent.openShop | a window without the opening sound that t
 client/LuxeClient LuxeEvent.openVip | a window without the opening sound that the others have
 client/Penthouse TowerFX.pickShowcase | a window without the opening sound that the others have
 client/PlateClient PlateOpen | a window without the opening sound that the others have
-missing Rain | Audio.rainLoop asks for it and gets the built-in wind
 client/PlayerDots Dots | players' places on the map, comes all the time and nothing is won or lost (28 Dec)
 client/PlayerDots DotsOpen | the answer to opening the map, the map's own press sounds already (28 Dec)
 client/Police PoliceEvent.turned | losing the police job shows only words, it still needs its own sound (28 Dec)

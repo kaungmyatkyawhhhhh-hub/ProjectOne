@@ -71,3 +71,11 @@ pattern, pavement the same), no life (people, stalls, motorbikes), plastic cars 
 - **Underground car parks:** the ramps were invisible staircases; smooth slabs now (`RampSmooth28`).
 - **Ground not loaded yet:** the car stays on a safety floor and slows until the ground is there (`Driving/Step.lua`).
 - **Calmer lane surface** (normal 114772951342659), a dark shadow under every parked car, stalls on the footway (`FootwayKit`).
+- **Lanes** (judge's number one): `tools/roads/lane_life.py` + `LaneLife.luau`: patches, cracks, oil and dirt as one see-through picture over all 413 concrete streets. The
+  street meshes' own coordinates run along the lane (64 studs a picture), so it lines up. No extra draws measured (1,801 to 1,802).
+- **Blind round 3** (fresh judge, before the lane layer): 0 of 3 (1-3%), real ones 98-99%. The view from above "at small size could pass at first glance". Left, worst first:
+  no people (owner took the walkers out), cars (flat lamps, no dirt), the clean kerb strip under parked cars, repeated signs and shutters, night light too even.
+- **Invisible walls:** 183 taken out. 50 lanes past the last suspicious spots driven by a script in Play: every stop looked at was concrete you can see. 70 lanes not driven.
+- **Lesson, test switches:** `testOff` put back the Config from BEFORE the test, over a newer one. The one-button check caught it. Now it only turns the switch itself back.
+
+**Saved as version 3250** (28 Dec evening, SHORT check 14 of 14 PASS, 329 scripts equal to the files, not published).

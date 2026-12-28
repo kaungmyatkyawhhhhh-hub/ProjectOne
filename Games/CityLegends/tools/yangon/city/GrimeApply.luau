@@ -17,7 +17,7 @@ local LANE = { "135180145496766", "114772951342659", "129204088908185", 26 }
 local ROAD = {
 	RMeshRC = { new = { "Concrete", "YgnLaneConcrete", rgb(158, 155, 149) }, old = { "Concrete", "", rgb(228, 224, 214) } },
 	RMeshP = { new = { "Concrete", "YgnLaneConcrete", rgb(176, 171, 161) }, old = { "Sandstone", "YgnPavementFine", rgb(128, 124, 116) } },
-	RMeshK = { new = { "Concrete", "YgnKerb", rgb(118, 115, 107) }, old = { "Concrete", "YgnKerb", rgb(148, 145, 138) } },
+	RMeshK = { new = { "Concrete", "YgnKerb", rgb(100, 97, 89) }, old = { "Concrete", "YgnKerb", rgb(148, 145, 138) } },
 }
 
 local function id(n: string): string

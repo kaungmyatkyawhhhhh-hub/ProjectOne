@@ -104,7 +104,14 @@ return function(kit: ModuleScript?)
 		local back = 0
 		for _, c in f and f:GetChildren() or {} do
 			local s = find("server", c.Name) or find("shared", c.Name) or find("client", c.Name)
-			if s.Source ~= c.Source then s.Source = c.Source back += 1 end
+			-- (28 Dec: a script changed DURING the test came back old: only the switch itself is turned back in these two)
+			local want = c.Source
+			if c.Name == "PlayerData" then
+				want = string.gsub(s.Source, "CityLegends_test[%w_]*", LIVE)
+			elseif c.Name == "Config" then
+				want = string.gsub(s.Source, "StudioUnlockAll = false", "StudioUnlockAll = true")
+			end
+			if s.Source ~= want then s.Source = want back += 1 end
 		end
 		if f then f:Destroy() end
 		for _, o in { RS:FindFirstChild("_PlayKit") or false, SSS:FindFirstChild("_TestNew") or false } do
