@@ -86,7 +86,8 @@ function Check.IsKnown(check: string, line: string): string?
 	if check == "TEXTFIT" and w and tonumber(w) <= tonumber(bw) + 1 and tonumber(h) <= tonumber(bh) + 3 then return "it fits" end
 	for _, k in ipairs(Check.Known) do
 		local all = k[1] == check
-		for _, words in ipairs(string.split(k[2], "|")) do all = all and (words == "" or string.find(line, words, 1, true) ~= nil) end
+		local said = string.gsub(line, "%s+", " ") -- (29 Dec) the Doctor writes two spaces in places: entries with one never matched
+		for _, words in ipairs(string.split(k[2], "|")) do words = string.gsub(words, "%s+", " ") all = all and (words == "" or string.find(said, words, 1, true) ~= nil) end
 		if all then return k[3] end
 	end
 	return nil
@@ -1519,7 +1520,8 @@ function Check.ClientMain(holder)
 		end
 		if up and up:IsA("ScreenGui") then -- (60: the bar on top that a full-screen gui also covers)
 			local v = camera.ViewportSize
-			return c.X >= 0 and c.X <= v.X and c.Y >= -60 and c.Y <= v.Y
+			local at, size = up.AbsolutePosition, up.AbsoluteSize -- (29 Dec) a gui with ScreenInsets None reaches past the safe area the camera size is
+			return c.X >= math.min(0, at.X) and c.X <= math.max(v.X, at.X + size.X) and c.Y >= math.min(-60, at.Y) and c.Y <= math.max(v.Y, at.Y + size.Y)
 		end
 		return true
 	end
