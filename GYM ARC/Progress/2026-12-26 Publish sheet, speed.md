@@ -4,7 +4,7 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # Ready: publish v5383
+> # Live since 29 Dec, night: v5383. Nothing to publish now
 > (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off. v5383 = v5381 plus one changed comment. **Never publish or restore v5382** (autosave with a test switch on).
 > **Looked at by the coordinator:** lifting screen on the Galaxy A06 and PC; the Shop hides the lifting buttons, X brings them back, and they stay away after getting off with the Shop open.
 > **New since v5376:** the phone floor check now acts like a real phone; the pit floor is a bit lighter on phones and no longer turns white if graphics change mid-game; the lifting buttons hide while a window (like the Shop) is open.
@@ -18,7 +18,7 @@ created: 2026-12-26
 > **Not proven:** a real phone and touch, the pieces on a large phone and tablet after the redraw, dumbbell and stack panels after the redraw.
 > **Never publish or restore v5372 to v5375** (autosaves with test switches on).
 > 
-> # Live since 29 Dec: v5349
+> # Before that: v5349
 > (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off.
 > **New in it:** the new font in every window, gold rank bar at full size, screen repairs, bigger names and gene line, smaller rank word, "train together" removed, and plate buttons at the side of the lifting screen instead of CHANGE.
 > **Checked:** one FULL and a separate checker on v5345 (29 pass, 1 fail that passed when run again). The checker found two faults: with Auto Rep on the plate buttons did nothing, and the new-player guide still said "Tap Change Weight". Both repaired in v5349; short test 16 of 16. FULL not run again after the repair. Test switches are off.
