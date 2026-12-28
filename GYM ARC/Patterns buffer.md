@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 28 Dec | legends td | two looks were compared while the boss scene was changing the light itself, the numbers were worthless | compare looks only in a calm moment and print the light values next to every measurement
 - 28 Dec | legends td | the winning rough icon was redrawn tidier with empty space all round and lost to the old one | after every redraw test the finished picture again; big faces beat a tidy margin
 28 Dec, GYM ARC speed: a lighter stand-in mesh must copy the original's vertex colours; baked shading made the light plate's face 26-40% darker (found by the checker, not the author).
 - 28 Dec | legends td | staff, ropes and flames looked right to the maker, a fresh checker saw gaps and loose bits in the side view | held and worn pieces: look at the side view for a gap to the hand or body before calling it done
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | gym-arc-older-look | asked for calmer menus, I also threw away the brushed gold and steel the owner liked (childish = icons, font and crowding, not the metal) | change only the layer that was named (2nd time, see legends td 26 Dec); old one beside the new one in the FIRST picture
 - 26 Dec | gym-arc-october-body | uploaded 25 bodies before looking at arms straight up; the armpit corner showed only in the game | pose missing from the check list
 - 26 Dec | October body | owner had already called the upper traps weird, I restored October's big ones and never asked myself if they were the same fault | old complaint not checked against the new version
-- 26 Dec | October body | rebuilt the look from a simplified copy instead of the owner's own files; light forearm full of broken points passed a triangle count | wrong source, soft check
