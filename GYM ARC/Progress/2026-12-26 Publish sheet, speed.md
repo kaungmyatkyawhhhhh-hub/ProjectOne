@@ -14,6 +14,8 @@ created: 2026-12-26
 > **Also never publish or restore v5350 and v5352 to v5355** (29 Dec): automatic saves made while test switches were on. v5356 is the clean one.
 > **Also never publish or restore v5357 to v5361** (29 Dec, autosaves with test switches on). **v5362** is clean: phone floor repaired (phone picture before and after waits for your yes).
 >
+> **v5366** (29 Dec): v5362 plus the new plate panel and the stamina-and-coins card, both **switched off** until you've seen the pictures, so in the game it looks as before. Short test 16 of 16. **Never publish or restore v5363 to v5365** (autosaves with test switches on).
+>
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**

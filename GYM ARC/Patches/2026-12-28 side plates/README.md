@@ -39,3 +39,13 @@ The machine already loads it: getting back on in the same visit brings the same 
 - TricepPushdown camera hides most of your body behind the stack (not known if new).
 
 Pictures (not in the vault): side-session-notes `local_8a77ca2e...\side_plates_28dec\`.
+
+## Round 2, 29 Dec: after Power Lifters' layout (v5366, switched OFF)
+Owner on the live column: "This is not like powerlifters". Then: "make our stamina bar like theirs with the cash like theirs too ... dont forget the auto train button."
+
+- `GlowUI.Switch.IconSidePanel` (`Shared.UI.PlatePanel`): panel lower right, six plates and a seventh peeking, Remove Weight above, reps and total left of it, AUTO above them, STOP small in the corner.
+- `GlowUI.Switch.IconStatCard` (`Shared.UI.StatCard`): stamina pill, coins and + bottom left; + opens the Store's Coins tab; replaces the round face and the coin pill. On a phone it steps right of the left buttons while walking, and above TRAIN on small phones.
+- Both on: set true. Studio look: `workspace.TestIconSidePanel` / `TestIconStatCard`.
+- Checked: short test 16 of 16 switched off; layout block passes switched on. Not checked: real phone and touch, FULL.
+- Lesson: match a rival by measuring their screen (share of width and height, button shape, text size), not by describing it.
+
