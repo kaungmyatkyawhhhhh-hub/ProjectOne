@@ -40,6 +40,7 @@ Beauty, animation feel, sound, Dex's tips (switched off after the tutorial), bod
 - **Turning FreshPlayer off is no change for Studio:** `save_place` says NotNeeded and the saved version still has it ON. Edit one comment too, save, take the new number.
 - Tap like a child (one tap per 0.9 s), not 3 a second: hammering hid a LIFT that was dead for 3.6 s.
 - A scene that ends is not the end: look at the 15 seconds after it too. "What does the child do now?"
+- **Phone pictures: Studio's Device Simulator** (owner, 29 Dec 2026): `StudioDeviceSimulatorService:SetDeviceAsync("samsung_galaxy_a06")`, `StopSimulationAsync()` afterwards, plus our TestMobile / TestLowEnd where the code asks for them. It shows screen shape and touch, not a real phone's speed or light.
 - The Studio window can be much wider than a phone. Judge the picture by the middle 16:9.
 - The runner must not "reset" (get the player off a machine) while a scripted start runs.
 - An empty screen passes every overlap check: first prove that the thing you measure is there. A silent SKIP is not a PASS. A sheet says what it measured, not what sounds good ("pay" was only EXP). The author caught 9 of 9 of his own planted faults; a second checker's first 5 all got through. So let somebody else plant the faults.

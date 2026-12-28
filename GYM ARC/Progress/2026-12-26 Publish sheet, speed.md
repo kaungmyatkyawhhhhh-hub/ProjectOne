@@ -4,17 +4,15 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # WAIT: don't publish yet
-> **New: v5336** (28 Dec, night): the new font in every window and the gold rank bar at full size, plus the screen repairs. It gets looked at first; this WAIT comes off after that.
-> FULL on the finished scripts: 29 pass, 1 fail (two gym people standing in each other, it comes and goes). A separate checker opened the windows on phone and PC sizes. Test switches are off. Not proven: frame rate and looks on a real phone.
+> # Ready: publish v5349
+> (29 Dec) Looked at by the coordinator: newest in the Creator Hub list, test switches off.
+> **New in it:** the new font in every window, gold rank bar at full size, screen repairs, bigger names and gene line, smaller rank word, "train together" removed, and plate buttons at the side of the lifting screen instead of CHANGE.
+> **Checked:** one FULL and a separate checker on v5345 (29 pass, 1 fail that passed when run again). The checker found two faults: with Auto Rep on the plate buttons did nothing, and the new-player guide still said "Tap Change Weight". Both repaired in v5349; short test 16 of 16. FULL not run again after the repair. Test switches are off.
+> **Not proven:** a real phone, touch, frame rate there, two players, a real crew, purchases, sound.
 >
-> **v5338** on top of it: bigger names and gene line, smaller rank word, "train together" removed. Short test 16 of 16; FULL not run again yet.
->
-> **v5344** on top of it: plate buttons at the side of the lifting screen, **switched off** until you've seen the pictures. So in the game it looks as before. Normal test 16 of 16 (one squat rack miss on the first run, passed again on its own); FULL not run.
->
-> When the WAIT is off, publish **the newest number a session names here** (now v5344).
->
-> **Never publish or restore any number from v5316 to v5335, v5337, or v5339 to v5343**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: automatic saves may have test switches on.
+> **Never publish or restore any number from v5316 to v5348**, or v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314: older builds with the two faults above, or automatic saves that may have test switches on.
+> **Also never publish or restore v5350 and v5352 to v5355** (29 Dec): automatic saves made while test switches were on. v5356 is the clean one.
+> **Also never publish or restore v5357 to v5361** (29 Dec, autosaves with test switches on). **v5362** is clean: phone floor repaired (phone picture before and after waits for your yes).
 >
 > Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
@@ -38,7 +36,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5338** (and the WAIT on top must be gone). Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5349**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 

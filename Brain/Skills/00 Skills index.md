@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 29 Dec 2026: verify-gymarc: phone pictures come from Studio's Device Simulator (owner). Installed and vault copy are equal.
 - 28 Dec 2026: verify-gymarc: Items window: where it hangs on PC and phone, how to photograph it, cards number their own ZIndex, what needs real clicks. Installed and vault copy are equal.
 - 28 Dec 2026: roblox-3d-model-from-sheet: a lighter stand-in copies the original's brightness; compare both in one light before upload (GYM ARC plate passed the gate 4 of 4 and was still too dark). Vault copy only: re-upload by the owner.
 - 28 Dec 2026: roblox-3d-model-from-sheet: change only the muscle the owner names, prove the rest moved 0, show old and new from the changed side (GYM ARC back). Vault copy only: re-upload by the owner.
