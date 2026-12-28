@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 26 Dec | legends td | made every hit loud and judged it alone; the owner played a full fight and was overstimulated, and random spam won 100% because I only tested careful players -> measure the fullest fight, and let a spam bot play before calling a game balanced | tested the part, not the play
 - 28 Dec | legends td | rarity said Epic, the test match said weaker than Uncommon | rank every tower with the same start in matches without a screen before adding new ones
 - 28 Dec | legends td | numbered birds by the order of a map's children, which changes when a place reopens and is incomplete while the map arrives | number things by position, wait until all are there, and test every one as the first
 - 28 Dec | legends td | spent time on cheaper shadows for weak phones, which have their shadows switched off anyway | before saving a cost, ask if the target device pays it at all
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 26 Dec | legends td | asked for another texture, I also flattened the colours, glow and rim the owner liked | change only the layer that was named; put the old one beside the new one in the first picture
 - 26 Dec | legends td | the first win landed exactly on a level, so the full bar jumped to empty | tune XP so a win ends on a part-filled bar, and look at the end picture, not only the numbers
 - 26 Dec | october-body | smoothed the old arms until they were balloons and told myself 'big and simple'; two blind viewers saw it, I had not -> put the reference beside each part, not only beside the whole body | looked at my own picture without the original next to it
-- 26 Dec | car-jobs (Myanmar City) | the code reused the normal way into a car, and its loading logo ate 8 s of a 2-minute job; two code reads missed it, the first Play showed it at once | reused a step without timing it inside the new thing
