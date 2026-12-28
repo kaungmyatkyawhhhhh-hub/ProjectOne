@@ -6,10 +6,17 @@ import mats
 STUD = 150.
 
 
+LIMIT = 11960
+
+
 def hidden(P, F, PIECE, TWIN):
     """Faces nobody can ever see (inside their own piece): out of the mesh, so out of the picture too. A mirrored pair goes only together."""
-    P = [V(p) for p in P]; D = []; n = 90; gone = np.zeros(len(F), bool)
+    P = [V(p) for p in P]; D = []; n = 90; gone = np.zeros(len(F), bool); rim = {}
     for i in range(n): z = 1 - 2 * (i + .5) / n; a = i * 2.399963; q = math.sqrt(1 - z * z); D.append(V((q * math.cos(a), q * math.sin(a), z)))
+    for ax in range(3):      # and straight down every barrel and hole
+        for s in (-1, 1):
+            for tilt in (0, .05, .12, .22):
+                for j in range(8 if tilt else 1): q = [0, 0, 0]; q[ax] = s; q[ax - 1] = tilt * math.cos(j * .7854 + tilt); q[ax - 2] = tilt * math.sin(j * .7854 + tilt); D.append(V(q).normalized())
     for piece in set(PIECE):
         k = [i for i, p in enumerate(PIECE) if p == piece]; tree = BVHTree.FromPolygons(P, [F[i] for i in k], epsilon=0)
         for i in k:
@@ -21,10 +28,20 @@ def hidden(P, F, PIECE, TWIN):
                         if any(d.dot(nr) > .04 and tree.ray_cast(o, d)[0] is None for d in D): see = True; break
                     if see: break
                 if see: break
-            gone[i] = not see
+            if see: continue
+            gone[i] = True; n_ = 0      # only its rim shows? how much: size times the number of ways to look at it
+            for q, r, w in ((.94, .03, .03), (.03, .94, .03), (.03, .03, .94), (.48, .48, .04), (.04, .48, .48), (.48, .04, .48)):
+                o = a * q + b * r + c * w + nr * .03; n_ += sum(1 for d in D if d.dot(nr) > .04 and tree.ray_cast(o, d)[0] is None)
+            if n_: rim[i] = n_ * ar
     for i, t in enumerate(TWIN):
         if t >= 0: gone[i] = gone[t] = gone[i] and gone[t]
-    return gone
+    mate = {t: i for i, t in enumerate(TWIN) if t >= 0}; mate.update({i: t for i, t in enumerate(TWIN) if t >= 0}); back = 0; most = 0
+    for i in sorted(rim, key=lambda i: -(rim[i] + rim.get(mate.get(i, -1), 0))):      # back in, the most visible first, up to the limit
+        if not gone[i]: continue
+        if len(F) - gone.sum() + 2 > LIMIT: most = max(most, rim[i]); continue
+        gone[i] = False; back += 1
+        if i in mate: gone[mate[i]] = False
+    print('RIM faces', len(rim), 'back', back, 'biggest left out', round(most)); return gone
 
 
 def whole(gun):

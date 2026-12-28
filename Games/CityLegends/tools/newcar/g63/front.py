@@ -9,7 +9,7 @@ HOUSE = surf(lambda x, z: (x, yh(x, z), z))
 def yg(x, z): return -2.092+.016*(x/.47)**2+zp(z)
 SHELL = surf(lambda x, z: (x, yg(x, z), z))
 GRILLE = rounded([(-.432, .772, .016), (.432, .772, .016), (.436, 1.013, .016), (-.436, 1.013, .016)], n=4)
-def net(B, part, S, hole, du, slope, off=(0, .0042), w=.0022, h=.0035, seg=.15, mirror=False):
+def net(B, part, S, hole, du, slope, off=(0, .0042), w=.0022, h=.0035, seg=.05, mirror=False):
     """Expanded-metal net: two families of slanting ribbons, one 4 mm behind the other, cut to the opening."""
     P = Polygon(hole); x0, y0, x1, y1 = P.bounds; H = y1-y0
     for sgn, o in ((1, off[0]), (-1, off[1])):
@@ -23,7 +23,7 @@ def net(B, part, S, hole, du, slope, off=(0, .0042), w=.0022, h=.0035, seg=.15, 
 def back(B, part, S, hole, d, mirror=False): T = fill(hole if hasattr(hole, 'exterior') else Polygon(hole), [], []); p, n = S(T); B.add(part, p-n*d, n, mirror)
 
 def grille(B):
-    panel(B, 'Body_Paint_Front', SHELL, rect(-.4765, .716, .4765, 1.0465, .010, 3), [GRILLE], r=.007, depth=.10, hr=.005, hdepth=.030, gu=np.linspace(-.4, .4, 9), gv=[.745, .765, .80, .985, 1.02])
+    panel(B, 'Body_Paint_Front', SHELL, rect(-.4765, .716, .4765, 1.0465, .010, 3), [GRILLE], r=.007, depth=.10, hr=.005, hdepth=.030, gu=np.linspace(-.4, .4, 9), gv=[.745, .765, .80, .985, 1.02], dirn=(0, 1, 0))
     panel(B, 'Body_Chrome', inn(SHELL, -.0035), grow(GRILLE, .0045), [grow(GRILLE, -.0095)], r=.0045, depth=.012, hr=.0045, hdepth=.022, steps=4)
     g = grow(GRILLE, -.0045); net(B, 'Body_Grille', inn(SHELL, .0180), g, .0190, .62); back(B, 'Body_JambCover', SHELL, g, .034)
     prof = rounded([(-.0122, -.012), (.0122, -.012), (.0122, .0065), (.0078, .0140), (-.0078, .0140), (-.0122, .0065)], .003, 3)
@@ -37,7 +37,7 @@ def grille(B):
 def lamps(B):
     K = dict(mirror=True); hole = circle(LX, LZ, .0935, 56); strip_ = rounded([(.5230, .7435), (.7520, .7435), (.7520, .7765), (.5230, .7765)], .005, 3); aim = circle(.523, .905, .0098, 18)
     out = rounded([(.4835, .7165, .017), (.7950, .7165, .050), (.7955, 1.0440, .050), (.4835, 1.0505, .017)], n=8)
-    panel(B, 'Body_Paint_Front', HOUSE, out, [hole, strip_, aim], r=lambda x, z: .007+.026*np.clip((x-.70)/.075, 0, 1)+.004*np.clip((z-1.0)/.03, 0, 1), depth=.135, hr=.0035, hdepth=.028, gu=np.linspace(.49, .79, 26), gv=np.linspace(.725, 1.035, 27), steps=5, seg=.03, **K)
+    panel(B, 'Body_Paint_Front', HOUSE, out, [hole, strip_, aim], r=lambda x, z: .007+.026*np.clip((x-.70)/.075, 0, 1)+.004*np.clip((z-1.0)/.03, 0, 1), depth=.135, hr=.0035, hdepth=.028, gu=np.linspace(.49, .79, 26), gv=np.linspace(.725, 1.035, 27), steps=5, seg=.03, dirn=(0, 1, 0), **K)
     lathe(B, 'Body_Rubber', on2(.523, .905, .010), (0, -1, 0), [(.0098, -.004), (.0098, .001), (.006, .004), (0, .0045)], 18, True)
     y = float(yh(LX, LZ)); o = (LX, y, LZ); ax = (0, -1, 0); n = 56
     lathe(B, 'Body_TrimGloss', o, ax, [(.0932, -.030), (.0932, -.0020), (.0918, .0010), (.0890, .0018), (.0872, .0005), (.0868, -.004)], n, True)
@@ -47,7 +47,7 @@ def lamps(B):
         for r, d in ((.0862, -.006), (.0800, -.022), (.0690, -.034), (.0560, -.040)):
             th = np.linspace(a0, a1, 4); bow = .0025*np.sin(np.linspace(0, np.pi, 4)); P = np.stack([o[0]+np.cos(th)*r, np.full(4, y)-d-bow, o[2]+np.sin(th)*r], 1); rows.append((P, np.stack([-np.cos(th)*.7+np.sin((a0+a1)/2)*np.linspace(.35, -.35, 4), np.full(4, -.75), -np.sin(th)*.7-np.cos((a0+a1)/2)*np.linspace(.35, -.35, 4)], 1)))
         strip(B, 'Body_LampBowl', rows, True, closed=False)
-    lathe(B, 'Body_LampDark', o, ax, [(.0880, -.012), (.0560, -.0425), (.0500, -.0425)], n, True)
+    lathe(B, 'Body_LampDark', o, ax, [(.0880, -.012), (.0800, -.0310), (.0690, -.0430), (.0560, -.0490), (.0500, -.0490)], n, True)
     p = (LX, y, LZ+.006)
     lathe(B, 'Body_LampBowl', p, ax, [(.0570, -.0405), (.0540, -.0290), (.0520, -.0265), (.0490, -.0265), (.0470, -.0300)], n, True); lathe(B, 'Body_LampDark', p, ax, [(.0475, -.0290), (.0425, -.0385), (.0400, -.0385)], 40, True)
     lathe(B, 'LampFx_Head', p, ax, [(.0405, -.0400)]+[(.0400*math.cos(t), -.0385+.0235*math.sin(t)) for t in np.linspace(.15, np.pi/2, 8)], 40, True, sharp=60)
@@ -62,5 +62,6 @@ def lamps(B):
         x = .5475+.0450*i; c = (x, ys(x)+.0150, .760); lathe(B, 'Body_LampBowl', c, ax, [(.0140, .0000), (.0140, .0060), (.0126, .0060), (.0085, .0018)], 24, True)
         lathe(B, 'LampFx_Drl', c, ax, [(.0088, .0020), (.0080, .0050), (.0055, .0073), (0, .0083)], 20, True, sharp=60)
     panel(B, 'SeeThrough_Lens', inn(HOUSE, .0030), grow(strip_, -.0032), r=.0005, depth=.001, gu=np.linspace(.53, .745, 6), steps=1, **K)
+def closers(B): block(B, 'Body_Under', (.459, -2.004, .885), (.10, .010, .31), .002, mirror=True); block(B, 'Body_Under', (0, -.790, 1.05), (1.52, .010, .24), .002)
 def on2(x, z, d): return (x, float(yh(x, z))+d, z)
-def build(B, _): grille(B); lamps(B)
+def build(B, _): grille(B); lamps(B); closers(B)

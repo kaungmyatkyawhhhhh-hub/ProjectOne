@@ -13,8 +13,9 @@ for _k, _v in dict(StalkTurn='Hard', StalkWipe='Hard', Handbrake='Leather').item
 DASH, POD, LOW, FACE, LEA, SUE, HOLE = (60, 60, 64), (46, 46, 49), (43, 43, 46), (26, 26, 29), (31, 31, 34), (37, 40, 50), (6, 6, 7)
 CARD, FELT, LINER, PILLAR, CARPET, BELT = (43, 44, 49), (22, 28, 36), (160, 158, 154), (152, 150, 147), (24, 25, 30), (47, 47, 50)
 # what differs between the two sisters
-GSR = dict(id='ronin_cp9a', face=(27, 52, 128), face2=(27, 52, 128), num=(238, 240, 244), needle='needlered', tick=(238, 240, 244), small=(238, 240, 244), cloth=((70, 72, 140), (25, 25, 58), (150, 156, 214)), thread=(104, 108, 160), wheelthread=(96, 100, 128), gsr=True, name='cp9a')
-CHAMP = dict(GSR, id='ronin_cp9a_champ', face=(12, 12, 13), face2=(26, 19, 17), num=(255, 74, 42), tick=(255, 74, 42), small=(228, 224, 216), cloth=((150, 24, 30), (52, 10, 14), (214, 74, 74)), thread=(176, 32, 34), wheelthread=(190, 34, 34), gsr=False, name='cp9aT')
+GSR = dict(id='ronin_cp9a', face=(27, 52, 128), face2=(27, 52, 128), num=(238, 240, 244), needle='needlered', tick=(238, 240, 244), small=(238, 240, 244), cloth=((82, 86, 164), (27, 27, 64), (158, 164, 224)), thread=(104, 108, 160), wheelthread=(128, 132, 158), gsr=True, name='cp9a', posts=['Body_Paint_p3'])
+PIPE = -.150                                                                                   # z of the welt across the seat cushion
+CHAMP = dict(GSR, id='ronin_cp9a_champ', face=(12, 12, 13), face2=(26, 19, 17), num=(255, 74, 42), tick=(255, 74, 42), small=(228, 224, 216), cloth=((168, 34, 40), (62, 13, 17), (222, 86, 84)), thread=(176, 32, 34), wheelthread=(190, 34, 34), gsr=False, name='cp9aT', posts=['Body_Paint_p2'], posts2=(-.385, ['Body_Paint_p1']))
 REP.update(dots=.006); DL2_BELT, DL2_TONGUE = ('DL2.c1', 'DL2.c2', 'DL2.c4'), ('DL2.b2', 'DL2.b3')
 # the dial windows on their face, from the middle of the plate: x, y, radius (metres)
 DF = Fr.look((.3375, .1190, -.6757), (0, .4472, .8944)); RPM, KMH, TEMP, FUEL = (-.0976, -.0008, .0387), (.0011, .0050, .0484), (.1097, .0126, .0223), (.1097, -.0234, .0223)
@@ -114,7 +115,7 @@ class Shell:
     def paint(s, part, names, pic, x, y, where=None):
         """A picture laid once over the whole piece, seen along x and y."""
         p, n = s.get(names, where); s.c.raw(part, p, (255, 255, 255), tag='old', n=n); q = np.stack([p@A(*x), p@A(*y)], -1); lo, hi = q.reshape(-1, 2).min(0), q.reshape(-1, 2).max(0); u = s.c.sheet.uv[pic]; S = A(*s.c.sheet.size_m[pic]); k = max((hi-lo)/S) if pic == 'felt' else max(1, *((hi-lo)/S)); s.c.L[-1]['uv'] = A(u[0], u[1])+np.clip((q-lo)/(S*k), .003, .997)*A(u[2]-u[0], u[3]-u[1])
-    def cloth(s, names, where=None, look='dots', most=.062):
+    def cloth(s, names, where=None, look='dots', most=.072):
         """The pieces in woven cloth: cut small enough that the pattern can start again in every triangle."""
         p, n = s.get(names, where); s.stay(names, where); s.c.raw('Detail', p, (255, 255, 255), tag='old', n=n); s.c.L[-1].update(weave=(look, most), tol=.0009)
     def frame(s, names, out, up=(0, 1, 0)):
@@ -180,12 +181,12 @@ def console(c, S, o):
     # the square rocker behind the lever, sunk in the tunnel
     f, w, h = S.frame('b28', (0, 1, 0), (0, 0, -1)); picture(c, 'belt', f.at(0, 0, .0008), w*.92, h*.92, .002, .008, .0016)
     # boot: square base, soft folds, a double seam from every corner; the lever with its sewn pear of leather moves
-    p, _ = S.get('l3'); q = p.reshape(-1, 3); y0 = float(np.percentile(q[:, 1], 2)); base = rect(.124, .150, .022, 5); f = Fr.look((0, y0+.004, -.2960), (0, 1, .12), (0, 0, -1)); print('  boot', q.min(0).round(3), q.max(0).round(3)); n = 40; h = .098; top = (0, .004, .0170)
+    p, _ = S.get('l3'); q = p.reshape(-1, 3); y0 = float(np.percentile(q[:, 1], 2)); base = rect(.124, .150, .022, 5); f = Fr.look((0, y0+.0115, -.2960), (0, 1, .12), (0, 0, -1)); print('  boot', q.min(0).round(3), q.max(0).round(3)); n = 40; h = .098; top = (0, .004, .0170)
     add('Leather', loft([ring3(inset(base, -.0050), -.004), ring3(inset(base, -.0050), .0040), ring3(inset(base, -.0020), .0062), ring3(inset(base, .0030), .0050)]), (28, 28, 31), f); bo = tent(base, top, h); add('Leather', bo, (32, 32, 35), f, 75); Q = bo[0][:n*10].reshape(10, n, 3)
     for a in (45, 135, 225, 315):                                                            # (the thread follows the skin itself)
         i = int(round(a/360*n)) % n
         for d in (-.28, .28):
-            j = (i+(1 if d > 0 else -1)) % n; P = [Q[r, i]*(1-abs(d))+Q[r, j]*abs(d) for r in range(10)]; m = Q.mean(1); P = [v+unit(v-m[r])*.0010+A(0, 0, .0006) for r, v in enumerate(P)]; line(c, f(np.array(P)), .0007, T, 'Leather')
+            j = (i+(1 if d > 0 else -1)) % n; P = [Q[r, i]*(1-abs(d))+Q[r, j]*abs(d) for r in range(1, 10)]; m = Q.mean(1); P = [v+unit(v-m[r+1])*.0010+A(0, 0, .0006) for r, v in enumerate(P)]; line(c, f(np.array(P)), .0007, T, 'Leather')
     K = Fr(f(A(*top[:2], h)), f.x, f.y).turn('x', -4); g = 'GearLever'; add(g, lathe([(.0172, .0100), (.0178, .0040), (.0186, -.0040), (.0172, -.0100)], 24), (25, 25, 28), K)
     pr = A((0, .1020), (.0100, .1015), (.0172, .0985), (.0222, .0925), (.0246, .0840), (.0248, .0750), (.0228, .0630), (.0196, .0500), (.0170, .0370), (.0156, .0230), (.0152, .0080)); add(g, lathe(pr, 28), (30, 30, 33), K, 60)
     for a in (90, 210, 330):
@@ -207,10 +208,10 @@ def feet(c, S):
     pad('Pedal_Clutch', 'm9', 30, .070, .070, six); pad('Pedal_Brake', 'm17', 30, .074, .068, six); pad('Pedal_Gas', 'm21', 34, .050, .130, [(x, y) for y in (-.38, -.13, .13, .38) for x in (-.22, .22)]+[(0, y) for y in (-.26, 0, .26)]); pad('Detail', 'm6', 30, .068, .190, [(x, y) for y in (-.38, -.19, 0, .19, .38) for x in (-.25, .25)], False)
     S.used |= {'m8', 'm19', 'm22'}
 def mats(c, S):
-    for x in (-1, 1): c.add('Carpet', bar(.180, .190, .036, faces='FLRD'), CARPET, Fr.look((x*.607, -.4185, -.7330), (0, 1, 0), (0, 0, -1)))          # over the painted step in front of the wheel house
+    for x in (-1, 1): c.add('Carpet', bar(.166, .190, .036, faces='FLRD'), CARPET, Fr.look((x*.600, -.4185, -.7330), (0, 1, 0), (0, 0, -1)))          # over the painted step in front of the wheel house
     p, n = S.get('c0'); T = Tree(p); T.n = None
     for x, z0, z1, w in ((-.310, -.80, -.20, .36), (.330, -.64, -.20, .37), (-.33, .30, .56, .40), (.33, .30, .56, .40)):
-        zz = np.linspace(z0, z1, 5); t, _ = T.hit(np.array([[x, .0, z] for z in zz]), np.tile([0., -1., 0.], (5, 1)), 2.); y = 0-t; k = np.polyfit(zz, y, 1); m = (z0+z1)/2; f = Fr.look((x, np.polyval(k, m)+.0100, m), (0, 1, -k[0]), (0, 0, -1)); g = plate(rect(w, z1-z0, .045, 4), .008, .003, xs=np.arange(-.18, .19, .06), ys=np.arange(-.24, .25, .06), seg=1); c.add('Carpet', g, tone(g[0], (60, 60, 64), .10, .05, 5), f); o = rect(w, z1-z0, .045, 5); c.add('Hard', tube(np.c_[inset(o, .004), np.full(len(o), .0014)], .0042, 5, (0, 0, 1), closed=True), (20, 20, 23), f)
+        zz = np.linspace(z0, z1, 5); t, _ = T.hit(np.array([[x, .0, z] for z in zz]), np.tile([0., -1., 0.], (5, 1)), 2.); y = 0-t; k = np.polyfit(zz, y, 1); m = (z0+z1)/2; f = Fr.look((x, np.polyval(k, m)+.0100, m), (0, 1, -k[0]), (0, 0, -1)); g = plate(rect(w, z1-z0, .045, 4), .008, .003, xs=np.arange(-.18, .19, .06), ys=np.arange(-.24, .25, .08), seg=1); c.add('Carpet', g, tone(g[0], (60, 60, 64), .10, .05, 5), f); o = rect(w, z1-z0, .045, 5); c.add('Hard', tube(np.c_[inset(o, .004), np.full(len(o), .0014)], .0042, 5, (0, 0, 1), closed=True), (20, 20, 23), f)
 
 # ---------------------------------------------------------------- 3. the wheel: thick leather rim with thumb swellings, a shield of grained plastic, the silver ring with six bolts round a plain black middle
 TILT = 26; R_, G_ = .1870, .0158; DOME = lambda x, y: -.0225+.0125*np.sqrt(np.clip(1-(np.asarray(x)/.135)**2-((np.asarray(y)+.010)/.150)**2, .02, 1))
@@ -301,6 +302,24 @@ def roof(c, S, car, at):
     p, _ = S.get('b12'); q = p.reshape(-1, 3); m = (q.min(0)+q.max(0))/2; mirror_in(c, Fr.look((-.0245, m[1], q[:, 2].max()-.004), at), w=.246, h=.062, d=.030, part='Detail')
 def bands(c, car):
     g = car.P['SeeThrough_Window']; l = comps(g); big = sorted(np.unique(l), key=lambda i: -np.linalg.norm(np.cross(g[l == i][:, 1]-g[l == i][:, 0], g[l == i][:, 2]-g[l == i][:, 0]), axis=1).sum())[:2]; [c.glass_band(g[l == i], step=.13) for i in big]
+def posts(c, car, keys, low=-.44, lock=()):
+    """The body's own painted door posts (hinge side, lock side) in one even black skin: the kit would blacken them in shreds, only where a head sees them."""
+    J = Tree(np.concatenate([car.P[k] for k in car.P if 'JambCover' in k and not k.startswith('src/')]))
+    from peek import _cast
+    def under(p, n):                                                                         # already behind the body's own black sheet
+        two = np.ones(len(J.i), bool); r = np.zeros(len(p), int)
+        for w in ((1/3, 1/3, 1/3), (.7, .15, .15), (.15, .7, .15), (.15, .15, .7)): r += _cast(np.einsum('j,njk->nk', A(*w), p)+n*.0003, n, .012, J.B, J.K, J.S, two, False)[1] >= 0
+        return r >= 4
+    for k in list(keys)+list(lock):
+        p = car.P[k]; m = p.mean(1); a = np.abs(m[:, 0]); f = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])); q = (a > .60) & (m[:, 1] > low) & (m[:, 1] < .24) & ((k not in lock) | (m[:, 2] > 0) & ((a < .80) | (f[:, 0]*np.sign(m[:, 0]) < .5))) & ~((f[:, 1] > .6) & (m[:, 1] < -.30)) & ((m[:, 2] < -.57) & (m[:, 2] > -.93) & (m[:, 1] < .205) & (f[:, 2]*.6-f[:, 0]*np.sign(m[:, 0]) > -.3) | (m[:, 2] > .085) & (m[:, 2] < .53) & (f[:, 2] < .3)); p, f = p[q], f[q]; q = ~under(p, f); p, f = p[q], f[q]
+        _, ix = np.unique(np.round(p.reshape(-1, 3)/2e-4).astype(np.int64), axis=0, return_inverse=True); ix = ix.ravel(); g = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); ok = np.linalg.norm(g, axis=1) > 1e-8; v = np.zeros((ix.max()+1, 3)); np.add.at(v, ix, np.repeat(g, 3, 0)); v = unit(v); w = np.ones(len(v)); np.minimum.at(w, ix, (v[ix]*np.repeat(f, 3, 0)).sum(1)); v = (v*.0042/np.maximum(w, .5)[:, None])[ix].reshape(p.shape); print('  posts', k, ok.sum())
+        c.raw('Hard', (p+v)[ok], (17, 17, 19), 40, 'post')
+def piping(c, o):
+    """The woven welt behind the front roll of each cushion: it lies on the cushion, so it is felt for from above."""
+    from peek import _cast
+    T = np.concatenate([l['p'] for l in c.L if l['part'] in ('Suede', 'Detail') and l['tag'] == 'old']); t = Tree(T); two = np.ones(len(T), bool); d = np.tile(A(0., -1., 0.), (15, 1))
+    for x0 in (-.335, .335):
+        x = np.linspace(-.128, .128, 15); O_ = np.stack([x0+x, np.full(15, .10), PIPE-.030*(np.abs(x)/.128)**4], -1); h = _cast(O_, d, 1., t.B, t.K, t.S, two, False)[0]; q = O_+d*h[:, None]; print('  piping', q[[0, 7, 14]].round(3).tolist()); line(c, q[h < .9]+A(0, .0004, 0), .0024, o['cloth'][0], 'Suede')
 def shifted(c, f):
     """The finished inside, moved into the sister's body."""
     for l in c.L: l['p'] = f(l['p'])
@@ -312,18 +331,21 @@ def shifted(c, f):
 def make(car, side, o, move=None, wheel_at=(.3400, .1270, -.3550), eye=(.343, .405, .055)):
     s = Sheet(); pictures(s, o); c = Cabin(o['id'], side, s); S = Shell(c, car)
     dash(c, S, o); dials(c, S, o); console(c, S, o); brake(c, S); feet(c, S); mats(c, S); wheel(c, S, o, wheel_at); seats(c, S, o); bench(c, S, o); rest(c, S); doors(c, S, o); roof(c, S, car, (.30, -.06, 1))
+    piping(c, o)
     if move: shifted(c, move); wheel_at, eye = move(A(*wheel_at)), move(A(*eye))
-    bands(c, car)
+    for l in c.L:
+        if 'fits' in o and l['part'].startswith('Door_'): l['p'] = o['fits'](l['p'], l['part'])
+    bands(c, car); posts(c, car, o['posts'], *o.get('posts2', ()))
     left = sorted((k for k in S.P if k not in S.used), key=lambda k: -len(S.P[k])); print('  old pieces left out:', ' '.join('%s(%d)' % (k, len(S.P[k])) for k in left if len(S.P[k]) > 5))
     for l in c.L:                                                                            # fewer triangles where nobody sees the difference, the old shell too
-        l['was'] = l['tag']; l['tag'] = l['tag'] if l['tag'] == 'band' or l['part'].startswith('Pedal') and 0 else ''; l.setdefault('tol', .0008 if l['was'] == 'old' else .00065)
+        l['was'] = l['tag']; l['tag'] = l['tag'] if l['tag'] == 'band' or l['part'].startswith('Pedal') and 0 else ''; l.setdefault('tol', .0010 if l['was'] == 'old' else .00065)
     thin(c); woven(c)
     for l in c.L: l['tag'] = l.pop('was')
     X = wheel_at[0]; ey = list(eye)
     c.info.update(cover=['Body_JambCover', 'Body_JambCover2'], merge=dict(Leather='Hard', Carpet='Suede'), eye=ey, ref=o['ref'], old=o['old'], views=dict(
         eye=dict(eye=ey, down=14, fov=62), dials=dict(eye=ey, at=[X, .115, -.68], fov=24), console=dict(eye=[.30, .42, .16], at=[0, -.10, -.45], fov=56), dash=dict(eye=[0, .40, .15], at=[0, .02, -.70], fov=66), wide=dict(eye=[-.42, .46, .25], at=[.14, -.02, -.62], fov=62), wheel=dict(eye=[.20, .33, .12], at=[.36, .10, -.50], fov=50), stack=dict(eye=[.06, .24, -.10], at=[-.02, .02, -.58], fov=52),
-        doorR=dict(eye=[-.05, .27, -.10], at=[.72, -.05, -.30], fov=62), doorR2=dict(eye=[-.30, .15, .62], at=[.70, .0, .66], fov=52), seats=dict(eye=[0, .42, -.50], at=[0, -.05, .55], fov=80), rear=dict(eye=[0, .42, .15], at=[0, -.02, 1.05], fov=70), feet=dict(eye=[.34, .10, -.15], at=[.36, -.36, -.80], fov=62), lever=dict(eye=[.16, .28, -.05], at=[.0, -.16, -.30], fov=46),
-        open=dict(eye=[1.35, .52, -.78], at=[.15, .02, .08], fov=44, hide=['Door_R.', 'DR__', 'Cover']), openL=dict(eye=[-1.25, .55, -.55], at=[.10, .0, -.40], fov=46, hide=['Door_L.', 'DL__', 'Cover']), top=dict(eye=[0, 2.4, .05], at=[0, 0, .05], fov=52, hide=['Paint', 'Trim', 'Cover']), outR=dict(eye=[2.6, .75, -.6], at=[0, .15, 0], fov=40), outF=dict(eye=[1.1, 1.1, -2.7], at=[0, .2, -.2], fov=40)))
+        doorR=dict(eye=[-.05, .27, -.10], at=[.72, -.05, -.30], fov=62), doorR2=dict(eye=[-.30, .15, .62], at=[.70, .0, .66], fov=52), seats=dict(eye=[0, .42, -.50], at=[0, -.05, .55], fov=80), rear=dict(eye=[0, .42, .15], at=[0, -.02, 1.05], fov=70), feet=dict(eye=[.34, .10, -.15], at=[.36, -.36, -.80], fov=62), posts=dict(eye=[1.3, .6, .25], at=[.2, -.05, -.5], fov=52, hide=['Door_R.', 'DR__']), cushion=dict(eye=[.62, .45, .10], at=[.30, -.13, -.10], fov=52), lever=dict(eye=[.16, .28, -.05], at=[.0, -.16, -.30], fov=46),
+        open=dict(eye=[1.35, .52, -.78], at=[.15, .02, .08], fov=44, hide=['Door_R.', 'DR__']), openL=dict(eye=[-1.25, .55, -.55], at=[.10, .0, -.40], fov=46, hide=['Door_L.', 'DL__']), top=dict(eye=[0, 2.4, .05], at=[0, 0, .05], fov=52, hide=['Paint', 'Trim', 'Cover']), outR=dict(eye=[2.6, .75, -.6], at=[0, .15, 0], fov=40), outF=dict(eye=[1.1, 1.1, -2.7], at=[0, .2, -.2], fov=40)))
     return c
 GSR.update(ref=['Body_Base', 'Body_Chrome', 'Body_Rubber', 'Body_Trim_p2', 'SeeThrough_Window'], old=['Body_CabinCloth', 'Body_CabinDecal', 'Body_CabinMetal', 'Body_CabinRubber', 'Body_Cabin_p1', 'Body_Cabin_p2', 'Body_Leather'])
 def build(car, side=1): return make(car, side, GSR)

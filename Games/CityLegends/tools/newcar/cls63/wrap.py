@@ -46,12 +46,39 @@ def table(ts, zs, R):
     def f(t, z): t, z = np.broadcast_arrays(np.asarray(t, float), np.asarray(z, float)); return curve(zs, np.stack([g(t.ravel()) for g in rows]))(z.ravel()).reshape(t.shape)
     return f
 
-def cut_curve(cuts, sk, top):
-    """the cut's outer line on the left side: points sorted by angle, only those on the outermost skin"""
+def cut_curve(cuts, sk, top, P):
+    """the cut's outer line on the left side: points sorted by angle, only those a ray from outside meets first (P = the old skin)"""
     p = cuts.reshape(-1, 3); p = p[p[:, 0] > -1e-4]; t = np.arctan2(p[:, 0], (p[:, 1] - sk.c) * sk.g); r = np.hypot(p[:, 0], p[:, 1] - sk.c); k = (r > .95) & (t < np.radians(top)); p, t, r = p[k], t[k], r[k]
-    b = np.floor(t / np.radians(.4)).astype(int); big = np.array([r[abs(b - i) <= 1].max() for i in b]); k = r > big - .012; p, t, r = p[k], t[k], r[k]
-    _, i = np.unique(np.round(p, 4), axis=0, return_index=True); p, t, r = p[i], t[i], r[i]; o = np.argsort(t); p, t, r = p[o], t[o], r[o]
+    _, i = np.unique(np.round(p, 4), axis=0, return_index=True); p, t, r = p[i], t[i], r[i]; d = np.stack([np.sin(t), sk.g * np.cos(t), 0 * t], 1); h = 3 - cast(P, np.array([0, sk.c, 0]) + 3 * d + p * [0, 0, 1] + [0, 0, 2e-4], -d); k = ~(h > r + .003); p, t, r = p[k], t[k], r[k]; o = np.argsort(t); p, t, r = p[o], t[o], r[o]
     keep = [0]
     for i in range(1, len(t)):
         if t[i] - t[keep[-1]] > 2e-4: keep.append(i)
     return p[keep], t[keep], r[keep]
+
+def fair(R, known, valid, it=4000):
+    """least-bent surface: fills R where not known (cells outside `valid` do not count). R (rows z, columns angle), equal steps"""
+    free = valid & ~known; x = np.where(known, R, 0.); T = [((0, 0), (1, 0), (2, 0)), ((0, 0), (0, 1), (0, 2))]; h, w = R.shape
+    sl = lambda a, i, j, H, W: a[i:i + H, j:j + W]
+    ops = []
+    for o, c in ((T[0], (1, -2, 1)), (T[1], (1, -2, 1)), (((0, 0), (0, 1), (1, 0), (1, 1)), (2 ** .5, -2 ** .5, -2 ** .5, 2 ** .5))):
+        H, W = h - max(i for i, _ in o), w - max(j for _, j in o); m = np.logical_and.reduce([sl(valid, i, j, H, W) for i, j in o]) & np.logical_or.reduce([sl(free, i, j, H, W) for i, j in o]); ops.append((o, c, H, W, m))
+    def A(v):
+        out = np.zeros_like(v)
+        for o, c, H, W, m in ops:
+            d = sum(k * sl(v, i, j, H, W) for (i, j), k in zip(o, c)) * m
+            for (i, j), k in zip(o, c): sl(out, i, j, H, W)[...] += k * d
+        return out
+    x[free] = R[known].mean(); r = -A(x) * free; p = r.copy(); s = (r * r).sum(); s0 = s
+    for n in range(it):
+        q = A(p) * free; a = s / max((p * q).sum(), 1e-30); x += a * p; r -= a * q; t = (r * r).sum()
+        if t < 1e-16 * s0: break
+        p = r + p * (t / s); s = t
+    return x
+
+def cubic(R, t0, dt, z0, dz):
+    """smooth look-up in an even table (rows z, columns t)"""
+    def w(s): return np.stack([-.5 * s + s * s - .5 * s ** 3, 1 - 2.5 * s * s + 1.5 * s ** 3, .5 * s + 2 * s * s - 1.5 * s ** 3, -.5 * s * s + .5 * s ** 3])
+    def f(t, z):
+        t, z = np.broadcast_arrays(np.asarray(t, float), np.asarray(z, float)); a, b = (t - t0) / dt, (z - z0) / dz; i, j = np.clip(np.floor(b).astype(int), 1, R.shape[0] - 3), np.clip(np.floor(a).astype(int), 1, R.shape[1] - 3)
+        u, v = w(np.clip(b - i, 0, 1)), w(np.clip(a - j, 0, 1)); return sum(u[m] * v[n] * R[i - 1 + m, j - 1 + n] for m in range(4) for n in range(4))
+    return f

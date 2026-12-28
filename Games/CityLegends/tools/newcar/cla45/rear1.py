@@ -9,9 +9,9 @@ def surf_on(M,d=F):
     if d is F: M=both(M)
     return lambda q:drape(q[:,:1]*d[0]+q[:,1:]*d[1]-d[2]*4+[2e-5,0,0],M,d[2],back=0)
 ML=[(0,.372),(.17,.3715),(.30,.3705),(.435,.3680),(.56,.3615),(.65,.3545),(.692,.347)]      # under the wire band
-ARCH=[(.425,.3650),(.455,.358),(.480,.341),(.497,.312),(.511,.277)]                          # where the diffuser's middle ends
+ARCH=[(.425,.3650),(.455,.358),(.474,.341),(.483,.312),(.488,.277)]                          # where the diffuser's middle ends
 def fin(x,t):
-    y=pts(t,[(x,.35)],.02)[0,1]; o=np.array([[y-.004,.362],[y+.004,.340],[y+.010,.300],[y+.012,.272],[y+.006,.262],[y-.02,.262],[y-.13,.285],[y-.13,.33]]); w=np.array([.0035,.0045,.0055,.006,.006,.006,.006,.0045])
+    y=pts(t,[(x,.35)],.02)[0,1]; o=np.array([[y-.004,.362],[y+.004,.340],[y-.004,.300],[y-.016,.276],[y-.024,.271],[y-.05,.271],[y-.13,.285],[y-.13,.33]]); w=np.array([.0035,.0045,.0055,.006,.006,.006,.006,.0045])
     A=np.c_[np.full(8,x)-w,o]; B=np.c_[np.full(8,x)+w,o]; return outward(cat(fan(A),fan(B[::-1]),grid(np.concatenate([np.stack([A,B],1),np.stack([A,B],1)[:1]]))))
 def lower(t,E):
     """black insert below the paint: wire band, plastic body, ridge lines, floor"""
@@ -36,11 +36,12 @@ def pipe(t):
     f=lambda uv,d:(TI*(1-uv[:,:1])+TO*uv[:,:1])*(1-uv[:,1:])+(BI*(1-uv[:,:1])+BO*uv[:,:1])*uv[:,1:]+inw*np.broadcast_to(d,len(uv))[:,None]
     W,H=.152,.072; ring=lambda x0,x1,y0,y1,r,k=6: round_corners(np.array([(x0,y0),(x1,y0),(x1,y1),(x0,y1)]),r,k)/[W,H]
     o=lambda i:ring(i,W-i,i,H-i,.018-i); q=[ring(.0062+i,W/2-.0030-i,.0062+i,H-.0062-i,.012) if s else ring(W/2+.0030+i,W-.0062-i,.0062+i,H-.0062-i,.012) for s in (0,1) for i in (0,.0014,.0022)]
-    P=[grid(np.array([f(np.vstack([L,L[:1]]),d) for L,d in ((o(.001),.10),(o(0),.006),(o(.0006),.0022),(o(.0020),0))]))]
+    P=[grid(np.array([f(np.vstack([L,L[:1]]),d) for L,d in ((o(.0004),.016),(o(0),.006),(o(.0006),.0022),(o(.0020),0))]))]
     face=Polygon(o(.0020)*[W,H],[q[0]*[W,H],q[3]*[W,H]]); x,y=[],[]; F2=(np.array([1.,0,0]),np.array([0,1.,0]),np.array([0,0,1.])); P.append(fill(face,F2,lambda p:f(p/[W,H],np.zeros(len(p))),.05,.004)); dark=[]
     for k in (0,3):
         lp=lambda L:np.vstack([L,L[:1]]); P.append(grid(np.array([f(lp(q[k]),0),f(lp(q[k+1]),.0022),f(lp(q[k+2]),.007),f(lp(q[k+2]),.045)]))); dark.append(grid(np.array([f(lp(q[k+2]),.045),f(lp(q[k+2]),.11)]))); dark.append(fan(f(q[k+2],.108)))
+    ob=grid(np.array([f(np.vstack([L,L[:1]]),d) for L,d in ((o(.0025),.10),(o(.0004),.016))]))
     fx=lambda A,s:A if (flat(A)*s(A)).sum()>0 else A[:,::-1]; m=c.mean(0); ax=lambda A,c0=m:(A.mean(1)-c0)-((A.mean(1)-c0)@inw)[:,None]*inw
     P[0]=fx(P[0],ax); P[1]=fx(P[1],lambda A:np.broadcast_to(-inw,(len(A),3)));
     for i,k in ((2,0),(3,3)): c0=f(q[k],0).mean(0); P[i]=fx(P[i],lambda A:-ax(A,c0)); j=(i-2)*2; dark[j]=fx(dark[j],lambda A:-ax(A,c0)); dark[j+1]=fx(dark[j+1],lambda A:np.broadcast_to(-inw,(len(A),3)))
-    return cat(*P),cat(*dark)
+    dark.append(fx(ob,ax)); return cat(*P),cat(*dark)

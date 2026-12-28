@@ -18,7 +18,10 @@ for t in bpy.data.materials:
         n.links.new(fr.outputs[0], mp.inputs[0]); n.links.new(mp.outputs[0], mx.inputs[0]); n.links.new(tr.outputs[0], mx.inputs[1]); n.links.new(gl.outputs[0], mx.inputs[2]); n.links.new(mx.outputs[0], o.inputs[0])
     if t.name == "Body_Paint" and paint != "-": next(q for q in t.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = [(float(v) / 255) ** 2.2 for v in paint.split(",")] + [1]
 for o in list(sc.objects):
-    if o.name.startswith("LampFx"): o.hide_render = True
+    if o.name.startswith("LampFx"):
+        lit = os.environ.get("LIT", "").split(","); role = o.name[7:]; o.hide_render = not any(q and role.startswith(q) for q in lit)
+        if not o.hide_render:
+            c = (1, .3, .0) if "Turn" in role else (1, .02, .02) if role.startswith(("Tail", "Stop")) else (.9, .95, 1); t = mat("lit" + role, (0, 0, 0), .5); b = next(q for q in t.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); b.inputs["Emission"].default_value = (*c, 1); b.inputs["Emission Strength"].default_value = 3; o.data.materials.clear(); o.data.materials.append(t)
 Z = np.load(D + "w/sorted.npz")
 for word, m in (("gum", mat("tyre", (26, 26, 27), .8)), ("rims_2", mat("rim", (190, 192, 196), .25, .9)), ("rims_1", mat("rimd", (60, 61, 65), .35, .7)), ("brake", mat("disc", (120, 120, 122), .35, 1))):
     k = (Z["part"] == "-wheel") & np.char.startswith(Z["mat"], word)

@@ -149,7 +149,7 @@ def cloth_(c, P, m, fr=None, part='Detail', u0=None):
 def dots(c, g):
     """The dotted cloth on a flat piece, by its own x and y."""
     V, F = g[0], g[1]; u = c.sheet.uv['weave']; S = c.sheet.size_m['weave'][0]; t = V[F]; q = t[..., :2]; q = q-np.floor(q.min(1)/PER)[:, None]*PER; q = q*np.minimum(1, (S-.001)/q.max((1, 2)))[:, None, None]; return t.reshape(-1, 3), np.arange(len(F)*3).reshape(-1, 3), np.stack([u[0]+q[..., 0].ravel()/S*(u[2]-u[0]), u[1]+q[..., 1].ravel()/S*(u[3]-u[1])], 1)
-def quilt(c, P, T, way, cols, crease=62, cloth=1):
+def quilt(c, P, T, way, cols, crease=88, cloth=1):
     """A net of points in several stuffs: T = one number per cell, cols = {number: (part, colour)}; `cloth` = the dotted one. Normals run across the borders."""
     P = np.asarray(P, float); g = grid(P); V, F = g; m, n = P.shape[:2]; cell_i = np.minimum((F//n).min(1), m-2); cell_j = np.minimum((F % n).min(1), n-2); fl = facing(g, way) is not g; t = T[cell_i, cell_j]
     for k, (part, col) in cols.items():
@@ -217,7 +217,7 @@ def skins(c, car):
     for D, w in (('', ~door), ('Door_R', door & right), ('Door_L', door & ~right)):
         w = w & k; near = (z[w] < .30) & (y[w] < .30); lab = t[w]*2+near                     # what is far from the eyes may be coarser
         out = []
-        V, F, lb = thin(p[w], .0011 if not D else .0012, 2e-5, t[w]); N = normals(V, F, 38)
+        V, F, lb = thin(p[w], .0014 if not D else .0015, 2e-5, t[w]); N = normals(V, F, 38)
         for i in np.unique(lb): part, col = STUFF[i]; w_ = lb == i; c.raw((D+'.' if D else '')+part, V[F[w_]], col, tag='old', n=N[w_])
         for l_ in c.L[-len(np.unique(lb)):]: q = l_['p'].reshape(-1, 3); l_['c'] = tone(q, l_['c'][0, 0], .09, .13, 4).reshape(-1, 3, 3)
         PRINT and print('  skin', D or 'body', w.sum(), '->', len(F), {int(i): int((lb == i).sum()) for i in np.unique(lb)})
@@ -265,8 +265,8 @@ def pside(c):
         f = Fr.look((x, y, z), (0, .58, .82)); q = f.inv(c.sh.T.reshape(-1, 3)); print('  passenger vent', x, down_(c, f, 0, 0), down_(c, f, .035, 0), down_(c, f, 0, .05), down_(c, f, 0, -.05))
         for i in range(6): c.add('Hard', rbox(.0450, .0030, .0130, .0012, 1), (30, 30, 33), f.at(0, .0320-.0116*i, -.0065).turn('x', 28))
         c.add('Hard', bar(.0060, .0095, .0060, .001), (46, 47, 50), f.at(0, -.0030, .0020)); g = Fr.look(f([0, -.0560, .10])-f.z*(.10-down_(c, f, 0, -.0560)), f.z, f.y); c.add('Hard', bar(.0240, .0070, .0030, .001), (17, 17, 19), g.at(0, 0, .0028)); c.add('Hard', bar(.0085, .0100, .0060, .002), (56, 57, 60), g.at(0, 0, .0050)); c.add('Hard', disc(rect(.0500, .0790), -.0170), (9, 9, 10), f)
-    f = on(c, -.3680, .1080, (0, .58, .82)); bezel(c, 'Hard', f.at(0, 0, .0030), rect(.0780, .0260, .005, 3), .0040, .0022, .0060, (33, 33, 36), (12, 12, 14), .002); c.add('Hard', rbox(.0400, .0170, .0100, .003, 2), (70, 71, 75), f.at(0, .0005, .0060)); c.add('Hard', bar(.0560, .0080, .0050, .001), (40, 40, 43), f.at(0, -.0045, .0035))      # the lid's latch
-    f = on(c, -.5700, .2300, (0, 1., .30)); c.add('Hard', lathe([(0, .0020), (.0250, .0020), (.0275, .0030), (.0290, .0005)], 26), (26, 26, 29), f.at(0, 0, .0010), 50)
+    f = on(c, -.3680, .1450); bezel(c, 'Hard', f.at(0, 0, .0030), rect(.0780, .0260, .005, 3), .0040, .0022, .0060, (33, 33, 36), (12, 12, 14), .002); c.add('Hard', rbox(.0400, .0170, .0100, .003, 2), (70, 71, 75), f.at(0, .0005, .0060)); c.add('Hard', bar(.0560, .0080, .0050, .001), (40, 40, 43), f.at(0, -.0045, .0035))      # the lid's latch
+    f = on(c, -.5700, .3000, (0, 1., .001), -.5300); c.add('Hard', lathe([(0, .0020), (.0250, .0020), (.0275, .0030), (.0290, .0005)], 26), (26, 26, 29), f.at(0, 0, .0010), 50)
 def down_(c, f, x, y): t, h = c.sh.hit(f([x, y, .10])[None], -f.z[None], .4); return round(.10-float(t[0]), 4)
 def dials(c):
     """Three round faces in thin black rings, sunk in the brown-black panel; the needles all look the same way."""
@@ -347,7 +347,7 @@ def section(wi, hw, cd, b, r, back, gr=1., puff=0., rear=-.050):
     return [(0, cd+puff), (.74*wi, cd+puff*.76), (wi-.0060, cd+.0012), (wi, cd-.0050*gr), (wi+.0065, cd+.0040*gr), (wi+L*.34, cd+b*.30+.0050*gr), (wi+L*.68, cd+b*.78+.003*gr), (xc, cd+b),
             (xc+r*.50, cd+b-r*.14), (xc+r*.84, cd+b-r*.50), (hw, cd+b-r*1.25), (hw-.006, back), (hw-.030, rear)]
 def both(S): S = A(*S); return np.r_[S[:0:-1]*[-1, 1], S]
-def thread(P, j, rows, D): Q, N = edge_line(P, j, rows=rows); return Q+N*np.sign((N*D).sum(1))[:, None]*.0011
+def thread(P, j, rows, D): md = P.shape[1]//2; Q, N = edge_line(P, j, j+(1 if j > md else -1), rows=rows); return Q+N*np.sign((N*D).sum(1))[:, None]*.0046
 def frontseat(c, x0, out):
     """The high seat: plain grey-blue wings, the lined cloth in the middle with three low cross seams, and the plain shoulder-shaped head cap that sits over the back like a helmet. out = which side the door is."""
     n0_ = len(c.L); add = c.add; rk = 19.; k = Fr(A(x0, -.2650, .3150), (-1, 0, 0), (0, np.cos(rad(rk)), np.sin(rad(rk))))
@@ -363,7 +363,7 @@ def frontseat(c, x0, out):
     T[:] = 0; T[(hm[:, None] < top_) & (jj[None] < 3)] = 1; T[(hm > top_) & (hm < .5822)] = 4; T[hm > .5822] = 2; T[:, jj >= 11] = 3
     quilt(c, P, T, A(0, 0, -1), {0: ('Suede', WING), 1: ('', None), 2: ('Suede', CAP), 3: ('Suede', SEATB), 4: ('Suede', (20, 20, 23))})
     ok = np.where((hs > .02) & (hs < .570))[0]; cap = np.where((hs > .59) & (hs < .786))[0]
-    for s in (-1, 1): c.add('Suede', tube(thread(P, md+s*8, ok, k.z+k.x*s*.5), .0015, 3, (0, 1, 0), caps=False), (50, 51, 58)); c.add('Suede', tube(thread(P, md+s*4, cap, k.z), .0014, 3, (0, 1, 0), caps=False), (28, 29, 33))
+    for s in (-1, 1): c.add('Suede', tube(thread(P, md+s*8, ok, k.z+k.x*s*.5), .0011, 3, (0, 1, 0), caps=False), (50, 51, 58)); c.add('Suede', tube(thread(P, md+s*4, cap, k.z), .0014, 3, (0, 1, 0), caps=False), (28, 29, 33))
     vb = np.array([0, .10, .22, .34, .44, .53, .60, .68, .770, .800]); G = np.array([[[u*(float(hw(h))-.0300), h, float(bk(h))-.018-(.026 if abs(u) < .9 else 0)*(1-smooth(.70, .800, h))] for u in (-1, -.55, 0, .55, 1)] for h in vb]); add('Suede', facing(grid(k(G)), (0, 0, 1)), SEATB, None, 60); add('Suede', facing(grid(np.array([k(np.c_[R[-1][:, 0]*q, np.full(n, .800+.004*(1-q)), R[-1][:, 1]*q+.002*(1-q)]) for q in (1, .5, .02)])), (0, 1, 0)), CAP, None, 60)
     seatbase(c, x0, out)
     [l.update(tag='band') for l in c.L[n0_:] if l['part'] == 'Suede']                       # (build.py would paint cloth seen through a door gap black)
@@ -378,7 +378,7 @@ def seatbase(c, x0, out):
     for h0, a_ in (): fold += a_*np.exp(-((vs[:, None]-h0)/.014)**2)*np.sin(np.clip((j-3.5)/6.5, 0, 1)*pi)
     R[..., 1] -= fold; P = f(np.stack([R[..., 0], np.repeat(vs[:, None], n, 1), R[..., 1]], -1)); T = np.ones((len(vs)-1, n-1), int); jj = np.minimum(np.abs(np.arange(n-1)-md), np.abs(np.arange(1, n)-md)); hm = (vs[:-1]+vs[1:])/2; T[:] = 0; T[:, jj < 3] = 1; T[:, jj >= 11] = 3
     quilt(c, P, T, A(0, 1, 0), {0: ('Suede', WING), 1: ('', None), 3: ('Suede', SEATB)}); ok = np.arange(1, len(vs)-5)
-    for s in (-1, 1): c.add('Suede', tube(thread(P, md+s*8, ok, f.z+f.x*s*.5), .0015, 3, (0, 1, 0), caps=False), (50, 51, 58))
+    for s in (-1, 1): c.add('Suede', tube(thread(P, md+s*8, ok, f.z+f.x*s*.5), .0011, 3, (0, 1, 0), caps=False), (50, 51, 58))
     # plastic round the hinge: a swept cover with a pocket and the round knob outside, a small one inside
     for s in (out, -out):
         X = x0+s*(.2620 if s == out else .2560); o = poly([(.355, -.395), (.360, -.150), (.325, -.105), (.280, -.105), (.232, -.170), (.165, -.232), (.060, -.262), (-.040, -.282), (-.095, -.330), (-.085, -.385)], [.03, .05, .04, .05, .06, .08, .06, .05, .04, .03], 4) if s == out else poly([(.345, -.395), (.345, -.190), (.300, -.165), (.250, -.200), (.165, -.268), (-.060, -.310), (-.080, -.385)], .04, 3)
@@ -415,6 +415,8 @@ def backs(c, car, names):
     kept = np.concatenate([l['p'] for l in c.L if l['tag'] == 'old' and '.' not in l['part']]); T = Tree(kept); nk = unit(np.cross(kept[:, 1]-kept[:, 0], kept[:, 2]-kept[:, 0]))
     NEW = Tree(np.concatenate([l['p'] for l in c.L]))
     for k, p in zip(names, got):
+        pil = lambda q: (np.abs(q.mean(1)[:, 0]) > .47) & (q.mean(1)[:, 1] > .255) & (q.mean(1)[:, 2] > -.72) & (q.mean(1)[:, 2] < .10); q = car.P[k][pil(car.P[k])]; p = p[~pil(p)]
+        if len(q): V_, F_, _ = thin(q, .0040, 1e-3); c.raw('Hard', V_[F_], (12, 12, 14), tag='band')      # the outside of the windscreen pillars stays closed: their paint has thin cracks there
         if len(p):                                                                           # a back that lies right behind a piece that stays, and looks the same way, shows through it in patches
             n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])); hid = np.ones(len(p), bool)
             for w in ((.34, .33, .33), (.9, .05, .05), (.05, .9, .05), (.05, .05, .9)): o = np.einsum('j,njc->nc', np.array(w), p); t, h = T.hit(o-n*.0010, n, .0060); hid &= (h >= 0) & ((nk[h]*n).sum(1) > .5)

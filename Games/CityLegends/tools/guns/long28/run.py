@@ -16,4 +16,4 @@ bake.unwrap(W); bake.pictures(W, OUT, name); objs, info = bake.export(W, OUT, na
 j = lambda p: [round(p[2] / 150, 3), round(-p[1] / 150, 3), round(p[0] / 150, 3)]
 for k, v in G.MOVES.items(): info[k].update({**v, 'pivot': j(v['pivot'])})
 json.dump(dict(model=G.NAME, units='studs from the hand, x right, y up, muzzle to -z', points={k: j(v) for k, v in G.POINTS.items()}, parts=info), open(os.path.join(OUT, 'points.json'), 'w'), indent=1); print(info)
-shots.finished(OUT, name)
+shots.finished(OUT, name); shots.finished(OUT, name + '_far', ('left', 'threequarter')); shots.apart(OUT, name)

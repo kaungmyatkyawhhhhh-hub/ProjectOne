@@ -51,9 +51,30 @@ kept, new, SK, INFO = front.build([G["Body_Paint"]]); G["Body_Paint"] = join(*ke
 for m in ("rear", "face", "lamps"):
     if os.path.exists(os.path.join(HERE, "cls63", m + ".py")): importlib.import_module("cls63." + m).build(G, split, add, STEP)
 
+# black under the bonnet's and the boot lid's shut lines: a strip along each lid's edge, so no light shows through them
+def under(box, inn=.012, out=.016, dep=.014):
+    q = G["Body_Paint"]; g = islands(q[0]); L = []
+    for i in np.unique(g):
+        P = q[0][g == i]; lo, hi = P.min((0, 1)), P.max((0, 1))
+        if not within(lo, hi, box) or len(P) < 200: continue
+        _, ix = np.unique(np.round(P.reshape(-1, 3), 5), axis=0, return_inverse=True); ix = ix.reshape(-1, 3); fn = facen(P); seen = {}
+        for t in range(len(P)):
+            for j in range(3): a, b = ix[t, j], ix[t, (j + 1) % 3]; seen.setdefault((min(a, b), max(a, b)), []).append((t, j))
+        top = P[:, :, 2].mean(1)
+        for e in seen.values():
+            if len(e) == 1: L.append((P, fn, *e[0]))
+    Q = []
+    for P, fn, t, j in L:
+        a, b, c = P[t, j], P[t, (j + 1) % 3], P[t, (j + 2) % 3]; n = fn[t]
+        if n[2] < .25: continue
+        w = np.cross(b - a, n); w /= max(np.linalg.norm(w), 1e-9); w = w if (a - c) @ w > 0 else -w; k = -n * dep; Q += [[a - w * inn + k, b - w * inn + k, b + w * out + k], [a - w * inn + k, b + w * out + k, a + w * out + k]]
+    if not Q: return
+    Q = np.array(Q); f = facen(Q)[:, 2] < 0; Q[f] = Q[f][:, ::-1]; add("Body_JambCover", smooth(Q, 60)); print("shut line strip", len(Q))
+under([-.87, -2.26, .66, .87, -.80, 1.02])
+
 # --- 3 write ------------------------------------------------------------------------------------------------------------------
 COL = {"Body_Trim2": (14, 14, 15, .15, 0), "Body_Net": (9, 9, 10, .45, 0), "Body_Dark": (5, 5, 6, .9, 0), "LampFx_Head": (240, 243, 248, .1, 0), "LampFx_Drl": (240, 243, 248, .1, 0), "LampFx_Turn_L": (230, 120, 20, .2, 0), "LampFx_Turn_R": (230, 120, 20, .2, 0),
-       "LampFx_Tail": (150, 8, 8, .2, 0), "LampFx_Stop": (170, 8, 8, .2, 0), "LampFx_Reverse": (232, 234, 238, .2, 0), "Body_Pipe": (190, 192, 196, .12, 1)}
+       "LampFx_Tail": (205, 18, 14, .2, 0), "LampFx_Stop": (200, 16, 12, .2, 0), "SeeThrough_Lens_Red": (196, 22, 18, .08, 0), "Body_JambCover": (5, 5, 6, .9, 0), "LampFx_Reverse": (232, 234, 238, .2, 0), "Body_Pipe": (190, 192, 196, .12, 1)}
 def write(path, bag):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     rep = {}
@@ -65,8 +86,8 @@ def write(path, bag):
             nm = name if len(parts) == 1 else "%s_p%d" % (name, i + 1); v, ix = np.unique(np.round(P[ch].reshape(-1, 3), 5), axis=0, return_inverse=True); f = ix.reshape(-1, 3); ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f = f[ok]
             me = bpy.data.meshes.new(nm); me.from_pydata(v.tolist(), [], f.tolist()); me.polygons.foreach_set("use_smooth", [True] * len(f)); me.uv_layers.new(name="UVMap").data.foreach_set("uv", U[ch][ok].reshape(-1)); me.use_auto_smooth = True; me.normals_split_custom_set(N[ch][ok].reshape(-1, 3).tolist())
             mt = bpy.data.materials.get(name)
-            if mt is None:
-                c = COL.get(name, (40, 40, 42, .5, 0)); mt = bpy.data.materials.new(name); mt.use_nodes = True; b = next(q for q in mt.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); col = [(x / 255) ** 2.2 for x in c[:3]] + [1]; b.inputs["Base Color"].default_value = col; b.inputs["Roughness"].default_value = c[3]; b.inputs["Metallic"].default_value = c[4]; mt.diffuse_color = col; mt.roughness = c[3]; mt.metallic = c[4]
+            if mt is None or name in COL:
+                c = COL.get(name, (40, 40, 42, .5, 0)); mt = mt or bpy.data.materials.new(name); mt.use_nodes = True; b = next(q for q in mt.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); col = [(x / 255) ** 2.2 for x in c[:3]] + [1]; b.inputs["Base Color"].default_value = col; b.inputs["Roughness"].default_value = c[3]; b.inputs["Metallic"].default_value = c[4]; mt.diffuse_color = col; mt.roughness = c[3]; mt.metallic = c[4]
             me.materials.append(mt); o = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(o); rep[nm] = [len(f), v.min(0).round(3).tolist(), v.max(0).round(3).tolist()]
     bpy.ops.wm.save_as_mainfile(filepath=path); return rep
 out = A[0] if A else os.path.join(OUT, "body2.blend")

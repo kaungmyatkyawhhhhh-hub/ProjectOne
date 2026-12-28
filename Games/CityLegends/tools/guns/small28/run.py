@@ -2,11 +2,15 @@
 import sys, os, json, math, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, importlib, shape, bake, shoot
 name, mode = sys.argv[sys.argv.index('--') + 1:][:2]; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..')); WORK = f'{ROOT}/build/guns28/{name}'; OUT = f'{ROOT}/imports/sync/guns28'; os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
-t = time.time(); shape.reset(); T = importlib.import_module(name); L = T.build()
+t = time.time()
+if mode == 'photo':
+    bpy.ops.wm.open_mainfile(filepath=f'{WORK}/{name}.blend'); T = importlib.import_module(name); L = [o for o in bpy.data.objects if o.type == 'MESH']; shoot.table(L, WORK, T, samples=64); print('done'); sys.exit()
+shape.reset(); T = importlib.import_module(name); L = T.build()
 [bake.clean(o) for o in L]; bake.unseen(L, T.MOVED)
 for o in L: bake.slim(o, T.BUDGET.get(o.name, 1e9)); print('PART', o.name, bake.tris([o]), 'tris')
 print('ALL', bake.tris(L), 'tris', round(time.time() - t), 's')
 if mode == 'shape': shoot.clay(L, WORK); sys.exit()
+if mode == 'uv': bake.unwrap(L); print('done'); sys.exit()
 bake.unwrap(L); bake.bake(L, f'{OUT}/{name}'); print('baked', round(time.time() - t), 's'); m = bake.baked(f'{OUT}/{name}'); bake.dress(L, m); bake.export(L, f'{OUT}/{name}.glb'); F = bake.far(L); print('FAR', bake.tris(F), 'tris'); bake.export(F, f'{OUT}/{name}_far.glb')
 v = lambda p: [round(c * .1, 4) for c in p]; P = {}
 for o in L:

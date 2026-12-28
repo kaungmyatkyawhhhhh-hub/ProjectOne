@@ -11,11 +11,11 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..")); OUT = ROOT + "/build/new
 import lx570_new as new
 
 LOOK = {  # name start: colour (screen), roughness, metal, clearcoat   (longest match wins)
-    "Body_Paint": ((9, 9, 10), .06, 0, 1), "Body_Gloss": ((10, 10, 11), .14, 0, 0), "Body_Trim": ((23, 23, 24), .62, 0, 0), "Body_Under": ((14, 14, 14), .9, 0, 0),
+    "Body_Paint": ((9, 9, 10), .06, 0, 1), "Body_Trim2": ((10, 10, 11), .14, 0, 0), "Body_Trim": ((23, 23, 24), .62, 0, 0), "Body_Under": ((14, 14, 14), .9, 0, 0),
     "Body_Chrome": ((205, 207, 210), .09, 1, 0), "Body_Rail": ((176, 178, 182), .28, 1, 0), "Body_Grille": ((62, 64, 68), .3, .75, 0), "Body_Exhaust": ((120, 118, 114), .4, 1, 0),
-    "Body_LampLed": ((235, 240, 246), .08, 0, 0), "Body_LampReflector": ((190, 194, 200), .14, 1, 0), "Body_LampDrl": ((226, 230, 236), .25, 0, 0),
-    "Body_LampGuide": ((200, 204, 210), .18, 0, 0), "Body_LampHousing": ((28, 29, 32), .3, 0, 0), "Body_LampAmber": ((214, 216, 220), .2, .6, 0),
-    "Body_LampRear": ((206, 208, 212), .15, .8, 0), "Body_LampRed": ((120, 5, 8), .16, 0, 0), "SeeThrough_Lens": ((236, 240, 244), .02, 0, 0),
+    "Body_Lamp_Led": ((235, 240, 246), .08, 0, 0), "Body_Lamp_Reflector": ((190, 194, 200), .14, 1, 0), "Body_Lamp_Drl": ((226, 230, 236), .25, 0, 0),
+    "Body_Lamp_Guide": ((200, 204, 210), .18, 0, 0), "Body_Lamp_Housing": ((28, 29, 32), .3, 0, 0), "Body_Lamp_Amber": ((214, 216, 220), .2, .6, 0),
+    "Body_Lamp_Rear": ((206, 208, 212), .15, .8, 0), "Body_Lamp_Red": ((178, 12, 16), .18, .3, 0), "Body_Lamp_RedGuide": ((236, 52, 56), .3, 0, 0), "Body_Lamp_Rev": ((226, 229, 232), .16, .5, 0), "Body_Grille_Back": ((9, 9, 9), .9, 0, 0), "SeeThrough_Lens": ((236, 240, 244), .02, 0, 0),
     "SeeThrough_Lens_Red": ((168, 6, 10), .03, 0, 0), "SeeThrough_Window": ((12, 14, 15), .02, 0, 0), "Body_Cabin": ((60, 52, 44), .7, 0, 0), "LampFx_": ((255, 255, 255), .3, 0, 0)}
 
 

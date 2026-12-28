@@ -8,7 +8,7 @@ OS, OO = [-.05, 0, .012, .030, .050, .075, .11], [.0, .011, .016, .013, .001, -.
 
 def build(G, split, add, STEP):
     q = G["Body_Paint"]; k = q[0][:, :, 1].min(1) > 1.70; k &= ~((q[0][:, :, 1].max(1) < 1.86) & (abs(q[0][:, :, 0]).max(1) < .80)); P, N = q[0][k], q[1][k]; ZC = .478
-    a, cuts = clip([b[k] for b in q], lambda p: p[:, 2] - ZC); G["Body_Paint"] = join([b[~k] for b in q], a); base = Skin(C, True, None); p, t, r = cut_curve(cuts, base, 63); print("rear cut", len(p), np.degrees(t[[0, -1]]).round(1), "largest gap", np.degrees(np.diff(t)).max().round(2))
+    a, cuts = clip([b[k] for b in q], lambda p: p[:, 2] - ZC); G["Body_Paint"] = join([b[~k] for b in q], a); base = Skin(C, True, None); p, t, r = cut_curve(cuts, base, 63, P); print("rear cut", len(p), np.degrees(t[[0, -1]]).round(1), "largest gap", np.degrees(np.diff(t)).max().round(2))
     if t[0] > 1e-3: p, t, r = np.concatenate([[[0, C + r[0], ZC]], p]), np.r_[0, t], np.r_[r[0], r]
     g = np.radians(np.arange(0, 61.01, .5)); d = np.stack([np.sin(g), np.cos(g), 0 * g], 1); O = np.array([0, C, 0]) + 3 * d; a, b = (cast(P, O + [0, 0, ZC + h], -d) for h in (.002, .016)); sl = np.clip(np.nan_to_num((a - b) / .014), -.05, .16); sl = np.convolve(np.pad(sl, 6, "edge"), np.ones(13) / 13, "valid")
     g2 = np.radians(np.arange(0, 63.01, .25)); rs = np.interp(g2, t, r); w = np.exp(-.5 * (np.arange(-20, 21) * .25 / 1.6) ** 2); rs = np.convolve(np.concatenate([rs[20:0:-1], rs, 2 * rs[-1] - rs[-2:-22:-1]]), w / w.sum(), "valid")
@@ -18,11 +18,11 @@ def build(G, split, add, STEP):
     sk = Skin(C, True, rad); STEP["RK"] = sk; top = np.stack([t * K, p[:, 2]], 1); D = np.pi / 180 * K
     arch = np.array([[61.6, .465], [60.75, .44], [59.75, .40], [59.25, .36], [59, .32], [58.4, .29], [58, .267]]) * [D, 1]; arch = dense(arch, .012, False)
     ub = np.arange(arch[-1, 0], 0, -.012); bottom = np.append(ub, 0); bottom = np.stack([bottom, ez(bottom / K)], 1); arch[-1] = bottom[0]
-    outer = np.concatenate([top, arch, bottom[1:]])
+    outer = np.concatenate([top, arch, bottom[1:], np.stack([np.zeros(8), np.linspace(float(ez(0.)), ZC, 10)[1:-1]], 1)])
     def nfix(v, P3, N3):
         dz = ZC - v[:, 1]; i = np.flatnonzero(dz < .02); x = P3[i]; dd = x - [0, C, 0]; dd[:, 2] = 0; dd = unit(dd); _, m = cast(P, x + dd * .3 + [0, 0, .0015], -dd, N); w = (1 - ss(dz[i], 0, .02))[:, None] * ((m * N3[i]).sum(1, keepdims=True) > .75); N3 = N3.copy(); N3[i] = unit(N3[i] * (1 - w) + m * w); return N3
     skin = panel(sk, outer, [], (.014, .009), nfix)
-    add("Body_Paint", both(join(skin, edge(sk, bottom, False, .006, .030, flip=1), edge(sk, np.concatenate([top[-1:], arch]), False, .004, .022, flip=1, back=[-1, 0, 0]))))
+    add("Body_Paint", both(join(skin, edge(sk, bottom, False, .006, .030, flip=-1), edge(sk, np.concatenate([top[-1:], arch]), False, .004, .022, flip=-1, back=[-1, 0, 0]))))
     # diffuser
     th = np.radians(np.linspace(0, 57, 58)); h = np.interp(np.degrees(th), [0, 30, 45, 57], [1, 1, .55, .12]); V = []
     for dr, dz in ((-.016, .010), (-.016, -.004), (-.018, -.022), (-.026, -.045), (-.044, -.078), (-.062, -.098), (-.10, -.114), (-.30, -.120)):
@@ -47,8 +47,8 @@ def build(G, split, add, STEP):
     for x in X:
         y = np.arange(2.25, 2.53, .004); zt = 2 - cast(B, np.stack([0 * y + x, y, 0 * y + 2], 1), [[0, 0, -1.]]); dz = np.gradient(zt, .004); k = np.flatnonzero((dz > -.55) & np.isfinite(dz)); Ye.append(y[k[-1]]); Ze.append(zt[k[-1]])
     fy, fz = np.polyfit(X ** 2, Ye, 3), np.polyfit(X ** 2, Ze, 3); print("boot edge", np.round(Ye[::5], 3), np.round(Ze[::5], 3)); X = np.linspace(-.605, .605, 81); ye, ze = np.polyval(fy, X ** 2), np.polyval(fz, X ** 2); s = 1 - .6 * ss(abs(X), .42, .605); V = []
-    for dy, dz in ((-.055, .0), (-.050, .0022), (-.034, .0052), (-.016, .0110), (.002, .0190), (.010, .0222), (.0125, .0212), (.0115, .0185), (.006, .006), (.002, -.010)):
-        yb = ye + dy * np.where(dy < 0, 1, s); zb = 2 - cast(B, np.stack([X, np.minimum(yb, ye - .002), 0 * X + 2], 1), [[0, 0, -1.]]); zb = np.where(np.isfinite(zb), zb, ze); zb = zb if dy < 0 else ze; V.append(np.stack([X, yb, zb + dz * (s if dz > 0 else 1)], 1))
+    for dy, dz in ((-.055, .0), (-.050, .0022), (-.034, .0052), (-.016, .0110), (.002, .0190), (.010, .0222), (.0125, .0212), (.0115, .0185), (.007, .007), (-.004, -.012), (-.016, -.022)):
+        yb = ye + dy * np.where(dy < 0, 1, s); zb = 2 - cast(B, np.stack([X, np.minimum(yb, ye - .002), 0 * X + 2], 1), [[0, 0, -1.]]); zb = np.where(np.isfinite(zb), zb, ze); zb = zb if dy < 0 and dz >= 0 else ze; V.append(np.stack([X, yb, zb + dz * (s if dz > 0 else 1)], 1))
     add("Body_Paint", loft(np.array(V), 38, ref=[0, 2.40, .90]))
     # side skirts
     Yk = np.linspace(-1.045, 1.035, 60); f = np.interp(Yk, [-1.045, -.9, .6, 1.035], [.45, .7, 1, 1]); V = [np.stack([.874 + (x - .874) * f, Yk, 0 * Yk + z], 1) for x, z in ((.872, .266), (.884, .2590), (.902, .2510), (.9120, .2440), (.9155, .2350), (.9130, .2250), (.902, .2100), (.880, .1920), (.835, .1800))]

@@ -65,15 +65,18 @@ class G:
 def make(name, fn): m = bpy.data.materials.new(name); MATS.append(m); fn(G(m)); return m
 
 
-def metal(base, worn, rough=(.3, .44), wear=.5, wr=.26, scr=.5, dusty=.6, grain=.0009, brush=None, edge_d=.13, met=1., tint=None, seed=0., rub=None):
+def metal(base, worn, rough=(.3, .44), wear=.5, wr=.26, scr=.5, dusty=.6, grain=.0009, brush=None, edge_d=.13, met=1., tint=None, seed=0., rub=None, flake=0.):
     """A finish on steel: base = the finish, worn = the bare metal under it."""
     def f(g):
         e = g.edge(edge_d, wear, g.ramp(g.mul(g.xyz()[1], -1.), *rub[:2], 0., rub[2]) if rub else 0.); s = g.scratch(scr, seed); d = g.mul(g.dust(), dusty); m = g.smudge(); mott = g.noise(2.4, 5, seed=30 + seed)
         c = g.mix(g.ramp(mott, .3, .72), [v * .90 for v in base], [v * 1.1 for v in base])
         if tint: c = g.mix(g.mul(g.ramp(g.noise(.8, 4, seed=44), .52, .75), .6), c, tint)
         half = g.ramp(e, .0, .5); c = g.mix(g.mul(half, .55), c, [v * .42 + .02 for v in worn]); c = g.mix(g.ramp(e, .45, 1.), c, worn); c = g.mix(g.mul(s, .30), c, [v * .6 for v in worn]); c = g.mix(d, c, (.13, .105, .08))
-        r = g.lerp(m, rough[0], rough[1]); r = g.add(r, g.mul(g.math('SUBTRACT', g.noise(26, 3, seed=2), .5), .1)); r = g.lerp(e, r, wr); r = g.lerp(g.mul(s, .6), r, .3); r = g.lerp(d, r, .85)
+        fl = g.ramp(g.add(g.noise(.75, 9, seed=51 + seed, rough=.68), g.mul(g.noise(.28, 2, seed=60 + seed), .35)), .80 - flake, .815 - flake) if flake else 0.      # plating worn through, crisp edges
+        if flake: c = g.mix(fl, c, g.mix(g.noise(5, 5, seed=70), (.13, .10, .075), (.27, .23, .185)))
+        r = g.lerp(m, rough[0], rough[1]); r = g.lerp(fl, r, .52) if flake else r; r = g.add(r, g.mul(g.math('SUBTRACT', g.noise(26, 3, seed=2), .5), .1)); r = g.lerp(e, r, wr); r = g.lerp(g.mul(s, .6), r, .3); r = g.lerp(d, r, .85)
         h = g.mul(g.noise(34, 3, seed=1), grain * 2); h = g.math('SUBTRACT', h, g.mul(s, .0014))
+        if flake: h = g.add(h, g.mul(fl, -.0035))
         if brush: h = g.add(h, g.mul(g.noise(3., 2, brush, seed=6), .0022))
         g.done(c, g.math('MINIMUM', r, 1.), g.lerp(d, met, .15), h)
     return f
@@ -94,13 +97,15 @@ def wood(dark, light, check=0, diamond=(1.6, 1.0), rough=(.36, .55), line=None):
     return f
 
 
-def plastic(base, rough=(.46, .62), grain=.004, wear=.3, light=None, size=22, dusty=.5, scr=.35, edge_d=.1):
+def plastic(base, rough=(.46, .62), grain=.004, wear=.3, light=None, size=22, dusty=.5, scr=.35, edge_d=.1, seam=False):
     """Moulded plastic: fine leather-like grain, rubbed shiny where it is held."""
     def f(g):
-        e = g.edge(edge_d, wear); s = g.scratch(scr); d = g.mul(g.dust(), dusty); m = g.smudge(); c = g.mix(g.ramp(g.noise(1.6, 5, seed=30), .3, .75), [v * .9 for v in base], [min(1, v * 1.1) for v in base])
+        e = g.edge(edge_d, wear); s = g.scratch(scr); d = g.mul(g.dust(), dusty); m = g.smudge(); c = g.mix(g.ramp(g.noise(.9, 3, seed=30), .3, .75), [v * .97 for v in base], [min(1, v * 1.03) for v in base])
         c = g.mix(g.mul(e, .7), c, light or [min(1, v * 1.8 + .02) for v in base]); c = g.mix(g.mul(s, .45), c, light or [min(1, v * 1.7 + .04) for v in base]); c = g.mix(g.ramp(g.ao(.4), .7, .25, 0., .55), c, [v * .3 for v in base]); c = g.mix(d, c, (.15, .125, .1))
         r = g.lerp(m, rough[0], rough[1]); r = g.lerp(e, r, rough[0] * .8); r = g.lerp(d, r, .9); v = g.n('ShaderNodeTexVoronoi', feature='SMOOTH_F1'); v.inputs['Scale'].default_value = size; g.put(v.inputs['Vector'], g.pos)
-        h = g.add(g.mul(v.outputs['Distance'], grain), g.mul(s, -.002)); g.done(c, r, 0., h, bev=.05)
+        h = g.add(g.mul(v.outputs['Distance'], grain), g.mul(s, -.002))
+        if seam: line = g.ramp(g.math('ABSOLUTE', g.xyz()[0]), .045, .018); h = g.add(h, g.mul(line, -.03)); c = g.mix(g.mul(line, .8), c, (.06, .045, .02))      # where the two halves of the shell meet
+        g.done(c, r, 0., h, bev=.05)
     return f
 
 

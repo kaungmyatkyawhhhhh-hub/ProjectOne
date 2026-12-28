@@ -1,0 +1,249 @@
+{
+ "source": "build/new4/lexis_lx570/body2.blend",
+ "out": "imports/new_cars/lexis_lx570_doors.fbx",
+ "cull": false,
+ "samples": 12,
+ "box": [
+  0.55,
+  -0.95,
+  0.3,
+  1.25,
+  0.36,
+  1.85
+ ],
+ "xmin": 5,
+ "hinge": [
+  0.988,
+  -0.874,
+  0.8
+ ],
+ "axis": [
+  0,
+  0.03,
+  -0.9995
+ ],
+ "open": 65,
+ "doors": [
+  {
+   "glass": [
+    "Body_Chrome_DL",
+    "Body_Chrome_DR",
+    "Body_Lamp_Amber_DL",
+    "Body_Lamp_Amber_DR",
+    "Body_Paint_DL",
+    "Body_Paint_DR",
+    "Body_Trim2_DL",
+    "Body_Trim2_DR",
+    "Body_Trim_DL",
+    "Body_Trim_DR",
+    "LampFx_MirrorTurnL_DL",
+    "LampFx_MirrorTurnR_DR",
+    "SeeThrough_Lens_DL",
+    "SeeThrough_Lens_DR",
+    "SeeThrough_Window_DL",
+    "SeeThrough_Window_DR"
+   ],
+   "box": [
+    0.55,
+    -0.95,
+    0.3,
+    1.25,
+    0.36,
+    1.85
+   ],
+   "hinge": [
+    0.988,
+    -0.874,
+    0.8
+   ],
+   "open": 65
+  },
+  {
+   "glass": [
+    "Body_Chrome_DL2",
+    "Body_Chrome_DR2",
+    "Body_Paint_DL2",
+    "Body_Paint_DR2",
+    "Body_Trim2_DL2",
+    "Body_Trim2_DR2",
+    "Body_Trim_DL2",
+    "Body_Trim_DR2",
+    "SeeThrough_Window_DL2",
+    "SeeThrough_Window_DR2"
+   ],
+   "box": [
+    0.55,
+    0.1,
+    0.3,
+    1.25,
+    1.4,
+    1.85
+   ],
+   "hinge": [
+    0.93,
+    0.262,
+    0.8
+   ],
+   "open": 65
+  }
+ ],
+ "cover": {
+  "box": [
+   0.5,
+   -1.05,
+   0.2,
+   1.15,
+   1.4,
+   1.8
+  ],
+  "skip": [
+   "SeeThrough",
+   "LampFx",
+   "Body_Lamp",
+   "Body_Rail"
+  ],
+  "doors": false,
+  "out_max": 0.6
+ },
+ "shots": [
+  {
+   "name": "1_shut",
+   "eye": [
+    5,
+    0.25,
+    1.0
+   ],
+   "look": [
+    0.8,
+    0.25,
+    0.95
+   ],
+   "lens": 24
+  },
+  {
+   "name": "2_half",
+   "eye": [
+    4.2,
+    -2.6,
+    1.5
+   ],
+   "look": [
+    0.8,
+    0.2,
+    0.85
+   ],
+   "lens": 28,
+   "angle": 30
+  },
+  {
+   "name": "3_open",
+   "eye": [
+    4.2,
+    -2.6,
+    1.5
+   ],
+   "look": [
+    0.8,
+    0.2,
+    0.85
+   ],
+   "lens": 28,
+   "angle": 65
+  },
+  {
+   "name": "4_open_rear",
+   "eye": [
+    3.6,
+    3.4,
+    1.5
+   ],
+   "look": [
+    0.8,
+    0,
+    0.85
+   ],
+   "lens": 28,
+   "angle": 65
+  },
+  {
+   "name": "5_jamb",
+   "eye": [
+    2.4,
+    0.8,
+    1.1
+   ],
+   "look": [
+    0.85,
+    -0.9,
+    0.7
+   ],
+   "lens": 26,
+   "angle": 65
+  },
+  {
+   "name": "6_in",
+   "eye": [
+    -3.5,
+    0.25,
+    1.2
+   ],
+   "look": [
+    0.8,
+    0.25,
+    0.95
+   ],
+   "lens": 24,
+   "only_doors": true,
+   "hide_doors": "R"
+  }
+ ],
+ "holes": {
+  "eyes": [
+   [
+    1.8,
+    2.6,
+    3.4
+   ],
+   [
+    -1.5,
+    -0.9,
+    -0.3,
+    0.3,
+    0.9,
+    1.5
+   ],
+   [
+    0.4,
+    0.9,
+    1.4,
+    2.0
+   ]
+  ],
+  "targets": [
+   [
+    [
+     0.85,
+     0.95
+    ],
+    {
+     "from": -0.88,
+     "to": 1.25,
+     "step": 0.05
+    },
+    {
+     "from": 0.42,
+     "to": 1.7,
+     "step": 0.05
+    }
+   ]
+  ],
+  "ground": [
+   0.3,
+   1.05,
+   -1.0,
+   1.45
+  ],
+  "sill_x": 0.62,
+  "floor_z": 0.3
+ }
+}

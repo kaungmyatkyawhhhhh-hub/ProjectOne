@@ -19,8 +19,8 @@ class Bag:
     def done(s): return {k: (np.concatenate([a for a, _ in v]), np.concatenate([b for _, b in v])) for k, v in s.d.items()}
 
 def other(p):                                  # the mirrored part's name: DoorL -> DoorR, _L -> _R
-    if p.startswith('L|'): return 'R|'+p[2:]
-    if p.startswith('L2|'): return 'R2|'+p[3:]
+    if p.startswith('L|'): return 'R|'+other(p[2:])
+    if p.startswith('L2|'): return 'R2|'+other(p[3:])
     return p[:-2]+'_R' if p.endswith('_L') else p
 
 # ---- 2D outlines ----
@@ -48,6 +48,7 @@ def normals2(p):                               # outward corner directions of a 
     m = n+q; m /= np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-9); return m/np.maximum((m*n).sum(1), .5)[:, None]
 
 def fill(poly, gu, gv):                        # polygon cut by the grid lines -> 2D triangles
+    gu, gv = sorted(set(gu)), sorted(set(gv))
     x0, y0, x1, y1 = poly.bounds; U = [x0-1]+[g for g in gu if x0 < g < x1]+[x1+1]; V = [y0-1]+[g for g in gv if y0 < g < y1]+[y1+1]; T = []
     if not poly.is_valid: print('  crossed outline', [round(b, 3) for b in poly.bounds]); poly = poly.buffer(0)
     shapely.prepare(poly)
@@ -73,20 +74,20 @@ def flip(S): return lambda q: (S(q)[0], -S(q)[1])
 def inn(S, d): return lambda q: (S(q)[0]-S(q)[1]*d, S(q)[1])      # the same surface, d further in (minus = out)
 def grow(p, d, n=5): q = Polygon(p).buffer(d, quad_segs=n); return np.array(q.exterior.coords)[:-1]
 def pieces(geom, least=1e-4): return [(np.array(g.exterior.coords)[:-1], [np.array(h.coords)[:-1] for h in g.interiors]) for g in getattr(geom, 'geoms', [geom]) if g.geom_type == 'Polygon' and g.area > least]
-def rim(bag, part, S, loop, out, r, depth, mirror, steps=3, lift=0, back=None):
+def rim(bag, part, S, loop, out, r, depth, mirror, steps=3, lift=0, dirn=None):
     """loop: ccw points of the flat part's edge; out: 2D outward directions. Rolls over by r, then goes in by depth (from the face)."""
     r = np.broadcast_to(np.asarray(r, float), (len(loop),))[:, None]; ang = np.linspace(0, np.pi/2, steps+1); rows = []
     for t in ang:
         q = loop+out*(r*math.sin(t)); P, n = S(q); e = S(q+out*1e-3)[0]-P; e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
         rows.append((P-n*(r*(1-math.cos(t)))+n*lift, n*math.cos(t)+e*math.sin(t)))
-    P, N = rows[-1]; n = S(loop+out*r)[1]; rows.append((P-n*np.maximum(depth-r, 0), N))
+    P, N = rows[-1]; n = S(loop+out*r)[1] if dirn is None else -np.broadcast_to(np.array(dirn, float), P.shape); rows.append((P-n*np.maximum(depth-r, 0), N))
     strip(bag, part, rows, mirror); return rows[-1][0]
 def strip(bag, part, rows, mirror=False, closed=True):
     for (A, a), (B, b) in zip(rows, rows[1:]):
         i = np.arange(len(A) if closed else len(A)-1); j = (i+1) % len(A)
         bag.add(part, np.concatenate([np.stack([A[i], A[j], B[j]], 1), np.stack([A[i], B[j], B[i]], 1)]), np.concatenate([np.stack([a[i], a[j], b[j]], 1), np.stack([a[i], b[j], b[i]], 1)]), mirror)
 
-def panel(bag, part, S, outer, holes=(), r=.004, depth=.02, hr=None, hdepth=None, gu=(), gv=(), seg=.12, mirror=False, lift=0, steps=3, face=True, back=False, hpart=None):
+def panel(bag, part, S, outer, holes=(), r=.004, depth=.02, hr=None, hdepth=None, gu=(), gv=(), seg=.12, mirror=False, lift=0, steps=3, face=True, back=False, hpart=None, dirn=None):
     """The metal sheet: outline outer minus holes on S, every rim rolled over by r and folded in to depth. back=True closes it behind."""
     hr = (.004 if callable(r) else r) if hr is None else hr; hdepth = depth if hdepth is None else hdepth
     if not callable(r) and r > .0008:                # a corner tighter than the rolled edge would fold over itself
@@ -97,7 +98,7 @@ def panel(bag, part, S, outer, holes=(), r=.004, depth=.02, hr=None, hdepth=None
     if face:
         T = fill(Polygon(oi, hi), gu, gv); P, n = S(T); bag.add(part, P+n*lift, n, mirror)
         if back: bag.add(part, P-n*depth, -n, mirror)
-    rim(bag, part, S, oi, no, r, depth, mirror, steps, lift)
+    rim(bag, part, S, oi, no, r, depth, mirror, steps, lift, dirn)
     for h, n in zip(hi, nh): rim(bag, hpart or part, S, h, -n, hr, hdepth, mirror, steps, lift)
 
 # ---- solids ----

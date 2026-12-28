@@ -19,19 +19,19 @@ if hasattr(_B, 'seal') and not hasattr(_B, 'seal_lfa'):                         
     def _seal(c, car):
         g = car.P['SeeThrough_Window']; m = g.mean(1); car.P['SeeThrough_Window'] = g[(np.abs(m[:, 2]) < 1.35) & (m[:, 1] > .02)]; n = _B.seal_lfa(c, car); car.P['SeeThrough_Window'] = g
         for l in c.L:
-            if l['tag'] == 'seal': q = (l['p'][..., 2].max(1) < .78) & ~((l['p'][..., 1].min(1) < -.10)); l.update({k: l[k][q] for k in ('p', 'n', 'c', 'uv')})
+            if l['tag'] == 'seal': x, y, z = np.moveaxis(l['p'], -1, 0); x = np.abs(x).max(1); q = (z.max(1) < .78) & (y.min(1) > -.10) & ~((z.max(1) > .55) & (x > .715)) & ~((z.min(1) < -.52) & (x > .74)); l.update({k: l[k][q] for k in ('p', 'n', 'c', 'uv')})
         c.L[:] = [l for l in c.L if len(l['p'])]; return n
     _B.seal = _seal
 CX, CD = -.3870, -.3910                                                                      # middle of the wheel, middle of the dial
-RED, INKY = (156, 20, 29), (22, 22, 24)
-OPT = dict(id=ID, seat=RED, grip=RED, pull=RED, carpet=(104, 10, 18), foot=(104, 10, 18), dash='Leather', dashcol=INKY, spine='Leather', trim=(198, 196, 192), frame=(208, 208, 206), rail='Metal', move=(0, 0, 0), look='lfa', thread=(150, 30, 34), pic='lexis_lfa/17.img', night=(24, 58, 112))
+RED, INKY = (184, 21, 30), (17, 17, 19)
+OPT = dict(id=ID, seat=RED, grip=RED, pull=RED, carpet=(120, 10, 18), foot=(120, 10, 18), dash='Leather', dashcol=INKY, trim=(204, 201, 196), tusk=(112, 106, 100), frame=(208, 208, 206), rail='Metal', move=(0, 0, 0), look='lfa', thread=(150, 30, 34), paddle=(208, 208, 206), pic='lexis_lfa/17.img', night=(24, 58, 112))
 
 # ---------------------------------------------------------------- the old inside, piece by piece
 SHORT = {'Body_Belt': 'B', 'Body_Cabin_p1': '1.', 'Body_Cabin_p2': '2.', 'Body_Cabin_p3': '3.', 'Body_Cabin_p4': '4.', 'SteeringWheel_t20': 'w', 'SteeringWheel_t20.001': 'c', 'SteeringWheel_t20.002': 'm', 'SteeringWheel_t20.003': 'n', 'Body_Carbon': 'C'}
 class Old:
     """'2.66' = loose piece 66 of Body_Cabin_p2, w = the wheel, c = its carbon, C = the carbon inside. slot = the plain colour each face had in the old picture (2 plastic, 3 satin metal, 4 roof cloth, 6 leather, 9 drawn, 10 carpet, 1 screen, 0 11 red)."""
     def __init__(s, car, move=0.):
-        s.p, s.n, s.uv, s.slot, s.box, s.used = {}, {}, {}, {}, {}, set()
+        s.p, s.n, s.uv, s.slot, s.box, s.used, s.free = {}, {}, {}, {}, {}, set(), set()
         for k, t in SHORT.items():
             if k not in car.P: continue
             p, n, u = car.P[k].copy(), car.N[k], car.UV[k] % 1
@@ -44,14 +44,15 @@ class Old:
                 if t == 'C' and not (lo[2] > -.56 and hi[2] < .30 and hi[1] < .26 and lo[1] > -.05 and np.abs([lo[0], hi[0]]).max() < .80 and lo[2] > -.56): continue
                 j = t+str(i); s.p[j], s.n[j], s.uv[j], s.slot[j], s.box[j] = p[q], unit(n[q]), u[q], sl[q], (lo, hi)
         s.weld()
-    def weld(s, tol=.0007):
-        """The model was cut in thirds: open edges of the middle and rear third go onto their neighbour's corners, no hairline stays."""
+    def weld(s, tol=.0009):
+        """The model was cut in thirds: corners of the middle and rear third go onto their neighbour's corners, no hairline stays."""
         from scipy.spatial import cKDTree
-        def edge(t):
-            ids = [i for i in s.p if i[0] in t]; X = np.concatenate([s.p[i] for i in ids]); k = np.unique(np.round(X.reshape(-1, 3)/1e-4).astype(int), axis=0, return_inverse=True)[1].reshape(-1, 3); e = np.sort(np.stack([k, np.roll(k, -1, 1)], 2).reshape(-1, 2), 1); _, q, n = np.unique(e, axis=0, return_inverse=True, return_counts=True); m = (n[q.ravel()] == 1).reshape(-1, 3); return ids, X, m | np.roll(m, 1, 1)
         for a, b in (('3', '12'), ('4', '3')):
-            ids, X, m = edge(a); _, Y, n = edge(b); d, j = cKDTree(Y[n]).query(X[m]); q = X[m]; g = d < tol; q[g] = Y[n][j[g]]; X[m] = q; o = 0
+            ids = [i for i in s.p if i[0] == a and i not in s.free]; X = np.concatenate([s.p[i] for i in ids]); Y = np.concatenate([s.p[i] for i in s.p if i[0] in b]).reshape(-1, 3); d, j = cKDTree(Y).query(X.reshape(-1, 3)); g = d < tol; q = X.reshape(-1, 3); q[g] = Y[j[g]]; X = q.reshape(-1, 3, 3); o = 0
             for i in ids: k = len(s.p[i]); s.p[i] = X[o:o+k]; o += k
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components      # corners that belong together get the very same numbers: the kit moves corners apart on a grid, two that differ by a hair would tear open
+        ids = list(s.p); X = np.concatenate([s.p[i] for i in ids]).reshape(-1, 3); U, k = np.unique(X, axis=0, return_inverse=True); e = cKDTree(U).query_pairs(1.5e-4, output_type='ndarray'); l = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(U),)*2))[1]; m = np.stack([np.bincount(l, U[:, j]) for j in range(3)], 1)/np.bincount(l)[:, None]; X = m[l[k.ravel()]].reshape(-1, 3, 3); o = 0
+        for i in ids: n = len(s.p[i]); s.p[i] = X[o:o+n]; o += n
     def mid(s, i): return (s.box[i][0]+s.box[i][1])/2
     def within(s, pre, lo, hi): return [i for i in s.p if i.startswith(pre) and (s.mid(i) > A(*lo)).all() and (s.mid(i) < A(*hi)).all() and i not in s.used]
 # ---------------------------------------------------------------- the one picture (no maker's marks, no codes)
@@ -86,8 +87,8 @@ def sides(p, o):
             q = np.linspace(a1-(a1-a0)*fill, a1, 14); P = [(c+np.sin(rad(s*k))*r, y-np.cos(rad(s*k))*r) for r, l in ((85.4, q), (82.4, q[::-1])) for k in l]; p.poly(P, PALE)
     T = lambda ang, t, h=3.6, r=77.5: p.text(c+np.sin(rad(ang))*r, y-np.cos(rad(ang))*r, t, h, W, 'din')
     for ang, t in ((-61, '130'), (-74, '100'), (-85, '40'), (-99, 'F'), (-127, 'E'), (61, '160'), (74, '100'), (85, '40'), (99, '8'), (113, '4'), (127, '0')): T(ang, t)
-    icon(p, 'temp', 24, 45, 6.4, W, .7); icon(p, 'pump', 25, 92, 6.4, W, .7)
-    for yy in (46, 92): p.poly([(160, yy), (168, yy), (171.5, yy-2.2), (172.4, yy-1.2), (168, yy+3.4), (160.6, yy+3.4)], W); p.line([(160.4, yy+.8), (157.6, yy-1.4)], .7, W)
+    icon(p, 'temp', 36, 50, 6.4, W, .7); icon(p, 'pump', 33, 92, 6.4, W, .7)
+    for yy in (50, 92): p.poly([(150, yy), (158, yy), (161.5, yy-2.2), (162.4, yy-1.2), (158, yy+3.4), (150.6, yy+3.4)], W); p.line([(150.4, yy+.8), (147.6, yy-1.4)], .7, W)
 def pictures(s, o):
     s.put('face', 107, 107, lambda p: face(p, o), 3.); s.put('sides', 190, 140, lambda p: sides(p, o), 2.05); signs(s, o['pic'])
     def mesh(p):
@@ -115,12 +116,13 @@ def take(c, O, o):
         if i in gone or i in O.used: continue
         s = O.slot[i]; y = 1024*(1-O.uv[i][..., 1].mean(1)); mid = O.p[i].mean(1)
         if i[0] == 'C':
-            if len(O.p[i]) > 440: put(c, O, i, 'Gloss', (62, 62, 64))
+            if len(O.p[i]) > 440: put(c, O, i, 'Gloss', (40, 40, 42))
             continue
         if i in ('2.27', '2.29', '2.21', '2.64'): s = np.where(s == 9, 10, s)
         if i[0] == 'B': put(c, O, i, 'Hard', (24, 24, 26), s != 3); put(c, O, i, 'Metal', o['trim'], s == 3); continue
-        low = (s == 4) & (mid[:, 1] < .02) & (i in ('1.0', '2.0', '3.0')) | (s == 8); put(c, O, i, 'Carpet', o['carpet'], low, .12, size=.3); s = np.where(low, -1, s); put(c, O, i, 'Leather', R.get(i, o['dashcol']), s == 6, .10)
-        put(c, O, i, 'Hard', (22, 22, 24), np.isin(s, (2, 5, 12, 13)) | (s == 9) & (y >= 892), .10); put(c, O, i, 'Metal', o['trim'], s == 3); put(c, O, i, 'Metal', (120, 120, 122), s == 10)
+        low = (s == 4) & (mid[:, 1] < .02) & (i in ('1.0', '2.0', '3.0')) | (s == 8); put(c, O, i, 'Carpet', o['carpet'], low, .12, size=.3); s = np.where(low, -1, s); put(c, O, i, o['dash'], R.get(i, o['dashcol']), s == 6, .10)
+        if o['rail'] != 'Metal' and i in ('1.0', '3.0'): x = np.abs(mid[:, 0]); q = (s == 3) & (x > .080) & (x < .165) & (mid[:, 2] > -.42); put(c, O, i, o['rail'], (40, 40, 42), q); s = np.where(q, -1, s)      # the two long rails beside the console: carbon in the track car
+        put(c, O, i, 'Hard', (22, 22, 24), np.isin(s, (2, 5, 12, 13)) | (s == 9) & (y >= 892), .10); put(c, O, i, 'Metal', o['tusk'] if abs(O.mid(i)[0]) > .60 and O.mid(i)[1] < .02 else o['trim'], s == 3); put(c, O, i, 'Metal', (120, 120, 122), s == 10)
         put(c, O, i, 'Suede', (40, 40, 42), s == 4, .06); put(c, O, i, 'Hard', (22, 22, 24), s == 7); put(c, O, i, 'Detail', None or (255,)*3, s == 1, sw='glass'); put(c, O, i, 'Detail', (255,)*3, np.isin(s, (0, 11)), sw='red')
         put(c, O, i, 'Detail', (255,)*3, (s == 9) & (y < 892), sw='signs')
 
@@ -155,13 +157,13 @@ def wheel(c, O, o):
         if stay(i):
             r = np.hypot(m[:, 0]-CX, (m[:, 1]-.066)*1.0); lea = s == 6; put(c, O, i, 'WheelMetal', o['frame'], np.isin(s, (3, 10))); put(c, O, i, 'Wheel', o['grip'], lea & (r > .092)); put(c, O, i, 'Wheel', INKY, (lea & (r <= .092)) | np.isin(s, (2, 5, 12, 13, 0, 7, 9, 1))); continue
         part = {'2.57': 'StalkTurn', '2.58': 'StalkTurn', '3.31': 'StalkTurn', '3.32': 'StalkTurn', '3.53': 'StalkWipe', '3.57': 'StalkWipe', '3.59': 'StalkWipe', '3.34': 'PaddleL', '3.33': 'PaddleL', '3.35': 'PaddleL', '3.36': 'PaddleL', '3.50': 'PaddleR', '3.52': 'PaddleR', '3.56': 'PaddleR'}.get(i)
-        if part: put(c, O, i, part, (22, 22, 24) if part[0] == 'S' else o['frame'], None if part[0] == 'S' else s == 3); part[0] == 'P' and put(c, O, i, part, (30, 30, 31), s != 3); continue
+        if part: put(c, O, i, part, (22, 22, 24) if part[0] == 'S' else o['paddle'], None if part[0] == 'S' else s == 3); part[0] == 'P' and put(c, O, i, part, (30, 30, 31), s != 3); continue
         put(c, O, i, 'Metal', o['trim'], np.isin(s, (3, 10))); put(c, O, i, 'Detail', (255,)*3, s == 0, sw='red'); put(c, O, i, 'Hard', (22, 22, 24), ~np.isin(s, (0, 3, 10)), .06)
-    for i in ('c0', 'c1'): put(c, O, i, 'Pad', (60, 60, 62)); O.used.add(i)
+    for i in ('c0', 'c1'): put(c, O, i, 'Pad', (46, 46, 48)); O.used.add(i)
     put(c, O, 'c2', 'Wheel', (30, 30, 32)); O.used |= {i for i in O.p if i[0] in 'cmn'}
-    f = on(O.p['3.51']); W = (212, 214, 218); c.add('WheelMetal', letters('ENGINE', .0030), W, f.at(0, .0022, .0009)); c.add('WheelMetal', letters('START', .0030), W, f.at(0, -.0022, .0009))
+    f = on(O.p['3.51']); W = (212, 214, 218); c.add('Wheel', letters('ENGINE', .0030), W, f.at(0, .0022, .0012), keep=True); c.add('Wheel', letters('START', .0030), W, f.at(0, -.0022, .0012), keep=True)      # (in 'Wheel': the kit leaves that part where it is)
     ar = [on(O.p[i]) for i in ('3.37', '3.39', '3.40', '3.42')]; mid = np.mean([q.o for q in ar], 0)
-    for q in ar: k = Fr.look(q.o, q.z, q.o-mid); c.add('WheelMetal', (A([-.0016, -.0010, 0], [.0016, -.0010, 0], [0, .0013, 0]), np.array([[0, 1, 2]])), W, k.at(0, 0, .0009))
+    for q in ar: k = Fr.look(q.o, q.z, q.o-mid); c.add('Wheel', (A([-.0016, -.0010, 0], [.0016, -.0010, 0], [0, .0013, 0]), np.array([[0, 1, 2]])), W, k.at(0, 0, .0012), keep=True)
 
 # ---------------------------------------------------------------- pedals, mirror, seams
 def down(O, ids, P, d, lift):
@@ -174,8 +176,7 @@ def sew(c, P, up, col, part='Leather', step=.0075, w=.0011):
 def more(c, O, o):
     mv = A(*o['move']); put(c, O, '2.73', 'Pedal_Gas', (150, 151, 154)); [put(c, O, i, 'Pedal_Brake', (150, 151, 154)) for i in ('2.71', '2.70', '2.69')]; O.used |= {'2.73', '2.71', '2.70', '2.69'}
     mirror_in(c, Fr.look(A(-.004, .431, -.108)+mv, (-.23, -.10, 1)), w=.222, h=.058, d=.030, r=.020)
-    t = np.concatenate([O.p[i][O.slot[i] == 4] for i in ('1.0', '2.4', '3.18')]); m = t.mean(1); q = (m[:, 1] > .20) & (np.abs(m[:, 2]+.13-mv[2]) < .10); t = t[q]; n = unit(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]))[:, None]
-    for k in (-.014, .014): c.raw('Hard', t-n*.0052+unit(A(0, .38, 1))*k, (16, 16, 18), 42, 'behind')                       # a dark second skin behind the joint of roof and pillars, shifted along it: no light through the cut
+    G = c.glasses; c.glass_band(G[comps(G) == 8], .012, off=.006)                            # no line of sky between the windscreen and the roof
     c.screen('screen', o['look'], Fr.look(A(0, .0290, -.4100)+mv, (0, .229, .973)), .184, .0850, glass=False)
     red, z = o['thread'], np.linspace
     for x in (-.050, .050): sew(c, down(O, ['3.0', '4.0'], [(x+mv[0], .20, k+mv[2]) for k in z(.075, .50, 24)], (0, -1, 0), .0012), (0, 1, 0), red)
@@ -186,9 +187,9 @@ def slim(c, tol=.0007, emax=.16):
     """Fewer triangles where the shape does not need them (ct9a's way), but every open edge keeps all its points: the pieces are split by material, a moved edge would be a crack."""
     from ct9a import _thin; a = b = 0
     for l in c.L:
-        if len(l['p']) < 40 or l['part'].startswith('Needle') or l['part'] in ('Detail', 'Dials', 'DialFace', 'Mirror_In'): continue
+        if len(l['p']) < 40 or l['tag'] != 'old' or l['part'].startswith('Needle') or l['part'] in ('Detail', 'Dials', 'DialFace', 'Mirror_In'): continue
         p = l['p'].reshape(-1, 3); _, i, inv = np.unique(np.round(p/2e-6).astype(np.int64), axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); V = p[i]; F = inv.reshape(-1, 3).astype(np.int64); F0 = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
-        e = np.stack([F0, np.roll(F0, -1, 1)], 2).reshape(-1, 2); k = np.sort(e, 1); _, q, n = np.unique(k, axis=0, return_inverse=True, return_counts=True); e = e[n[q.ravel()] == 1]; G = _thin(V, np.concatenate([F0, np.c_[e, e[:, 1]], np.c_[e, e[:, 0]]]), tol, emax, float(np.cos(rad(18)))); G = G[(G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 0] != G[:, 2])]
+        e = np.stack([F0, np.roll(F0, -1, 1)], 2).reshape(-1, 2); k = np.sort(e, 1); _, q, n = np.unique(k, axis=0, return_inverse=True, return_counts=True); e = e[n[q.ravel()] == 1]; G = _thin(V, np.concatenate([F0, np.c_[e, e[:, 1]], np.c_[e, e[:, 0]]]), .00025 if l['part'] in ('WheelMetal', 'Wheel', 'Pad', 'DialRing') else tol, emax, float(np.cos(rad(18)))); G = G[(G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 0] != G[:, 2])]
         o = np.argsort(inv, kind='stable'); st = np.r_[0, np.cumsum(np.bincount(inv, minlength=len(V)))]; N0, C0 = l['n'].reshape(-1, 3), l['c'].reshape(-1, 3); fn = unit(np.cross(V[G[:, 1]]-V[G[:, 0]], V[G[:, 2]]-V[G[:, 0]])); n, col = np.zeros((len(G), 3, 3)), np.zeros((len(G), 3, 3))
         for f in range(len(G)):
             for k in range(3): r = o[st[G[f, k]]:st[G[f, k]+1]]; j = r[np.argmax(N0[r]@fn[f])]; n[f, k] = N0[j]; col[f, k] = C0[j]
@@ -198,13 +199,18 @@ def slim(c, tol=.0007, emax=.16):
 def build(car, side=1, **kw):
     o = {**OPT, 'keep': [], **kw}; c = Cabin(o['id'], 1, pictures(Sheet(), o)); src = car
     if o['id'] != ID: from car import Car; src = Car(ID)                                     # the sister has the very same inside, 3 mm higher and 6 mm further back in her body: her own copy is squeezed by 1 % in two of its four parts
-    O = Old(src, A(*o['move'])); c.opt = o; dial(c, O, o); wheel(c, O, o); more(c, O, o); take(c, O, o); slim(c); eye = [CX, .395, .185]
+    O = Old(src, A(*o['move'])); c.opt = o; c.glasses = car.P['SeeThrough_Window']; dial(c, O, o); wheel(c, O, o); more(c, O, o); take(c, O, o); slim(c); eye = [CX, .395, .185]
     c.info.update(eye=eye, tilt=20, wheel=None, old_wheel=None, cover=[], ref=['SeeThrough_Window', 'Body_Trim_p1', 'Body_Trim_p2', 'Body_Trim_p3', 'Body_Trim_p4', 'Body_Grille', 'Body_Lamp'], views=views(eye), old=[k for k in SHORT if k in car.P and k != 'Body_Carbon']+[k for k in car.P if k.startswith('Body_CabinStalk')])
+    P = car.P['Body_Carbon']; l = comps(P); g = np.ones(len(P), bool)                         # the carbon of the old inside goes out of the car's shell (rows for carfix in the vault note): the new inside has its own
+    for i in np.unique(l):
+        q = P[l == i].reshape(-1, 3); a, b = q.min(0), q.max(0)
+        if a[2] > -.56 and b[2] < .30 and b[1] < .30 and a[1] > -.084 and max(abs(a[0]), abs(b[0])) < .80: g[l == i] = False
+    for t in (car.P, car.N, car.UV): t['Body_Carbon'] = t['Body_Carbon'][g]
     for k in list(car.P):                                                                    # the car's own grilles and lamps stay in the game: under a name with 'Trim' the checks and the test pictures know they are there
         if k.startswith(('Body_Grille', 'Body_Base')): [q.__setitem__(k.replace('Body_', 'Body_Trim'), q.pop(k)) for q in (car.P, car.N, car.UV)]
     return c
 def views(eye):
     H = ['Paint', 'Trim']
     return dict(eye=dict(eye=eye, down=14, fov=66), pov=dict(eye=[CX, .36, .13], at=[CX+.03, .06, -.4], fov=52), dials=dict(eye=[CX, .24, .0], at=[CX, .14, -.3], fov=48, hide=['Wheel', 'Pad']), console=dict(eye=[-.02, .40, .16], at=[.0, -.04, -.24], fov=52), side=dict(eye=[.22, .36, .16], at=[-.22, .02, -.28], fov=66), dash=dict(eye=[0, .42, .30], at=[0, .06, -.6], fov=78),
-        doorL=dict(eye=[.0, .20, -.05], at=[-.8, .0, -.05], fov=76), doorR=dict(eye=[.0, .20, -.05], at=[.8, .0, -.05], fov=76), seats=dict(eye=[0, .42, -.40], at=[0, -.02, .6], fov=84), feet=dict(eye=[-.38, .02, -.12], at=[-.40, -.32, -.75], fov=82), roof=dict(eye=[0, .02, .40], at=[0, .50, -.14], fov=84), rear=dict(eye=[-.2, .44, -.1], at=[.1, .2, 1.2], fov=70),
+        doorL=dict(eye=[.0, .20, -.05], at=[-.8, .0, -.05], fov=76), doorR=dict(eye=[.0, .20, -.05], at=[.8, .0, -.05], fov=76), seats=dict(eye=[0, .42, -.40], at=[0, -.02, .6], fov=84), feet=dict(eye=[-.36, -.06, .06], at=[-.42, -.30, -.70], fov=66, hide=['Wheel', 'Pad', 'Paddle']), roof=dict(eye=[0, .02, .40], at=[0, .50, -.14], fov=84), rear=dict(eye=[-.2, .44, -.1], at=[.1, .2, 1.2], fov=70),
         openL=dict(eye=[-1.35, .52, .30], at=[-.10, -.02, -.10], fov=58, hide=H+['Leather_door']), open=dict(eye=[-1.20, .55, .55], at=[-.05, .0, -.25], fov=62, hide=H), openR=dict(eye=[1.30, .55, .10], at=[.05, -.02, .0], fov=60, hide=H), top=dict(eye=[0, 2.2, .1], at=[0, 0, .1], fov=52, hide=H+['Suede']), pass_=dict(eye=[-CX, .395, .185], down=16, fov=70), outF=dict(eye=[-1.1, 1.0, -2.4], at=[0, .2, 0], fov=40), outL=dict(eye=[-2.4, .7, .1], at=[0, .15, .1], fov=40))

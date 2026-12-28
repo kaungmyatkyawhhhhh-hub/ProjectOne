@@ -6,7 +6,8 @@ def cr(x,y,w,x0,y0,w0): return ((x-x0)/w0*1280,(y-y0)/w0*1280,w/w0*1280)
 CROP={'f34R':('f34R',None),'f34L':('f34L',None),'side':('side',None),'r34':('r34',None),'rearlow':('rearlow',None),
  'headlamp':('f34R',cr(.48,.26,.24,0,.05,1)),'intake':('f34R',cr(.47,.4,.27,0,.05,1)),'front':('f34L',cr(.31,.36,.42,.28,.2,.65)),
  'taillamp':('r34',cr(.28,.24,.24,0,.05,1)),'rearcorner':('r34',cr(.27,.38,.25,0,.05,1)),'diffuser':('r34',cr(.03,.35,.5,0,.05,1))}
-RIGHT={'f34R','headlamp','intake','r34','taillamp','rearcorner','diffuser'}
+CROP['zoom1']=('f34R',cr(.47+.27*80/1280,.4+.27*520/1280,.27*.35,0,.05,1))
+RIGHT={'zoom1','f34R','headlamp','intake','r34','taillamp','rearcorner','diffuser'}
 def rot(r):
     r=np.array(r,float); a=np.linalg.norm(r); k=r/a; K=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]]); return np.eye(3)+np.sin(a)*K+(1-np.cos(a))*K@K
 def rays(view,px,side=1):

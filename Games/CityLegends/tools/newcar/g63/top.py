@@ -1,7 +1,7 @@
 """Bonnet, screen, roof with its ribs and rain gutter, wipers, mirrors, the turn signals on the wings, aerial."""
 from nose import *
 from scipy.interpolate import PchipInterpolator
-ZR = PchipInterpolator([-.45, -.34, -.06, .24, 1.0, 1.90, 2.05], [1.899, 1.913, 1.938, 1.9500, 1.9515, 1.9465, 1.9300])
+ZR = PchipInterpolator([-.45, -.34, -.20, -.04, .24, 1.0, 1.90, 2.05], [1.8860, 1.9060, 1.9230, 1.9370, 1.9490, 1.9515, 1.9465, 1.9300])
 RIBS = [.165, .365, .565]
 def zroof(x, y):
     x = np.abs(x); z = ZR(np.clip(y, -.45, 2.05))
@@ -23,11 +23,11 @@ def bonnet(B):
     net(B, 'Body_Grille', inn(HOOD, .006), grow(slot, .001), .016, 2.2); back(B, 'Body_JambCover', HOOD, slot, .016)
     for s in (1, -1): P, n = on(HOOD, .72*s, -.838, .004); block(B, 'Body_Trim', P, (.040, .030, .012), .003)
     # dark tray under the bonnet: nothing shines through its gaps
-    sh = surf(lambda x, y: (x*XH(y)/.8, y, ZW(y)-.050)); T = fill(box(-.85, -2.06, .85, -.70), np.linspace(-.8, .8, 5), np.linspace(-2.0, -.8, 7)); P, n = sh(T); B.add('Body_Under', P, n)
+    sh = surf(lambda x, y: (x*XH(y)/.8, y, ZW(y)-.050)); T = fill(box(-.80, -2.06, .80, -.785), np.linspace(-.8, .8, 5), np.linspace(-2.0, -.8, 7)); P, n = sh(T); B.add('Body_Under', P, n)
 
 def screen(B):
     fr = np.array([(-XW(1.196), 1.196), (XW(1.196), 1.196), (XW(1.868), 1.868), (-XW(1.868), 1.868)]); g = rounded([(-.728, 1.302, .055), (.728, 1.302, .055), (.674, 1.806, .055), (-.674, 1.806, .055)], n=7)
-    panel(B, 'Body_Paint_Frame', SCREEN, fr, [g], r=.003, depth=.030, hr=.005, hdepth=.024, gu=[-.4, 0, .4], steps=2, seg=.3); glass(B, '', SCREEN, g, .024)
+    panel(B, 'Body_Paint_Frame', SCREEN, fr, [g], r=.003, depth=.010, hr=.005, hdepth=.024, gu=[-.4, 0, .4], steps=2, seg=.3); glass(B, '', SCREEN, g, .024)
     for i, (px, bx, w) in enumerate(((.395, .125, .275), (-.170, -.440, .275))):          # wipers
         n = SCREEN(np.array([0., 1.3]))[1]; q = lambda x, z, o: SCREEN(np.array([x, z]))[0]+n*o; K = {}
         lathe(B, 'Body_Trim', q(px, 1.262, 0), n, [(.022, -.004), (.021, .012), (.017, .020), (.010, .024), (0, .025)], 20)
@@ -38,11 +38,11 @@ def screen(B):
 def roof(B):
     gu = sorted(sum(([s*(c+d) for d in (-.0141, -.010, -.005, 0, .005, .010, .0141)] for c in RIBS for s in (1, -1)), [])+[0, .08, -.08, .27, -.27, .47, -.47, .62, -.62, .67, -.67, .71, -.71])
     out = rounded([(-.752, -.424, .035), (.752, -.424, .035), (.748, 2.040, .045), (-.748, 2.040, .045)], n=6)
-    panel(B, 'Body_Paint_Roof', ROOF, out, r=.024, depth=.052, gu=gu, gv=[-.40, -.36, -.30, -.24, -.17, -.1001, -.075, -.05, .02, .10, .18, .26, .6, 1.0, 1.5, 1.8, 1.88, 1.905, 1.9301, 1.98], steps=6, seg=.10)
+    panel(B, 'Body_Paint_Roof', ROOF, out, r=.024, depth=.036, gu=gu, gv=[-.40, -.36, -.30, -.24, -.17, -.1001, -.075, -.05, .02, .10, .18, .26, .6, 1.0, 1.5, 1.8, 1.88, 1.905, 1.9301, 1.98], steps=6, seg=.10)
     g = rounded([(-.009, -.006), (.009, -.006), (.011, .0075), (.006, .0115), (-.006, .0115), (-.011, .0075)], .003, 3)     # rain gutter: sides, over the screen, over the tailgate
     ys = np.linspace(-.392, 2.0, 7); sweep(B, 'Body_Rubber', [(float(XS(y, 1.857))+.001, y, 1.8590) for y in ys], g, (1, 0, .12), True, sharp=50)
     zz = np.linspace(1.215, 1.856, 6); P = [(float(XS(-.5, z))-.0005, float(YW(z))-.0005, z) for z in zz]; sweep(B, 'Body_Rubber', P, rounded([(-.010, -.006), (.010, -.006), (.009, .0080), (-.009, .0080)], .003, 3), (.80, -.60, 0), True, sharp=50)
-    n = SCREEN(np.array([0., 1.8]))[1]; sweep(B, 'Body_Rubber', [(x, float(YW(1.868))-.001, 1.868) for x in np.linspace(-.752, .752, 5)], rounded([(-.0095, -.008), (.0095, -.008), (.008, .0085), (-.008, .0085)], .003, 3), n, sharp=50)
+    n = SCREEN(np.array([0., 1.8]))[1]; sweep(B, 'Body_Rubber', [(x, float(YW(1.868))-.001, 1.868) for x in np.linspace(-.752, .752, 5)], rounded([(-.0095, -.008), (.0095, -.008), (.008, .0125), (-.008, .0125)], .003, 3), n, sharp=50)
     sweep(B, 'Body_Rubber', [(x, float(YB(1.866))+.000, 1.866) for x in np.linspace(-.742, .742, 5)], rounded([(-.010, -.008), (.010, -.008), (.009, .010), (-.009, .010)], .003, 3), (0, 1, .2), sharp=50)
     c = np.array([0, -.30, float(zroof(0, -.30))]); ax = np.array([0, .30, 1.]); ax /= np.linalg.norm(ax); lathe(B, 'Body_Trim', c-ax*.003, (0, 0, 1), [(.021, 0), (.020, .006), (.013, .011), (0, .0115)], 24); lathe(B, 'Body_Trim', c, ax, [(.0080, .006), (.0055, .022), (.0042, .064), (.0028, .068), (0, .069)], 14)
 
@@ -55,16 +55,17 @@ def signals(B):
         for P, N in v: B.add(k, P@R+np.array([x, y, z]), N, True)
 
 def mirrors(B):
-    s = np.r_[0, .02, .05, np.linspace(.12, .80, 8), .84, .88, .915, .945, .97, .988, 1.]; x = .846+.186*s; k = np.where(s > .8, np.sqrt(np.clip(1-((s-.8)/.2)**2, 0, 1)), np.where(s < .05, .90+.10*np.sqrt(np.clip(1-(1-s/.05)**2, 0, 1)), 1)); k = np.maximum(k, .02)
-    zt = I(s, [0, .2, .4, .6, .8, 1], [1.402, 1.4110, 1.4100, 1.402, 1.385, 1.352]); zb = I(s, [0, 1], [1.2640, 1.2760]); yf = catmull([(0, -.672), (.25, -.668), (.5, -.649), (.75, -.615), (1, -.560)], 12); yf = np.interp(s, yf[:, 0], yf[:, 1]); yr = I(s, [0, 1], [-.500, -.482])
+    s = np.r_[0, .02, .05, np.linspace(.12, .80, 8), .84, .88, .915, .945, .97, .988, 1.]; x = .846+.186*s; k = np.where(s > .8, np.clip(1-(np.clip(s-.8, 0, 1)/.2)**2.6, 0, 1)**(1/2.6), np.where(s < .05, .90+.10*np.sqrt(np.clip(1-(1-s/.05)**2, 0, 1)), 1)); k = np.maximum(k, .16)
+    zt = I(s, [0, .2, .4, .6, .8, 1], [1.402, 1.4110, 1.4100, 1.406, 1.396, 1.374]); zb = I(s, [0, 1], [1.2640, 1.2760]); yf = catmull([(0, -.672), (.25, -.668), (.5, -.649), (.75, -.615), (1, -.560)], 12); yf = np.interp(s, yf[:, 0], yf[:, 1]); yr = I(s, [0, 1], [-.500, -.482])
     zc = (zt+zb)/2; h = (zt-zb)/2*k; d = (yf-yr)*(.35+.65*k); ph = np.linspace(-np.pi/2, np.pi/2, 23); p = 2/3.1; G = np.stack([np.tile(x[:, None], (1, 23)), yr[:, None]+d[:, None]*np.abs(np.cos(ph))**p, zc[:, None]+h[:, None]*np.sign(np.sin(ph))*np.abs(np.sin(ph))**p], -1)
     du, dv = np.gradient(G, axis=0), np.gradient(G, axis=1); N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9); c = G.mean((0, 1)); N[((G-c)*N).sum(-1) < 0] *= -1
     for a, b, part in ((0, 7, 'Body_Trim'), (7, 22, 'Body_Paint_Mirror')):
         strip(B, 'L|'+part, [(G[i, a:b+1], N[i, a:b+1]) for i in range(len(s))], True, closed=False)
+    for i, e in ((0, -1.), (-1, 1.)): L = G[i]; m = L.mean(0); B.add('L|Body_Trim' if i == 0 else 'L|Body_Paint_Mirror', np.stack([L[:-1], L[1:], np.tile(m, (22, 1))], 1), np.broadcast_to([e, 0, 0.], (22, 3, 3)), True)
     o = np.vstack([G[:, 0][:, [0, 2]], G[::-1, -1][:, [0, 2]]]); o = clean(o, 3e-4); yb = lambda u: I(u, [x[0], x[-1]], [yr[0], yr[-1]]); S = surf(lambda u, v: (-u, yb(-u), v)); o = np.stack([-o[:, 0], o[:, 1]], 1)
-    panel(B, 'L|Body_Trim', S, grow(o, -.0002), [grow(o, -.0095)], r=.0008, depth=.004, hr=.003, hdepth=.010, mirror=True); panel(B, 'L|Body_Mirror', inn(S, .0075), grow(o, -.0085), r=.001, depth=.002, mirror=True, steps=1)
+    panel(B, 'L|Body_Trim', S, grow(o, -.0002), [grow(o, -.0095)], r=.0008, depth=.0012, hr=.003, hdepth=.010, mirror=True); panel(B, 'L|Body_Mirror', inn(S, .0075), grow(o, -.0085), r=.001, depth=.002, mirror=True, steps=1)
     for j, z in ((13, 1), (11, 1)):                                                   # two thin repeater lines round the outer end
-        q = [(G[i, j]+N[i, j]*.0002, N[i, j]) for i in range(6, len(s)-3)]; sweep(B, 'L|LampFx_Turn_L', [a for a, _ in q], rounded([(-.0034, -.002), (.0034, -.002), (.0026, .0016), (-.0026, .0016)], .0008, 2), np.array([b for _, b in q]), True, sharp=50)
+        q = [(G[i, j]+N[i, j]*.0024, N[i, j]) for i in range(6, len(s)-3)]; sweep(B, 'L|LampFx_TurnSide_L', [a for a, _ in q], rounded([(-.0034, -.002), (.0034, -.002), (.0026, .0016), (-.0026, .0016)], .0008, 2), np.array([b for _, b in q]), True, sharp=50)
     # foot on the door and the plate under the housing
     sweep(B, 'L|Body_Trim', catmull([(.829, -.603, 1.158), (.834, -.603, 1.195), (.842, -.602, 1.232), (.862, -.598, 1.258)], 4), rounded([(-.036, -.013), (.036, -.013), (.034, .010), (-.034, .010)], .007, 3), (1, 0, -.2), True, sharp=50)
     block(B, 'L|Body_Trim', (.912, -.588, 1.2590), (.175, .105, .026), .008, mirror=True)

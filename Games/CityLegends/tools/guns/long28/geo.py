@@ -3,6 +3,7 @@ A point is (z, y) in units: 150 units = 1 stud, counted from the hand, z grows t
 x grows to the gun's right. In Blender: X = x, Y = -z, Z = -y, so the glTF export gives Roblox's own directions (muzzle -Z, up +Y)."""
 import bpy, bmesh, math
 from mathutils import Vector as V, Matrix
+from mathutils.geometry import tessellate_polygon
 FAR = False      # the light version leaves the small things out and uses fewer sides
 
 
@@ -125,3 +126,38 @@ class Gun:
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(1, 0, 0), dist=.004, clear_inner=True); bmesh.ops.triangulate(bm, faces=bm.faces)
         bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.01); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
         self.parts.append((o, mat, piece or self.body, mirror))
+
+
+def pillow(px, hw, R, k=4, width=None, name='pillow'):
+    """A side outline as a rounded body: the edge runs over R units into the flat side (stocks). width(z, y) = factor on x."""
+    A = sum(px[i][0] * px[(i + 1) % len(px)][1] - px[(i + 1) % len(px)][0] * px[i][1] for i in range(len(px))); P = px if A > 0 else px[::-1]; n = len(P); N = []
+    for i in range(n):
+        a, b = V((*P[i - 1], 0)), V((*P[(i + 1) % n], 0)); d = (b - a).normalized(); N.append((-d.y, d.x))
+    k = 2 if FAR else k; H = [(R * (1 - math.cos(math.pi / 2 * j / k)), hw - R + R * math.sin(math.pi / 2 * j / k)) for j in range(k + 1)]; out = []
+    for i0, x in [(a, -b) for a, b in H[::-1]] + H:
+        out.append([(lambda z, y: B(z, y, x * (width(z, y) if width else 1)))(p[0] + q[0] * i0, p[1] + q[1] * i0) for p, q in zip(P, N)])
+    o = rings(out, name, caps=False); bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); m = len(out)
+    for r in (0, m - 1): bm.faces.new([bm.verts[r * n + i] for i in range(n)])      # one flat face, its edge is exactly the ring: no cracks
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
+
+
+def waisted(o, width, dz=14, ys=()):
+    """x times width(z, y); first cut into slices so the flat sides bend evenly."""
+    bm = bmesh.new(); bm.from_mesh(o.data); Z = [-v.co.y for v in bm.verts]; z = min(Z) + dz
+    while z < max(Z) and not FAR: bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, -z, 0), plane_no=(0, 1, 0), dist=.4); z += dz
+    for y in ys: bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, -y), plane_no=(0, 0, 1), dist=.4)
+    bmesh.ops.triangulate(bm, faces=bm.faces, ngon_method='EAR_CLIP'); print('waisted: open edges', sum(e.is_boundary for e in bm.edges))
+    for v in bm.verts: v.co.x *= width(-v.co.y, -v.co.z)
+    bm.to_mesh(o.data); bm.free(); return o
+
+
+def sawn(o, z, front=False):
+    """Everything behind z away (the open end stands inside a butt plate)."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, -z, 0), plane_no=(0, 1 if front else -1, 0), clear_outer=True)
+    if True:      # both ends get a lid
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.01)      # the cut is convex: its corners in order round the middle
+        P = [v for v in bm.verts if abs(v.co.y + z) < .02]; m = sum((v.co for v in P), V((0, 0, 0))) / len(P)
+        for f in [f for f in bm.faces if all(v in P for v in f.verts)]: bm.faces.remove(f)
+        bm.faces.new(sorted(P, key=lambda v: math.atan2(v.co.z - m.z, v.co.x - m.x)))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.triangulate(bm, faces=bm.faces, ngon_method='EAR_CLIP'); print('sawn: open edges', sum(e.is_boundary for e in bm.edges), 'bad', sum(not e.is_manifold for e in bm.edges))
+    bm.to_mesh(o.data); bm.free(); return o

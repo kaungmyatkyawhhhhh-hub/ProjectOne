@@ -908,6 +908,97 @@
   "say": [],
   "stamp": "0c27d2fe5e37b3c4371bad72e0588795"
  },
+ "toyoka_ae86": {
+  "hinge": {
+   "Cabin_Handbrake": [
+    "Handbrake",
+    [
+     -0.00917,
+     -0.16325,
+     0.02638
+    ]
+   ],
+   "Cabin_StalkTurn": [
+    "StalkTurn",
+    [
+     0.37564,
+     0.11389,
+     -0.47017
+    ]
+   ],
+   "GearLever": [
+    "Lever",
+    [
+     0.00628,
+     -0.06643,
+     -0.33199
+    ]
+   ],
+   "Pedal_Brake": [
+    "PedalBrake",
+    [
+     0.42901,
+     -0.04748,
+     -0.88145
+    ]
+   ],
+   "Pedal_Clutch": [
+    "PedalClutch",
+    [
+     0.40349,
+     -0.04359,
+     -0.88301
+    ]
+   ],
+   "Pedal_Gas": [
+    "PedalGas",
+    [
+     0.515,
+     -0.06,
+     -0.88
+    ]
+   ]
+  },
+  "missing": [
+   "StalkWipe"
+  ],
+  "rows": {
+   "Handbrake": {
+    "deg": 20,
+    "drv": "park"
+   },
+   "Lever": {
+    "drv": "shift"
+   },
+   "PedalBrake": {
+    "deg": 9,
+    "drv": "brake"
+   },
+   "PedalClutch": {
+    "deg": 15,
+    "drv": "clutch"
+   },
+   "PedalGas": {
+    "deg": 13,
+    "drv": "gas"
+   },
+   "StalkTurn": {
+    "axis": [
+     0.0,
+     -0.3746,
+     -0.9272
+    ],
+    "axis2": [
+     -0.0,
+     -0.9272,
+     0.3746
+    ],
+    "drv": "stalk"
+   }
+  },
+  "say": [],
+  "stamp": "88c04fe1cb56c5eb8239de5ee99e867d"
+ },
  "toyoka_chaser": {
   "hinge": {
    "Cabin_Handbrake": [

@@ -27,7 +27,7 @@ def scoop(nose,ph):
     back=np.array([-.45,.89,0]); R=[]
     for s in (0,.03,.10,.22,.38,.55,.72,.86,.95): R.append(B*(1-s)+O*s-back*(-.010*np.sin(np.pi*s))[...,None] if False else B*(1-s)+O*s+back*(.010*np.sin(np.pi*s)))
     c=O.mean(0); r=(O-c); r/=np.linalg.norm(r,axis=1,keepdims=True)
-    R+=[O+r*.0002+back*.0015,O+r*.0016+back*.0045,O+r*.0035+back*.010,O+r*.006+back*.034]
+    R+=[O+r*.0002+back*.0015,O+r*.0016+back*.0045,O+r*.003+back*.009,O+r*.005+back*.020]
     P=grid(np.array(R),closed=False); P=grid(np.concatenate([np.array(R),np.array(R)[:,:1]],1)); f=flat(P); 
     if (f@np.array([.6,-.8,0])).mean()<0: P=P[:,::-1]
     # the edge of the middle intake goes in round the corner
@@ -49,6 +49,6 @@ def winglet(nose,T,ph):
     """black winglet between its two edges as seen in the photo: thin over the intake, a fin that runs down at its outer end"""
     M=nose.sheet([(.20,-.004),(.60,-.004)]); low=[(1183,358),(1000,331),(800,292),(620,259),(480,243),(420,243),(372,262),(330,303),(296,360),(268,386)]
     n=len(T); L=spline(ph.on('intake',low,M),n); a=np.gradient(T,axis=0); D=L-T; N=np.cross(a,D); N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.sign((N*np.array([.6,-.8,0])).sum(1))[:,None]
-    s=np.linspace(0,1,n); h=np.interp(s,[0,.05,.5,.8,.95,1],[.002,.006,.009,.009,.006,.001])
-    S=[(-.02,-.6),(-.01,.35),(.06,.8),(.25,1.0),(.6,.85),(.92,.55),(1.0,.2),(1.0,-.5),(.85,-1.4),(.1,-1.4)]
+    s=np.linspace(0,1,n); h=np.interp(s,[0,.05,.5,.8,.95,1],[.005,.0085,.011,.011,.0085,.004])
+    S=[(-.05,-1.2),(-.05,.45),(.03,.9),(.25,1.0),(.6,.85),(.92,.55),(1.0,.2),(1.0,-.5),(.85,-1.4),(.1,-1.4)]
     G=np.array([T+D*u+N*(h*v)[:,None] for u,v in S]); P=grid(np.concatenate([G,G[:1]]).transpose(1,0,2)); return outward(cat(P,fan(G[:,0][::-1]),fan(G[:,-1])))

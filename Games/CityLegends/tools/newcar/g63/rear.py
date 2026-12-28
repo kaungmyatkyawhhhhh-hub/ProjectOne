@@ -10,10 +10,10 @@ def tailgate(B):
     # two bolted hinges on the left, the handle on the right
     for z in (1.212, .846):
         P, n = bk(.5485, z); 
-        for x, w in ((.5735, .036), (.5160, .052)): block(B, 'Body_Paint_Hinge', bk(x, z, .0045)[0], (w, .011, .078), .003); block(B, 'Body_Trim', bk(x, z, .0000)[0], (w+.007, .006, .086), .002)
+        for x, w in ((.5735, .036), (.5160, .052)): block(B, 'Body_Paint_Hinge', bk(x, z, .0060)[0], (w, .011, .078), .003); block(B, 'Body_Trim', bk(x, z, .0000)[0], (w+.007, .0076, .086), .002)
         lathe(B, 'Body_Paint_Hinge', bk(.5490, z-.040, .013)[0], (0, 0, 1), [(0, 0), (.0085, .001), (.0095, .003), (.0095, .077), (.0085, .079), (0, .080)], 16); 
         for x in (.584, .564, .503, .526):
-            for dz in (-.024, .024): P, n = bk(x, z+dz, .010); lathe(B, 'Body_Paint_Hinge', P, n, [(.0052, 0), (.0052, .0022), (.004, .0034), (0, .0036)], 8)
+            for dz in (-.024, .024): P, n = bk(x, z+dz, .0119); lathe(B, 'Body_Paint_Hinge', P, n, [(.0052, 0), (.0052, .0022), (.004, .0034), (0, .0036)], 8)
     z = 1.073; X0, X1 = -.300, -.515
     for x, w in ((X0-.022, .040), (X1+.034, .066)): block(B, 'Body_Trim', bk(x, z, .004)[0], (w, .024, .046), .006)
     p = [bk(x, z, o)[0] for x, o in ((X0, .010), (X0-.022, .029), (X0-.05, .038), (-.41, .040), (X1+.07, .038), (X1+.04, .032), (X1+.010, .018))]; sweep(B, 'Body_TrimGloss', catmull(p, 5), rounded([(-.018, -.006), (.018, -.006), (.018, .0055), (-.018, .0055)], .005, 3), (0, 1, 0), sharp=50)
@@ -31,7 +31,7 @@ def spare(B):
     o = (.112, 0, 1.050); ax = (0, 1, 0); n = 80; R = .3830
     lathe(B, 'Body_Under', o, ax, [(0, 2.172), (.200, 2.172), (.330, 2.196), (R-.020, 2.200)], n)
     lathe(B, 'Body_Steel', o, ax, [(R-.022, 2.196), (R-.006, 2.196), (R, 2.202), (R, 2.392), (R+.0045, 2.3955), (R+.0065, 2.4015), (R+.0045, 2.4075), (R, 2.4100), (R-.0060, 2.4110)], n, sharp=50)
-    lathe(B, 'Body_Rubber', o, ax, [(R-.0055, 2.4100), (R-.0100, 2.4100)], n)
+    lathe(B, 'Body_Rubber', o, ax, [(R-.0055, 2.4060), (R-.0100, 2.4060)], n)
     lathe(B, 'Body_Paint_Spare', o, ax, [(R-.0095, 2.4040), (R-.0095, 2.4120), (R-.0105, 2.4150), (R-.0130, 2.4170), (R-.0480, 2.4350), (R-.0530, 2.4366), (.160, 2.4425), (0, 2.4440)], n, sharp=30)
     f = lambda q: I(q, [0, .16, .33], [2.4440, 2.4425, 2.4366]); S = surf(lambda u, v: (-u, f(np.hypot(u+.112, v-1.050)), v))      # the plain black plate, no sign
     a = np.linspace(-.175, .175, 12); r = .3270; pl = np.vstack([np.stack([-.112+r*np.cos(a), 1.050+r*np.sin(a)], 1), [(-.045, 1.050+r*math.sin(.175)), (-.135, 1.050+r*math.sin(.175))], [(-.180, 1.050+.036), (-.180, 1.050-.036)], [(-.135, 1.050-r*math.sin(.175))]]); 
@@ -44,7 +44,7 @@ def taillamps(B):
     K = dict(mirror=True); x0, x1, z0, z1 = .5660, .8260, .6620, .7720; Y = 2.1560
     S = surf(lambda u, v: (-u, 0*u+Y+.030, v)); R_ = lambda a, b, c, d, r: rect(-b, c, -a, d, r, 4)
     cap = rounded([(-.8120, .6790, .036), (-.5800, .6790, .014), (-.5800, .7550, .014), (-.8120, .7550, .036)], n=8)
-    panel(B, 'Body_LampRed', S, R_(x0, x1, z0, z1, .008), [cap], r=.004, depth=.032, hr=.003, hdepth=.020, steps=3, **K); back(B, 'Body_LampDark', S, grow(cap, .002), .021, True)
+    panel(B, 'Body_LampRed', flip(inn(S, .0315)), R_(x0, x1, z0, z1, .008), r=.0005, depth=0, steps=1, **K); panel(B, 'Body_LampRed', S, R_(x0, x1, z0, z1, .008), [cap], r=.004, depth=.032, hr=.003, hdepth=.020, steps=3, **K); back(B, 'Body_LampDark', S, grow(cap, .002), .021, True)
     bar = rounded([(-.7840, .7080, .008), (-.5950, .7080, .008), (-.5950, .7260, .008), (-.7840, .7260, .008)], n=4); C = Polygon(cap).buffer(-.003); hole = Polygon(bar).buffer(.0025)
     def cells(part, a, b, c, d, nx, nz):
         for i in range(nx):
@@ -67,23 +67,23 @@ def bumper(B):
     S = surf(f); half = [(u_(.30), .4300, .012), (u_(.345), .4080, .015), (u_(.70), .4020, .03), (u_(.848), .4200, .03), (e-.004, .4800, .015), (e-.004, .6400, .012)]
     pocket = rounded([(u_(.560), .4850, .010), (u_(.705), .4850, .010), (u_(.690), .5380, .010), (u_(.575), .5380, .010)], n=4); mir = np.array([(-a, b) for a, b in pocket])[::-1]
     panel(B, 'Body_Paint_Bumper', S, rounded(half+[(-q[0], *q[1:]) for q in half[::-1]], n=5), [pocket, mir], r=.007, depth=.050, hr=.004, hdepth=.024, gu=sorted(set(np.r_[np.linspace(-e, e, 71), s_[1:16], -s_[1:16]].round(5))), gv=[.44, .47, .50, .54]+[.58+.03*i/5 for i in range(6)], seg=.03, steps=3)
-    for q, fx, lens in ((mir, 'LampFx_Reverse', 'SeeThrough_Lens'), (pocket, 'LampFx_Fog', 'SeeThrough_LensRed')):       # u < 0 is the left side
+    for q, fx, lens in ((pocket, 'LampFx_Reverse', 'SeeThrough_Lens'), (mir, 'LampFx_Fog', 'SeeThrough_LensRed')):       # u < 0 is the left side
         P = Polygon(q).buffer(-.003); a, b, c, d = P.bounds; back(B, 'Body_LampDark', S, grow(q, .002), .0235)
         for i in range(7):
             for o, h in pieces(box(a+(c-a)*i/7+.0006, b, a+(c-a)*(i+1)/7-.0006, d).intersection(P), 1e-5): panel(B, fx, inn(S, .011), o, r=.0025, depth=.009, steps=2)
         panel(B, lens, inn(S, .0025), grow(q, -.0012), r=.001, depth=.003, steps=2, seg=.05)
     for s in (1, -1):                                    # ribbed step pads on top, tow eye, sensors
-        block(B, 'Body_Trim', (s*.415, 2.180, .6100), (.150, .050, .012), .003)
-        for i in range(5): block(B, 'Body_Trim', (s*.415, 2.163+.0085*i, .6170), (.142, .0040, .006), .0015)
-        for x in (.500, .760): P, n = on(S, -s*u_(x), .556); lathe(B, 'Body_Paint_Bumper', P, n, [(.0130, -.001), (.0130, .0008), (.0118, .0016), (0, .0020)], 20)
+        block(B, 'Body_Steel', (s*.415, 2.180, .6100), (.150, .050, .012), .003)
+        for i in range(5): block(B, 'Body_Steel', (s*.415, 2.163+.0085*i, .6170), (.142, .0040, .006), .0015)
+        for x in (.500, .760): P, n = on(S, -s*u_(x), .556); lathe(B, 'Body_Paint_Bumper', P, n, [(.0130, -.001), (.0130, .0030), (.0118, .0040), (0, .0044)], 20)
     lathe(B, 'Body_Trim', (0, 2.185, .5900), (0, 1, 0), [(.0, -.01), (.0001, .0)], 4) if 0 else None
     block(B, 'Body_Trim', (0, 2.1800, .5880), (.200, .016, .018), .004)             # the little number plate lamp hood
 
 def under(B):
     U = 'Body_Under'
-    for z0, a, b, w in ((.420, -.94, .90, .800), (.470, -1.98, -.94, .43), (.470, .90, 2.10, .43)): block(B, U, (0, (a+b)/2, z0), (2*w, b-a, .030), .004)
+    for z0, a, b, w in ((.420, -.94, .90, .800), (.470, -1.98, -.94, .41), (.470, .90, 2.10, .41)): block(B, U, (0, (a+b)/2, z0), (2*w, b-a, .030), .004)
     block(B, U, (0, 2.115, .600), (1.60, .012, .42), .002)
-    for x in (.40,): sweep(B, U, [(x, -2.02, .440), (x, -.95, .400), (x, .92, .390), (x, 1.30, .455), (x, 2.12, .455)], rect(-.035, -.055, .035, .055, .008, 2), sharp=30, mirror=True)
+    for x in (.40,): sweep(B, U, [(x-.02, -2.02, .440), (x-.02, -.95, .400), (x-.02, .92, .390), (x-.02, 1.30, .455), (x-.02, 2.12, .455)], rect(-.035, -.055, .035, .055, .008, 2), sharp=30, mirror=True)
     for y in (-1.425, 1.425):
         lathe(B, U, (-.62, y, .400), (1, 0, 0), [(.0, 0), (.046, 0), (.046, 1.24), (0, 1.24)], 16); c = .13 if y < 0 else 0
         lathe(B, U, (c-.12, y, .400), (1, 0, 0), [(.05, 0), (.10, .03), (.135, .08), (.135, .16), (.10, .21), (.05, .24)], 20, sharp=60); s = 1 if y < 0 else -1
@@ -91,4 +91,7 @@ def under(B):
         for x in (.47,): lathe(B, U, (x, y+s*.10, .43), (0, 0, 1), [(.058, 0), (.058, .30)], 14, True); lathe(B, 'Body_Steel', (x-.09, y-s*.09, .40), (0, 0, 1), [(.024, 0), (.024, .34)], 10, True)
     block(B, U, (0, 1.90, .385), (.72, .30, .14), .02); block(B, U, (-.20, .10, .355), (.34, 1.10, .10), .02)
     for y in (.560, .700): tube(B, U, [(.62, y+.16, .325), (.42, y+.02, .330), (.30, y-.30, .335)], .034, 10, mirror=True)
-def build(B, _): tailgate(B); spare(B); taillamps(B); bumper(B); under(B)
+def seal(B):                                       # a dark skirt just inside the roof edge: no light between roof, gutter and frame
+    q = [(float(XS(y, 1.86))-.036, y) for y in np.r_[-.36, -.25, -.12, .1, np.linspace(.4, 1.95, 4)]]; q = q+[(.70, float(YB(1.86))-.050)]; q = np.array(q+[(-x, y) for x, y in q[::-1]]+[(-.70, -.385), (.70, -.385)]); n = normals2(ccw(q)); q = ccw(q)
+    for s in (1, -1): r = [(np.c_[q-n*.002*(s < 0), np.full(len(q), z) if z < 1.85 else np.minimum(1.915, zroof(q[:, 0], q[:, 1])-.014)], np.c_[n*s, 0*n[:, :1]]) for z in (1.815, 1.915)]; strip(B, 'Body_JambCover', r if s > 0 else r[::-1])
+def build(B, _): seal(B); tailgate(B); spare(B); taillamps(B); bumper(B); under(B)

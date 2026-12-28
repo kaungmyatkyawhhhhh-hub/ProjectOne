@@ -2,7 +2,7 @@
 import sys, os, io, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')); n = sys.argv[1]; O = os.path.join(R, 'build', 'guns28', n); REF = os.path.join(R, 'build', 'guns28', 'refs_long')
-PAIR = dict(padauk=(('_bench', 'rifle_bench'), ('_close', 'rifle_close')), monsoon=(('_bench', 'pump_table'), ('_close', 'rifle_close')), cicada=(('_bench', 'smg_floor'), ('_close', 'rifle_close')))[n]
+PAIR = dict(padauk=(('_bench', 'rifle_bench'), ('_close', 'rifle_close')), monsoon=(('_bench', 'pump_table'), ('_close', 'pump_close')), cicada=(('_bench', 'smg_floor'), ('_close', 'smg_close')))[n]
 def phone(p):
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.float32); h, w = a.shape[:2]; r = np.random.default_rng(3); g = r.normal(0, 1, (h, w, 1)) * 3.2 + r.normal(0, 1, (h, w, 3)) * 1.6; y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; a = a * (1 - .16 * (x * x + y * y)[..., None] ** 1.3) + g
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6)).filter(ImageFilter.UnsharpMask(1.4, 60, 2)); im.save(p.replace('_', 'photo_').replace('.png', '.jpg'), quality=90); return im

@@ -40,7 +40,7 @@ def views(L, folder, name, samples=48, only=None):
     c, r = studio(L)
     for k, d in SIDES.items():
         if only and k not in only: continue
-        e = b(*d).normalized(); flat = 'three' not in k; cam(c + e * r * 2.6, c, 62 if not flat else 50, ortho=r * 1.1 if flat else 0); render(f'{folder}/{name}_{k}.png', 1200, 860, samples)
+        e = b(*d).normalized(); flat = 'three' not in k; cam(c + e * r * 2.6, c, 62 if not flat else 50, ortho=max(max(size(L)[1][1], size(L)[1][0]) * 1.12, size(L)[1][2] * 1.12 * 1200 / 860) if flat else 0); q = bpy.context.scene.camera; q.matrix_world = q.matrix_world @ Matrix.Rotation(math.radians(90 if k == 'top' else 0), 4, 'Z'); render(f'{folder}/{name}_{k}.png', 1200, 860, samples)
 
 
 def clay(L, folder):
@@ -57,7 +57,7 @@ def desk(x, kind='wood'):
     import look, shape
     bpy.ops.mesh.primitive_plane_add(size=160, location=(x, 0, 0), rotation=(0, -math.pi / 2, 0)); o = bpy.context.object; o.name = 'table'; bpy.ops.object.transform_apply(location=False); m = bpy.data.materials.new('table'); g = look.G(m)
     if kind == 'wood':
-        w = g.noise(.55, 5, (1, .10, 1.2), .6, seed=3); ring = g.math('PINGPONG', g.mul(w, 7.), .5); f = g.noise(6, 4, (1, .05, 1), seed=8); p = g.ramp(g.noise(9, 2, (1, .04, 1), seed=2), .62, .72); c = g.mix(g.mul(ring, 1.3), (.42, .235, .125), (.35, .185, .092)); c = g.mix(g.mul(g.ramp(f, .3, .7), .3), c, (.29, .15, .075)); c = g.mix(g.mul(p, .28), c, (.09, .045, .022)); g.done(c, g.add(.30, g.mul(f, .22)), 0., g.add(g.mul(p, -.006), g.mul(f, .004)), bev=0)
+        w = g.noise(.55, 5, (1, .10, 1.2), .6, seed=3); ring = g.math('PINGPONG', g.mul(w, 7.), .5); f = g.noise(6, 4, (1, .05, 1), seed=8); p = g.ramp(g.noise(9, 2, (1, .04, 1), seed=2), .62, .72); c = g.mix(g.mul(ring, 1.3), (.52, .285, .145), (.43, .222, .105)); c = g.mix(g.mul(g.ramp(f, .3, .7), .3), c, (.36, .18, .085)); c = g.mix(g.mul(p, .28), c, (.09, .045, .022)); g.done(c, g.add(.24, g.mul(f, .16)), 0., g.add(g.mul(p, -.003), g.mul(f, .0016)), bev=0)
     else:      # woven cloth
         x_ = g.xyz(); q = lambda v: g.math('ABSOLUTE', g.math('SINE', g.mul(v, 62.))); h = g.math('MAXIMUM', q(x_[1]), g.mul(q(x_[2]), .92)); c = g.mix(h, [v * .35 for v in kind], kind); c = g.mix(g.ramp(g.noise(.5, 4), .35, .7, 0., .35), c, [v * .5 for v in kind]); g.done(c, .9, 0., g.add(g.mul(h, .02), g.mul(g.noise(.16, 2), 1.4)), bev=0)
     o.data.materials.append(m); return o
@@ -65,10 +65,10 @@ def desk(x, kind='wood'):
 
 def table(L, folder, T, file='photo.png', samples=128):
     """The phone photo from above, flash on, as the reference photo is taken."""
-    wipe(); c, d = size(L); V_ = T.VIEW; x = V_.get('lies', c.x + d.x / 2 - .05); desk(x, V_.get('desk', 'wood')); world((.75, .82, 1.), V_.get('room', .25)); up = V_.get('dist', 31.)
-    at = c + V((-up, 1.5, -1.0)); o = cam(at, c + V((0, 0, 0)), V_.get('lens', 40)); o.matrix_world = Matrix.Translation(at) @ Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Matrix.Rotation(math.radians(V_.get('roll', 1.5)), 4, 'Z')
+    wipe(); c, d = size(L); V_ = T.VIEW; x = V_.get('lies', c.x + d.x / 2 - .05); x = x if V_.get('side', -1) < 0 else c.x - (x - c.x); desk(x, V_.get('desk', 'wood')); world((.75, .82, 1.), V_.get('room', .25)); up = V_.get('dist', 31.)
+    f = V_.get('side', -1); at = c + V((f * up, 0, 0)); o = cam(at, c + V((0, 0, 0)), V_.get('lens', 40)); o.matrix_world = Matrix.Translation(at) @ Matrix(((0, 0, f, 0), (f, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ Matrix.Rotation(math.radians(V_.get('roll', 1.5)), 4, 'Z')
     o.data.dof.use_dof = True; o.data.dof.focus_distance = up - 1; o.data.dof.aperture_fstop = 9
-    area(at + V((0, -1.2, 2.2)), c, 1.0, V_.get('flash', 260), (1, .97, .92)); area(c + V((-60, 45, 55)), c, 45, V_.get('window', 9000), (1, .93, .84)); area(c + V((-45, -60, 10)), c, 25, 1600, (.8, .9, 1)); render(f'{folder}/{file}', 1240, 884, samples, look=V_.get('look', 'Medium High Contrast')); wipe()
+    area(at + V((0, 1.0, 4.5)), c, .9, V_.get('flash', 260), (1, .97, .92)); area(c + V((f * 60, 45, 55)), c, 45, V_.get('window', 9000), (1, .93, .84)); area(c + V((f * 45, -60, 10)), c, 25, 1600, (.8, .9, 1)); render(f'{folder}/{file}', *V_.get('px', (1240, 884)), samples, look=V_.get('look', 'Medium High Contrast')); wipe()
 
 
 def icon(L, folder, name, T):

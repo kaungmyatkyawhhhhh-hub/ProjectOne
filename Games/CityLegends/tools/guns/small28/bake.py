@@ -24,7 +24,7 @@ def slim(o, budget):
     d = o.modifiers.new('d', 'DECIMATE'); d.ratio = budget / n; d.use_collapse_triangulate = True; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; clean(o)
 
 
-def unseen(L, moved, rays=90):
+def unseen(L, moved, rays=220):
     """Take away what no eye can ever reach. moved = {part name: (dx, dy, dz) in cm or None for 'taken out'}: the second pose (slide back, magazine out)."""
     import bmesh, random
     from mathutils import Vector as V, bvhtree
@@ -43,13 +43,33 @@ def unseen(L, moved, rays=90):
             A, B, C = (vs[j] for j in f); nr = (B - A).cross(C - A)
             if nr.length < 1e-7: continue
             a = nr.length / 2; nr.normalize(); pts = [(A + B + C) / 3, A * .9 + (B + C) * .05, B * .9 + (A + C) * .05, C * .9 + (A + B) * .05]
+            for P, Q in ((A, B), (B, C), (C, A)):      # just inside each edge: narrow gaps show only a hair of a big face
+                pts += [q + (pts[0] - q).normalized() * min(.022, (pts[0] - q).length * .3) for q in (P.lerp(Q, (k + .5) / 6) for k in range(6))]
             for _ in range(min(20, int(a * 12))): u, v = sorted((rnd.random(), rnd.random())); pts.append(A * u + B * (v - u) + C * (1 - v))
-            if any(d.dot(nr) > .06 and t.ray_cast(q + nr * .004, d, 60)[0] is None for q in pts for d in D): keep[n].add(i)
+            if any(d.dot(nr) > .03 and t.ray_cast(q + nr * .004, d, 60)[0] is None for q in pts for d in D): keep[n].add(i)
     for o in L:
         bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); g = [f for f in bm.faces if f.index not in keep[o.name]]; print('  unseen', o.name, len(g), 'of', len(bm.faces)); bmesh.ops.delete(bm, geom=g, context='FACES'); bm.to_mesh(o.data); bm.free()
 
 
-def unwrap(L, small=('inner',), margin=.0035, angle=68):
+def clash(L, N=2048):
+    """{(part, face)}: faces that lie on another face's pixels."""
+    own = np.full((N, N), -1, np.int32); names = []; bad = set()
+    for o in L:
+        u = np.zeros(len(o.data.loops) * 2, np.float32); o.data.uv_layers[0].data.foreach_get('uv', u); u = u.reshape(-1, 2) * N
+        for p in o.data.polygons:
+            t = u[list(p.loop_indices)[:3]]; names.append((o.name, p.index)); lo = np.clip(np.floor(t.min(0)).astype(int), 0, N - 1); hi = np.clip(np.ceil(t.max(0)).astype(int) + 1, 1, N); (ax, ay), (bx, by), (cx, cy) = t; d = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+            if abs(d) < 1e-3: continue
+            y, x = np.mgrid[lo[1]:hi[1], lo[0]:hi[0]] + .5; w1 = ((bx - x) * (cy - y) - (by - y) * (cx - x)) / d; w2 = ((cx - x) * (ay - y) - (cy - y) * (ax - x)) / d; i = (w1 > .01) & (w2 > .01) & (w1 + w2 < .99); q = own[lo[1]:hi[1], lo[0]:hi[0]]
+            if (i & (q >= 0)).any(): bad.add(names[-1])
+            else: q[i] = len(names) - 1
+    return bad
+
+
+def pack(L, margin):
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin=margin, margin_method='FRACTION', shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def unwrap(L, small=('inner',), margin=.0024, angle=66):
     bpy.ops.object.select_all(action='DESELECT')
     for o in L:
         o.select_set(True)
@@ -57,12 +77,21 @@ def unwrap(L, small=('inner',), margin=.0035, angle=68):
         o.data.uv_layers.new(name='UVMap')
     bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=0, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
-    for o in L:      # what nobody looks into gets few pixels
-        k = [i for i, m in enumerate(o.data.materials) if m.name in small]; u = o.data.uv_layers[0].data
+    for o in L:      # what nobody looks into gets few pixels, painted dots are tiny and get more. Shifted, so they come loose from their neighbours
+        k = {i: .3 if m.name in small else 3. for i, m in enumerate(o.data.materials) if m.name in small + ('dot', 'red')}; u = o.data.uv_layers[0].data
         for p in o.data.polygons:
             if p.material_index in k:
-                for i in p.loop_indices: u[i].uv = u[i].uv * .3
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin=margin, margin_method='FRACTION', shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
+                for i in p.loop_indices: u[i].uv = (u[i].uv.x * k[p.material_index] + 5 + 5 * p.material_index, u[i].uv.y * k[p.material_index])
+    pack(L, margin)
+    for go in range(6):
+        bad = clash(L); print('  UV overlaps:', len(bad))
+        if not bad: break
+        for o in L:
+            u = o.data.uv_layers[0].data
+            for p in o.data.polygons:
+                if (o.name, p.index) in bad:
+                    for i in p.loop_indices: u[i].uv = (u[i].uv.x + 3 + go + (p.index * .618 % 1 * 40 if go > 2 else 0), u[i].uv.y)
+        pack(L, margin)
     a = 0.
     for o in L:
         u = np.zeros(len(o.data.loops) * 2); o.data.uv_layers[0].data.foreach_get('uv', u); u = u.reshape(-1, 2)
@@ -82,7 +111,7 @@ def gpu():
 
 def bake(L, out, samples=24, ao_mix=.55):
     """-> color, normal, rough, metal as 1024 pictures in the folder `out`, named by the tool."""
-    s = bpy.context.scene; gpu(); s.cycles.samples = samples; s.cycles.use_denoising = False; s.render.bake.margin = 14; s.render.bake.use_clear = False; mats = [m for m in L[0].data.materials]; res = {}
+    s = bpy.context.scene; gpu(); s.cycles.samples = samples; s.cycles.use_denoising = False; s.render.bake.margin = 8; s.render.bake.use_clear = False; mats = [m for m in L[0].data.materials]; res = {}
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]
     used = {i for o in L for i in {p.material_index for p in o.data.polygons}}
     for what in ('C', 'R', 'N', 'A'):

@@ -69,22 +69,22 @@ def dirt(p, col, ro, me, amount=1.):
     d = step(p.tight, .72, .30) * step(noise(p.v(.16, .16), 3), .30, .62) * (.62 * amount)
     c = mix(col, (.075, .060, .046), d); shade = .52 + .48 * step(p.ao, .12, .82); return gain(c, shade), ro * (1 - d) + d * .82, me * (1 - d * .8)
 
-def black(tone=(.066, .068, .073), wear=1.1, ro=.38, bare=(.40, .39, .37), brown=.5):
+def black(tone=(.052, .052, .054), wear=1.1, ro=.38, bare=(.40, .39, .37), brown=.5):
     """Blued steel: never even, brown where hands and years were, bright only on edges that rub."""
     def f(p):
         big = noise(p.v(.018, .03), 3); fine = noise(p.v(.5, .7), 3, .65); s = scratches(p, wear)
-        c = gain(tone, .72 + big * .60 + (fine - .5) * .35); c = mix(c, (.085, .056, .036), step(noise(p.v(.03, .05, o=5.), 4, .62), .52, .74) * .55 * brown)
-        n = noise(p.v(.10, .13, o=2.), 4, .68); thin = step(p.wide, .10, .50) * step(n, .42, .66) * (.34 * wear)
+        c = gain(tone, .82 + big * .38 + (fine - .5) * .35); c = mix(c, (.085, .056, .036), step(noise(p.v(.03, .05, o=5.), 4, .62), .52, .74) * .55 * brown)
+        n = noise(p.v(.10, .13, o=2.), 4, .68); thin = step(p.wide, .10, .50) * step(n * .5 + fine * .5, .46, .62) * (.14 * wear)
         e = step(p.edge + (n - .5) * .62 * wear, .30, .52) * step(p.tight, .35, .75) * (.80 * min(1, wear)); w = e.max(thin).max(s * (.42 * wear))
-        c = mix(c, bare, w); r = ro + (smudge(p) - .5) * .20 + (fine - .5) * .16; r = r * (1 - w) + w * .33; col, r, m = dirt(p, c, r, S(node('ShaderNodeValue').outputs[0]) * 0 + 1.)
-        return col, r, m, (fine - .5) * .05 - s * .045 - e * .04
+        c = mix(c, bare, w); r = ro + (smudge(p) - .5) * .12 + (fine - .5) * .20; r = r * (1 - w) + w * .33; col, r, m = dirt(p, c, r, S(node('ShaderNodeValue').outputs[0]) * 0 + 1.)
+        return col, r, m, (fine - .5) * .005 - s * .006 - e * .02
     return f
 
 def steel(tone=(.40, .395, .385), ro=.30, axis='z'):
     """Bare steel that slides: fine lines along its way, a little brown."""
     def f(p):
         l = noise(p.v(.02, 2.2) if axis == 'z' else p.v(2.2, .02), 2, .6); b = noise(p.v(.05, .06), 4, .6); c = gain(tone, .66 + l * .5); c = mix(c, (.12, .085, .06), step(b, .50, .76) * .6)
-        r = ro + (l - .5) * .3 + (smudge(p) - .5) * .16; col, r, m = dirt(p, c, r, S(node('ShaderNodeValue').outputs[0]) * 0 + 1., 1.2); return col, r, m, (l - .5) * .05
+        r = ro + (l - .5) * .3 + (smudge(p) - .5) * .16; col, r, m = dirt(p, c, r, S(node('ShaderNodeValue').outputs[0]) * 0 + 1., 1.2); return col, r, m, (l - .5) * .025
     return f
 
 def wood(dark, mid, light, axis='z', ro=.36, ring=1., pore=1.):
@@ -97,10 +97,25 @@ def wood(dark, mid, light, axis='z', ro=.36, ring=1., pore=1.):
         c = mix(mix(dark, mid, step(t, .05, .46)), light, step(t + rip, .48, .98)); c = mix(c, dark, step(noise(V(.009, .15, 8.), 4, .62), .58, .74) * .62)      # the near-black streaks
         po = step(noise(V(.085, 1.35, 3.), 2, .5), .64, .73) * pore; c = gain(c, 1 - po * .58)
         n = noise(p.v(.07, .09), 4, .65); rub = step(p.wide + (n - .5) * .5, .34, .70) * step(p.tight, .4, .8); c = mix(c, gain(light, .80 + n * .4), rub * .38)
-        dent = step(noise(vec(p.x * .06, p.y * .16 + p.o, p.z * .09), 1), .715, .755); s = scratches(p, .3); c = gain(c, 1 - dent * .45 - s * .30); c = gain(c, .82 + noise(p.v(.02, .02, o=11.), 2) * .36)
+        dent = step(noise(vec(p.x * .05, p.y * .15 + p.o, p.z * .07), 1), .69, .80); s = scratches(p, .3); c = gain(c, 1 - dent * .45 - s * .30); c = gain(c, .82 + noise(p.v(.02, .02, o=11.), 2) * .36)
         g = step(p.tight, .85, .45) * .55; c = mix(c, (.018, .010, .007), g); shade = .55 + .45 * step(p.ao, .12, .82)
-        rr = ro + (smudge(p) - .5) * .20 + (hair - .5) * .18 + po * .28 + rub * .10 + s * .15 + g * .3; return gain(c, shade), rr, S(node('ShaderNodeValue').outputs[0]) * 0, (hair - .5) * .06 - po * .10 - dent * .30 - s * .05
+        rr = ro + (smudge(p) - .5) * .20 + (hair - .5) * .18 + po * .28 + rub * .10 + s * .15 + g * .3; return gain(c, shade), rr, S(node('ShaderNodeValue').outputs[0]) * 0, (hair - .5) * .05 - po * .07 - dent * .16 - s * .03
     return f
+
+def checkered(base, inside):
+    """Cut diamonds where the hand holds: inside(p) = 1 there."""
+    def f(p):
+        c, r, m, h = base(p); k = inside(p); w = lambda u: ((u * .30).frac() - .5).abs() * 2; g = w(p.z * .8 + p.y * .6 + 900.).max(w(p.z * -.8 + p.y * .6 + 900.)); line = step(g, .66, .92) * k
+        return gain(c, 1 - line * .60), r + line * .18 + k * .05, m, h - line * .55
+    return f
+
+def plastic(col, ro=.42):
+    def f(p):
+        n = noise(p.v(.10, .12), 4, .6); rib = ((p.z * 1.6).sin() * .5 + .5) ** 3.; c = gain(col, .72 + n * .5 - rib * .12); s = scratches(p, .8); c = mix(c, (.45, .22, .18), s * .3); z = S(node('ShaderNodeValue').outputs[0]) * 0; c, r, m = dirt(p, c, ro + (smudge(p) - .5) * .2, z); return c, r, m, rib * -.05
+    return f
+
+def grip_spot(p):
+    d = p.z - (p.y * .36 + 5.); return step(d.abs(), 13.5, 12.5) * step((p.y - 2.).abs(), 33., 32.)
 
 def brass(p):
     n = noise(p.v(.12, .14), 4, .65); c = mix((.50, .31, .10), (.15, .085, .035), step(n, .40, .70) * .8); c = mix(c, (.72, .50, .22), step(p.edge + (n - .5) * .4, .28, .5) * .7); col, r, m = dirt(p, c, .32 + (n - .5) * .35, S(node('ShaderNodeValue').outputs[0]) * 0 + 1., 1.4); return col, r, m, (n - .5) * .08
@@ -110,9 +125,9 @@ def rubber(p):
 
 def hole(p): z = S(node('ShaderNodeValue').outputs[0]) * 0; return gain((.010, .010, .011), z + 1.), z + .75, z + .3, z
 
-PADAUK = ((.022, .0060, .0048), (.098, .0170, .0085), (.235, .0480, .0175)); WALNUT = ((.020, .0095, .0055), (.092, .040, .018), (.215, .105, .048))
-ALL = dict(blued=black(), cover=black((.072, .074, .080), 1.25, .37, brown=.75), mag=black((.056, .061, .070), 1.3, .36, brown=.55), park=black((.052, .054, .055), .8, .52, brown=.4), steel=steel(), padauk=wood(*PADAUK), padauk_v=wood(*PADAUK, axis='y'),
-           walnut=wood(*WALNUT, ring=.8), walnut_v=wood(*WALNUT, axis='y', ring=.8), brass=brass, rubber=rubber, hole=hole)
+PADAUK = ((.022, .0060, .0048), (.098, .0170, .0085), (.235, .0480, .0175)); WALNUT = ((.020, .0095, .0055), (.078, .032, .0145), (.170, .078, .034))
+ALL = dict(rib=black(wear=.42, bare=(.24, .235, .225)), blued=black(), cover=black((.062, .061, .062), 1.25, .37, brown=.75), mag=black((.052, .053, .057), 1.3, .36, brown=.55), park=black((.054, .054, .054), .8, .52, brown=.4), steel=steel(), padauk=wood(*PADAUK), padauk_v=wood(*PADAUK, axis='y'),
+           walnut=wood(*WALNUT, ring=.8), walnut_v=wood(*WALNUT, axis='y', ring=.8), brass=brass, rubber=rubber, hole=hole, hull=plastic((.30, .018, .014)), poly=plastic((.022, .022, .023), .55), walnut_c=checkered(wood(*WALNUT, ring=.8), grip_spot))
 
 def material(name):
     """One Blender material: the node 'OUT' carries the wanted thing (see bake.py)."""

@@ -6,7 +6,7 @@ import bpy, shots
 from mathutils import Vector as V, Matrix, Euler
 a = sys.argv[sys.argv.index('--') + 1:]; name = a[0]; OUT = os.path.join(R, 'build', 'guns28', name); sc = bpy.context.scene
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-SHOT = dict(padauk=dict(face='left', turn=-17, lens=30, mid=(.0, .1), high=5.2, close=((.15, .0), 2.1)), monsoon=dict(face='right', turn=9, lens=32, mid=(0, .0), high=4.4, close=((.1, .1), 1.9)), cicada=dict(face='left', turn=4, lens=32, mid=(0, 0), high=4.2, close=((.1, .0), 1.8)))[name]
+SHOT = dict(padauk=dict(face='left', turn=-17, lens=30, mid=(.0, .1), high=3.75, close=((.15, .0), 2.1)), monsoon=dict(face='right', turn=7, lens=32, mid=(0, .0), high=3.0, close=((.1, .1), 1.9)), cicada=dict(face='left', turn=4, lens=32, mid=(0, 0), high=3.1, close=((.1, .0), 1.8)))[name]
 
 
 def bench():
@@ -30,8 +30,8 @@ bpy.context.view_layer.update(); lo, hi = shots.box(G)
 for o in roots: o.matrix_world = Matrix.Translation((0, 0, -lo.z)) @ o.matrix_world
 shots.gpu(sc, 220); bench(); up = V((s, 0, 0)); sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'
 # a window on one side, a warm room lamp, a dim room: what a phone photo has
-shots.world((.50, .56, .66), .30); X = up.x
-for i in (-1, 1): shots.area((X * 6.5, i * 1.6 + 1.5, 5.5), (0, 0, 0), 2.6, 520, (.86, .93, 1.))
+shots.world((.56, .58, .62), .32); X = up.x
+for i in (-1, 1): shots.area((X * 6.5, i * 1.6 + 1.5, 5.5), (0, 0, 0), 2.6, 520, (.92, .96, 1.))
 shots.area((-X * 5, -3.5, 6), (0, 0, 0), .9, 160, (1, .78, .55)); shots.area((X * .5, 6, 5), (0, 0, 0), 1.2, 90, (1, .95, .88))
 def cam(at, to, lens, f):
     c = shots.camera(at, to, lens); d = (V(to) - V(at)).normalized(); r = d.cross(up).normalized(); u = r.cross(d); c.matrix_world = Matrix.Translation(V(at)) @ Matrix((r, u, -d)).transposed().to_4x4() @ Matrix.Rotation(math.radians(SHOT['turn'] if f > 5 else -6), 4, 'Z'); c.data.dof.use_dof = True; c.data.dof.focus_distance = (V(to) - V(at)).length; c.data.dof.aperture_fstop = f * .1 if f < 5 else 4; return c

@@ -87,9 +87,16 @@ def join(L, name=None):
 def cut(a, tools, op='DIFFERENCE'):
     """Take tools out of a (or weld them on with op='UNION'), one after another; the tools are gone afterwards."""
     for t in (tools if isinstance(tools, (list, tuple)) else [tools]):
-        m = a.modifiers.new('b', 'BOOLEAN'); m.object = t; m.operation = op; m.solver = 'EXACT'; m.use_hole_tolerant = True; before = len(a.data.polygons)
-        me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get())); a.modifiers.clear(); old = a.data; a.data = me; bpy.data.objects.remove(t)
-        if not len(me.polygons): raise SystemExit('cut left nothing: ' + a.name)
+        me = None
+        for k, (kind, d) in enumerate((('EXACT', 0), ('EXACT', .0023), ('EXACT', -.0031), ('FAST', .0017))):      # a cut that leaves nothing is tried again a hair to the side
+            t.data.transform(Matrix.Translation((d, d * .7, d * .4))); m = a.modifiers.new('b', 'BOOLEAN'); m.object = t; m.operation = op; m.solver = kind
+            if kind == 'EXACT': m.use_hole_tolerant = k != 1
+            me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get())); a.modifiers.clear()
+            box_ = lambda *M: [f(v.co[i] for q in M for v in q.vertices) for f in (min, max) for i in range(3)]
+            if len(me.polygons) and (op != 'UNION' or max(abs(p - q) for p, q in zip(box_(me), box_(a.data, t.data))) < .02): break      # a weld must still reach as far as both pieces did
+            print('  cut again:', a.name, 'by', t.name, kind)
+        else: raise SystemExit('cut left nothing: %s by %s' % (a.name, t.name))
+        a.data = me; bpy.data.objects.remove(t)
     return a
 
 
@@ -99,8 +106,8 @@ def weld(a, *t): return cut(a, list(t), 'UNION')
 def dome(o, p, q, w, k, sides=True):
     """Bend a flat piece round the line p-q (z, y): at w from the line it lies k lower."""
     d = V((q[0] - p[0], q[1] - p[1])).normalized(); nrm = V((d.y, -d.x)); bm = bmesh.new(); bm.from_mesh(o.data)
-    for i in range(-4, 5):
-        t = w * i / 4; c = b(0, p[1] + nrm.y * t, p[0] + nrm.x * t); g = bm.verts[:] + bm.edges[:] + bm.faces[:]; bmesh.ops.bisect_plane(bm, geom=g, plane_co=c, plane_no=b(0, nrm.y, nrm.x), dist=1e-4)
+    for i in range(-3, 4):
+        t = w * i / 3; c = b(0, p[1] + nrm.y * t, p[0] + nrm.x * t); g = bm.verts[:] + bm.edges[:] + bm.faces[:]; bmesh.ops.bisect_plane(bm, geom=g, plane_co=c, plane_no=b(0, nrm.y, nrm.x), dist=1e-4)
     for v in bm.verts:
         z, y = -v.co.y, v.co.z; t = (V((z, y)) - V(p)).dot(nrm) / w; v.co.x -= math.copysign(k * min(t * t, 1.6), v.co.x)
     bm.to_mesh(o.data); bm.free(); return o

@@ -34,17 +34,21 @@ put("-wheel", K(r"^gum_|^Group(1[4-9]|2[0-9]|[2-6])(_|$)")); put("-sign", K("^lo
 put("Body_Cabin", K("^ice_|^Component|^NEON|^petrol|^rtemp|^speedo|^tahook|^steering|^G_1000"))
 put("Body_Cabin", M("internal"), door != ""); put("Body_Cabin", M("internal"), K("^boot"))
 # ---- lamps, front
-put("Body_LampLed", K("^FARA_J1")); put("Body_LampReflector", K("^FARA") & M("light_led|angle")); put("Body_LampReflector", K("^PLASTIC1") & M("internal"))
-put("Body_LampDrl", K("^lig_100")); put("Body_LampGuide", K("^PLASTIC1") & M("light_led") & (C[:, 2] > .8)); put("Body_LampReflector", K("^PLASTIC1") & M("light_led"))
-put("Body_Chrome", K("^PLASTIC1") & M("chrome")); put("Body_LampHousing", K("^FARA|^PLASTIC1") & M("matt|gloss"), C[:, 2] > .4, np.abs(C[:, 0]) > .5)
+put("Body_Lamp_Led", K("^FARA_J1")); put("Body_Lamp_Reflector", K("^FARA") & M("light_led|angle")); put("Body_Trim2", K("^PLASTIC1") & M("internal"))   # the dark glossy caps over the three lamps
+put("Body_Lamp_Drl", K("^lig_100")); put("Body_Lamp_Guide", K("^PLASTIC1") & M("light_led") & (C[:, 2] > .8)); put("Body_Lamp_Reflector", K("^PLASTIC1") & M("light_led"))
+put("Body_Chrome", K("^PLASTIC1") & M("chrome")); put("Body_Chrome", K("^PLASTIC1") & M("matt"), C[:, 2] > .4, C[:, 2] < .75, np.abs(C[:, 0]) > .6)   # the frame of the lower L lamp
+put("Body_Lamp_Housing", K("^FARA|^PLASTIC1") & M("matt|gloss"), C[:, 2] > .4, np.abs(C[:, 0]) > .5)
 put("SeeThrough_Lens", M("^lamp_glass$")); put("SeeThrough_Lens_Red", M("lamp_glass_red"))
-put("Body_LampAmber", M("light_led") & K("^lf1|^rf1")); put("Body_LampRear", M("light_led")); put("Body_LampRed", M("tail_light_red"))
+put("Body_Lamp_Amber", M("light_led") & K("^lf1|^rf1")); put("Body_Lamp_Rear", M("light_led")); put("Body_Lamp_Red", M("tail_light_red"))
 # ---- the outside
 put("Body_Grille", K("^metalic1")); put("Body_Grille", K("^PLASTIC1") & M("gloss"))
 put("Body_Rail", K("^chrom1") & M("rims_1")); put("Body_Chrome", M("chrome|metal"))
 put("Body_Chrome", K("^chrom1") & M("matt"), C[:, 1] < -2.2, C[:, 2] > .5)
 put("Body_Under", K("^Group12|^Group9") & M("internal|matt")); put("Body_Exhaust", K("^dno1") & M("internal")); put("Body_Under", M("internal"))
-put("Body_Paint", M("body_color")); put("SeeThrough_Window", M("^window$")); put("Body_Gloss", M("plastic_gloss")); put("Body_Trim", M("plastic_matt")); put("Body_Trim", part == "")
+put("Body_Grille_Back", M("matt"), K("^black1|^PLASTIC1"), C[:, 1] < -1.9, C[:, 2] > .46, C[:, 2] < 1.04, np.abs(C[:, 0]) < .62, ~((np.hypot((C[:, 0] + .004) / .106, (C[:, 2] - .911) / .072) < 1) & (C[:, 1] < -2.36)))
+nz = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); nz = nz[:, 2] / np.maximum(np.linalg.norm(nz, axis=1), 1e-12)
+put("Body_Trim", K("^bumper") & M("body_color"), nz > .8, C[:, 1] > 2.4, C[:, 2] > .55, C[:, 2] < .62, np.abs(C[:, 0]) < .76)   # the black step on the rear bumper
+put("Body_Paint", M("body_color")); put("SeeThrough_Window", M("^window$")); put("Body_Trim2", M("plastic_gloss")); put("Body_Trim", M("plastic_matt")); put("Body_Trim", part == "")
 swing = (door != "") & ~np.char.startswith(part, "-")
 part[swing] = np.char.add(np.char.add(part[swing], "_"), door[swing])
 if __name__ == "__main__":

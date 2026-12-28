@@ -9,7 +9,7 @@ def harmonic(T,val):
     n=len(val); e=np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]); e=np.unique(np.sort(e,1),axis=0); W=coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(n,n)).tocsr(); L=diags(np.asarray(W.sum(1)).ravel())-W
     f=np.isnan(val); x=np.where(f,0,val); x[f]=spsolve(L[f][:,f].tocsc(),-L[f][:,~f]@x[~f]); return x
 def corner(paint_all):
-    a=lambda L:flatten(np.array(L),C); so=spline(a(SO),30); k=np.gradient(so,axis=0); n=np.stack([k[:,1],-k[:,0]],1); n/=np.linalg.norm(n,axis=1,keepdims=True); i0=a([SI[2]])[0]; n*=np.sign(n[15]@(i0-so[15])); s=np.linspace(0,1,30); si=so+n*np.interp(s,[0,.08,.3,.6,.9,1],[.003,.010,.0165,.020,.0205,.018])[:,None]
+    a=lambda L:flatten(np.array(L),C); so=spline(a(SO),30); k=np.gradient(so,axis=0); n=np.stack([k[:,1],-k[:,0]],1); n/=np.linalg.norm(n,axis=1,keepdims=True); i0=a([SI[2]])[0]; n*=np.sign(n[15]@(i0-so[15])); s=np.linspace(0,1,30); si=so+n*np.interp(s,[0,.08,.3,.6,.9,1],[.004,.013,.020,.0235,.0245,.022])[:,None]
     slot=Polygon(np.vstack([so,si[::-1]])).buffer(-.003).buffer(.003); top=[(.680,2.226,.600),(.696,2.206,.5965),(.734,2.163,.587),(.758,2.125,.579)]; bot=[(.807,2.004,.3260),(.777,2.060,.3245),(.752,2.112,.334),(.728,2.150,.354),(.706,2.186,.386)]; left=a([(.676,2.228,.42),(.660,2.24,.50)])
     reg=Polygon(np.vstack([a(top),so,a(bot),left])).buffer(0).union(slot); base=surf_on(paint_all,C); D=.027; ps=np.linspace(0,1,30)
     q=reg.difference(slot); q=max(shapely.get_parts(q),key=lambda g:g.area); from scipy.spatial import Delaunay
@@ -27,7 +27,7 @@ def bootlip(paint_all):
     X=np.linspace(0,.505,30); L=[]
     for x in X:
         y=np.linspace(1.9,2.35,226); t,_=cast(paint_all,np.c_[y*0+x+1e-5,y,y*0+2],[0,0,-1]); z=2-t; k=z>.80; y,z=y[k],z[k]; i=np.argmax(z+.55*y); L.append([x,y[i],z[i]])
-    L=np.array(L); from scipy.ndimage import gaussian_filter1d as g; M=np.vstack([(L*[-1,1,1])[::-1],L[1:]]); M[:,1:]=g(M[:,1:],2,axis=0); T=np.gradient(M,axis=0); s=np.abs(M[:,0])/.505; h=.0165*(1-s**4)+.0005; w=1-.55*s**5
+    L=np.array(L); from scipy.ndimage import gaussian_filter1d as g; M=np.vstack([(L*[-1,1,1])[::-1],L[1:]]); M[:,1:]=g(M[:,1:],2,axis=0); T=np.gradient(M,axis=0); s=np.abs(M[:,0])/.505; h=.0165*(1-s**4)**1.2+.0002; w=1-.9*s**6
     sec=np.array([(-.050,-.0015),(-.044,.10),(-.026,.42),(-.008,.86),(.001,1.0),(.0065,.97),(.0085,.80),(.0060,.45),(.0010,-.05),(-.002,-.35)]); N=np.c_[-T[:,1],T[:,0],T[:,0]*0]; N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.sign(N[:,1:2])
     G=np.array([M+N*(u*w)[:,None]+np.array([0,0,1.])*((h*v if abs(v)>=.01 else h*0+v)+np.clip(-u,0,1)*.085)[:,None] for u,v in sec]); P=grid(G); return P if flat(P)[:,2].mean()>0 else P[:,::-1]
 def build(paint,E_all):

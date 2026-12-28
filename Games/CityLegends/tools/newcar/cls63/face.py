@@ -28,6 +28,7 @@ def build(G, split, add, STEP):
     fg = lambda x, z, l: np.stack([x, yg(x, z) + .030 - l, np.asarray(z) + 0 * x], -1); half = round_poly(np.array(FRAME), [0, 0, .01, .01, .03, .03, 0, 0]); full = np.concatenate([half, (half * [-1, 1])[::-1][1:-1]]); full = dense(full, .02)
     front_side = lambda P: P if facen(P)[:, 1].sum() < 0 else P[:, ::-1]
     add("Body_Net", net(fg, full)); add("Body_Dark", smooth(front_side(sheet(fg, full, lift=-.045)), 80))
+    g0, g1 = full + unit(full - [0, .615]) * .010, full + unit(full - [0, .615]) * .010; add("Body_Dark", loft(np.array([fg(g0[:, 0], g0[:, 1], .012), fg(g1[:, 0], g1[:, 1], -.050)]), 60, closed_v=True, flip=False))
     # the double blade: two thin wings, one over the other
     x = np.linspace(.090, .487, 22)
     for z in (.6225, .6040):
@@ -47,7 +48,7 @@ def build(G, split, add, STEP):
     fs = lambda dep: (lambda u, z, l: sk.at(u, z) - sk.nor(u, z) * (dep - l)); cen = I["cen"]; cen = cen[cen[:, 1] > .246]; low = np.concatenate([cen + [0, .006], [[0, .246]]]); low[:-2, 0] += .004; poly = np.concatenate([low[:-1], (low * [-1, 1])[::-1][1:-1]]); poly = np.concatenate([cen + [.004, .004], ((cen + [.004, .004]) * [-1, 1])[::-1][1:]])
     add("Body_Net", net(fs(.038), poly, phase=.0)); add("Body_Dark", smooth(front_side(sheet(fs(.085), dense(poly, .03))), 80))
     u1 = float(sk.u_of_x(.584, .235)); u = np.linspace(-u1, u1, 90); V = []
-    for o, z in ((-.060, .264), (-.012, .2625), (-.002, .2590), (.004, .2520), (.0065, .2420), (.0055, .2300), (.0010, .2190), (-.008, .2110), (-.030, .2060), (-.16, .2040)): V.append(sk.at(u, 0 * u + max(z, .20)) * [1, 1, 0] + [0, 0, z] + (sk.nor(u, 0 * u + .24) * [1, 1, 0]) * o)
+    for o, z in ((-.075, .2580), (-.024, .2565), (-.014, .2535), (-.0085, .2470), (-.006, .2380), (-.0060, .2270), (-.009, .2170), (-.016, .2095), (-.034, .2050), (-.17, .2030)): V.append(sk.at(u, 0 * u + max(z, .20)) * [1, 1, 0] + [0, 0, z] + (sk.nor(u, 0 * u + .24) * [1, 1, 0]) * o)
     add("Body_Trim2", loft(np.array(V), 45, ref=[0, -1.9, .24]))
     # side intakes: net, dark, strip of lights
     h = I["hole"]; add("Body_Net", both(net(fs(.046), h + unit(h - h.mean(0)) * .004))); add("Body_Dark", both(smooth(front_side(sheet(fs(.058), dense(h + unit(h - h.mean(0)) * .012, .03))), 80)))
@@ -57,3 +58,6 @@ def build(G, split, add, STEP):
     add("SeeThrough_Lens", both(loft(np.array([row(k, -.0045 + .0012 * np.sin(np.pi * k)) for k in (.09, .3, .5, .7, .91)]), 60, ref=inn)))
     for i in range(7):
         a, b = .035 + i * .134, .035 + i * .134 + .118; s = np.linspace(a, b, 4); add("LampFx_Drl", both(loft(np.array([row(.20, -.0155), row(.24, -.0085), row(.76, -.0085), row(.80, -.0155)]), 40, ref=inn)))
+    # what the number plate sits on, in the opening's upper half (the game hangs the plate there)
+    y0 = float(sk.at(np.float64(0), np.float64(.425))[1]); pr = rrect(.335, .104, .008, 4); add("Body_Trim", loft(np.array([np.stack([pr[:, 0] * k, 0 * pr[:, 0] + y, pr[:, 1] * k + .388], 1) for y, k in ((y0 + .050, 1), (y0 - .003, 1), (y0 - .005, .985))]), 40, closed_v=True, ref=[0, y0 + .02, .388]))
+    c = np.stack([pr[:, 0] * .985, 0 * pr[:, 0] + y0 - .005, pr[:, 1] * .985 + .388], 1); P = np.stack([np.repeat(c.mean(0)[None], len(c), 0), c, np.roll(c, -1, 0)], 1); add("Body_Trim", piece(front_side(P))); STEP["plate_front"] = (y0 - .006, .388)

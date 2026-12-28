@@ -10,42 +10,43 @@ from pleiad_gc8 import field, lay, noise, to
 ID = 'toyoka_ae86'
 MAROON, LOW, POST, CARPET, MAT = (74, 43, 44), (37, 27, 28), (43, 32, 33), (52, 27, 28), (36, 24, 25)
 POD, BLACK, DARK, HOLE = (74, 75, 81), (25, 25, 27), (17, 17, 19), (10, 10, 11)
-RED, SEATRED, BROWN, VINYL = (142, 26, 25), (158, 27, 22), (55, 32, 33), (41, 28, 28)
+RED, SEATRED, BROWN, VINYL = (156, 27, 25), (178, 29, 22), (55, 32, 33), (41, 28, 28)
 ROOF, SILVER, LEATHER = (138, 127, 119), (150, 151, 155), (29, 29, 31)
 _B = sys.modules.get('__main__')                                                             # moving pieces the kit has no kind for yet: they borrow a material
 for _k, _v in dict(StalkTurn='Hard', Handbrake='Leather').items():
     if hasattr(_B, 'KINDS'): _B.KINDS.setdefault(_k, _B.KINDS[_v])
 # the dial face: its frame, size, and the dials in it (x, y from its middle)
 DIAL = Fr.look((.3275, .1875, -.6225), (0, .628, .778)); PW, PH = .331, .107
-SPD, REV, SMALL = (-.0640, -.0135), (.0540, -.0135), dict(fuel=-.1390, oilBar=.0980, waterCH=.1365)
-RD, SY = .0490, -.0405                                                                       # radius of the two big scales; where the three small needles turn
+SPD, REV, SMALL = (-.0655, -.0160), (.0530, -.0160), dict(fuel=-.1440, oilBar=.1010, waterCH=.1410)
+RD, SY = .0535, -.0430                                                                       # radius of the two big scales; where the three small needles turn
 kmh, krpm = (lambda v: -115+212*v/180), (lambda v: -115+25.75*v)
 AMBER, INK, REDN = (246, 164, 42), (232, 232, 226), (232, 52, 52)
 
 # ---------------------------------------------------------------- the one picture (no maker's marks, no codes)
 def ticks(p, x, y, R, f, vs, long, w, col): [p.line([(x+np.sin(rad(f(v)))*R, y-np.cos(rad(f(v)))*R), (x+np.sin(rad(f(v)))*(R-long), y-np.cos(rad(f(v)))*(R-long))], w, col(v)) for v in vs]
 def face(p):
-    X, Y = lambda x: (x+PW/2)*1000, lambda y: (PH/2-y)*1000; p.box(0, 0, p.w, p.h, (13, 13, 15), .35)
+    X, Y = lambda x: (x+PW/2)*1000, lambda y: (PH/2-y)*1000; p.box(0, 0, p.w, p.h, (7, 7, 8), .55)
     x, y = X(SPD[0]), Y(SPD[1]); R = RD*1000; c = lambda v: AMBER if v > 99 else INK
     ticks(p, x, y, R, kmh, np.arange(0, 181, 5), 3.2, .55, c); ticks(p, x, y, R, kmh, range(0, 181, 10), 4.4, 1., c); ticks(p, x, y, R, kmh, range(0, 181, 20), 6.4, 2.1, c)
-    for v in range(0, 181, 20): a = rad(kmh(v)); r = R-(11.8 if v < 100 else 13.2); p.text(x+np.sin(a)*r, y-np.cos(a)*r, str(v), 5., c(v), 'wide')
+    for v in range(0, 181, 20): a = rad(kmh(v)); r = R-(12.6 if v < 100 else 14.6); p.text(x+np.sin(a)*r, y-np.cos(a)*r, str(v), 6.3, c(v), 'wide')
     p.text(x+36, y+18.4, 'km/h', 3.8, INK, 'din')
     for yy, w, t in ((-14.5, 11.5, '61374'), (12.5, 9.5, '286')):                              # the two counters
         p.box(x-w-1, y+yy-3.3, x+w+1, y+yy+3.3, (4, 4, 5), .3); [p.text(x-w+2.2+i*4.45+(1 if w < 11 else 0), y+yy, ch, 4.3, (222, 222, 214), 'dig') for i, ch in enumerate(t)]
     x, y = X(REV[0]), Y(REV[1]); c = lambda v: REDN if v > 7.65 else AMBER if v > 7.25 else INK
     ticks(p, x, y, R, krpm, np.arange(0, 8.01, .1), 3.3, .5, c); ticks(p, x, y, R, krpm, np.arange(0, 8.1, .5), 4.2, .7, c); ticks(p, x, y, R, krpm, range(9), 6., 1.8, c)
-    for v in range(9): a = rad(krpm(v)); p.text(x+np.sin(a)*(R-11), y-np.cos(a)*(R-11), str(v), 5.4, c(v), 'wide')
+    for v in range(9): a = rad(krpm(v)); p.text(x+np.sin(a)*(R-12), y-np.cos(a)*(R-12), str(v), 7., c(v), 'wide')
     p.text(x+2, y+15.2, 'x1000 r/min', 3.5, INK, 'din')
     for k, lo, hi, t in (('fuel', 'E', 'F', 'FUEL'), ('oilBar', 'L', 'H', 'OIL'), ('waterCH', 'C', 'H', 'TEMP')):
-        x, y = X(SMALL[k]), Y(SY)-17.5; p.box(x-17, y-2.6, x+17, y+9.6, (24, 24, 27), .35, rad=1); p.line([(x-14.5, y), (x+14.5, y)], .8, INK); k == 'waterCH' and p.line([(x+10, y), (x+14.5, y)], .9, REDN)
+        x, y = X(SMALL[k]), Y(SY)-17.5; p.box(x-17, y-2.6, x+17, y+9.6, (15, 15, 17), .5, rad=1); p.line([(x-14.5, y), (x+14.5, y)], .8, INK); k == 'waterCH' and p.line([(x+10, y), (x+14.5, y)], .9, REDN)
         [p.line([(x+d, y-1.3), (x+d, y+.4)], .7, INK) for d in (-14.3, -7.2, 0, 7.2, 14.3)]; p.text(x-13, y+4.4, lo, 3.2, INK, 'din'); p.text(x+13, y+4.4, hi, 3.2, REDN if k == 'waterCH' else INK, 'din'); p.text(x, y+4.4, t, 3., (196, 196, 192), 'din')
 def panel(p):                                                                                # heater and air conditioner: two rows of slides
     p.box(0, 0, p.w, p.h, (15, 15, 17), .4); X, Y = lambda x: x*1000+117, lambda y: (.104-y)*1000; w = (222, 224, 222)
+    [p.box(117+a, Y(.0755), 117+b, Y(.0635), k, .35, rad=1) for a, b, k in ((81.5, 94, (34, 92, 200)), (96, 108.5, (30, 150, 92)))]
     for x0, x1, y in ((-87, -1, .0925), (34, 88, .0925), (-87, -1, .0655), (34, 65, .0655)): p.box(117+x0, Y(y)-1.5, 117+x1, Y(y)+1.5, (5, 5, 6), .6, rad=1)
-    for t, x, c in (('VENT', -76, (70, 130, 240)), ('B/L', -55, (70, 130, 240)), ('HEAT', -35, (236, 60, 50)), ('DEF', -14, AMBER), ('RECIRC', 44, INK), ('FRESH', 76, INK)): p.dot(117+x-8.5, Y(.0845), .9, c); p.text(117+x+1, Y(.0845), t, 3.9, w, 'din')
-    p.text(117-49, Y(.0755), 'AUTO AIR CONDITIONER', 3.7, (206, 226, 70), 'din'); p.text(117-100, Y(.0655), 'TEMP', 3.7, w, 'din')
+    for t, x, c in (('VENT', -76, (70, 130, 240)), ('B/L', -55, (70, 130, 240)), ('HEAT', -35, (236, 60, 50)), ('DEF', -14, AMBER), ('RECIRC', 47, INK), ('FRESH', 78, INK)): p.dot(117+x-1.6-len(t)*1.75, Y(.0845), .9, c); p.text(117+x+1, Y(.0845), t, 4.6, (240, 242, 240), 'din')
+    p.text(117-49, Y(.0755), 'AUTO AIR CONDITIONER', 4.3, (206, 226, 70), 'din'); p.text(117-100, Y(.0655), 'TEMP', 3.7, w, 'din')
     for i in range(80): a = i/80; y = Y(.0600); p.box(117-85+a*83, y+1.9*(1-a), 117-85+(a+.0135)*83, y+2.2, (40+int(190*a), 80-int(36*a), 200-int(160*a))); p.box(117-85+a*83, y+2.2, 117-85+(a+.0135)*83, y+2.5, (30, 30, 32))
-    [p.text(117+x, Y(.0735), t, 3.5, w, 'din') for t, x in (('OFF', 36), ('LO', 46), ('M', 55), ('HI', 64))]; icon(p, 'fan', 117+73, Y(.0655), 5, w)
+    [p.text(117+x, Y(.0735), t, 4., w, 'din') for t, x in (('OFF', 33), ('LO', 44), ('M', 54), ('HI', 63))]; icon(p, 'fan', 117+73, Y(.0655), 5, w)
 def eq(p):                                                                                   # upper half of the radio: seven slides
     X, Y = lambda x: x+88, lambda y: -42-y; p.box(0, 0, 176, 50, (14, 14, 16), .35); p.frame(1.2, 1.2, 174.8, 48.8, .4, (64, 65, 68)); g = (176, 180, 178)
     for i, x in enumerate((-62, -46, -31, -15, 1, 16, 32)): p.box(X(x)-.9, Y(-50), X(x)+.9, Y(-88), (4, 4, 5)); p.text(X(x), Y(-46.4), ('60', '150', '400', '1k', '2.4k', '6k', '15k')[i], 2.5, g, 'din')
@@ -67,7 +68,7 @@ def pictures(s):
     def ring(p):
         p.box(0, 0, 62, 62, (16, 16, 18), .5)
         for i in range(60): a = rad(i*6); d = A(np.sin(a), -np.cos(a)); p.line([d*28.6+31, d*(25.8 if i % 5 else 24.2)+31], .5 if i % 5 else .9, (206, 207, 208) if i % 5 == 0 else (128, 129, 132))
-    s.put('ring', 62, 62, ring, 2.); s.put('wipe', 20, 20, lambda p: (p.box(0, 0, 20, 20, (24, 24, 26), .45), icon(p, 'wiper', 10, 10, 13, W)), 2.2); s.put('lamp_', 20, 20, lambda p: (p.box(0, 0, 20, 20, (24, 24, 26), .45), icon(p, 'beam', 10, 10, 13, W)), 2.2)
+    s.put('ring', 62, 62, ring, 2.)
     return s.pack()
 from sheet import FONT; FONT['wide'] = 'bahnschrift.ttf'
 
@@ -116,7 +117,7 @@ def dash(c, O):
     pod = lambda m, n: (np.abs(m[:, 0]-.3275) > .172) & (n[:, 2] > -.4) & ((m[:, 2] > -.545) | (np.abs(m[:, 0]-.3275) > .24)) & (m[:, 1] > .125)      # the two grey boxes beside the dials
     T(c, 'Hard', POD, 'B0', much=.04, where=pod); T(c, 'Hard', DARK, 'B0', where=lambda m, n: ~pod(m, n)); T(c, 'Hard', MAROON, 'L16', 'L25', much=.06); T(c, 'Hard', BLACK, 'B1', 'B54', 'B89', 'B40', much=.06); T(c, 'Hard', MAROON, 'L20', 'L21', much=.08)
     T(c, 'Leather', RED, 'C2', 'C3', 'C5', much=.07); T(c, 'Leather', (112, 20, 20), 'C4'); T(c, 'Hard', LOW, 'L22', 'L26', much=.05); T(c, 'Hard', BLACK, 'L8', 'B3', much=.06)
-    O.paint(c, 'panel', (-.117, .054, .117, .104), 'B43'); O.paint(c, 'eq', (-.088, -.092, .088, -.042), 'B94'); O.paint(c, 'tape', (-.088, -.142, .088, -.092), 'B35')
+    O.paint(c, 'panel', (-.117, .054, .117, .104), 'B43', 'B50'); O.paint(c, 'eq', (-.088, -.092, .088, -.042), 'B94'); O.paint(c, 'tape', (-.088, -.142, .088, -.092), 'B35')
     O.paint(c, 'mirr', (.164, .079, .203, .128), 'B19'); O.paint(c, 'rear', (.217, .091, .233, .124), 'B138'); O.paint(c, 'fog', (.448, .107, .480, .125), 'B149'); O.paint(c, 'pop', (.499, .107, .531, .124), 'B150'); O.paint(c, 'haz', (.361, .145, .381, .167), 'B41')
     for i in O.within((-.13, .054, -.60), (.13, .108, -.53), 'B'):                            # slides of the climate panel: slots black, grips light
         T(c, 'Detail', (0, 0, 0), i, sw='dark' if i in ('B242', 'B243', 'B246', 'B248', 'B170') else 'white' if i in ('B268', 'B269', 'B272') else 'key')
@@ -124,9 +125,10 @@ def dash(c, O):
     # clock: sleeping glass in its frame
     T(c, 'Hard', DARK, 'B49', *O.within((-.13, .218, -.70), (-.02, .246, -.60), 'B')); f = Fr.look((-.0743, .2283, -.6666), (0, .43, .903)); add('Detail', quad(.060, .0135)[:2], fr=f, sw='glass'); c.screen('seg', 'ae86Clock', f, .0464, .0111, glass=False)
     # round vents and the two big knobs; ring = the scale round a knob
-    for x, i, ic in ((.1045, 'B5', 'wipe'), (.5525, 'B4', 'lamp_')):
+    for x, i, ic in ((.1045, 'B5', 0), (.5525, 'B4', 0)):
         T(c, 'Hard', (30, 30, 32), i); K = O.p[i]; P = K.reshape(-1, 3); f = Fr.look((P.min(0)+P.max(0))/2, face_of(K), (0, 1, 0)); q = f.inv(P); r = np.hypot(q[:, 0], q[:, 1]); top = q[:, 2].max(); R = r.max(); base = q[r > R*.9, 2].max()
         u = c.sheet.uv['ring']; t = np.linspace(0, 2*pi, 48, endpoint=False); d = np.stack([np.cos(t), np.sin(t)], 1); g = grid(np.array([np.c_[d*(R*k), np.full(48, base+GAP)] for k in (.985, .80)]), cv=True); uv = np.stack([(u[0]+u[2])/2+g[0][:, 0]/R*(u[2]-u[0])*.478, (u[1]+u[3])/2+g[0][:, 1]/R*(u[3]-u[1])*.478], 1); add('Detail', to((g[0], g[1], uv), (0, 0, 1)), fr=f)
+        add('Detail', bar(.0018, .0100, .0040, faces='FUDLR'), fr=f.at(0, R*.42, top+.0030), sw='white')      # the white line on the grip
     T(c, 'Hard', (27, 27, 29), *O.within((.07, .225, -.80), (.145, .295, -.46), 'B'), *O.within((.51, .225, -.80), (.58, .295, -.46), 'B'))
     T(c, 'Hard', (27, 27, 29), *O.within((-.17, .15, -.70), (.012, .215, -.54), 'B'), *O.within((-.64, .155, -.70), (-.52, .260, -.52), 'B'))
 def face_of(K): f = np.cross(K[:, 1]-K[:, 0], K[:, 2]-K[:, 0]); n = unit(f); return unit(f[(n@unit(A(0, .4, .92))) > .93].sum(0))
@@ -135,20 +137,20 @@ def face_of(K): f = np.cross(K[:, 1]-K[:, 0], K[:, 2]-K[:, 0]); n = unit(f); ret
 def dials(c, O):
     add, D = c.add, DIAL; u = c.sheet.uv['face']; add('Dials', quad(PW, PH, u), fr=D, keep=True)
     O.take(c, 'Hard', DARK, 'B98', 'B39'); needles = {}
-    for n, (x, y), L, a in (('speed', SPD, .0415, kmh(0)), ('rpm', REV, .0415, krpm(0)), *((k, (x, SY), .0170, -40) for k, x in SMALL.items())):
+    for n, (x, y), L, a in (('speed', SPD, .0455, kmh(0)), ('rpm', REV, .0455, krpm(0)), *((k, (x, SY), .0170, -40) for k, x in SMALL.items())):
         big = L > .02; z, w = (.0098, .0013) if big else (.0080, .0007); g = A([-w, -.010 if big else 0, 0], [w, -.010 if big else 0, 0], [w*.6, L, 0], [-w*.6, L, 0]); r = rad(-a); R = A([np.cos(r), np.sin(r), 0], [-np.sin(r), np.cos(r), 0], [0, 0, 1]); V = np.r_[g+[0, 0, .0010], g]
         F = np.array([[0, 1, 2], [0, 2, 3], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]]); add('Needle_'+n, (V@R+[x, y, z], F), fr=D, sw='lamp' if big else 'orange', keep=True); needles[n] = (x, y, L, a, 0)
         if big: add('Hard', shift(lathe([(0, z+.0062), (.0062, z+.0060), (.0074, z+.0046), (.0074, .0040)], 24), x, y, 0), (24, 24, 26), D, keep=True); [add('Hard', shift(lathe([(0, .0052), (.0016, .0048), (.0020, .0010)], 8), x+s*.0155, y, 0), (20, 20, 22), D) for s in (-1, 1)]
         else: add('Hard', plate(rect(.0350, .0120, .001, 1), .0070, .0006), (15, 15, 17), D.at(x, y-.0005, .0126))      # its foot is hidden under a black bridge
     X, Y = lambda x: (x+PW/2)*1000, lambda y: (PH/2-y)*1000
-    c.lamps(D, PW, PH, left=(146, 18, 8.5), right=(175, 18, 8.5), hand=(160.5, 42, 8.5), battery=(160.5, 54, 8.5), engine=(160.5, 66, 8.5), high=(X(REV[0]), Y(REV[1])+27, 9), oil=(X(SMALL['oilBar']), 62, 8), fuel=(X(SMALL['fuel']), 62, 8))
+    c.lamps(D, PW, PH, left=(147, 15, 8), right=(172, 15, 8), hand=(159.3, 30, 7.5), battery=(159.3, 40, 7.5), engine=(159.3, 88, 7.5), high=(X(REV[0]), Y(REV[1])+27, 9), oil=(X(SMALL['oilBar']), 62, 8), fuel=(X(SMALL['fuel']), 62, 8))
     c.info.update(needles=needles, dial=D, scales=dict(speed=('kmh', '0:-115,180:97'), rpm=('redline', '0:-115,8000:91'), fuel=('share', '0:-40,1:40'), oilBar=('bar', '0:-40,8:40'), waterCH=('share', '0:-40,1:40')))
 
 # ---------------------------------------------------------------- 3. wheel, column, pedals, levers
 WH = Fr.look((.3286, .1577, -.3452), (0, .3653, .9309)); RI = .1550                           # middle of the rim, its inner radius
 def wheel(c, O):
     T, add = O.take, c.add; T(c, 'Wheel', LEATHER, 'WL0', much=.05); T(c, 'Wheel', (31, 31, 33), 'WL1', much=.04); T(c, 'Wheel', (12, 12, 13), 'WL2', 'WL3', 'WL4'); T(c, 'Wheel', SILVER, 'WC0'); T(c, 'Wheel', DARK, 'WC1')
-    t = Tree(O.p['WL0']); n = 84; a = (np.arange(n)+.5)*2*pi/n; d = np.cos(a)[:, None]*WH.x+np.sin(a)[:, None]*WH.y; h, _ = t.hit(np.repeat(WH.o[None], n, 0), d, 9)
+    t = Tree(O.p['WL0']); n = 72; a = (np.arange(n)+.5)*2*pi/n; d = np.cos(a)[:, None]*WH.x+np.sin(a)[:, None]*WH.y; h, _ = t.hit(np.repeat(WH.o[None], n, 0), d, 9)
     for q, r, i in zip(a, h, range(n)):                                                        # sewn by hand along the inside of the rim
         if r > .150: add('Wheel', bar(.0062, .0012, .0008, faces='F'), (92, 90, 90), Fr.look(WH([r*np.cos(q), r*np.sin(q), 0])-d[i]*.0011, -d[i], WH.z).turn('z', 24))
     P = O.p['WL1']; f = Tree(P); up = lambda x, y: float(WH.inv(WH([x, y, .05])+(-WH.z)*f.hit(WH([x, y, .05])[None], -WH.z[None], 9)[0][0])[2])
@@ -156,7 +158,7 @@ def wheel(c, O):
     z = up(0, -.040)+.0006; g = WH.at(0, -.0400, z)
     for s in ([(-.0046, .0010), (-.0020, .0010), (.0030, .0036), (.0030, -.0036), (-.0020, -.0010), (-.0046, -.0010), (-.0046, .0010)],): add('Wheel', tube(g(np.c_[A(*[p for q in s for p in q]).reshape(-1, 2), np.zeros(len(s))]), .00045, 3, WH.z), (150, 150, 150))
     # column: key barrel, tilt lever, the one stalk on the right (indicator and beam); the wipers are the big knob left of the dials
-    T(c, 'Hard', (30, 30, 32), 'B7', 'B70'); T(c, 'Detail', (0, 0, 0), 'B44', sw='satin'); T(c, 'StalkTurn', (26, 26, 28), 'B63')
+    T(c, 'Hard', (30, 30, 32), 'B7', 'B70'); T(c, 'Detail', (0, 0, 0), 'B44', sw='satin'); b = O.box['B44']; f = Fr.look((b[0]+b[1])/2, (.10, .3653, .9309)).turn('z', -25); add('Detail', bar(.0085, .0022, .030, faces='FLRUD'), fr=f.at(0, 0, .036), sw='satin'); add('Hard', key(.024, .0070, .021, .0015, r=.0025), (17, 17, 19), f.at(0, 0, .0570)); T(c, 'StalkTurn', (26, 26, 28), 'B63')
     c.info.update(wheel=WH.o.tolist(), tilt=22)
 def pedals(c, O):
     T, add = O.take, c.add
@@ -201,8 +203,8 @@ def door(c, O, s):
     T(c, V, LOW, d+'L0', much=.09); T(c, V, POST, d+'L1', much=.06); T(c, V, RED, d+'C0', much=.08); T(c, H, (30, 24, 25), d+'B0', d+'B3'); T(c, H, (21, 21, 23), d+'B1', d+'B2'); T(c, H, (34, 34, 36), d+'B4', d+'B5'); T(c, H, (22, 22, 24), *O.rest(d+'L'), *O.rest(d+'B'))
 
 # ---------------------------------------------------------------- 7. fewer triangles where the shape does not need them
-NEAR = dict(WL=.0009, WC=.0006, B6=.0008, B22=.0008, B10=.0008, B11=.0008, B8=.0012, B0=.0009, B1=.0010, B4=.0009, B5=.0009, B3=.0012, G=.0017, C2=.0010, C3=.0012, C4=.0008, L16=.0008, L20=.0012, L21=.0012, B23=.0009, B213=.0009, B63=.0009, B7=.0009, S1=.0015, S2=.0015, T1=.0015, T2=.0015, T3=.0016, T4=.0016, T5=.0016, T6=.0016, RC=.0011, RL=.0014, RB=.0012, MC=.0014, ML=.0016, MB=.0015)
-FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0042, S3=.0042, T0=.0034, H0=.0042, C0=.0030, C1=.0030, KL=.0055, KB=.0055, F=.0060, R=.0022, H=.0020, E=.0016, L=.0036, B=.0019, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
+NEAR = dict(WL=.0009, WC=.0006, B6=.0008, B22=.0008, B10=.0005, B11=.0005, B27=.0005, B28=.0005, B51=.0006, B52=.0006, B8=.0012, B0=.0009, B1=.0010, B4=.0009, B5=.0009, B3=.0012, G=.0017, C2=.0010, C3=.0012, C4=.0008, L16=.0008, L20=.0012, L21=.0012, B23=.0009, B213=.0009, B63=.0009, B7=.0009, S1=.0015, S2=.0015, T1=.0015, T2=.0015, T3=.0016, T4=.0016, T5=.0016, T6=.0016, RC=.0011, RL=.0014, RB=.0012, MC=.0014, ML=.0016, MB=.0015)
+FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0042, S3=.0042, T0=.0034, H0=.0042, C0=.0030, C1=.0030, KL=.0070, KB=.0070, F=.0060, R=.0022, H=.0026, E=.0016, L=.0036, B=.0021, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
 def allowed(l):
     """How far (metres) a piece may move from its true shape: by how near the eye comes to it."""
     i = l['id']; g = i.rstrip('0123456789')
