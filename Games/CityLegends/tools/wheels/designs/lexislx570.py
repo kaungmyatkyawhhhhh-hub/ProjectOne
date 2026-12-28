@@ -25,7 +25,7 @@ def build(w):
     w.layer(disc(0.150).join(arm, 0.045), top=disc(0.139).join(top, 0.045), flank=0.022, edge=0.004, wall=0.10, draft=0.06,
             bowl=[(0.1, 0.012), (0.16, 0.014), (0.20, 0.026), (0.36, 0.034)])
     # ten spokes: the whole width, and the dark groove down the middle, out through the rim's edge
-    spoke = w.area(both([(0.10, 0.030), (0.20, 0.044), (0.38, 0.061), (0.47, 0.077), (0.60, 0.083), (0.70, 0.088), (0.80, 0.095), (0.90, 0.106), (1.10, 0.13)]), round=0.0, n=10)
+    spoke = w.area(both([(0.10, 0.030), (0.20, 0.044), (0.38, 0.062), (0.50, 0.080), (0.60, 0.084), (0.70, 0.088), (0.80, 0.095), (0.90, 0.106), (1.10, 0.13)]), round=0.0, n=10)
     groove = w.area(both([(0.10, 0.012), (0.20, 0.020), (0.38, 0.033), (0.60, 0.034), (1.10, 0.034)]), round=0.0, n=10)
     face = (spoke & disc(1.0)).join(ring(0.969, 1.0), 0.014)
     crest = face - groove

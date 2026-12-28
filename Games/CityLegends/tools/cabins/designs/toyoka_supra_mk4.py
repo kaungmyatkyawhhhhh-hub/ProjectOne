@@ -210,7 +210,8 @@ def skins(c, car):
         if w.any(): q = P[w]; f = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); c.piece[i] = (q, unit(np.linalg.svd(q.reshape(-1, 3)-q.reshape(-1, 3).mean(0), full_matrices=False)[2][2]))
     w = l == 0; p = P[w]; key = np.array([K[s] for s in src[w]]); g = patches(p); mid = p.mean(1); x, y, z = np.abs(mid[:, 0]), mid[:, 1], mid[:, 2]; door = np.char.startswith(key, 'D'); right = np.char.startswith(key, 'DL'); car_ = np.char.endswith(key, 'Carbon'); gri = np.char.endswith(key, 'Grille'); nn = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]))
     t = np.ones(len(p), int); t[y > .255] = 4; t[((y > .50) | ((y > .42) & (z > .1) & (x < .46)))] = 3; t[(z > .55) & (y > .20) & (y <= .50)] = 4; t[np.isin(g, (1, 4, 8, 9, 10, 16, 18, 19, 20, 22, 33, 34, 40, 43, 59))] = 5; t[(z > 1.12) & (y < .2) & (x < .64)] = 5; t[car_] = 2; t[gri] = 6; t[door] = 7; t[door & car_] = 8; t[door & gri] = 9
-    t[(g == 0) & (t == 1) & (z < .1) & (y > .245) & (x > .60)] = 4; t[np.isin(g, DROP) | np.char.endswith(key, 'Base') | np.char.endswith(key, 'Grille2')] = 0
+    t[(g == 0) & (t == 1) & (z < .1) & (y > .245) & (x > .60)] = 4; t[np.isin(g, DROP) | np.char.endswith(key, 'Base') | np.char.endswith(key, 'Grille2')] = 0; t[gri & ~door] = 6
+    q = p.reshape(-1, 3); e = smooth(-.560, -.600, q[:, 0])*smooth(-.452, -.430, q[:, 2])*smooth(-.262, -.29, q[:, 2])*smooth(.252, .225, q[:, 1])*np.repeat(~door, 3); p = (q+A(.40, .15, .90)*(e*.0090)[:, None]).reshape(p.shape)      # the door's black back still has the round vent of the left-hand car: the end of the dash stands 9 mm further out there
     c.skin = p; c.gskin = g; k = t > 0; tr = Tree(p[t > 0]); c.sh = tr
     for D, w in (('', ~door), ('Door_R', door & right), ('Door_L', door & ~right)):
         w = w & k; near = (z[w] < .30) & (y[w] < .30); lab = t[w]*2+near                     # what is far from the eyes may be coarser
@@ -269,7 +270,7 @@ def dials(c):
     add = c.add; Q = [plane(c, i) for i in (58, 61, 59)]; z = unit(sum(q[0].z for q in Q)); D = Fr.look(Q[1][0].o, z); n_ = {}; print('  dials', [(q[0].o.round(3).tolist(), q[0].z.round(3).tolist(), round(q[1], 3)) for q in Q]); c.D = D
     for (f, w, top), nme in zip(Q, ('speed', 'revs', 'fuel')):
         R = w/2; k = Fr(f.o+z*(top+.0010), D.x, D.y); r = R-.0052; add('Dials', plate(circle(r, 48), .0005, 0, uvbox=(-r, -r, r, r, *c.sheet.uv[nme])), fr=k, keep=True); c.info.setdefault('kd', {})[nme] = k
-        add('Hard', lathe([(r+.0003, -.0020), (r+.0010, .0068), (r+.0030, .0088), (r+.0046, .0076), (r+.0056, .0030), (r+.0060, -.012)], 48), (25, 25, 28), k, 50); add('Detail', dye(c, lathe([(r+.0021, .0121), (r+.0029, .0124), (r+.0037, .0119)], 48), 'ringd'), fr=k, crease=60)
+        add('Hard', lathe([(r+.0004, .0030), (r+.0010, .0068), (r+.0030, .0088), (r+.0046, .0076), (r+.0056, .0030), (r+.0060, -.012)], 48), (25, 25, 28), k, 50); add('Detail', dye(c, lathe([(r+.0021, .0121), (r+.0029, .0124), (r+.0037, .0119)], 48), 'ringd'), fr=k, crease=60)
         mm = r/.052; L_ = dict(speed=[('speed', 52, 52, 41., -107)], revs=[('rpm', 52, 52, 41., -115)], fuel=[('fuel', 41.5, 46.5, 29., -90), ('waterCH', 72.4, 84.5, 38., -96)])[nme]
         for nd, x, y, L, a in L_:
             x, y, L = (x-52)/1000*mm, (52-y)/1000*mm, L/1000*mm; wd = .0013 if L > .03 else .0010; h = .0030 if nd != 'waterCH' else .0062; bk = .0120 if nd != 'waterCH' else .002; g = np.array([[-wd, -bk, 0], [wd, -bk, 0], [wd*.75, L, 0], [-wd*.75, L, 0]]); V = np.r_[g+[0, 0, h], g+[0, 0, h-.0010]]; F_ = np.array([[0, 1, 2], [0, 2, 3], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]]); t = rad(-a); M = np.array([[np.cos(t), np.sin(t), 0], [-np.sin(t), np.cos(t), 0], [0, 0, 1]])
@@ -290,7 +291,7 @@ def wheel(c):
     half = [(0, .335), (.14, .315), (.27, .245), (.40, .150), (.53, .108), (.655, .100), (.655, -.098), (.52, -.112), (.40, -.180), (.30, -.290), (.205, -.420), (.150, -.560), (.140, -.690)]; pad = (half+[(-x, y) for x, y in half[:0:-1]])[::-1]
     steering(c, wh, R=R, grip=grip, dish=dish, col=LE, padcol=PA, pad=pad, spokes=((180, .22, .24), (0, .22, .24), (270, .27, .27)), n=54, m=12, stitch=0, wear=.25, padpart='Pad')
     dome = lambda V: z0+.030*np.sqrt(np.clip(1-((V[:, 0]/(R*.86))**2+((V[:, 1]+.1*R)/(R*.95))**2), .02, 1))+.0028*smooth(.40*R, .30*R, np.hypot(V[:, 0], V[:, 1])); top = float(dome(A((0, 0)))[0])
-    rr = .0605; add('Pad', lathe([(0, .0085), (rr*.45, .0082), (rr*.80, .0072), (rr*.93, .0058), (rr*.985, .0034), (rr, -.0010), (rr+.0006, -.0220)], 44), PA, wh.at(0, .0010, top+.0010), 40)
+    rr = .0605; add('Pad', lathe([(0, .0085), (rr*.45, .0082), (rr*.80, .0072), (rr*.93, .0058), (rr*.985, .0034), (rr, -.0010), (rr+.0006, -.0220)], 44), PA, wh.at(0, .0010, top+.0035), 40)
     for i in range(96):                                                                      # black thread criss-cross round the inside, only between the arms
         t = 2*pi*(i+.5)/96; a = np.degrees(t) % 360
         if min(abs(a-q) for q in (0, 180, 360)) < 13 or abs(a-270) < 13: continue
@@ -346,15 +347,15 @@ def both(S): S = A(*S); return np.r_[S[:0:-1]*[-1, 1], S]
 def thread(P, j, rows, D): Q, N = edge_line(P, j, rows=rows); return Q+N*np.sign((N*D).sum(1))[:, None]*.0011
 def frontseat(c, x0, out):
     """The high seat: plain grey-blue wings, the lined cloth in the middle with three low cross seams, and the plain shoulder-shaped head cap that sits over the back like a helmet. out = which side the door is."""
-    add = c.add; rk = 19.; k = Fr(A(x0, -.2850, .3350), (-1, 0, 0), (0, np.cos(rad(rk)), np.sin(rad(rk))))
+    add = c.add; rk = 19.; k = Fr(A(x0, -.2650, .3150), (-1, 0, 0), (0, np.cos(rad(rk)), np.sin(rad(rk))))
     hw = curve([0, .06, .13, .20, .27, .33, .40, .47, .530, .575, .5820, .600, .650, .700, .740, .770, .790, .800], [.214, .236, .248, .250, .244, .232, .214, .196, .178, .160, .186, .188, .180, .158, .128, .098, .066, .040]); wm = curve([0, .10, .25, .40, .50, .56, .575, .59, .70, .80], [.142, .146, .142, .124, .102, .084, .070, .080, .064, .020]); bol = curve([0, .06, .15, .26, .36, .46, .54, .575, .585, .64, .72, .80], [.020, .058, .080, .076, .060, .044, .030, .020, .034, .026, .010, 0])
-    cd = curve([0, .10, .25, .45, .574, .586, .64, .72, .760, .788, .800], [.066, .068, .072, .066, .054, .070, .074, .070, .060, .040, .016]); rr = curve([0, .3, .5, .575, .585, .70, .80], [.042, .042, .036, .032, .036, .034, .018]); bk = curve([0, .15, .35, .60, .74, .80], [-.030, -.028, -.022, -.018, -.010, .000]); seams = (.120, .200, .285); top_ = .576
-    hs = np.unique(np.round(np.r_[0, .045, .080, [q for s in seams for q in (s-.011, s, s+.011)], .330, .390, .450, .510, .555, top_, .5800, .5845, .592, .612, .645, .680, .715, .745, .768, .784, .795, .800], 4))
+    cd = curve([0, .10, .25, .45, .574, .586, .64, .72, .760, .788, .800], [.066, .068, .072, .066, .054, .070, .074, .070, .060, .040, .016]); rr = curve([0, .3, .5, .575, .585, .70, .80], [.042, .042, .036, .032, .036, .034, .018]); bk = curve([0, .15, .35, .60, .74, .80], [-.030, -.028, -.022, -.018, -.010, .000]); seams = (.205, .280, .360); top_ = .576
+    hs = np.unique(np.round(np.r_[0, .045, .090, .140, [q for s in seams for q in (s-.011, s, s+.011)], .410, .460, .510, .555, top_, .5800, .5845, .592, .612, .645, .680, .715, .745, .768, .784, .795, .800], 4))
     def row(h):
         g = 1. if h <= top_ else 0.; d = min([abs(h-s) for s in seams]); pf = .0055*(1-np.exp(-(d/.013)**2))*g-(.0040 if d < 1e-4 else 0)-(.016 if h == .58 else 0); hw_ = float(hw(h)); r = min(float(rr(h)), hw_*.45); w = min(float(wm(h)), hw_-r-.012)
         return both(section(w, hw_, float(cd(h)), float(bol(h)), r, float(bk(h)), g, pf, float(bk(h))-.018))
     R = np.array([row(h) for h in hs]); fold = np.zeros(R.shape[:2]); n = R.shape[1]; md = n//2; j = np.abs(np.arange(n)-md)
-    for h0, a_ in ((.345, .0042), (.392, .0050), (.440, .0040), (.085, .0040)): fold += a_*np.exp(-((hs[:, None]-h0)/.012)**2)*np.sin(np.clip((j-3.5)/6.5, 0, 1)*pi)   # the cloth gathers a little where the wing bends
+    for h0, a_ in (): fold += a_*np.exp(-((hs[:, None]-h0)/.012)**2)*np.sin(np.clip((j-3.5)/6.5, 0, 1)*pi)   # the cloth gathers a little where the wing bends
     R[..., 1] -= fold; P = k(np.stack([R[..., 0], np.repeat(hs[:, None], n, 1), R[..., 1]], -1)); T = np.ones((len(hs)-1, n-1), int); jj = np.minimum(np.abs(np.arange(n-1)-md), np.abs(np.arange(1, n)-md)); hm = (hs[:-1]+hs[1:])/2
     T[:] = 0; T[(hm[:, None] < top_) & (jj[None] < 3)] = 1; T[(hm > top_) & (hm < .5822)] = 4; T[hm > .5822] = 2; T[:, jj >= 11] = 3
     quilt(c, P, T, A(0, 0, -1), {0: ('Suede', WING), 1: ('', None), 2: ('Suede', CAP), 3: ('Suede', SEATB), 4: ('Suede', (20, 20, 23))})
@@ -364,25 +365,25 @@ def frontseat(c, x0, out):
     seatbase(c, x0, out)
 def seatbase(c, x0, out):
     """The cushion: lined cloth in the middle with three cross seams at the back, plain wings; below it the black plastic cover."""
-    add = c.add; pc = 6.5; f = Fr(A(x0, -.3150, .3120), (1, 0, 0), (0, np.sin(rad(pc)), -np.cos(rad(pc)))); SE = (.075, .145, .215); vs = np.r_[0, .040, .064, .075, .086, .110, .134, .145, .156, .180, .204, .215, .226, .255, .290, .335, .375, .410, .440, .461, .476, .485, .4885]
+    add = c.add; pc = 6.5; f = Fr(A(x0, -.2150, .3000), (1, 0, 0), (0, np.sin(rad(pc)), -np.cos(rad(pc)))); SE = (.075, .145, .215); vs = np.r_[0, .040, .064, .075, .086, .110, .134, .145, .156, .180, .204, .215, .226, .255, .290, .335, .375, .410, .440, .461, .476, .485, .4885]
     hw = curve([0, .06, .14, .24, .32, .39, .425, .461, .483, .4885], [.196, .218, .237, .246, .246, .240, .233, .220, .204, .194]); bol = curve([0, .04, .10, .20, .30, .38, .44, .4885], [.030, .056, .072, .070, .056, .034, .016, 0]); cd = curve([0, .10, .25, .36, .42, .455, .474, .483, .488, .4885], [.040, .046, .051, .057, .054, .043, .026, .008, -.018, -.055]); wm = curve([0, .10, .2025, .21, .4885], [.140, .150, .164, .160, .110])
     def row(i, v):
         g = 1.; d = min(abs(v-s) for s in SE); hw_ = float(hw(v)); r = min(.050, hw_*.42); w = min(float(wm(v)), hw_-r-.014); c0 = float(cd(v)); lo = min(-.062, c0-.03)
         return both(section(w, hw_, c0-(.0045 if d < 1e-4 else 0), float(bol(v)), r if i < len(vs)-3 else .020, lo, g, .0050*(1-np.exp(-(d/.013)**2)), lo-.022))
     R = np.array([row(i, v) for i, v in enumerate(vs)]); n = R.shape[1]; md = n//2; j = np.abs(np.arange(n)-md); fold = np.zeros(R.shape[:2])
-    for h0, a_ in ((.150, .0040), (.235, .0045), (.340, .0030)): fold += a_*np.exp(-((vs[:, None]-h0)/.014)**2)*np.sin(np.clip((j-3.5)/6.5, 0, 1)*pi)
+    for h0, a_ in (): fold += a_*np.exp(-((vs[:, None]-h0)/.014)**2)*np.sin(np.clip((j-3.5)/6.5, 0, 1)*pi)
     R[..., 1] -= fold; P = f(np.stack([R[..., 0], np.repeat(vs[:, None], n, 1), R[..., 1]], -1)); T = np.ones((len(vs)-1, n-1), int); jj = np.minimum(np.abs(np.arange(n-1)-md), np.abs(np.arange(1, n)-md)); hm = (vs[:-1]+vs[1:])/2; T[:] = 0; T[:, jj < 3] = 1; T[:, jj >= 11] = 3
     quilt(c, P, T, A(0, 1, 0), {0: ('Suede', WING), 1: ('', None), 3: ('Suede', SEATB)}); ok = np.arange(1, len(vs)-5)
     for s in (-1, 1): c.add('Suede', tube(thread(P, md+s*8, ok, f.z+f.x*s*.5)[::2], .0014, 3, (0, 1, 0), caps=False), (50, 51, 58))
     # plastic round the hinge: a swept cover with a pocket and the round knob outside, a small one inside
     for s in (out, -out):
         X = x0+s*(.2620 if s == out else .2560); o = poly([(.355, -.395), (.360, -.150), (.325, -.105), (.280, -.105), (.232, -.170), (.165, -.232), (.060, -.262), (-.040, -.282), (-.095, -.330), (-.085, -.385)], [.03, .05, .04, .05, .06, .08, .06, .05, .04, .03], 4) if s == out else poly([(.345, -.395), (.345, -.190), (.300, -.165), (.250, -.200), (.165, -.268), (-.060, -.310), (-.080, -.385)], .04, 3)
-        q = o*[-s, 1]; q = q if Polygon(q).exterior.is_ccw else q[::-1]; h = Fr((X, 0, 0), (0, 0, -s), (0, 1, 0)); hl = poly([(.235, -.205), (.292, -.205), (.292, -.252), (.198, -.262), (.196, -.244)], .008, 3)*[-s, 1]; hl = hl if Polygon(hl).exterior.is_ccw else hl[::-1]
+        o = np.c_[o[:, 0]+.012, np.where(o[:, 1] > -.36, o[:, 1]+.075, o[:, 1])]; q = o*[-s, 1]; q = q if Polygon(q).exterior.is_ccw else q[::-1]; h = Fr((X, 0, 0), (0, 0, -s), (0, 1, 0)); hl = poly([(.235, -.205), (.292, -.205), (.292, -.252), (.198, -.262), (.196, -.244)], .008, 3)*[-s, 1]+[-s*.012, .075]; hl = hl if Polygon(hl).exterior.is_ccw else hl[::-1]
         add('Hard', plate(q, .040, .0100, [(hl, .012, .0030)] if s == out else (), seg=2 if s == out else 1), (40, 41, 45), h, 60)
-        if s == out: add('Hard', disc(hl, -.0110), (22, 22, 24), h); add('Hard', plate(poly([(-.018, -.010), (.018, -.010), (.014, .010), (-.014, .010)], .004, 2), .008, .0025), (52, 53, 57), h.at(-s*.250, -.2380, .0010)); e = h.at(-s*.1000, -.3300, .0010); add('Hard', lathe([(0, .0200), (.0210, .0195), (.0320, .0155), (.0350, .0070), (.0355, 0)], 24), (44, 45, 49), e, 50); add('Hard', lathe([(.0365, .0010), (.0440, .0050), (.0480, 0)], 24), (40, 41, 45), e, 50)
+        if s == out: add('Hard', disc(hl, -.0110), (22, 22, 24), h); add('Hard', plate(poly([(-.018, -.010), (.018, -.010), (.014, .010), (-.014, .010)], .004, 2), .008, .0025), (52, 53, 57), h.at(-s*.262, -.1630, .0010)); e = h.at(-s*.1100, -.2900, .0010); add('Hard', lathe([(0, .0200), (.0210, .0195), (.0320, .0155), (.0350, .0070), (.0355, 0)], 24), (44, 45, 49), e, 50); add('Hard', lathe([(.0365, .0010), (.0440, .0050), (.0480, 0)], 24), (40, 41, 45), e, 50)
     for s in (-1, 1): add('Hard', bar(.034, .52, .040, faces='FLRUD'), (22, 22, 24), Fr(A(x0+s*.17, -.352, .090), (1, 0, 0), (0, 0, -1)))
-    add('Hard', facing(grid(np.array([[[x0+x, y, z] for x in (-.215, .215)] for y, z in ((-.318, -.1700), (-.372, -.1500), (-.385, -.08))])), (0, 0, -1)), (24, 24, 26))
-    q = A(x0-out*.2700, -.2050, .1750); f3 = Fr(q, (0, .22, -1), (0, 1, 0)) if out < 0 else Fr(q, (0, -.22, 1), (0, 1, 0)); add('Hard', rbox(.028, .110, .019, .005), (20, 20, 22), f3); add('Detail', dye(c, rbox(.0215, .018, .0130, .003), 'buckle'), fr=f3.at(0, .0620, 0))
+    add('Hard', facing(grid(np.array([[[x0+x, y, z] for x in (-.215, .215)] for y, z in ((-.255, -.1500), (-.372, -.1350), (-.385, -.08))])), (0, 0, -1)), (24, 24, 26))
+    q = A(x0-out*.2700, -.1350, .1850); f3 = Fr(q, (0, .22, -1), (0, 1, 0)) if out < 0 else Fr(q, (0, -.22, 1), (0, 1, 0)); add('Hard', rbox(.028, .110, .019, .005), (20, 20, 22), f3); add('Detail', dye(c, rbox(.0215, .018, .0130, .003), 'buckle'), fr=f3.at(0, .0620, 0))
 
 # ---------------------------------------------------------------- 6. the rear bench
 def rear(c):
@@ -400,6 +401,9 @@ def rear(c):
         q = [base*[0, 1, 1]+A(s*x, 0, 0)+up_*h+fw*d for x, h, d in ((.420, .435, .000), (.418, .412, .034), (.405, .34, .058), (.375, .20, .066), (.320, .10, .076), (.250, .045, .088), (.130, .030, .125))]; belt(c, q, nrm=(1, 0, 0), col=(52, 53, 57)); belt(c, [(s*.500, -.080, .800), (s*.44, -.086, .795), (s*.34, -.108, .790), (s*.24, -.098, .785), (s*.140, -.058, .780)], nrm=(0, 0, 1), col=(52, 53, 57))
         f = Fr.look((s*.0950, -.0420, .7750), (s*.2, 1, -.1), (s*1, 0, -.2)); add('Hard', rbox(.030, .070, .022, .005), (20, 20, 22), f.at(0, 0, .0080)); add('Detail', dye(c, rbox(.022, .016, .0140, .003), 'buckle'), fr=f.at(0, .0350 if s > 0 else -.0350, .0110))
 
+    for s in (-1, 1): add('Leather', facing(grid(np.array([[[s*x, y, z] for x, y in ((.480, -.150), (.520, -.128), (.600, -.124), (.735, -.120))] for z in (.575, .70, .84, .99)])), (0, 1, 0)), (30, 30, 33), None, 50)      # it runs on to the side cards
+    add('Carpet', facing(grid(np.array([[[x, y, z] for x in (-.735, -.40, 0, .40, .735)] for y, z in ((-.128, .5760), (-.200, .5720), (-.402, .5640), (-.4120, .5480), (-.4140, .40), (-.4140, .30))])), (0, 1, -1)), CARP, None, 50)
+
 # ---------------------------------------------------------------- 7. roof, belts, the backs
 def backs(c, car, names):
     """The body's own black backs, cut by build.py's rule and then thinned: they came with six times the triangles they need."""
@@ -411,7 +415,7 @@ def backs(c, car, names):
             n = unit(np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])); hid = np.ones(len(p), bool)
             for w in ((.34, .33, .33), (.9, .05, .05), (.05, .9, .05), (.05, .05, .9)): o = np.einsum('j,njc->nc', np.array(w), p); t, h = T.hit(o-n*.0010, n, .0060); hid &= (h >= 0) & ((nk[h]*n).sum(1) > .5)
             p = p[~hid]
-        V_, F_, _ = thin(p, .0045, 1e-3); p = V_[F_]; q = p.mean(1); p = p[~((np.abs(p[..., 0]).max(1) < .69) & (q[:, 1] < .15) & (np.abs(q[:, 2]) < .80))];                 # (what still stands in the room between the carpets goes)
+        V_, F_, _ = thin(p, .0080, 3e-3); p = V_[F_]; q = p.mean(1); p = p[~((np.abs(p[..., 0]).max(1) < .69) & (q[:, 1] < .15) & (np.abs(q[:, 2]) < .80))];                 # (what still stands in the room between the carpets goes)
         s = p.mean(1); room = (np.abs(s[:, 0]) < .72) & (np.abs(s[:, 2]+.05) < .75) & (s[:, 1] < .30); vis = np.zeros(len(p), bool)
         for e in A((.343, .455, .31), (-.343, .455, .31), (0, .46, -.10), (0, .1, .1), (.3, .4, .86), (-.3, .4, .86)): d = s-e; L_ = np.linalg.norm(d, axis=1); t, h = NEW.hit(np.repeat(e[None], len(s), 0), d/L_[:, None], 9); vis |= (h < 0) | (t > L_-.001)
         p = p[~(vis & room)]; car.P[k] = p; car.N[k] = normals(p.reshape(-1, 3), np.arange(len(p)*3).reshape(-1, 3), 45).reshape(-1, 3, 3); car.UV[k] = np.zeros(p.shape[:2]+(2,))
@@ -454,7 +458,7 @@ def build(car, side=1):
     eye = [CX, .455, .310]
     c.info.update(cover=['Body_JambCover']+['Body_JambCover%d' % i for i in range(2, 7)], merge=dict(Carpet='Suede'), eye=eye, old_wheel=(CX, .1500, -.1400), ref=['SeeThrough_Window', 'Body_Base', 'Body_Grille2', 'Body_Trim_p1', 'Body_Trim_p2'], old=OLD+['SteeringWheel_t17'],
         views=dict(eye=dict(eye=eye, down=15, fov=62), pov=dict(eye=[CX, .460, .350], down=10, fov=76), console=dict(eye=[.26, .40, .36], at=[.0, -.12, -.10], fov=52), dash=dict(eye=[-.05, .46, .42], at=[.02, .06, -.30], fov=78), stack=dict(eye=[.14, .24, .15], at=[.02, .02, -.33], fov=52), wheel=dict(eye=[.20, .36, .25], at=[.34, .13, -.22], fov=54), dials=dict(eye=[CX, .33, .02], at=[CX, .165, -.40], fov=52), passenger=dict(eye=[-.30, .42, .30], at=[-.36, .06, -.42], fov=66),
-            doorR=dict(eye=[-.10, .22, .02], at=[.72, -.04, .02], fov=76), doorL=dict(eye=[.10, .22, .02], at=[-.72, -.04, .02], fov=76), seats=dict(eye=[0, .46, -.22], at=[0, .0, .60], fov=84), rear=dict(eye=[-.16, .44, .42], at=[.06, .02, 1.00], fov=80), feet=dict(eye=[.36, .02, -.10], at=[.40, -.30, -.70], fov=70), roof=dict(eye=[.10, .05, .55], at=[0, .54, -.05], fov=80), top=dict(eye=[0, 2.4, .25], at=[0, 0, .25], fov=50, hide=['Paint', 'Trim', 'Suede.old', 'Headliner']),
+            doorR=dict(eye=[-.10, .22, .02], at=[.72, -.04, .02], fov=76), doorL=dict(eye=[.10, .22, .02], at=[-.72, -.04, .02], fov=76), seats=dict(eye=[0, .46, -.22], at=[0, .0, .60], fov=84), rear=dict(eye=[-.16, .44, .42], at=[.06, .02, 1.00], fov=80), feet=dict(eye=[.36, -.04, -.32], at=[.41, -.32, -.72], fov=80), roof=dict(eye=[.10, .05, .55], at=[0, .54, -.05], fov=80), top=dict(eye=[0, 2.4, .25], at=[0, 0, .25], fov=50, hide=['Paint', 'Trim', 'Suede.old', 'Headliner']),
             inR=dict(eye=[1.22, .52, -.20], at=[.20, .02, .22], fov=58, hide=['DR', 'Door_R']), inL=dict(eye=[-1.18, .52, -.20], at=[-.20, .02, .22], fov=58, hide=['DL', 'Door_L']), outR=dict(eye=[2.6, .7, -.4], at=[0, .15, .1], fov=40), outF=dict(eye=[1.0, 1.15, -2.6], at=[0, .2, -.1], fov=40)))
     backs(c, car, c.info['cover'])
     for k in list(car.P):

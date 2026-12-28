@@ -1,0 +1,3 @@
+import sys, cv2, numpy as np   # sheet.py out.jpg cols a.png b.png ...
+c = int(sys.argv[2]); I = [cv2.imread(p) for p in sys.argv[3:]]; h, w = I[0].shape[:2]; I = [cv2.resize(i, (w, h)) if i.shape[:2] != (h, w) else i for i in I]; I += [np.zeros_like(I[0])]*(-len(I) % c)
+cv2.imwrite(sys.argv[1], np.vstack([np.hstack(I[k:k+c]) for k in range(0, len(I), c)]), [1, 88])

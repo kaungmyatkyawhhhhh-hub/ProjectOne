@@ -11,7 +11,7 @@ ID = 'toyoka_ae86'
 MAROON, LOW, POST, CARPET, MAT = (74, 43, 44), (37, 27, 28), (43, 32, 33), (52, 27, 28), (36, 24, 25)
 POD, BLACK, DARK, HOLE = (74, 75, 81), (25, 25, 27), (17, 17, 19), (10, 10, 11)
 RED, SEATRED, BROWN, VINYL = (142, 26, 25), (158, 27, 22), (55, 32, 33), (41, 28, 28)
-ROOF, SILVER, LEATHER = (112, 101, 95), (150, 151, 155), (29, 29, 31)
+ROOF, SILVER, LEATHER = (138, 127, 119), (150, 151, 155), (29, 29, 31)
 _B = sys.modules.get('__main__')                                                             # moving pieces the kit has no kind for yet: they borrow a material
 for _k, _v in dict(StalkTurn='Hard', Handbrake='Leather').items():
     if hasattr(_B, 'KINDS'): _B.KINDS.setdefault(_k, _B.KINDS[_v])
@@ -42,10 +42,10 @@ def face(p):
 def panel(p):                                                                                # heater and air conditioner: two rows of slides
     p.box(0, 0, p.w, p.h, (15, 15, 17), .4); X, Y = lambda x: x*1000+117, lambda y: (.104-y)*1000; w = (222, 224, 222)
     for x0, x1, y in ((-87, -1, .0925), (34, 88, .0925), (-87, -1, .0655), (34, 65, .0655)): p.box(117+x0, Y(y)-1.5, 117+x1, Y(y)+1.5, (5, 5, 6), .6, rad=1)
-    for t, x, c in (('VENT', -76, (70, 130, 240)), ('B/L', -55, (70, 130, 240)), ('HEAT', -35, (236, 60, 50)), ('DEF', -14, AMBER), ('RECIRC', 44, INK), ('FRESH', 76, INK)): p.dot(117+x-8.5, Y(.0845), .9, c); p.text(117+x+1, Y(.0845), t, 3.1, w, 'din')
-    p.text(117-49, Y(.0755), 'AUTO AIR CONDITIONER', 2.9, (190, 210, 60), 'din'); p.text(117-100, Y(.0655), 'TEMP', 2.9, w, 'din')
+    for t, x, c in (('VENT', -76, (70, 130, 240)), ('B/L', -55, (70, 130, 240)), ('HEAT', -35, (236, 60, 50)), ('DEF', -14, AMBER), ('RECIRC', 44, INK), ('FRESH', 76, INK)): p.dot(117+x-8.5, Y(.0845), .9, c); p.text(117+x+1, Y(.0845), t, 3.9, w, 'din')
+    p.text(117-49, Y(.0755), 'AUTO AIR CONDITIONER', 3.7, (206, 226, 70), 'din'); p.text(117-100, Y(.0655), 'TEMP', 3.7, w, 'din')
     for i in range(80): a = i/80; y = Y(.0600); p.box(117-85+a*83, y+1.9*(1-a), 117-85+(a+.0135)*83, y+2.2, (40+int(190*a), 80-int(36*a), 200-int(160*a))); p.box(117-85+a*83, y+2.2, 117-85+(a+.0135)*83, y+2.5, (30, 30, 32))
-    [p.text(117+x, Y(.0735), t, 2.8, w, 'din') for t, x in (('OFF', 36), ('LO', 46), ('M', 55), ('HI', 64))]; icon(p, 'fan', 117+73, Y(.0655), 5, w)
+    [p.text(117+x, Y(.0735), t, 3.5, w, 'din') for t, x in (('OFF', 36), ('LO', 46), ('M', 55), ('HI', 64))]; icon(p, 'fan', 117+73, Y(.0655), 5, w)
 def eq(p):                                                                                   # upper half of the radio: seven slides
     X, Y = lambda x: x+88, lambda y: -42-y; p.box(0, 0, 176, 50, (14, 14, 16), .35); p.frame(1.2, 1.2, 174.8, 48.8, .4, (64, 65, 68)); g = (176, 180, 178)
     for i, x in enumerate((-62, -46, -31, -15, 1, 16, 32)): p.box(X(x)-.9, Y(-50), X(x)+.9, Y(-88), (4, 4, 5)); p.text(X(x), Y(-46.4), ('60', '150', '400', '1k', '2.4k', '6k', '15k')[i], 2.5, g, 'din')
@@ -184,7 +184,7 @@ def seats(c, O):
 
 # ---------------------------------------------------------------- 5. roof, floor, everything that is left
 def body(c, car, O):
-    add, T = c.add, O.take; T(c, 'Suede', ROOF, 'R0', much=.04); T(c, 'Suede', (118, 107, 101), 'R1', 'R2', much=.04); T(c, 'Suede', CARPET, 'F0', much=.12, size=.10)
+    add, T = c.add, O.take; T(c, 'Suede', ROOF, 'R0', much=.04); T(c, 'Suede', (144, 133, 125), 'R1', 'R2', much=.03); T(c, 'Suede', CARPET, 'F0', much=.12, size=.10)
     mid = O.box['B90']; T(c, 'Suede', ROOF, 'L53'); T(c, 'Detail', (0, 0, 0), 'B90', sw='lamp')
     T(c, 'Hard', (22, 22, 24), 'B2', 'B124', 'B172', 'B221', 'B158', 'B251'); q = car.P['Body_Chrome_p1']; q = q[(np.abs(q-A(.003, .5085, -.2305)) < A(.115, .032, .036)).all((1, 2))]      # the mirror's glass stays in the car's chrome part: only the living picture is laid on it
     fn = np.cross(q[:, 1]-q[:, 0], q[:, 2]-q[:, 0]); f = Fr.look((q.reshape(-1, 3).min(0)+q.reshape(-1, 3).max(0))/2, fn[fn[:, 2] > 0].sum(0)); h = f.inv(q.reshape(-1, 3)); f = f.at(0, 0, np.median(h[:, 2])); o = np.array(shapely.MultiPoint(h[:, :2]).convex_hull.exterior.coords)[:-1]; c.glass = dict(fr=f, o=inset(o if Polygon(o).exterior.is_ccw else o[::-1], .001), m=1)
@@ -195,12 +195,14 @@ def body(c, car, O):
 
 # ---------------------------------------------------------------- 6. doors
 def door(c, O, s):
+    for i in O.p:                                                                             # the cards stand 3 mm further in than the source: the door's own black backs lie right behind them
+        if i[:2] in (('RL', 'RC', 'RB') if s > 0 else ('ML', 'MC', 'MB')) and i[1:] != 'B0': O.p[i] = O.p[i]-A(s*.003, 0, 0)
     D, d = ('Door_R', 'R') if s > 0 else ('Door_L', 'M'); H, V, T = D+'.Hard', D+'.Leather', O.take
     T(c, V, LOW, d+'L0', much=.09); T(c, V, POST, d+'L1', much=.06); T(c, V, RED, d+'C0', much=.08); T(c, H, (30, 24, 25), d+'B0', d+'B3'); T(c, H, (21, 21, 23), d+'B1', d+'B2'); T(c, H, (34, 34, 36), d+'B4', d+'B5'); T(c, H, (22, 22, 24), *O.rest(d+'L'), *O.rest(d+'B'))
 
 # ---------------------------------------------------------------- 7. fewer triangles where the shape does not need them
-NEAR = dict(WL=.0009, WC=.0009, B0=.0009, B1=.0010, B4=.0009, B5=.0009, B3=.0012, G=.0012, C2=.0010, C3=.0012, C4=.0008, L16=.0008, L20=.0012, L21=.0012, B23=.0009, B213=.0009, B63=.0009, B7=.0009, S1=.0015, S2=.0015, T1=.0015, T2=.0015, T3=.0016, T4=.0016, T5=.0016, T6=.0016, RC=.0011, RL=.0014, RB=.0012, MC=.0014, ML=.0020, MB=.0015)
-FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0030, S3=.0030, T0=.0024, H0=.0030, C0=.0030, C1=.0030, KL=.0040, KB=.0040, F=.0060, R=.0022, H=.0020, E=.0016, L=.0030, B=.0015, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
+NEAR = dict(WL=.0009, WC=.0006, B6=.0008, B22=.0008, B10=.0008, B11=.0008, B8=.0012, B0=.0009, B1=.0010, B4=.0009, B5=.0009, B3=.0012, G=.0017, C2=.0010, C3=.0012, C4=.0008, L16=.0008, L20=.0012, L21=.0012, B23=.0009, B213=.0009, B63=.0009, B7=.0009, S1=.0015, S2=.0015, T1=.0015, T2=.0015, T3=.0016, T4=.0016, T5=.0016, T6=.0016, RC=.0011, RL=.0014, RB=.0012, MC=.0014, ML=.0016, MB=.0015)
+FAR = dict(L1=.0050, L2=.0050, L3=.0030, L4=.0030, S0=.0042, S3=.0042, T0=.0034, H0=.0042, C0=.0030, C1=.0030, KL=.0055, KB=.0055, F=.0060, R=.0022, H=.0020, E=.0016, L=.0036, B=.0019, L5=.0018, L8=.0016, L22=.0016, L25=.0010, L26=.0016)
 def allowed(l):
     """How far (metres) a piece may move from its true shape: by how near the eye comes to it."""
     i = l['id']; g = i.rstrip('0123456789')
@@ -216,12 +218,15 @@ def slim(c):
         o = np.argsort(inv, kind='stable'); st = np.r_[0, np.cumsum(np.bincount(inv, minlength=len(V)))]; N0, C0 = l['n'].reshape(-1, 3), l['c'].reshape(-1, 3); fn = unit(np.cross(V[G[:, 1]]-V[G[:, 0]], V[G[:, 2]]-V[G[:, 0]])); n, col = np.zeros((len(G), 3, 3)), np.zeros((len(G), 3, 3))
         for f in range(len(G)):
             for k in range(3): r = o[st[G[f, k]]:st[G[f, k]+1]]; j = r[np.argmax(N0[r]@fn[f])]; n[f, k] = N0[j]; col[f, k] = C0[j]
+        own = normals(V, G, 40); n = np.where(((n*fn[:, None]).sum(2) > .80)[..., None], n, own)      # a corner whose true shine looks past its coarser face glares at the edge
         l.update(p=V[G], n=n, c=col, uv=np.broadcast_to(l['uv'][:1, :1], (len(G), 3, 2)).copy())
     print('  thinner: %d -> %d triangles' % (a, b))
 
 def build(car, side=1):
     c = Cabin(ID, side, pictures(Sheet())); c.taken = {}; O = Old(car); dash(c, O); dials(c, O); wheel(c, O); pedals(c, O); levers(c, O); seats(c, O); [door(c, O, s) for s in (1, -1)]; body(c, car, O)
     slim(c)
+    for k in [k for k in car.P if 'Body_Chrome' in k and not k.startswith('src/')]:            # the door rubbers sit in the parts named Chrome: the checks and the rubber seal must know that they cover the paint behind them (else black splinters on the door posts)
+        for q in (car.P, car.N, car.UV): q[k.replace('Body_Chrome', 'Body_TrimChrome')] = q.pop(k)
     eye = [.330, .424, .163]; hide = ['Paint', 'Trim', 'lining']; no = lambda s: ['Door_%s.' % s, 'D%s__' % s, 'Paint', 'Trim', 'JambCover', 'Cover']
     c.info.update(cover=['Body_JambCover'], room=((-.80, -.46, -1.04), (.80, .75, 1.45), .70), merge=dict(Carpet='Suede'), eye=eye, ref=['Body_Grille', 'Body_Lamp', 'Body_Paint_p1', 'SeeThrough_Lens_Clear'],
         old=['Body_Cabin_p%d' % i for i in (1, 2, 3, 4)]+['Body_CabinCloth', 'Body_CabinLabel', 'Body_Leather2', 'Body_Leather3', 'Body_Leather4']+['Body_Leather_p%d' % i for i in (1, 2, 3, 4)]+['Body_Screen', 'Body_Suede', 'SteeringWheel_t22', 'SteeringWheel_t22.001', 'SteeringWheel_t22.002'],

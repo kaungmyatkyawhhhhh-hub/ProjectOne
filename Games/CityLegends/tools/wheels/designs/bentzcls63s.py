@@ -10,7 +10,7 @@ INFO = dict(
     tyre_front=(0.255, 0.661, 0.75), tyre_rear=(0.285, 0.654, 0.758), deep=0.03,
     paint=((134, 137, 143), 0.5, 0.34), bright=((232, 231, 229), 0.85, 0.27),
     cap_rgb=(140, 143, 148), cap_metal=0.6, bolt_rgb=(176, 180, 180), barrel_rgb=(84, 84, 88), caliper_rgb=(196, 20, 26),
-    brakes=(("D", "6A", 0.72), ("D", "4A", 0.72)), valve=-69, tol=0.0015, photo="bentz_cls63s",
+    brakes=(("D", "6A", 0.72), ("D", "4A", 0.72)), valve=-69, tol=0.0017, photo="bentz_cls63s",
 )
 
 

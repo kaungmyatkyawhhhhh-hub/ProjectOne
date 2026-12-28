@@ -17,7 +17,7 @@ def weave(p, x0, y0, x1, y1, disc_=None, t=1.9, up=16):
         for k, y in enumerate(np.arange(y0, y1, t)):
             a = np.array([q+(y-y0), y]); b = a+[t, t]
             if a[0] < x0-t or a[0] > x1 or (disc_ and max(np.hypot(*(a-disc_[:2])), np.hypot(*(b-disc_[:2]))) > disc_[2]): continue
-            v = 26+up*((i+k//2) % 3 == 0)+6*((i*5+k) % 7 == 0); p.line([a, b], t*.8, (v, v, v+3))
+            v = 26+up*((i+k//2) % 3 == 0)+(6*((i*5+k) % 7 == 0) if t != 5 else 0); p.line([a, b], t*.8, (v, v, v+3))
 def dials(p):
     """290 x 130 mm, the same places and scales as the sister car: carbon speed dial, red rev counter, dark blue display."""
     pt = lambda x, y, a, r: (x+np.sin(rad(a))*r, y-np.cos(rad(a))*r); TICK = (196, 206, 230); p.box(0, 0, p.w, p.h, (11, 11, 13), .6); X, Y = 145, 65; ang = lambda i: -232.5+21.5*i; sx, sy = X-84, Y+8.5
@@ -45,13 +45,17 @@ def thread(h, ys, base, th):
         for y in ys: [p.line([(x+.8, y), (x+4.7, y+.12)], 1.05, th, .6) for x in np.arange(0, 100, 5.5556)]
     return f
 def gate(p):
-    p.box(0, 0, p.w, p.h, (74, 74, 78), .34, 1); [p.text(x, y, t, 4.6, (214, 215, 216), 'din') for x, y, t in ((23, 23, 'R'), (23, 47, 'N'), (23, 72, 'A'), (56, 80, 'M'), (56, 62, '+'), (40, 86, '-'))]
-NEW = dict(dials=dials, gate=gate, stitch=thread(9.4, (2.3, 7.1), (40, 40, 43), THREAD), stitch1=thread(5, (2.5,), (40, 40, 43), THREAD), stitchr=thread(5, (2.5,), (134, 20, 30), (196, 44, 50)),
+    p.box(0, 0, p.w, p.h, (118, 118, 122), .32, 1); [p.text(x, y, t, 4.6, (20, 20, 22), 'din') for x, y, t in ((23, 23, 'R'), (23, 47, 'N'), (23, 72, 'A'), (56, 80, 'M'), (56, 62, '+'), (40, 86, '-'))]
+def slot(p):
+    """The carbon panel below the switches: a disc slot in a black frame, a small plain metal plate."""
+    p.box(0, 0, p.w, p.h, (30, 30, 33), .22); weave(p, 0, 0, p.w, p.h, None, 3.75, 40); p.box(14, 8, 200, 25, (9, 9, 10), .4, rad=2); p.box(20, 12.5, 176, 17.5, (3, 3, 4), .6, rad=1.5); p.box(181, 12, 195, 19, (34, 35, 38), .45, rad=1); icon(p, 'up', 188, 15.5, 4, W_, .5)
+    p.box(120.6, 46.6, 164.4, 63.4, (20, 20, 22), .4, rad=1); p.box(121, 47, 164, 63, (150, 151, 155), .28, 1, rad=1); p.frame(123, 49, 162, 61, .4, (104, 105, 110), .4, 1)
+NEW = dict(dials=dials, cd=slot, gate=gate, stitch=thread(9.4, (2.3, 7.1), (40, 40, 43), THREAD), stitch1=thread(5, (2.5,), (40, 40, 43), THREAD), stitchr=thread(5, (2.5,), (134, 20, 30), (196, 44, 50)),
     silk=lambda p: p.box(0, 0, 5, 5, (122, 121, 125), .26, 1))
 class Pics(Sheet):
     """The sister's picture with some pieces drawn anew."""
-    def put(s, name, w, h, draw, k=2., **q): return super().put(name, w, h, NEW.get(name, draw), k, **q)
-    def pack(s): super().put('shell', 60, 60, lambda p: (p.box(0, 0, 60, 60, (22, 22, 24), .22), weave(p, 0, 0, 60, 60, None, 3.75, 34)), 2.6); return super().pack()
+    def put(s, name, w, h, draw, k=2., **q): return super().put(name, w, h, NEW.get(name, draw), 1.6 if name == 'cd' else k, **q)
+    def pack(s): super().put('shell', 60, 60, lambda p: (p.box(0, 0, 60, 60, (22, 22, 24), .22), weave(p, 0, 0, 60, 60, None, 5, 30)), 2.6); return super().pack()
 
 # ---------------------------------------------------------------- what is changed on the sister's pieces
 class Swap:
@@ -72,17 +76,26 @@ def split(c, l, m, part, col=None):
 def cluster(c):
     n0 = len(c.L)
     with Swap(c, sw={'needle': 'needlered'}): _her['cluster'](c)
+    del c.L[n0+2]                                                                            # (one seam less than on hers: the suede is one plain piece)
     a, ends = G.arch(); d = unit(np.gradient(a, axis=0)); n2 = np.stack([-d[:, 1], d[:, 0]], 1); zl = -.357-.042*(a[:, 0]/.172)**2-.20*np.maximum(0, .305-a[:, 1]); i = np.where(a[:, 1] > .285)[0]   # the second red seam, on the lip that faces the driver
-    G.ribbon(c, 'Detail', np.c_[G.CX+(a-n2*.0088)[i, 0], (a-n2*.0088)[i, 1], zl[i]-.0020], unit(np.c_[-n2[i]*.45, np.ones(len(i))]), 'stitch1', .0050); l = c.L[n0]; p = l['p']; split(c, l, (p[..., 1].min(1) > .275) & (p[..., 2].min(1) > -.61), 'Suede'); q = c.L[-1]; q['c'] = tone(q['p'].reshape(-1, 3), SUEDE, .16, .05).reshape(-1, 3, 3)   # the suede hood; its feet and the far end stay leather
+    G.ribbon(c, 'Detail', np.c_[G.CX+(a-n2*.0088)[i, 0], (a-n2*.0088)[i, 1], zl[i]-.0020], unit(np.c_[-n2[i]*.45, np.ones(len(i))]), 'stitch1', .0050); l = c.L[n0]; p = l['p']; split(c, l, (p[..., 1].min(1) > .275) & (p[..., 2].min(1) > -.61), 'Suede'); q = c.L[-1]; q['c'] = tone(q['p'].reshape(-1, 3), SUEDE, .07, .16).reshape(-1, 3, 3)   # the suede hood; its feet and the far end stay leather
 def crossline(c, n0):
     """The double red seam that runs over the dash behind the suede hood."""
-    s = G.Lay(c, n0); P, N = s([(.150, .30, -.470), (.158, .30, -.560), (.190, .30, -.618), (.260, .30, -.640), (.372, .30, -.645), (.490, .30, -.632), (.565, .30, -.585), (.600, .30, -.520)], (0, -1, 0), .02); G.ribbon(c, 'Detail', P, N)
+    s = G.Lay(c, n0); P, N = s([(-.120, .30, -.664), (.100, .30, -.660), (.372, .30, -.655), (.490, .30, -.642), (.560, .30, -.600), (.595, .30, -.540)], (0, -1, 0), .02); G.ribbon(c, 'Detail', P, N)
 def wheel(c):
     keep = G.steering; G.steering = lambda *a, **k: keep(*a, **{**k, 'n': 50}); n0 = len(c.L)   # 50 steps: one of them sits right at the top and is the red mark, 23 mm wide
-    with Swap(c, {(38, 38, 40): SUEDE, (54, 55, 59): (122, 118, 110), (39, 39, 42): (30, 30, 33), (30, 30, 32): (40, 40, 42), (92, 93, 97): THREAD, (176, 178, 184): (98, 98, 102)}): wh = _her['wheel'](c)
-    G.steering = keep; l = c.L[n0]; q = wh.inv(l['p'].mean(1)*A(c.side, 1, 1)); a = np.degrees(np.arctan2(q[:, 1], q[:, 0])); l['c'] = tone(l['p'].reshape(-1, 3), SUEDE, .13, .05).reshape(-1, 3, 3); l['c'][np.abs(a-90) < 3.6] = A(196, 22, 28); return wh
+    with Swap(c, {(38, 38, 40): SUEDE, (54, 55, 59): (88, 85, 78), (39, 39, 42): (30, 30, 33), (30, 30, 32): (74, 71, 66), (92, 93, 97): THREAD, (176, 178, 184): (98, 98, 102)}): wh = _her['wheel'](c)
+    for l in c.L[n0:]:
+        if l['part'].startswith('Paddle') and np.ptp(l['c'][0, 0]) > 5: l['c'] = np.broadcast_to(A(30, 30, 32), l['c'].shape).copy()
+    G.steering = keep; l = c.L[n0]; q = wh.inv(l['p'].mean(1)*A(c.side, 1, 1)); a = np.degrees(np.arctan2(q[:, 1], q[:, 0])); l['c'] = tone(l['p'].reshape(-1, 3), SUEDE, .07, .12).reshape(-1, 3, 3); l['c'][np.abs(a-90) < 3.6] = A(196, 22, 28); return wh
+def lever(c):
+    """Dark metal spine with a soft red leather cheek on either side, a black collar, a thin shaft."""
+    g = Fr.look((-.006, -.0740, -.1150), (0, 1, .0), (0, 0, -1)); b = g([0, .020, -.012]); k = Fr.look(b, unit(A(-.006, .030, -.1330)-b), (0, 0, -1)); add = lambda q, col, cr=60: c.add('GearLever', q, col, k, cr)
+    add(loft([ring3(rect(w, d, w*.36, 2, 0, dy), z) for z, w, d, dy in ((.026, .026, .032, 0), (.046, .029, .042, .001), (.080, .030, .050, .003), (.106, .029, .050, .005), (.118, .025, .040, .005), (.1225, .015, .024, .005))], cap1=True), (62, 62, 66))
+    for s in (-1, 1): q = loft([ring3(rect(e, d, e*.46, 2, .0105+e/2, dy), z) for z, e, d, dy in ((.036, .008, .026, 0), (.041, .0135, .036, .001), (.062, .0160, .044, .002), (.086, .0172, .050, .004), (.102, .0155, .045, .005), (.110, .0100, .032, .005))], True, True); add(q if s > 0 else mirror(q), G.RED)
+    add(lathe([(.0185, .036), (.0215, .031), (.0215, .026), (.0150, .022)], 16), (22, 22, 24)); add(tube([[0, 0, -.004], [0, 0, .024]], .0060, 8, (0, 1, 0), caps=False), (92, 93, 97))
 def console(c):
-    with Swap(c, {(35, 35, 37): (38, 38, 41)}): _her['console'](c)
+    n0 = len(c.L); _her['console'](c); c.L[n0:] = [l for l in c.L[n0:] if l['part'] != 'GearLever']; lever(c)
     f = Fr.look((-.006, -.0740, -.1150), (0, 1, .0), (0, 0, -1))
     for s in (-1, 1): G.ribbon(c, 'Detail', [f([s*x, y, .0004]) for x, y in ((.0450, -.095), (.0452, 0), (.0458, .085), (.0500, .150))], (0, 1, 0), 'stitch1', .0050)
 def door(c, car, s):
@@ -112,10 +125,10 @@ def frontseat(c, x0, out):
     for sg in (-1, 1): h = poly(HOLE*[sg, 1], [.012, .012, .010, .016, .012], 2); h = h if Polygon(h).exterior.is_ccw else h[::-1]; holes.append(h)
     flat = lambda q: np.stack([q[:, 0]/HW(q[:, 1]/SH), q[:, 1]/SH], 1); hu = [cuts(flat(h), U, Vv) for h in holes]; R = np.array([(-.63, 0), (.63, 0), (.63, .36), (.70, .632), (-.70, .632), (-.63, .36)])
     all_ = Polygon([(-1, 0), (1, 0), (1, 1), (-1, 1)]); rest = all_.difference(Polygon(R)); fz = lambda m: np.tile(k.z, (len(m), 1)); rest = getattr(rest, 'geoms', [rest])
-    V, F = fill(cuts(R, U, Vv), [], U, Vv); add('Suede', turned((k(pt(V[:, 0], V[:, 1])), F), fz), tone(k(pt(V[:, 0], V[:, 1])), REDS, .07, .12), None, 60)
+    V, F = fill(cuts(R, U, Vv), [], U, Vv); add('Suede', turned((k(pt(V[:, 0], V[:, 1])), F), fz), tone(k(pt(V[:, 0], V[:, 1])), REDS, .04, .12), None, 60)
     for g in rest: V, F = fill(cuts(np.array(g.exterior.coords)[:-1], U, Vv), hu, U, Vv); q = k(pt(V[:, 0], V[:, 1])); add('Leather', turned((q, F), fz), tone(q, G.LEA, .08, .12), None, 60)
     for l in c.L[n0:]: l['tag'] = 'seat'
-    n1 = len(c.L); xs, ys = np.array([-1, -.75, -.5, -.25, 0, .25, .5, .75, 1.]), np.linspace(0, 1, 14); V, F = fill(cuts(A((-1, 0), (1, 0), (1, 1), (-1, 1)), xs, ys), [cuts(flat(h), xs, ys) for h in holes], xs, ys); q = k(bk(V[:, 0], V[:, 1])); F = turned((q, F), lambda m: -fz(m))[1]
+    n1 = len(c.L); xs, ys = np.array([-1, -.75, -.5, -.25, 0, .25, .5, .75, 1.]), np.linspace(0, 1, 12); V, F = fill(cuts(A((-1, 0), (1, 0), (1, 1), (-1, 1)), xs, ys), [cuts(flat(h), xs, ys) for h in holes], xs, ys); q = k(bk(V[:, 0], V[:, 1])); F = turned((q, F), lambda m: -fz(m))[1]
     uv = cells(c, 'shell', V, F, xs, ys); add('Detail', (q[F].reshape(-1, 3), np.arange(3*len(F)).reshape(-1, 3), uv), fr=None, crease=60, tag='seat')
     for sg, h in zip((-1, 1), holes):                                                        # the black frame of an opening, from the front lip through to the back lip
         def at(o, f, dz): t = flat(o); r = f(t[:, 0], t[:, 1]); r[:, 2] += dz; return k(r)
@@ -130,7 +143,7 @@ def frontseat(c, x0, out):
     base(c, x0, out)
 def base(c, x0, out):
     """The cushion: red suede that broadens towards the knees, a black tongue in it from the front edge, high leather sides; below it the plastic, rails, buckle."""
-    add = c.add; pc = 8.5; f = Fr(A(x0, -.268, .372), (1, 0, 0), (0, np.sin(rad(pc)), -np.cos(rad(pc)))); L = .505; cw = curve([0, .15, .45, .75, .92, 1.], [.205, .226, .240, .240, .226, .190]); cb = curve([0, .2, .45, .7, .88, 1.], [.036, .058, .058, .040, .016, .004]); cd = curve([0, .1, .5, .82, .93, .98, 1.], [.060, .070, .074, .078, .066, .040, -.010]); n1 = len(c.L)
+    add = c.add; pc = 8.5; f = Fr(A(x0, -.268, .372), (1, 0, 0), (0, np.sin(rad(pc)), -np.cos(rad(pc)))); L = .505; cw = curve([0, .15, .45, .75, .92, 1.], [.205, .226, .240, .240, .226, .190]); cb = curve([0, .2, .45, .7, .88, 1.], [.040, .070, .070, .048, .018, .004]); cd = curve([0, .1, .5, .82, .93, .98, 1.], [.060, .070, .074, .078, .066, .040, -.010]); n1 = len(c.L)
     def cp(u, v): a = np.abs(u); return np.stack([u*cw(v), v*L, cd(v)+cb(v)*smooth(.52, .78, a)*(1-.5*smooth(.86, 1., a))-.070*smooth(.90, 1.03, a)**1.4], -1)
     U = [-.97, -.92, -.86, -.78, -.70, -.62, -.54, -.27, 0]; U = U+[-u for u in U[-2::-1]]; Vv = [.05, .15, .30, .46, .62, .76, .86, .92, .96, .985]
     e = [(.55, 0), (.55, .40), (.60, .62), (.68, .80), (.80, .92), (.86, 1.)]; R = np.array(e+[(-x, y) for x, y in e[::-1]]); q = spline(A((-.50, 1.), (-.46, .84), (-.33, .62), (-.17, .47), (0, .43), (.17, .47), (.33, .62), (.46, .84), (.50, 1.)), 21); T = np.clip(q, [-1, 0], [1, 1.])[::-1]
@@ -138,7 +151,7 @@ def base(c, x0, out):
     for A_, part, col in ((red, 'Suede', REDS), (tg, 'Leather', G.LEA), (all_.difference(red).difference(tg), 'Leather', G.LEA)):
         for g in getattr(A_, 'geoms', [A_]):
             if g.geom_type != 'Polygon' or g.area < 1e-4: continue
-            V, F = fill(cuts(np.array(g.exterior.coords)[:-1], U, Vv), [], U, Vv); q = f(cp(V[:, 0], V[:, 1])); add(part, turned((q, F), up), tone(q, col, .07, .12), None, 60)
+            V, F = fill(cuts(np.array(g.exterior.coords)[:-1], U, Vv), [], U, Vv); q = f(cp(V[:, 0], V[:, 1])); add(part, turned((q, F), up), tone(q, col, .05, .12), None, 60)
     s = G.Lay(c, n1, len(c.L)); ln = lambda uv, st=.05: s(f(cp(np.array([q[0] for q in uv], float), np.array([q[1] for q in uv], float))+[0, 0, .02]), -f.z, st)
     for sg in (-1, 1):
         G.ribbon(c, 'Detail', *ln([(sg*.865, v) for v in np.linspace(.04, .90, 10)], .025), 'stitch1', .0055); P, N = ln([(sg*x, y) for x, y in ((.55, .03), (.55, .40), (.60, .62), (.68, .80), (.80, .92))]); add('Hard', tube(P-N*.0006, .0016, 4, (0, 1, 0)), (15, 15, 17))
@@ -155,5 +168,5 @@ G.Sheet = Pics
 for _k in ('cluster', 'wheel', 'console', 'door', 'frontseat', 'pod'): setattr(G, _k, globals()[_k])
 def build(car, side=1):
     c = _her['build'](car, side); c.info['merge'] = dict(Carpet='Suede')                    # roof, visors, carpets and suede share one soft material (22 parts at most)
-    c.info['views'].update(back38=dict(eye=[-.30, .42, 1.15], at=[-.34, .22, .60], fov=52), seat49=dict(eye=[1.32, .44, -.32], at=[-.02, .10, .34], fov=50, hide=['DR', 'Door_R', 'Paint', 'Base']), hood48=dict(eye=[.60, .60, -.10], at=[.33, .28, -.46], fov=46), pov47=dict(eye=[-.05, .52, .42], at=[.16, .06, -.34], fov=70), wheel40=dict(eye=[.16, .40, .16], at=[.30, .17, -.34], fov=52), lever53=dict(eye=[.16, .26, .18], at=[.0, -.03, -.22], fov=44))
+    c.info['views'].update(back38=dict(eye=[-.30, .42, 1.15], at=[-.34, .22, .60], fov=52), seat49=dict(eye=[1.02, .44, -.52], at=[.17, .10, .36], fov=52, hide=['DR', 'Door_R', 'Paint', 'Base']), hood48=dict(eye=[.60, .60, -.10], at=[.33, .28, -.46], fov=46), pov47=dict(eye=[-.05, .52, .42], at=[.16, .06, -.34], fov=70), wheel40=dict(eye=[.16, .40, .16], at=[.30, .17, -.34], fov=52), pillarT=dict(eye=[.370, .478, .235], at=[.62, .56, -.18], fov=34), pillarB=dict(eye=[.370, .478, .235], at=[.72, .33, -.52], fov=34), lever53=dict(eye=[.16, .26, .18], at=[.0, -.03, -.22], fov=44))
     return c
