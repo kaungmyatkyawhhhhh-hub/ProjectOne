@@ -7,7 +7,7 @@ created: 2026-12-26
 > # WAIT: do not publish yet
 > (28 Dec) You asked for all the frame-rate fixes before publishing. They are not in yet, so the version below is not the one to publish. This line comes off when FULL has passed on the last version and the version number here is updated.
 >
-> **Never publish or restore v5275, v5276, v5278 or v5279:** automatic saves with the test switch FreshPlayer on.
+> **Never publish or restore v5275, v5276, v5278, v5279, v5290, v5291 or v5292:** automatic saves with the test switch FreshPlayer on.
 
 > **28 Dec, v5274 (not the version to publish, see WAIT above).** It has all of v5238 plus: less memory, lighter scripts, people in the gym walking and stopping more smoothly, a fps report, and a light plate for phones that is still switched **off** (it looks darker; to be repaired). Newer numbers on top of v5274 may be another session's work: ask before publishing.
 
