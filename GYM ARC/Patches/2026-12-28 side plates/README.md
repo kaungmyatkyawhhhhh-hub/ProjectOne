@@ -2,11 +2,18 @@
 tags: [gymarc, patch, gui]
 created: 2026-12-28
 ---
-# Plates at the side of the lifting screen (v5344, switched OFF)
+# Plates at the side of the lifting screen (ON, v5349)
 
 Owner, 28 Dec, with a deadlift picture: "remove the change button and make it like powerlifters with the weights on the sides because people are lazy to click on change button and they want to directly add / remove plates."
 
-**Switch:** `GlowUI.Switch.IconSide = false`. Studio test: `workspace.TestIconSide = true`. Turn on only after the owner's yes to the pictures.
+**Switch:** `GlowUI.Switch.IconSide = true` (owner saw the pictures: "Yes, switch it on"). Set false to get the CHANGE screen back.
+
+## After the yes (v5345)
+Count in its own corner, REMOVE word smaller, the small extra barbell hidden, whole buttons only, "LIFT MORE!" instead of "1 EXP".
+
+## Separate checker, 29 Dec (repaired in v5349)
+- With Auto Rep on, taps never went on: reps ran back to back. Now no new rep starts while a plate waits (`PlateSide.Waiting`, MachineClient beginRep).
+- The first-minute guide said "Tap Change Weight": it now points at the plate ("Add plate").
 
 ## What it does
 - Bar machines: one button per plate (our plate colour), light to heavy, locked ones dark with what unlocks them. One tap = one more on each side. REMOVE above takes the last one off; its room is kept while hidden so the plates never move under a finger.
@@ -25,9 +32,10 @@ The machine already loads it: getting back on in the same visit brings the same 
 `Shared.UI.PlateSide` (new), `Shared.UI.LiftSoul` (column built in place of CHANGE), `Shared.UI.PlateRack` (Soul.color, Soul.repLeft), `MachineClient` (repLeft for PlateRack), `Shared.Config.GlowUI`.
 
 ## Not done
-- No second pair of eyes yet; give it a checker and FULL before the switch goes on.
-- Not tried on a real phone or with touch.
-- A locked row is cut at the bottom edge on a phone; it scrolls into view.
-- On a new player the line under + and - can read "1 EXP" (old line, same on the CHANGE screen).
+- Real phone and touch.
+- FULL not run after the two repairs (SHORT 16 of 16).
+- Supplements window wider than 568x320; quest card covers the bottom of the big number on 844x390.
+- HallOfFameClient:240 errors if that window is opened by the test hook (no in-game way found).
+- TricepPushdown camera hides most of your body behind the stack (not known if new).
 
 Pictures (not in the vault): side-session-notes `local_8a77ca2e...\side_plates_28dec\`.
