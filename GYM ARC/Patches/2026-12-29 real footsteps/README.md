@@ -4,4 +4,4 @@ Owner: "For the footstep sound in the intro loading scene, Rebuild the sounds in
 - Lesson: `Sound.PlaybackLoudness` said the new steps match the old; a recording of Studio's output said about 5 dB quieter on average (spiky real hits already at the output ceiling; more volume, a second copy or a compressor did not raise it). Judge loudness from a recording.
 - Lesson: `PlaybackRegion` past the clip's end plays nothing at all.
 - Tool: `Roblox Playbook/Tools/proc_rec.ps1 out.wav seconds processId` records one program only (no install, other apps may play). Studio makes sound only during Play.
-- Not heard by anyone yet.
+- Owner heard the old/new file on 29 Dec: "Yes, use them". Approved, handpicked from now on.
