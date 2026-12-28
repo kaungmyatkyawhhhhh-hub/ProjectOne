@@ -61,7 +61,7 @@ def data():
                     f = world([c["face"][0], 0, c["face"][1]], True)
                     c["face"] = [f[0], f[2]]
         o = {"n": s["n"], "from": s["from"], "to": s["to"], "hour": s["hour"], "kind": x.get("kind"), "place": x.get("place"),
-             "traffic": x.get("traffic"), "lamp": x.get("lamp"), "expo": x.get("expo"), "glare": x.get("glare"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "prison": x.get("prison"), "cars": [], "props": [], "people": []}
+             "traffic": x.get("traffic"), "lamp": x.get("lamp"), "expo": x.get("expo"), "glare": x.get("glare"), "low": x.get("low"), "shake": x.get("shake"), "sine": x.get("sine"), "roll": s.get("roll_deg"), "prison": x.get("prison"), "cars": [], "props": [], "people": []}
         if s.get("camera"):
             o["cam"] = [[k["t"], *k["pos"], *k["look"], k["fov"]] for k in s["camera"]]
         o["cam"] = x.get("cam") or o.get("cam")

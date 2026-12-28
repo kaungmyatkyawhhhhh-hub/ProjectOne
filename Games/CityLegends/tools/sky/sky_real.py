@@ -13,18 +13,20 @@ from PIL import Image
 from scipy.ndimage import map_coordinates, gaussian_filter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'imports', 'sync', 'sky')
-N = 1024
+N = int(os.environ.get('SKY_N', 1024))  # (SKY_N=256: a quick look)
 KIND = sys.argv[1] if len(sys.argv) > 1 else 'day'
 NAME = {'day': 'real'}.get(KIND, KIND)
-COVER = float(sys.argv[2]) if len(sys.argv) > 2 else {'day': .47, 'evening': .44, 'night': .40}[KIND]
+COVER = float(sys.argv[2]) if len(sys.argv) > 2 else {'day': .33, 'evening': .44, 'night': .40}[KIND]
 SUN = np.array({'day': [-.35, .80, .48], 'evening': [-.962, .247, .113], 'night': [-.35, .80, .48]}[KIND]); SUN /= np.linalg.norm(SUN)  # evening: Lighting:GetSunDirection() at 17.04
 rng = np.random.default_rng(27)
 
 def ramp(el, stops):
     x = [s[0] for s in stops]
     return np.stack([np.interp(el, x, [s[1][c] for s in stops]) for c in range(3)], -1)
-SKY = [(-90, (40, 41, 43)), (-30, (50, 51, 52)), (-6, (58, 61, 61)), (-1.2, (74, 80, 76)), (0, (206, 220, 229)), (4, (190, 211, 229)),
-       (10, (158, 192, 226)), (20, (116, 162, 214)), (35, (78, 130, 197)), (55, (54, 101, 173)), (90, (42, 82, 150))]
+# (28 Dec, owner: "it must look identical to real life") the day of nine photos of Yangon streets: a pale, soft blue that is nearly white
+# over the roofs, few thin clouds. Was (158,192,226) at 10 degrees down to (42,82,150) overhead under big cumulus: a postcard
+SKY = [(-90, (40, 41, 43)), (-30, (50, 51, 52)), (-6, (58, 61, 61)), (-1.2, (74, 80, 76)), (0, (222, 227, 228)), (4, (212, 224, 234)),
+       (10, (194, 215, 238)), (20, (168, 200, 236)), (35, (142, 183, 232)), (55, (120, 166, 227)), (90, (104, 152, 219))]  # (bluer than the photos: the game's day grade takes a sixth of the colour out)
 
 DARK = [(-90, (26, 25, 26)), (-30, (32, 31, 31)), (-6, (38, 36, 35)), (-1.2, (52, 46, 42))]
 WARM = DARK + [(0, (255, 214, 156)), (4, (255, 212, 158)), (10, (244, 206, 168)), (20, (206, 192, 184)), (35, (146, 162, 186)), (55, (98, 128, 172)), (90, (66, 98, 150))]
@@ -78,7 +80,7 @@ def clouds(d, walk=0):
         if hit.any():
             q = p[hit]; s = density(q + SUN * .05, 3) + density(q + SUN * .12, 2) * 1.6 + density(q + SUN * .24, 2) * 2
             hh = (q[:, 1] - LO) / (HI - LO)
-            lum[hit] = .60 + .20 * hh + .42 * np.exp(-s * 2.4)
+            lum[hit] = (.88 + .08 * hh + .10 * np.exp(-s * 2.4)) if KIND == 'day' else (.60 + .20 * hh + .42 * np.exp(-s * 2.4))  # (thin clouds have no dark foot)
         k = 1 - np.exp(-a * np.minimum(dt[live], .12) * 95)
         light[live] += trans[live] * k * lum; trans[live] *= 1 - k
     T[use] = trans; c = np.zeros((H, W)); c[use] = light
@@ -96,7 +98,8 @@ def face(name):
     d = dirs(name); el = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1))); az = (np.degrees(np.arctan2(d[..., 0], -d[..., 2])) + 360) % 360
     im = sky(el, d)
     c, T = (np.mean(x, 0) for x in zip(*[clouds(d, j) for j in range(SOFT)]))   # (28 Dec: one walk with a random start left speckled cloud edges)
-    haze = np.clip((el - 5) / 16, 0, 1) ** .8                    # low clouds sink into the haze
+    if KIND == 'day': T = 1 - (1 - T) * .6; c = c * .6       # thin: the blue shines through
+    haze = np.clip((el - 9) / 34, 0, 1) if KIND == 'day' else np.clip((el - 5) / 16, 0, 1) ** .8                    # low clouds sink into the haze
     if KIND == 'day': white = np.stack([c * 252, c * 252 + 2, c * 250 + 8], -1)
     elif KIND == 'night': white = np.stack([c * 34, c * 30, c * 30], -1) * (1 + 1.1 * np.clip(1 - el / 40, 0, 1))[..., None]
     else:                                                        # shade dusky blue-grey, the side to the sun warm
@@ -110,11 +113,11 @@ def face(name):
         nonlocal im
         m = np.clip((h[head] - el) * px * .8, 0, 1) * np.clip((el + 1.2) * px * .5, 0, 1) * k
         im = im * (1 - m[..., None]) + colour * m[..., None]
-    far, near, leaf = {'day': (((196, 200, 200), (124, 136, 148)), ((208, 204, 192), (104, 112, 118)), (46, 58, 44)),
+    far, near, leaf = {'day': (((212, 217, 220), (182, 192, 202)), ((212, 213, 209), (160, 171, 180)), (112, 126, 118)),  # (28 Dec: far away = pale; was sharp dark boxes)
         'evening': (((214, 176, 148), (120, 112, 124)), ((222, 176, 140), (92, 86, 94)), (40, 40, 36)),
         'night': (((21, 20, 21), (17, 17, 19)), ((25, 23, 22), (17, 16, 17)), (8, 9, 8))}[KIND]
     for seed, step, lo, hi, p, (sun, shade), k in ((3, 4.4, 3, 6.6, .42, far, .85), (8, 3.6, 1.8, 4.4, .7, near, .95)):
-        h, s = blocks(seed, step, lo, hi, p); rows = .90 + .10 * (((h[head] - el) % .34) > .13) * 1. ; cols = .95 + .05 * ((head % 26) > 9); over(h, np.where(s[head][..., None] > 0, np.array(sun, float), np.array(shade, float)) * (rows * cols)[..., None], k)
+        h, s = blocks(seed, step, lo, hi, p); h = h * (.5 if KIND == 'day' else 1); rows = .90 + .10 * (((h[head] - el) % .34) > .13) * 1. ; cols = .95 + .05 * ((head % 26) > 9); over(h, np.where(s[head][..., None] > 0, np.array(sun, float), np.array(shade, float)) * (rows * cols)[..., None], k)
         if KIND == 'night':                                      # windows with a light on: one in four, white, warm or yellow
             fl = np.floor((h[head] - el) / .34).astype(int); w = head // 13; key = (w * 7349 + fl * 9151 + seed * 131) % 9973
             on = (key % 100 < 24) & (((h[head] - el) % .34) > .13) & ((head % 13) > 3) & (el > .5) & (h[head] - el > .2)
@@ -123,6 +126,7 @@ def face(name):
     x = np.arange(16384) / 16384 * 2 * np.pi; r = np.random.default_rng(4); t = np.zeros(16384)
     for f, a in ((23, .5), (61, .45), (140, .3), (333, .2), (700, .12)): t += a * np.sin(x * f + r.uniform(0, 6))
     trees = 1.9 + .9 * np.sin(x * 7 + 1) + t
+    if KIND == 'day': trees = 1.15 + (trees - 1.9) * .22
     over(np.clip(trees, .7, 9), np.array(leaf, float), 1)
     if KIND == 'night':                                          # street lamps: small and very bright, so paint gets its streaks
         r = np.random.default_rng(11)

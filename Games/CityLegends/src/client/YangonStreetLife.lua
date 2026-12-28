@@ -113,6 +113,20 @@ local function loadChunks(): ({ string }, number, number)
 			end
 		end
 	end
+	-- (28 Dec 2026) the whole map's parked cars (tools/yangon/city/parked_1to1.py): Parked1, Parked2 ... as many as there are
+	for k = 1, 20 do
+		local m = Shared:FindFirstChild("YangonStreetLifeParked" .. k)
+		if not m then
+			break
+		end
+		task.wait() -- (one module a frame)
+		local ok4, s = pcall(require, m)
+		if ok4 and type(s) == "string" then
+			table.insert(chunks, s)
+		else
+			warn("[CityLegends] YangonStreetLife: " .. m.Name .. " failed")
+		end
+	end
 	return chunks, mod.origin[1], mod.origin[2]
 end
 
@@ -194,7 +208,7 @@ local WHEEL_GROUP = { FL = true, FR = true, RL = true, RR = true }
 local ROLL = math.atan(0.5 / 5.6) -- half up on a 0.5 kerb
 local LENGTH = Config.Traffic.ModelLengths
 
-type CarInfo = { paint: { MeshPart }, tex: { [MeshPart]: string }, sa: { [MeshPart]: SurfaceAppearance }, h: number, col: number, kind: string }
+type CarInfo = { paint: { MeshPart }, tex: { [MeshPart]: string }, sa: { [MeshPart]: SurfaceAppearance }, own: { [MeshPart]: Color3 }, h: number, col: number, kind: string }
 local info: { [Model]: CarInfo } = {}
 local carPool: { [string]: { Model } } = {}
 local live: { [number]: Model } = {}
@@ -204,7 +218,7 @@ local warned = false
 
 local function setupCar(m: Model, kind: string): CarInfo
 	local root = m.PrimaryPart
-	local ci: CarInfo = { paint = {}, tex = {}, sa = {}, h = (m:GetAttribute("Height") :: number?) or 5, col = 11, kind = kind }
+	local ci: CarInfo = { paint = {}, tex = {}, sa = {}, own = {}, h = (m:GetAttribute("Height") :: number?) or 5, col = 11, kind = kind }
 	for _, d in m:GetDescendants() do
 		if d:IsA("Light") then
 			d:Destroy()
@@ -226,9 +240,11 @@ local function setupCar(m: Model, kind: string): CarInfo
 				local group = d.Parent and string.match(d.Parent.Name, "^(%a+)")
 				if d:IsA("MeshPart") and not (group and WHEEL_GROUP[group]) then
 					local sa = d:FindFirstChildOfClass("SurfaceAppearance")
-					if d.TextureID ~= "" or sa then
+					-- (28 Dec: only the bodywork takes the paint; the van's glass, lamps and bumpers, "Detail4", turned white with it)
+					if string.match(d.Name, "^Body%d*$") or string.match(d.Name, "^Body_Paint") then
 						table.insert(ci.paint, d)
 						ci.tex[d] = d.TextureID
+						ci.own[d] = d.Color
 						if sa then
 							ci.sa[d] = sa
 						end
@@ -251,6 +267,7 @@ local function paint(m: Model, col: number)
 	for _, p in ci.paint do
 		if own then
 			p.TextureID = ci.tex[p]
+			p.Color = ci.own[p]
 			local sa = ci.sa[p]
 			if sa then
 				sa.Parent = p

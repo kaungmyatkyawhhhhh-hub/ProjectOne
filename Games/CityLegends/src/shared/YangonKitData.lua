@@ -57,10 +57,10 @@ end
 -- (2026-11-27, TorqX look) KW0 / KW4 / KW6 toned from near pure white to stained off-whites (white walls blew out in sun);
 -- the shells in Studio were recoloured to match (place_pack.WALL). Landmarks keep their own colours.
 KD.WALL = {
-	KW0 = rgb(226, 224, 216), KW1 = rgb(255, 215, 153), KW2 = rgb(178, 242, 255), KW3 = rgb(199, 168, 130),
-	KW4 = rgb(200, 208, 204), KW5 = rgb(255, 197, 187), KW6 = rgb(222, 212, 194), KW7 = rgb(208, 255, 165),
+	KW0 = rgb(226, 224, 216), KW1 = rgb(216, 198, 158), KW2 = rgb(168, 198, 200), KW3 = rgb(190, 168, 138),
+	KW4 = rgb(200, 208, 204), KW5 = rgb(208, 180, 166), KW6 = rgb(222, 212, 194), KW7 = rgb(188, 200, 164),
 	-- (26 Dec, owner: "yangon but a clean version ... not too clean") the three mould codes lighter; the shells in the place match
-	KWG = rgb(190, 186, 174), KWB = rgb(173, 209, 250), KWC = rgb(170, 168, 156), KWD2 = rgb(196, 186, 172),
+	KWG = rgb(190, 186, 174), KWB = rgb(180, 196, 210), KWC = rgb(170, 168, 156), KWD2 = rgb(196, 186, 172),
 	-- (2026-11-16, real places: places_1to1.py) fuel stations, car parks, courts, playgrounds
 	PCN = rgb(196, 194, 188), PAS = rgb(84, 84, 86), PLN = rgb(236, 236, 230), PLY = rgb(232, 196, 64),
 	PCW = rgb(240, 240, 236), PCS = rgb(214, 216, 212), PFG = rgb(46, 140, 82), PFR = rgb(196, 40, 40),
@@ -80,7 +80,8 @@ KD.VARIANT = {
 	-- (KCO) are stained concrete, not near-white bare concrete.
 	KW0 = "YgnRenderWeathered", KW1 = "YgnRenderWeathered", KW2 = "YgnRenderWeathered", KW3 = "YgnRenderWeathered",
 	KW4 = "YgnRenderWeathered", KW5 = "YgnRenderWeathered", KW6 = "YgnRenderWeathered", KW7 = "YgnRenderWeathered",
-	KWB = "YgnRenderWeathered", KWG = "YgnRenderStained", KWD2 = "YgnRenderStained", KWC = "YgnRenderStained",
+	KWB = "YgnRenderWeathered", -- (28 Dec) the stained render read as rough rock at noon on whole colonial fronts: painted plaster with rain streaks instead
+	KWG = "YgnRenderWeatheredSide", KWD2 = "YgnRenderWeatheredSide", KWC = "YgnRenderWeatheredSide",
 	KGR = "YgnSteelPainted", KAR = "YgnCanvas", KCO = "YgnConcreteStained", KRG = "YgnCorrugatedZinc",
 	KRF = "YgnCorrugatedRust", KRB = "YgnCorrugatedBlue", KRT = "YgnClayRoofTile",
 	PCN = "YgnConcreteStained", PAS = "YgnAsphaltWorn", PLN = "YgnConcreteBare", PCS = "YgnSteelPainted",
@@ -93,6 +94,55 @@ KD.SIDE = {
 	KW3 = "YgnRenderWeatheredSide", KW4 = "YgnRenderWeatheredSide", KW5 = "YgnRenderWeatheredSide",
 	KW6 = "YgnRenderWeatheredSide", KW7 = "YgnRenderWeatheredSide", KWB = "YgnRenderWeatheredSide",
 }
+
+-- (28 Dec 2026, owner: "it must look identical to real life") Real streets: a house is 7 to 14 m wide, then the next one has
+-- another colour, other windows, its own roof edge, pipe and AC units. Ours drew a 100 m block as one beige wall. A street front
+-- of these kinds is cut into lots now (KD.expand). Colours and how often: by eye from nine street photos; the block's own
+-- colour is one of them. Off: KD.LOTS = false
+KD.LOTS = true
+-- code, how often of 100, colour: read off the photos' sunlit walls (old distemper: pale and a little grey, never candy)
+KD.LOT_COLOURS = {
+	{ "LWA", 17, rgb(224, 219, 206) }, { "LWB", 14, rgb(214, 200, 168) }, { "LWC", 11, rgb(176, 201, 188) },
+	{ "LWD", 9, rgb(190, 186, 176) }, { "LWE", 8, rgb(206, 192, 148) }, { "LWF", 7, rgb(164, 194, 194) },
+	{ "LWG", 7, rgb(205, 174, 160) }, { "LWH", 6, rgb(170, 166, 156) }, { "LWI", 5, rgb(184, 194, 164) },
+	{ "LWJ", 4, rgb(180, 196, 208) }, { "LWK", 3, rgb(188, 164, 134) },
+}
+for k, c in KD.LOT_COLOURS do
+	KD.WALL[c[1]] = c[3]
+	KD.VARIANT[c[1]] = if k % 3 == 0 then "YgnRenderWeathered" else "YgnRenderWeatheredSide" -- (two in three with the long rain streaks)
+	KD.SIDE[c[1]] = "YgnRenderWeatheredSide"
+end
+-- Shops: real ones are open at noon, ours had nearly every shutter down. An open shop is one picture (templates SHO_shop1..8, one
+-- atlas) inside the shutter's opening. Per kind and floors: the panels of 2, 3, 4 bays, two variants each; s = a shutter
+-- (tools/yangon/city/shop_bays.py). Openings in metres: left edge in the bay, width, height
+KD.SHUT = {
+	walkup2 = "ss ss sos gsg sogs soog",
+	walkup3 = "sg ss sgs sos ssos soss",
+	walkup4 = "ss sg gss sss soss soos",
+	walkup5 = "sg gs sss sgs sgog soos",
+	walkup6 = "gs ss sss sss sgos sosg",
+	walkup7 = "ss sg sos sss ssos ssgs",
+	walkup8 = "sg gg sgs sog ssss soos",
+	township2 = "ss ss sos sos soss ssos",
+	township3 = "ss ss sss sos ssos ssss",
+	township4 = "ss ss sos sos soos ssos",
+	township5 = "ss ss sos sos soss soos",
+	township6 = "ss ss sos sos soss soss",
+	township7 = "ss ss sss sss ssss ssos",
+	township8 = "ss ss sos sos soos ssss",
+	colonial2 = "ss sg sgs sgs sogs goos",
+	colonial3 = "gs gs ggs gss sgos soog",
+	colonial4 = "ss sg gos sos ssgs soss",
+	colonial5 = "gs ss sss ggs sgos soos",
+	colonial6 = "ss gs gog sss sgss soos",
+	colonial7 = "ss ss gos sss soos sgog",
+	colonial8 = "ss sg sgs gog gsos soos",
+}
+KD.SHOP = { walkup = { 0.35, 2.3, 2.9, 1 }, township = { 0.35, 4.3, 2.9, 2 }, colonial = { 0.3, 1.8, 3.3, 1 } } -- (last: pictures side by side)
+KD.SHOPS_OPEN = 0.72
+-- awnings, signs and bars of a lot, tinted: they were one bright blue in the whole city; sun and rain turn it slate, tan, grey
+KD.CLOTH = { rgb(205, 176, 118), rgb(184, 170, 148), rgb(214, 176, 122), rgb(158, 150, 124), rgb(226, 208, 168) }
+KD.known = {} -- pid -> true: every template there is (KD.index), so a lot may use a panel its district did not list
 
 -- a variant name only if MaterialService has it (else the code's own look stays)
 local function hasVariant(name: string?): boolean
@@ -134,6 +184,7 @@ function KD.index(store: Instance)
 		local kind, pid = string.match(q.Name, "^(%u+)_(%w+)$")
 		if kind and q:IsA("BasePart") then
 			T[pid] = T[pid] or {}
+			KD.known[pid] = true
 			-- (2026-11-16, greenery) optional attribute R: the piece's own rotation in the record frame (CFrame; the
 			-- reused old-map tree meshes sit turned in their models)
 			table.insert(T[pid], { kind = kind, part = q, c = q:GetAttribute("C"), size = q:GetAttribute("S"), r = q:GetAttribute("R") })
@@ -526,8 +577,23 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 	local pidIndex, codeIndex = meta.pidIndex, meta.codeIndex
 	local out = {}
 	local bad = 0
+	-- the district's lists grow with what the lots need
+	local function pidOf(pid)
+		if not pidIndex[pid] and KD.known[pid] and #meta.pids < 4096 then
+			table.insert(meta.pids, pid)
+			pidIndex[pid] = #meta.pids - 1
+		end
+		return pidIndex[pid]
+	end
+	local function codeOf(code)
+		if not codeIndex[code] and #meta.codes < 64 then
+			table.insert(meta.codes, code)
+			codeIndex[code] = #meta.codes - 1
+		end
+		return codeIndex[code]
+	end
 	local function P(pid, x, y, z, yaw, sx, code, sy, sz)
-		local pi, ci = pidIndex[pid], codeIndex[code]
+		local pi, ci = pidOf(pid), codeOf(code)
 		if not pi or not ci then
 			bad += 1
 			return
@@ -540,7 +606,7 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 		table.insert(out, r)
 	end
 	local function B(x, y, z, sx, sy, sz, yaw, code)
-		local ci = codeIndex[code]
+		local ci = codeOf(code)
 		if not ci then
 			bad += 1
 			return
@@ -568,7 +634,9 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 		local N = #ring
 		local fronts = {}
 		local isCondo = arch == "condo"
-		local function stack(role, kk, var, shop, stripe, ox, oz, yaw, sx)
+		local lotted = false
+		local function stack(role, kk, var, shop, stripe, ox, oz, yaw, sx, own)
+			local wall = own or wall
 			if isCondo then
 				local vv, st = var, stripe
 				if kk == 0 then
@@ -601,6 +669,11 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 				local e = edges[ei + 1]
 				local party, front, shop = bit32.band(e, 1) ~= 0, bit32.band(e, 2) ~= 0, bit32.band(e, 4) ~= 0
 				local fit = if party or L < 0.85 * bay then nil else fitWall(L, bay, STRETCH)
+				-- (28 Dec) a stained concrete foot under every wall: where the ground falls away houses hung in the air
+				if L > 3 then
+					local mx, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+					B(mx - nx * 0.3, base - 2.05, mz - nz * 0.3, L - 0.2, 4, 0.5, math.atan2(nx, nz), "KCO")
+				end
 				if fit == nil then
 					wallBox(a, b, base - 1.0, top, wall, if N % 2 == 1 and ei == N - 1 then 2 else ei % 2)
 				else
@@ -616,10 +689,96 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 					local stripeDone = false
 					local pieces = {}
 					local left = n
-					for _, k in K_SET do
-						while left >= k do
-							table.insert(pieces, k)
+					local shopNo = math.floor(rnd(seed, 977) * 8)
+					local lots = KD.LOTS and front and shopArch and n >= 2 and floors >= 2
+					if lots then
+						lotted = true
+						local lot = 0
+						local last = wall
+						while left > 0 do
+							lot += 1
+							local salt = 2000 + ei * 97 + lot * 7
+							local k = 2 + math.floor(rnd(seed, salt) * 2.999) -- 2, 3 or 4 bays
+							if left <= 3 then
+								k = left
+							elseif left - k == 1 then
+								k = if k < 4 then k + 1 else 3
+							end
+							k = math.min(k, left)
 							left -= k
+							-- its colour: the block's own one time in four, never the neighbour's
+							local own = wall
+							for try = 1, 4 do
+								local x = rnd(seed, salt + 300 * try) * 100
+								own = wall
+								if x >= 9 then
+									x = math.max(0, x - 9)
+									for _, c in KD.LOT_COLOURS do
+										own = c[1]
+										x -= c[2]
+										if x < 0 then
+											break
+										end
+									end
+								end
+								if own ~= last then
+									break
+								end
+							end
+							last = own
+							local w = k * bay * s
+							local x, z = b[1] + ax * u, b[2] + az * u
+							local v = bit32.band(mix(bit32.bxor(seed, salt)), 1)
+							stack(role, k, v, shop, false, x, z, yaw, s, own)
+							local shut = shop and KD.SHUT[arch .. floors]
+							if shut and k <= 4 then
+								local at = ({ 0, 6, 14 })[k - 1] + v * (k + 1)
+								local w1 = KD.SHOP[arch]
+								for bb = 0, k - 1 do
+									-- (the old open and glass shops, "o" and "g", showed blurry toy shelves: always covered)
+									local was = string.byte(shut, at + bb + 1)
+									if was == 111 or was == 103 or rnd(seed, salt + 30 + bb) < KD.SHOPS_OPEN then
+										for part = 0, w1[4] - 1 do
+											local pw = w1[2] / w1[4]
+											local uu = (bb * bay + (w1[1] + (part + 0.5) * pw) * S) * s
+											-- 0.17 m inside the wall, in front of the shutter's ribs (0.21 m)
+											shopNo = (shopNo + 5) % 8 -- (never the same shop next door)
+											P("shop" .. shopNo + 1, x + ax * uu - nx * 0.17 * S, base + (w1[3] / 2 + 0.03) * S,
+												z + az * uu - nz * 0.17 * S, yaw, (pw - 0.02) * S * s / 3, "KCO", (w1[3] - 0.06) * S / 3, 1)
+										end
+									end
+								end
+							end
+							local y0 = base + (A.gf - 0.3) * S
+							P(propPid("pipe"), x + ax * 0.07 * S, y0, z + az * 0.07 * S, yaw, 1.0, own, (top - 0.1 * S - y0) / (3.0 * S), 1.0)
+							for unit = 1, 1 + math.floor(rnd(seed, salt + 1) * math.min(3, floors - 1)) do
+								local bb = math.floor(rnd(seed, salt + 10 + unit) * k)
+								local f = 1 + (unit - 1 + math.floor(rnd(seed, salt + 2) * 7)) % (floors - 1)
+								local uu = (bb * bay + 0.16 * S) * s
+								P(propPid("ac"), x + ax * uu, base + (A.gf + FH * (f - 1) + 0.17) * S, z + az * uu, yaw, 1.0, own)
+							end
+							-- a higher roof edge on half of them, a tin shed on the roof of one in four
+							local pick = rnd(seed, salt + 3)
+							local mx, mz = x + ax * w / 2, z + az * w / 2
+							if pick < 0.5 then
+								local h = (0.35 + 1.1 * pick) * S
+								B(mx - nx * 0.45, top + h / 2, mz - nz * 0.45, w - 0.3, h, 0.6, yaw, own)
+							end
+							if rnd(seed, salt + 4) < 0.27 and bit32.band(flags, 1) == 0 and inner(ring, mx - nx * 4 * S, mz - nz * 4 * S, 2 * S) then
+								local deep, high = 4 * S, 2.3 * S
+								local cx, cz = mx - nx * 3.6 * S, mz - nz * 3.6 * S
+								local y = base + Hs + 0.05
+								B(cx, y + high / 2, cz, w - 0.9 * S, high, deep, yaw, if pick < 0.6 then "KWG" else own)
+								B(cx, y + high + 0.2, cz, w - 0.3 * S, 0.3, deep + 1.0 * S, yaw, if pick < 0.35 then "KRB" elseif pick < 0.7 then "KRG" else "KRF")
+							end
+							u += w
+						end
+					else
+						for _, k in K_SET do
+							while left >= k do
+								table.insert(pieces, k)
+								left -= k
+							end
 						end
 					end
 					if ps > 0 then
@@ -638,7 +797,7 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 			end
 		end
 		-- one drainpipe and one or two AC units a building, on its longest street face
-		if #fronts > 0 and (arch == "walkup" or arch == "township" or arch == "house" or arch == "villa") and floors >= 2 then
+		if not lotted and #fronts > 0 and (arch == "walkup" or arch == "township" or arch == "house" or arch == "villa") and floors >= 2 then
 			local e = fronts[1]
 			for k = 2, #fronts do
 				if fronts[k][1] > e[1] then
@@ -1042,6 +1201,9 @@ function Job:step(budget: number, untilClock: number?): boolean
 						if KD.VARIANT[code] ~= "YgnRenderStained" and hasVariant(mv) then
 							q.MaterialVariant = mv -- (newer / villa-type panels: the clean painted render)
 						end
+					end
+					if tp.kind == "KGR" and KD.WALL[code] then
+						q.Color = KD.CLOTH[bit32.rshift(KD.mix(math.floor(x * 3 + 0.5) + math.floor(z * 3 + 0.5) * 7919), 7) % #KD.CLOTH + 1]
 					end
 					table.insert(batch, q)
 					made += 1

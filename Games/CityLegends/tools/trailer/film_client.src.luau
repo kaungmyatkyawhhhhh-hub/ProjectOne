@@ -498,10 +498,45 @@ local function putAttr(o, key, value)
 	end)
 	o:SetAttribute(key, value)
 end
+local veiled = {} -- what a hidden car had: its shadow and its plate's words stayed in the picture (28 Dec)
 local function veil(model, much)
 	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") or d:IsA("Decal") then
+		if d:IsA("BasePart") then
 			d.LocalTransparencyModifier = much
+			if much == 1 and d.CastShadow then
+				veiled[d], d.CastShadow = true, false
+			elseif much == 0 and veiled[d] then
+				veiled[d], d.CastShadow = nil, true
+			end
+		elseif d:IsA("Decal") then
+			d.LocalTransparencyModifier = much
+		elseif d:IsA("LayerCollector") or d:IsA("Light") or d:IsA("Beam") then
+			if much == 1 and d.Enabled then
+				veiled[d], d.Enabled = true, false
+			elseif much == 0 and veiled[d] then
+				veiled[d], d.Enabled = nil, true
+			end
+		end
+	end
+end
+-- the lamps' light lies 0.16 over the road: a camera beside a tyre sees it in front of the tyre's foot. There it lies lower
+local lowered = {}
+local function lowLight(by)
+	local pools = workspace:FindFirstChild("LampPools")
+	for _, b in if pools then pools:GetDescendants() else {} do
+		if b:IsA("Beam") then
+			for _, a in { b.Attachment0, b.Attachment1 } do
+				local was = lowered[a]
+				if by and (not was or (a.WorldPosition - was).Magnitude > 0.001) then
+					a.WorldPosition -= V3(0, by, 0)
+					lowered[a] = a.WorldPosition
+				elseif not by and was then
+					if (a.WorldPosition - was).Magnitude < 0.001 then
+						a.WorldPosition += V3(0, 0.11, 0)
+					end
+					lowered[a] = nil
+				end
+			end
 		end
 	end
 end
@@ -1518,6 +1553,7 @@ end
 -- headlights' glare. The game goes on setting its own values: what we did not write is the game's
 local lamp, glared = nil, {}
 local function lightUp(shot)
+	lowLight(shot.low and 0.11 or nil)
 	if not lamp then
 		local p = Instance.new("Part")
 		p.Name, p.Size, p.Transparency, p.Anchored = "FilmLamp", V3(0.2, 0.2, 0.2), 1, true

@@ -146,7 +146,7 @@ end
 -- only their textures kept, 2026-11-02), picked by the hour
 -- (the clear blue Day sky also makes the navy blue hour and night once the sun is down: the
 -- Night box is near black, kept for later)
-local NIGHT_SKY_FROM, NIGHT_SKY_TO = 20.75, 4.6 -- (from: the sun clock is past the purple hours)
+local NIGHT_SKY_FROM, NIGHT_SKY_TO = 19.4, 4.6 -- (from: the sun clock is past the purple hours)
 -- What a car's mirrors show: the street behind, photographed in our own city (27 Dec; a real reflection of the street is not
 -- possible). Parts with the tag MirrorFace carry the picture, mirrored by their own faces (tools/lambo/CabinPlace)
 local CollectionService = game:GetService("CollectionService")
@@ -166,7 +166,7 @@ CollectionService:GetInstanceAddedSignal("MirrorFace"):Connect(function(p: any)
 end)
 
 local function rivieraSky(hour: number): string
-	if hour >= 16.9 and hour < 19.2 then
+	if hour >= 16.9 and hour < 19.4 then
 		return "Sunset" -- (2026-11-06: big clouds lit from below, Creator Store model 135758030102263, only its 6 pictures kept)
 	elseif hour >= 5 and hour < 6.8 then
 		return "Dusk"
@@ -429,7 +429,7 @@ function DayCycle.start()
 			(sky :: any)[f] = if src then (src :: any)[f] else baseSky[f]
 		end
 		sky.MoonAngularSize = if src then 7 else baseSky.MoonAngularSize
-		sky.StarCount = if name == "Night" then 0 elseif src then 2000 else baseSky.StarCount -- (27 Nov: no stars over Yangon)
+		sky.StarCount = if src then 0 else baseSky.StarCount -- (27 Nov: no stars over Yangon; 28 Dec: nor white dots in the evening sky)
 		sky.SunAngularSize = if name == "Sunset" then 9 else baseSky.SunAngularSize
 		-- (28 Dec) one side that failed to download (seen: HTTP 502) left Roblox's own blue sky for the whole visit: ask again
 		if src then
@@ -469,6 +469,10 @@ function DayCycle.start()
 		acc = 0
 		local hour = DayCycle.hour()
 		Lighting.ClockTime = hour + (sunClock(hour) - hour) * w
+		-- (28 Dec, owner: "it must look identical to real life") Yangon's real December sun: 50 degrees up at noon, in the south (+Z),
+		-- so fronts have a lit and a shaded side. At 30 it stood 80 degrees up: no side shadows, every wall flat. Dusk to dawn as before
+		local high = math.clamp(math.min((hour - 5.2) / 1.6, (16.9 - hour) / 1.4), 0, 1)
+		Lighting.GeographicLatitude = 30 + 30 * high * w
 		local k = sample(hour)
 		-- on the Riviera map its own light (blended over 1500 studs so it never pops)
 		local cam = workspace.CurrentCamera
