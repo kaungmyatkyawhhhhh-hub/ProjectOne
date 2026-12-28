@@ -31,7 +31,7 @@ Checked in one Play on temporary data (v5088): GymArcCheck SHORT 13 pass, 0 fail
 
 **On the go:**
 1. Lock line. Write down the version saved before (the way back; never v5089, it lacks all later work). Upload folder still allowed (`get_permissions`)? Uploads by the account that is signed in, creator = the group, as the last 50 files.
-2. Size 1: `POST /assets/v1/assets`, Model, "Avatar shape D 01", then read the operation. Accepted: the other 24, once each. A rejection, warning, 403 or "Unknown Error": stop all, tell the coordinator, no second try without their word.
+2. Size 1: `POST /assets/v1/assets`, Model, "Avatar shape D 01", then read the operation. Accepted: the other 24, once each. A rejection, warning or 403: stop all, no second try, no other account, tell the coordinator. "Unknown Error" without any such text: look first whether the file arrived after all, then one second try; again, or a third file with it: stop and tell. Start only after the light weight plate is accepted, checked and saved.
 3. Ids into `uploaded.json` and `swap_back.luau`; run with TRY = true, then false; `../2026-12-26 three fixes/stand.luau`; `script_grep ShoulderSize` (only Y and Z were used on 26 Dec; X is up to .77 less now).
 4. FreshPlayer on, a separate checker: `GymArcCheck` SHORT; bench and squat at 20 and 25, hip thrust and leg press at 25, belts at 25, the 9 skins from behind, light bodies, North Star figure. Pictures from behind at 12, 20, 25, normal camera, this PC only.
 5. Test settings and FreshPlayer off, one save, version number.
