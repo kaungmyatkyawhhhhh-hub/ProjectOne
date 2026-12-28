@@ -4,12 +4,12 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # WAIT: do not publish yet
-> (28 Dec, evening) The frame-rate fixes that passed are in **v5315**. FULL ran on v5307 (29 pass, 1 check that fails now and then); after it only the lifting screen's flame changed, checked with the short test. One thing is still open: at growth spurt 25 the hip thrust plate goes through the arm. This line comes off when the coordinator says so.
+> # Ready: publish v5315
+> (28 Dec, evening) FULL passed on v5307 (29 pass, 1 check that fails now and then and passes alone), a separate checker walked 18 stops. After it only the flame on the lifting screen changed, checked with the short test. Test switches are off. Not proven: frame rate on a real phone.
 >
 > **Never publish or restore v5275, v5276, v5278, v5279, v5290, v5291, v5292, v5308 to v5312 or v5314:** automatic saves made while test switches were on.
-
-> **28 Dec, v5274 (not the version to publish, see WAIT above).** It has all of v5238 plus: less memory, lighter scripts, people in the gym walking and stopping more smoothly, a fps report, and a light plate for phones that is still switched **off** (it looks darker; to be repaired). Newer numbers on top of v5274 may be another session's work: ask before publishing.
+>
+> Known and left for the next update: at growth spurt 25 the hip thrust plate goes through the arm. The next aura offer stays off.
 
 **In short: Publish, Restart Servers, then ADMIN > World > Speed test > Run on the same cheap phone, and send us the card.**
 
@@ -31,7 +31,7 @@ Do the steps from top to bottom. Only you do these.
 - **Menus tilt much less** with the mouse, and stand still on phones.
 
 ## 1. Publish
-1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5274**. Another number on top? Stop and ask a session.
+1. [ ] Studio, GYM ARC > **File > Version History**. The newest one must be **v5315**. Another number on top? Stop and ask a session.
 2. [ ] **File > Publish to Roblox**.
 3. [ ] Creator Hub > GYM ARC > Configurations > Server management > **Restart Servers**, with "Restart only servers with outdated versions" on.
 
