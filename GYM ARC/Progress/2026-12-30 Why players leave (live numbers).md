@@ -114,3 +114,16 @@ The big Robux fall was in the week after 16 Nov, when far fewer players came, be
 ## Owner, 30 Dec
 
 - Wants one big comeback update, not one tiny change at a time. November was fun but also overstimulating and laggy (dislikes): take the fun, not the mess.
+
+## 4 November played next to today (30 Dec, one PC Play of a local copy, new player, nothing saved or published)
+
+| | 4 November | Today (v5406, unpublished) |
+|---|---|---|
+| Why am I here | Benny scene first: "Lift THIS first, twig", "I'll show him", "PROVE HIM WRONG" | No scene for new players; it only sits in Settings, "Watch intro" (gone from the tutorial between 1 and 13 Dec) |
+| Next goal on screen | Always: GROWTH SPURT 1 with %, NEXT YOU 4'4", NEXT: BEACH GYM | Not on the screen at the start |
+| Weight | Went up by itself: 45 to 225 lb in the first bench set, "NEXT: 185 LB" bar | Plates put on by hand |
+| Growth | READY TO GROW about 1 min 45 s after the first step (played fast by a script) | Bar at 90% about 2.5 min after PLAY; growth itself not seen |
+| Right after growing | 4'0" to 4'4", gold flash, five menu buttons open, Benny: "The Beach Gym is my turf. Beat me at arm wrestling" | Not checked |
+| Bad | Starter Pack 29 R$ card from the first seconds, invite card, eight menu buttons, coach box over the lower screen | Calm, clean, better gym and bodies |
+
+Comeback update gets from this: Benny scene (short, skippable), next goal always on screen, weight goes up by itself in the first sets, grow then new gym and boss. Not back: early paid card, button wall. Not played: Beach Gym, the Benny fight, anything after growth 1.
