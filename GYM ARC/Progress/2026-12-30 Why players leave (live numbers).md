@@ -37,5 +37,17 @@ New player session, minutes, read from the daily chart line:
 
 - **Main suspect: the four versions of 12-14 Dec.** Home, Friends, Search and Other all fell together, so it was not only the ads stopping.
 - In them (2026-12-13 Studio handoff): exact strength and fatigue on bench, squat and deadlift (a max single costs ~65% stamina, 4 s wait, failed lifts stall, heavy reps slower), new bars and sleeve limits, side column moved into More, new loading screen, calmer bench effects.
-- Not proven: which of these did it. The slow November slide has few updates in it, so it is mostly not one update (likely the launch rush and Home traffic fading).
+- **Corrected later on 30 Dec, from the owner's own place files (2, 4, 16 Nov, 1, 13, 17, 28 Dec; scripts read outside Studio):** the heavy-lift rule skips players still in the tutorial, so it cannot be the main reason brand-new players leave.
+- **New main suspect: the tutorial.** The 10 Dec audit (merged log) and the 13 Dec file differ:
+
+| Step | 10 Dec | 13 Dec |
+|---|---|---|
+| Start | "Welcome! Lift to GROW TALLER!" | "Start your first set at the flat bench." |
+| Bench reps | "Every rep fills your GROWTH SPURT bar" | "Build strength for your first plates." |
+| After the bench | "Great set!", gets off by itself, pick a muscle | stays on the bench until the player leaves; "Lift a few more times to unlock heavier plates" |
+| Until first growth | "Fill your GROWTH SPURT bar to GROW TALLER!" | no text at all |
+
+- The 28 Dec copy still has the first three; the last says "Check your Growth Spurt goal to see what to train next." The FirstMinute path replaces them only for players in its share.
+- A rep took 1.05 s (Nov), 0.75 s (9 Dec), 1.4 s (17 and 28 Dec copies): slower than ever.
+- Strong match in time, still not proof. Not proven: which of these did it. The slow November slide has few updates in it, so it is mostly not one update (likely the launch rush and Home traffic fading).
 - Not checked: which of these rules are still in v5404 (Studio was closed). Next: compare v3637 with v3762 and with the live scripts.
