@@ -6,6 +6,13 @@ started: 2026-12-04
 
 Why each choice was made, so a later session never undoes it without knowing. Newest at the top. Format (from the 4 Dec YouTube study, 30dev): **Decision / Reason / Where in the game / How it was checked / Don't (the future restriction)**.
 
+## 30 Dec 2026: one brick gym on the street
+- **Owner:** drew it: starter gym in the middle, Members left, VIP right, arm wrestling behind, all fronts on the street; medium windows; organised, not tightly packed; "i want it all in the small room".
+- **Decision:** the giant black building is gone; one brick room 94 x 92 sorted by body part, see-through clubs joined to it.
+- **Reason:** "the big room doesnt unite the players"; new players stayed longest in the small November gym.
+- **Where:** `Workspace.Gym.WarmRoom`, v5420 (not published); old parts in `ServerStorage.BigBuilding_30DecC`.
+- **Don't:** build rooms inside a big hall, add back rooms, or mix body parts in one area.
+
 ## 28 Dec 2026: a lighter real plate on phones
 - **Owner:** asked "Should I upload the lighter plate and use it on phones only?" with the picture of both: "yes".
 - **Decision:** the rule "no plate LOD" (14 Dec) now reads: real plates always; phones wear one lighter REAL plate (1,008 instead of 5,163 triangles) for the 45, 35, 25 and 10; never discs, never swapped by distance or in view. PCs keep today's plates.
