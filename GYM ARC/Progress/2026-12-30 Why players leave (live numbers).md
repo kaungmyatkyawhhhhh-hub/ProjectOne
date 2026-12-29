@@ -51,3 +51,15 @@ New player session, minutes, read from the daily chart line:
 - A rep took 1.05 s (Nov), 0.75 s (9 Dec), 1.4 s (17 and 28 Dec copies): slower than ever.
 - Strong match in time, still not proof. Not proven: which of these did it. The slow November slide has few updates in it, so it is mostly not one update (likely the launch rush and Home traffic fading).
 - Not checked: which of these rules are still in v5404 (Studio was closed). Next: compare v3637 with v3762 and with the live scripts.
+
+## The new first minute was never switched on
+
+- Creator Hub > Configs has no key with "First" in it (searched 30 Dec). The code default for `FirstMinute_Share` is 0 (28 Dec copy), so new players still get the old start.
+- Built 26 Dec: `Progress/2026-12-26 Publish sheet, first minute.md`. Before switching on: one Play on the newest version, because the lifting screen changed after 26 Dec.
+
+## Old maps, looked at in Studio (copies, start spot of a new player)
+
+- 1 Dec: warm brick gym, machines close (Squat Rack 26, Deadlift 14 studs from the start).
+- 13 Dec: big grey hall, Squat Rack 40; the 1,299 pack stand is straight ahead in the first view.
+- 28 Dec: bigger and darker, Squat Rack 84, Deadlift 81; the pack stand is no longer in that view.
+- The layout changed around 8 Dec, not only on 12-14 Dec, so the map is a possible second reason, not proven.
