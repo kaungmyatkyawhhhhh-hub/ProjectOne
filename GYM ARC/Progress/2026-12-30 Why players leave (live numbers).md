@@ -136,3 +136,17 @@ Comeback update gets from this: Benny scene (short, skippable), next goal always
 - Not an age limit: Creator Hub says Audience reach All Ages, access Public.
 - Likely reason Home stopped: too many left early (37% gone within 3 min on 16 Nov) and almost no friends playing together. Roblox does not say it, so not proven.
 - So a full revert would not bring the players back alone. Order: longer first 10 minutes, then a real update (gives about a week of Home views), then ads.
+
+## 30 Dec: what the owner decided, and the new main room (READ THIS before touching the map)
+
+- **The small warm brick room IS the gym.** Owner: "i like the inner brick room, the big room doesnt unite the players". A brick room inside the big hall was "like a gym inside a gym"; one big open hall was tried and rejected the same hour.
+- **Members Gym and VIP Gym join straight onto it, like October-November:** Members = big door in the left wall (x -34.8, z -24), VIP = its mirror in the right wall. Back door (x 0, z -48) = the back room with the other machines, the pit and arm wrestling. Front = shops and street.
+- **The tutorial never asks players to join the group** ("beg", "makes us feel pathetic") and never leads to the VIP gym (that gave dislikes). By accident it once led to the Members bench: 5,000 joined in 2 days, 1,500 in 2 days after the fix. The door and its sign do the work now.
+- **"Click on green!" is removed** from normal reps (ActiveRep.NormalReps, off). Only a PR attempt keeps its bar.
+- Plates go on by themselves after the tutorial (PlateRack.AutoLoad); by hand still works.
+- Gym race on the wall: 10 minutes, tapped reps count, AUTO reps don't (GymRaceService, GymRaceClient). Gym characters make space as real players join.
+- AFK players are welcome. Real server size read as 12 on 4 Dec.
+- Way back: ServerStorage.WarmRoom_Before30Dec (attribute OldPath = old parent, Before30Dec = old place). 28 spare copies of machines are in there too; every exercise is still in the gym.
+- Lesson: read the old map's notes BEFORE building a map change (Features/GYM ARC - Members Gym and Free Coins.md had the answer).
+
+- **Same evening, after walking through it: "this is the weirdest gym ever".** Cause: small brick room inside the giant black building of 15 Dec, so the street front, lobby, ceilings and back were another gym. NOT SAVED. Rule: inside and outside must be one building. The real 4 Nov building (owner's file) = brick box x -44..44, z -90..-3, 16 high, small brick entrance; Members Gym (red) left and VIP Gym (glass) right of the front door, both facing the street. Asked the owner whether to bring that building back.
