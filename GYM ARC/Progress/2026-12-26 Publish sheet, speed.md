@@ -4,12 +4,12 @@ created: 2026-12-26
 ---
 # Publish sheet: October body, fixes, faster on cheap phones
 
-> # Ready to publish: v5404 (live now: v5401)
+> # Live since 29 Dec, 15:31: v5404. Nothing to publish now
 > (29 Dec) **New in it:** the new real gym sounds are switched on (owner: "Yes, use them"). Nothing else changed. Way back: v5401.
 > **Checked:** the sound file loads and is on, all 142 clips load, test switches off. **Not checked:** nobody has heard them inside the game; arm wrestling, other machines, hall sounds and phones. No Play was run on v5404.
 > **Off switch:** `S.Enabled = false` in SoundStacks.
 > 
-> # Live since 29 Dec, morning: v5401
+> # Before that: v5401 (29 Dec, morning)
 > (29 Dec) Published by the owner; way back: v5383. No full test was run (the owner stopped testing).
 > **Looked at by the coordinator:** lifting screen on the Galaxy A06 and PC; the Shop hides the lifting buttons, X brings them back, and they stay away after getting off with the Shop open.
 > **New since v5376:** the phone floor check now acts like a real phone; the pit floor is a bit lighter on phones and no longer turns white if graphics change mid-game; the lifting buttons hide while a window (like the Shop) is open.
