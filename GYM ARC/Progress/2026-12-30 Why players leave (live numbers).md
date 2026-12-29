@@ -160,3 +160,8 @@ NOT the November building. Keep the new small brick room and change:
 4. Members and VIP Gym **smaller** (November ones were small, about 40 x 27; the new ones, 58 x 60, are too big).
 5. **More equipment in the brick gym**, dumbbells named by the owner.
 6. "a small gym with a **high ceiling** for breathability".
+
+### Owner's own drawing (30 Dec), the final layout
+- No separate extra rooms: "i want it all in the small room. and the middle doorway is just straight up to the armwrestling room".
+- Drawing, seen from above: normal gym in the middle; Members Gym attached left, VIP Gym attached right, arm wrestling attached behind; **the fronts of all three touch the outside (street)**. No lobby and no giant black building in the drawing.
+- Built: main room 82 x 70, ceiling 25.5; clubs 41 x 42 with glass fronts; arm wrestling 45 x 36 behind the middle doorway; 32 machines in the main room, every exercise. Way back: ServerStorage.SmallGym_30DecB (attribute OldPath) + place version 5415.
