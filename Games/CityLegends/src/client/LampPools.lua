@@ -41,7 +41,7 @@ local RANGE, FADE_FROM = 560, 430 -- studs: gone at RANGE, full up to FADE_FROM 
 local BEHIND = 260 -- lamps behind the camera count only this near
 local COUNT, COUNT_LOW = 64, 44 -- pools shown at once (normal, low-end)
 local SPARE = 10 -- more Beams, for the pools fading out
-local MAIN, SIDE = 0.36, 0.16 -- strength (1 - Transparency): white main roads, dim yellow side streets (26 Dec: MAIN was 0.25, SIDE 0.1)
+local MAIN, SIDE = 0.43, 0.22 -- (29 Dec: 0.36, 0.16, with the night darker around them) strength (1 - Transparency): white main roads, dim yellow side streets (26 Dec: MAIN was 0.25, SIDE 0.1)
 -- (26 Dec) close by, a pool is a pale veil over the asphalt; far off it is all the light there is: this share of it at
 -- NEAR_FROM studs from the camera, all of it from NEAR_TO on. Measured at PARTS places along the pool: the one under your
 -- car is weak where you are and full at its far end (one share for the whole pool left a dark bar 100 studs ahead)

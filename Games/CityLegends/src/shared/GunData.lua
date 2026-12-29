@@ -112,7 +112,9 @@ function G.slots(has: { [string]: boolean }, big: string?): { string }
 		return list
 	end
 	for _, id in G.Police do
-		table.insert(list, id)
+		if has[id] then -- (only the handcuffs while the guns are off: Config.Guns)
+			table.insert(list, id)
+		end
 	end
 	local best: string? = nil
 	for _, id in G.Order do

@@ -71,6 +71,11 @@ function Guns.target(key: any, t: Target?)
 	targets[key] = t :: any
 end
 
+-- the guns are off and only the police's handcuffs are there (Config.Guns.Cuffs)
+local function only(id: any): boolean
+	return Config.Guns.On == true or id == "cuffs"
+end
+
 local function owned(player: Player): { [string]: boolean }
 	local profile = PlayerData.get(player) :: any
 	if not profile then
@@ -84,7 +89,7 @@ end
 
 local function has(player: Player, id: any): boolean
 	local gun = if type(id) == "string" then G.Guns[id] else nil
-	if not gun then
+	if not gun or not only(id) then
 		return false
 	elseif player:GetAttribute("Officer") ~= nil and table.find(G.Police, id) then
 		return true
@@ -122,6 +127,9 @@ local function stateOf(player: Player): State
 				s.id = id
 				break
 			end
+		end
+		if not has(player, s.id) and has(player, "cuffs") then
+			s.id = "cuffs"
 		end
 	end
 	return s
@@ -382,7 +390,7 @@ end
 
 local function shoot(player: Player, dirAsked: any)
 	local dir = clean(dirAsked)
-	if not dir or not Guns.on() then
+	if not dir or not kit then
 		return
 	end
 	local s = stateOf(player) -- (from the car nobody took it out first)
@@ -642,7 +650,7 @@ end
 
 ---------------------------------------------------------------------
 function Guns.init(c: any, police: any)
-	if not (Config.Guns and Config.Guns.On) or Config.activeMap() ~= "Yangon" then
+	if not (Config.Guns and (Config.Guns.On or Config.Guns.Cuffs)) or Config.activeMap() ~= "Yangon" then
 		return
 	end
 	ctx, Police = c, police
@@ -661,10 +669,12 @@ function Guns.init(c: any, police: any)
 		local fn = if type(what) == "string" then calls[what] else nil
 		return if fn then fn(player, arg) else false
 	end
-	buildCrate()
-	buildLocker()
-	workspace:SetAttribute("GunCrate", G.Yard)
-	ctx.goals.feature("guns")
+	if Config.Guns.On then
+		buildCrate()
+		buildLocker()
+		workspace:SetAttribute("GunCrate", G.Yard)
+		ctx.goals.feature("guns")
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		states[player], shields[player], slows[player], safeAt[player], cuffing[player] = nil, nil, nil, nil, nil
 	end)

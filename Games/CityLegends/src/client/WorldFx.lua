@@ -341,7 +341,10 @@ end)
 -- (whole-Yangon mesh buildings, 14 Nov 2026) each 256-stud cell's night layer: a copy of its window walls just in front
 -- (MeshPart tag "FacadeNight") with a SurfaceAppearance whose emissive mask lights some windows (tag "FacadeGlow").
 -- Shown with the street lamps at night, hidden by day (tools/yangon/YangonBuildingMeshes.luau, glow(3) looked right).
-local FACADE_GLOW = 3
+local FACADE_GLOW = 1.5 -- (29 Dec: was 3, every window burnt out to orange)
+local NIGHT_TINT = Color3.fromRGB(165, 188, 218) -- (the same for the painted night windows of the big buildings)
+local WINDOW_AMBER, WINDOW_YELLOW = Color3.fromRGB(125, 150, 215), Color3.fromRGB(150, 168, 210)
+local FACADE_TINT = Color3.fromRGB(190, 222, 255) -- (the pictures are all yellow; most real rooms at night are cold white)
 function WorldFx.setFacadeNight(p: Instance)
 	if not p:IsA("BasePart") then
 		return
@@ -350,11 +353,20 @@ function WorldFx.setFacadeNight(p: Instance)
 	local sign = p:GetAttribute("Glow")
 	if not sign then
 		p.Transparency = if lampsLit then 0 else 1
+		-- (29 Dec) the towers' amber and yellow window meshes: nearly white, like the rooms in the night photos
+		if p.Name == "NWA" then
+			p.Color = WINDOW_AMBER
+		elseif p.Name == "NWY" or p.Name == "NWH" then
+			p.Color = WINDOW_YELLOW
+		end
 	end
 	for _, sa in p:GetChildren() do
 		if sa:IsA("SurfaceAppearance") then
 			pcall(function()
-				(sa :: any).EmissiveStrength = if lampsLit then sign or FACADE_GLOW else 0
+				(sa :: any).EmissiveStrength = if lampsLit then (if sign then sign * 0.7 else FACADE_GLOW) else 0
+				if not sign then
+					(sa :: any).EmissiveTint = FACADE_TINT
+				end
 			end)
 		end
 	end
@@ -367,6 +379,7 @@ end)
 -- (tag NightTexture, tools/yangon/NightWindows.luau; its glow is set in the place, scripts may not write it), clear by day
 function WorldFx.setNightTexture(t: Instance)
 	if t:IsA("Texture") then
+		t.Color3 = NIGHT_TINT
 		t.Transparency = if lampsLit then 0 else 1
 	end
 end
@@ -392,6 +405,8 @@ end)
 -- sets the share: most at dusk, fewer after midnight)
 local WINDOW_DARK = Color3.fromRGB(46, 42, 38)
 local SHOP_DAY = Color3.fromRGB(70, 64, 56) -- shop windows by day: a dim room behind the glass
+-- (29 Dec, 26 night photos: six in ten lit rooms are cold white, few are yellow; ours were nearly all yellow)
+local WINDOW_COLD_A, WINDOW_COLD_B = Color3.fromRGB(150, 165, 170), Color3.fromRGB(130, 140, 150)
 local WINDOW_WARM_A = Color3.fromRGB(150, 110, 70)
 local WINDOW_WARM_B = Color3.fromRGB(170, 132, 92)
 local WINDOW_WHITE = Color3.fromRGB(150, 146, 134)
@@ -417,8 +432,8 @@ function WorldFx.setWindow(p: Instance)
 	local kind = (h * 97.31) % 1
 	local long = math.max(size.X, size.Z) > 14 -- a whole balcony band of glass: dimmer, never one bright bar
 	local big = shop -- shopfronts: always warm
-	local c = if kind < 0.04 and not big and not long then WINDOW_TV elseif kind < 0.2 and not big then WINDOW_WHITE else WINDOW_WARM_A:Lerp(WINDOW_WARM_B, kind)
-	p.Color = if long then c:Lerp(Color3.new(0, 0, 0), 0.3) elseif p:HasTag("FarWindow") then c:Lerp(Color3.fromRGB(255, 196, 120), 0.4) else c
+	local c = if kind < 0.07 and not big and not long then WINDOW_TV elseif kind < 0.8 and not big then (if kind < 0.6 then WINDOW_COLD_A else WINDOW_COLD_B) elseif kind < 0.88 and not big then WINDOW_WHITE else WINDOW_WARM_A:Lerp(WINDOW_WARM_B, kind)
+	p.Color = if long then c:Lerp(Color3.new(0, 0, 0), 0.3) elseif p:HasTag("FarWindow") then c:Lerp(if kind < 0.8 then Color3.fromRGB(200, 215, 225) else Color3.fromRGB(255, 196, 120), 0.3) else c
 end
 -- the share of windows lit (0..1); re-sets them all, spread over frames, when it moves
 local windowJob = 0

@@ -81,27 +81,22 @@ def wall(name, seed, much):
 
 
 def lane(name, seed):
+    # (29 Dec, beside real lanes: ours was cloudy like camouflage. A real one is one even grey with fine stones, a little dust,
+    # few soft stains; cracks, tyre wear and patches come from the lane's own overlay, LaneLife)
     fine = noise(seed, 200, 512, 0.0)
     sand = noise(seed + 1, 60, 300, 0.3)
-    c = np.ones((N, N, 3)) * np.array([150, 146, 137]) / 255
-    c *= (1 + 0.05 * noise(seed + 2, 1, 8, 1.0) + 0.05 * noise(seed + 3, 8, 60, 0.8) + 0.075 * fine + 0.05 * sand)[..., None]
+    c = np.ones((N, N, 3)) * np.array([156, 153, 148]) / 255
+    c *= (1 + 0.016 * noise(seed + 2, 1, 8, 1.0) + 0.012 * noise(seed + 3, 8, 60, 0.8) + 0.06 * fine + 0.04 * sand)[..., None]
     st = noise(seed + 4, 110, 330, 0.0)  # stones worn bare: hard edged, light and dark
-    c = mix(c, (186, 181, 170), 0.55 * step(st, 1.75, 2.0))
-    c = mix(c, (92, 90, 86), 0.6 * step(-st, 1.75, 2.0))
-    dirt = step(noise(seed + 5, 2, 90, 1.2) + 0.25 * fine, 0.7, 2.2)
-    c = mix(c, (98, 92, 82), 0.42 * dirt)
-    oil = step(noise(seed + 6, 4, 60, 1.6) + 0.3 * fine, 2.1, 3.4)
-    c = mix(c, (52, 50, 48), 0.6 * oil)
-    # repairs: sharp-edged darker tar patches, their own grain
-    p = noise(seed + 7, 2, 40, 2.2)
-    patch = step(p, 1.62, 1.66)
-    rim = step(p, 1.55, 1.62) - patch
-    c = mix(c, (92, 91, 89), 0.26 * patch)
-    c = mix(c, (66, 64, 61), 0.12 * rim)
-    cr = cracks(seed + 8, 2, 110, 0.8, step(noise(seed + 9, 1, 5, 1.0), 0.5, 1.1))
-    c = mix(c, (54, 51, 47), 0.45 * cr)
-    h = 0.8 * fine + 0.8 * sand + 1.2 * step(np.abs(st), 1.7, 2.0) + 1.0 * patch - 4 * cr
-    save(name, c, h, 0.9 + 0.03 * fine - 0.22 * oil - 0.05 * patch, 0.06)  # (0.2 looked like cloth in low sun)
+    c = mix(c, (190, 187, 180), 0.6 * step(st, 1.6, 1.85))
+    c = mix(c, (100, 98, 95), 0.6 * step(-st, 1.6, 1.85))
+    c = mix(c, (112, 108, 101), 0.16 * step(noise(seed + 5, 2, 90, 1.2) + 0.25 * fine, 0.9, 2.6))
+    oil = step(noise(seed + 6, 4, 60, 1.6) + 0.3 * fine, 2.6, 3.8)
+    c = mix(c, (60, 58, 56), 0.35 * oil)
+    cr = cracks(seed + 8, 2, 110, 0.8, step(noise(seed + 9, 1, 5, 1.0), 0.8, 1.4))
+    c = mix(c, (70, 67, 63), 0.35 * cr)
+    h = 0.8 * fine + 0.8 * sand + 1.2 * step(np.abs(st), 1.55, 1.85) - 4 * cr
+    save(name, c, h, 0.9 + 0.03 * fine - 0.15 * oil, 0.06)  # (0.2 looked like cloth in low sun)
 
 
 wall("YgnWallMildew", 11, 0.35)

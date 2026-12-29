@@ -9,7 +9,7 @@ Real Yangon: downtown lanes almost full, township streets 40-60%, main roads a f
   2. how it stands follows the street's width (11 studs stay free): R on the road at the kerb; U half up on the pavement,
      its middle UP studs past the kerb. A 20 wide street: R on one side, U on the other. 16.5 and 12 wide: U on one side.
      U goes on the side where client/YangonRoadside puts no poles first (its pole side is worked out here the same way);
-     on the pole side it keeps off the poles. No half-up car stands in the way of the walkers (P lines)
+     on the pole side it keeps off the poles
   3. a row is filled car by car: gaps of 1.5 to 5 studs, sometimes a missing car, some skew, one in ten the other way
   4. far from where people play the rows get thinner (at most MAXCARS on the map)
 Heights: the road mesh under the car (the pavement half: the road at its foot; the client lifts and leans it, up = 1/-1).
@@ -41,7 +41,7 @@ LANE_CLEAR = 4.1
 MOUTH = 24.5        # junction mouths, corners, zebras
 UPS = (0.8, 0.0, 2.15)   # how far the middle of a half-up car is past the kerb, first that fits
 SLOPE = 0.2         # a wheel at most this far off the ground
-MAXCARS = 14000
+MAXCARS = 17500
 MAX_CHARS = 180000
 DOWNTOWN = (33000, 43000, 38500, 48000)
 SHOPS = ('market', 'walkup', 'colonial', 'township')
@@ -435,7 +435,7 @@ def cell(job):
         if md == 'U':
             rule('pole', far('pole', B, 1.0) & S['main'][k])
             rule('side pole', far('side pole', B, 1.6) & S['pole'][k])
-            rule('walkers', far('walk', B, 1.8))
+            # (29 Dec: no walkers in the game since 28 Dec, so half-up cars may stand on their old paths: lanes are full on both sides)
         q = S['main'][k]
         rule('no shop', q & ~far('shop', B, 22.0))
         i = np.flatnonzero(ok)

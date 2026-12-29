@@ -1,8 +1,8 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
-- **LIVE: version 3172**, published 28 Dec, 10:42 UTC (= 3171, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 319 of 319 scripts equal. It replaced 2954. Roblox still shows the old rating (16+, nothing listed) at 10:43.
-- **READY: version 3250**, saved 28 Dec. FULL 34 of 35 (red row: an old money test that still expected crashes to cost money; test corrected, all pass now), cloud check GOOD: live store, nothing left over, guns off, car jobs off, 329 of 329 scripts equal. New since 3172: no walking people, no drift and level up pop-ups, crashes cost nothing, parking ramps go up, solid pavements, 183 invisible walls out, no falling through unloaded ground, real recordings, new car lights, night sky, house fronts, lane wear, M3 F80. Not checked: new sounds by ear, a real phone, 70 of 120 lanes.
+- **LIVE: version 3253**, published 29 Dec, 00:42 UTC (= 3250, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 329 of 329 scripts equal. It replaced 3172.
+- **READY: nothing newer.** Work since then (lights at night, flyovers, handcuffs) is saved but not checked yet: do not publish it before this line says so.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

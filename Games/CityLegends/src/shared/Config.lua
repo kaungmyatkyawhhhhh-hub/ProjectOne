@@ -123,7 +123,9 @@ Config.CarJobs = { On = false } -- (off: the owner, 26 Dec: "Not fun")
 Config.KnockPoles = true -- (27 Dec) cars knock over street lamps, poles, signs and trees, only a picture (client/Knock, shared/KnockData)
 Config.LivingMap = true -- (26 Dec) birds, leaves, wind, night sound; false = off, the old wind sound plays
 Config.RoadWear = true -- (27 Dec) patches, cracks, wheel bands on main roads
-Config.Guns = { On = game:GetService("RunService"):IsStudio() } -- (in Studio only until the rating form is answered; then true)
+-- On: in Studio only until the rating form is answered; then true (workspace attribute GunsOff: test it as players have it now)
+-- Cuffs: the police's handcuffs work without the guns (29 Dec, owner: "as a police, i dont have guns or handcuffs"): the arrest was live already
+Config.Guns = { On = game:GetService("RunService"):IsStudio() and not workspace:GetAttribute("GunsOff"), Cuffs = true }
 Config.Punch = true -- F on foot (shared/PunchData, server/Punch, client/Punch); false: F only gets you in a car
 Config.Robberies = {
 	Locks = true, -- the hand games (off: hold the button, as before)
@@ -2072,9 +2074,9 @@ Config.NightLamps = {
 	-- flyovers and medians stay cold white. Replaces the 27 Nov "1 in 8 sodium" rule.
 	SideStreet = Color3.fromRGB(255, 180, 95),
 	SideBrightness = 0.4, -- (26 Dec: was 2.2, the lane looked like sand)
-	Glow = "rbxassetid://83825952241880",
-	GlowSize = 5.5, -- (26 Dec: was 3.2, the heads far down the road did not shine)
-	GlowBrightness = 3,
+	Glow = "rbxassetid://140034993581442", -- (29 Dec, owner "all the lights are so bad": was 83825952241880, a white ball)
+	GlowSize = 3.6, GlowPixels = 9, -- studs + pixels (was 5.5 studs, a ball near by)
+	GlowBrightness = 2,
 }
 
 return Config

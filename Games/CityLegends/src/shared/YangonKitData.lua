@@ -108,7 +108,20 @@ KD.LOT_COLOURS = {
 	{ "LWG", 6, rgb(208, 178, 178) }, { "LWH", 5, rgb(170, 166, 156) }, { "LWI", 6, rgb(178, 200, 160) },
 	{ "LWJ", 4, rgb(180, 196, 208) }, { "LWK", 2, rgb(188, 164, 134) },
 }
+-- (29 Dec, beside a real lane: ours was mint and sand everywhere, real ones are greyed by sun and rain; the hoods, bars and
+-- cloths keep their colour) the walls of ordinary houses keep this share of it. The shells in the place match (tools/yangon/city/CalmWalls.luau)
+KD.CALM = 0.45
+local function calm(c)
+	local h, s, v = c:ToHSV()
+	return Color3.fromHSV(h, s * KD.CALM, v)
+end
+for code, c in KD.WALL do
+	if string.sub(code, 1, 2) == "KW" then
+		KD.WALL[code] = calm(c)
+	end
+end
 for k, c in KD.LOT_COLOURS do
+	c[3] = calm(c[3])
 	KD.WALL[c[1]] = c[3]
 	KD.VARIANT[c[1]] = if k % 3 == 0 then "YgnRenderWeathered" else "YgnRenderWeatheredSide" -- (two in three with the long rain streaks)
 	KD.SIDE[c[1]] = "YgnRenderWeatheredSide"

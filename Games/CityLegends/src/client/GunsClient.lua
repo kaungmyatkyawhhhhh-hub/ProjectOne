@@ -795,7 +795,7 @@ local function readBag()
 		big = slots[4]
 	end
 	if not has[current] then
-		current = if has.cuffs then "kite" else slots[1] or "kite" -- (server/Guns stateOf picks the same)
+		current = if has.kite then "kite" else slots[1] or "kite" -- (server/Guns stateOf picks the same)
 	end
 end
 
@@ -931,7 +931,7 @@ local function onPush(m: any)
 end
 
 function GunsClient.init()
-	if not (Config.Guns and Config.Guns.On) or Config.activeMap() ~= "Yangon" then
+	if not (Config.Guns and (Config.Guns.On or Config.Guns.Cuffs)) or Config.activeMap() ~= "Yangon" then
 		return
 	end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")

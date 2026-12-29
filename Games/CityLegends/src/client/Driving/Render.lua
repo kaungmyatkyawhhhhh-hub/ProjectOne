@@ -459,7 +459,7 @@ return function(E: any)
 		end
 		if s.roadGlow then
 			local braking = s.tailBrake == true
-			s.roadGlow.Brightness = (if braking then 1.2 else 0.35) * (0.15 + 0.85 * CarLamps.night())
+			s.roadGlow.Brightness = (if braking then 0.7 else 0.14) * (0.15 + 0.85 * CarLamps.night())
 			s.roadGlow.Enabled = (s.lightsOn or braking) and not LowEnd.on
 		end
 

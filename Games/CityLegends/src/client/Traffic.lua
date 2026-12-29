@@ -23,6 +23,7 @@ local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local TrafficBodies = require(script.Parent:WaitForChild("TrafficBodies"))
+local TrafficLamps = require(script.Parent:WaitForChild("TrafficLamps")) :: any
 local TrafficMix = require(Shared:WaitForChild("TrafficMix"))
 local ChauffeurRoute = require(Shared:WaitForChild("ChauffeurRoute"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -525,8 +526,7 @@ local function spawnNpc(center: Vector3?, highway: boolean): Npc?
 			end
 		end
 	end
-	-- no lights on traffic cars (owner, 2026-11-02: "you can remove car lights for traffic cars"):
-	-- their brake lamps stay plain painted lamps, never glowing
+	-- (lamps at night since 29 Dec: TrafficLamps, pictures only. A built car's own lights and lamps stay off)
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") and d:GetAttribute("TailLight") then
 			d.Material = Enum.Material.SmoothPlastic
@@ -566,6 +566,7 @@ local function spawnNpc(center: Vector3?, highway: boolean): Npc?
 		wheelR = (model:GetAttribute("WheelR") :: number?) or 1.1,
 		held = 0,
 	}
+	(npc :: any).lamps = TrafficLamps.make(model)
 	local racerMph = model:GetAttribute("RacerMph")
 	if type(racerMph) == "number" then
 		npc.racer = Config.mphToSps(racerMph)
@@ -2421,6 +2422,7 @@ function Traffic.update(dt: number)
 	end
 
 	workspace:BulkMoveTo(movedParts, movedCFrames, Enum.BulkMoveMode.FireCFrameChanged)
+	TrafficLamps.step(Traffic.cars, dt0)
 
 	-- recycle far cars to just out of sight around the focus point
 	recycleTimer += dt

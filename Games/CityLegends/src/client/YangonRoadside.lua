@@ -734,8 +734,41 @@ local function solidAt(box: CFrame, size: Vector3): boolean
 	return #workspace:GetPartBoundsInBox(box, size, overlap) > 0
 end
 
+-- (29 Dec, owner: "i still see cable wires and trees on the overhead bridges intersecting") is there a road in the air over
+-- this spot, lower than h? r = how far round it (a crown, an arm)
+local AROUND = { Vector3.zero, Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis }
+local function roadOver(base: Vector3, h: number, r: number): boolean
+	local _, collide = mapParts()
+	if not collide then
+		return false
+	end
+	rayParams.FilterDescendantsInstances = { collide }
+	for _, o in AROUND do
+		local hit = workspace:Raycast(base + o * r + Vector3.new(0, 4, 0), Vector3.new(0, h, 0), rayParams)
+		if hit and hit.Position.Y - base.Y > 5 then
+			return true
+		end
+	end
+	return false
+end
+-- a wire at q passes through a raised road or hangs low over one (over the street itself it has 18 studs or more)
+local WIRE_FREE = 14
+local function roadAtWire(q: Vector3): boolean
+	local _, collide = mapParts()
+	if not collide then
+		return false
+	end
+	rayParams.FilterDescendantsInstances = { collide }
+	local hit = workspace:Raycast(q + Vector3.new(0, 5, 0), Vector3.new(0, -5 - WIRE_FREE, 0), rayParams)
+	local kind = hit and hit.Instance:GetAttribute("RoadBox")
+	return kind == "R" or kind == "D"
+end
+
 -- a pole standing at base is clear of everything (own lamp arm included when lampDir is given)
 local function poleClear(sets, base: Vector3, lampDir: Vector3?): boolean
+	if roadOver(base, POLE_H + 3, 3) or (lampDir and roadOver(base + lampDir * 8, POLE_H + 3, 1)) then
+		return false
+	end
 	if solidAt(CFrame.new(base + Vector3.new(0, POLE_H / 2 + 0.2, 0)), Vector3.new(W + 0.6, POLE_H, W + 0.6)) then
 		return false
 	end
@@ -922,7 +955,7 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 	local sag = (b - a).Magnitude * sagK
 	local pts = wirePoints(a, b, sag)
 	for _, q in pts do
-		if blocked(sets, q, width / 2 + 0.15) or nearPalm(q, 2.2) or nearGantry(q, width / 2 + 1.5) or nearStop(q, width / 2 + 1.2) then
+		if roadAtWire(q) or blocked(sets, q, width / 2 + 0.15) or nearPalm(q, 2.2) or nearGantry(q, width / 2 + 1.5) or nearStop(q, width / 2 + 1.2) then
 			return nil
 		end
 		-- (Play, 25 Nov: a top wire ran through the next road's pole) my own poles, away from this wire's two ends
@@ -1090,7 +1123,7 @@ local function lampLight(head: BasePart, side: boolean?)
 	head.Color = if side then NL.SideStreet else NL.Head
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "LampHalo"
-	bb.Size = UDim2.fromScale(NL.GlowSize, NL.GlowSize)
+	bb.Size = UDim2.new(NL.GlowSize, NL.GlowPixels, NL.GlowSize, NL.GlowPixels) -- (29 Dec: a few pixels whatever the distance, so a far lamp is still a point of light and a near one no ball)
 	bb.LightInfluence = 0
 	bb.Brightness = NL.GlowBrightness
 	bb.MaxDistance = 1400
@@ -1506,6 +1539,9 @@ local function buildPalms(m: Instance, sets, key: string, spots: { Vector3 }?): 
 			if below and base.Y - below.Position.Y > 8 then
 				ok = false
 			end
+		end
+		if ok and roadOver(base, PALM_H + 14, 11) then
+			ok = false
 		end
 		if ok then
 			for yy = 1.5, PALM_H, 3 do

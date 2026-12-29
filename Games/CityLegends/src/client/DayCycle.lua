@@ -120,7 +120,10 @@ end
 -- (26 Dec) water: Yangon's lakes are dark green, never swimming-pool blue (the bed is bright sand: Terrain.WaterTransparency is 0.12)
 -- (26 Dec, judge: "the near road pale, the far side black") less light from everywhere and less contrast: the lamps make the
 -- light, the dark parts keep their detail, white is white (was ambient 124,122,118, outdoor 146,144,140, tint 255,240,220, con 0.12)
-local R_NIGHT: Key = { hour = 0, brightness = 1.3, ambient = rgb(108, 108, 112), outdoor = rgb(126, 126, 132), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(34, 35, 40), decay = rgb(18, 19, 23), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
+-- (29 Dec, owner: "0 of 3 passed ... people dont suspect that its a game"; 26 night photos of Yangon) house fronts were lit evenly
+-- up to the roof, the first thing every judge named: less light from everywhere (was brightness 1.3, ambient 108,108,112,
+-- outdoor 126,126,132), the lamps' light on the road stronger instead (LampPools MAIN, SIDE), so the road stays easy to see
+local R_NIGHT: Key = { hour = 0, brightness = 0.76, ambient = rgb(82, 84, 92), outdoor = rgb(92, 94, 104), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(34, 35, 40), decay = rgb(18, 19, 23), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),
@@ -230,6 +233,9 @@ local SHADE_FILL = Color3.fromRGB(128, 126, 128)
 -- The menu's camera (DayCycle.menuAir, set by Main) gets clear air: 0.2 / 0.7
 local CLEAR = table.freeze({ density = 0.2, haze = 0.24 })
 DayCycle.menuAir = -10
+-- (29 Dec, beside real lanes at noon) a real one: pale sky, soft bright shade without blue, ours: deep blue sky, dark blue shade
+local REAL_DAY = table.freeze({ brightness = 3.3, exposure = 0.12, density = 0.3, haze = 1.3, glare = 0.15,
+	ambient = Color3.fromRGB(132, 131, 130), outdoor = Color3.fromRGB(134, 133, 132), atmo = Color3.fromRGB(236, 237, 238), decay = Color3.fromRGB(208, 212, 217) })
 local YANGON_LOOK = false -- owner, 2026-11-16: Riviera (Monaco) light in Yangon too; true brings the warm hazy look back
 -- (2026-11-16, the street survey: Yangon's midday sky is pale and hazy, zenith about 150, 185, 220 with a near-white band
 -- at the horizon, not deep blue) more haze over the day, less glare
@@ -574,6 +580,17 @@ function DayCycle.start()
 			k.density *= 1 - CLEAR.density * sunUp
 			k.haze *= 1 - CLEAR.haze * sunUp
 		end
+		local noon = math.clamp(math.min((hour - 7) / 1.5, (16.5 - hour) / 2), 0, 1) * w
+		if noon > 0 then
+			for key, v in REAL_DAY do
+				local base = (k :: any)[key]
+				if type(v) == "number" then
+					(k :: any)[key] = base + (v - base) * noon
+				else
+					(k :: any)[key] = base:Lerp(v, noon)
+				end
+			end
+		end
 		if cam then
 			indoors += ((if sunUp > 0 and underRoof(cam) then 1 else 0) - indoors) * 0.4
 			if indoors > 0.02 then
@@ -635,7 +652,7 @@ function DayCycle.start()
 		end
 		LookFx.setFog(k.fog or 0, k.atmo:Lerp(Color3.new(1, 1, 1), 0.3))
 		-- how many windows are lit: most through the evening, fewer after midnight
-		local share = if hour >= 12 then 0.45 elseif hour < 0.5 then 0.45 elseif hour < 3 then 0.45 - (hour - 0.5) / 2.5 * 0.22 else 0.23
+		local share = if hour >= 12 then 0.2 elseif hour < 0.5 then 0.2 elseif hour < 3 then 0.2 - (hour - 0.5) / 2.5 * 0.1 else 0.1 -- (29 Dec: 0.45; real blocks 5 to 24%)
 		WorldFx.setWindowShare(share)
 		-- lit windows and street lamps follow the night
 		local n = DayCycle.night(hour)
