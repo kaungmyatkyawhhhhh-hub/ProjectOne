@@ -4,7 +4,7 @@ from roundabout import *
 YB = np.array([[236, 186, 32], [28, 28, 30]], float)
 
 
-def box(P, kind, a, b, w, y0, y1, col=None):
+def box(P, kind, a, b, w, y0, y1, faces=((0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 1, 0), (1, 7, 5, 3), (0, 2, 4, 6))):
     """a straight bar from a to b (x, z), w wide, from y0 to y1 (each: height at a, at b)"""
     a, b = np.array(a, float), np.array(b, float)
     d = (b - a) / max(np.hypot(*(b - a)), 1e-6)
@@ -12,47 +12,48 @@ def box(P, kind, a, b, w, y0, y1, col=None):
     c = [np.array([p[0], y, p[1]]) for p, i in ((a - n, 0), (a + n, 0), (b + n, 1), (b - n, 1)) for y in (y0[i], y1[i])]
     m = np.mean(c, 0)
     T = []
-    for q in ((0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 1, 0), (1, 7, 5, 3), (0, 2, 4, 6)):
+    for q in faces:
         for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
             t = np.array([c[i] for i in t])
             T.append(t if np.cross(t[1] - t[0], t[2] - t[0]) @ (t.mean(0) - m) > 0 else t[::-1])
-    if col is None:
-        P.add(kind, T)
-    else:
-        P.bg[0].append(np.array(T))
-        P.bg[1].append(np.tile(col, (len(T), 3, 1)))
+    P.add(kind, T)
+
+
+# corners: 0 1 = left of a (low, high), 2 3 = right of a, 4 5 = right of b, 6 7 = left of b
+SIDES = ((0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 1, 0))
+BAR = ((2, 3, 5, 4), (6, 7, 1, 0), (1, 7, 5, 3))           # a rail seen from the road: both sides and the top
 
 
 def rail(P, l, ep, up):
-    """steel rail on the parapet: posts every 12 studs, the bars follow the curve"""
-    s = np.arange(0, l.length, 12.0)
-    bend = [l.project(Point(c)) for c in l.simplify(0.12).coords]
+    """steel rail on the parapet: posts every 16 studs, the bars follow the curve"""
+    s = np.arange(0, l.length, 16.0)
+    bend = [l.project(Point(c)) for c in l.simplify(0.4).coords]
     s = np.unique(np.round(np.concatenate([s, bend]), 2))
     s = s[np.append(True, np.diff(s) > 0.8)]
     q = np.array([l.interpolate(x).coords[0] for x in s])
     y = P.H(q)
     ok = shapely.distance(ep, shapely.points(q)) > 23
     for i in range(len(q)):
-        if ok[i] and abs(s[i] % 12) < 0.01:
+        if ok[i] and abs(s[i] % 16) < 0.01:
             t = y[i] + up(q[i:i + 1])[0]
-            box(P, 'BR', q[i] - [0, .15], q[i] + [0, .15], 0.3, (t, t), (t + 0.84,) * 2)
+            box(P, 'BR', q[i] - [0, .15], q[i] + [0, .15], 0.3, (t, t), (t + 0.84,) * 2, SIDES)
         if i + 1 < len(q) and ok[i] and ok[i + 1]:
             a, b = y[i] + PROF_ + 0.82, y[i + 1] + PROF_ + 0.82
-            box(P, 'BR', q[i], q[i + 1], 0.3, (a, b), (a + 0.24, b + 0.24))
+            box(P, 'BR', q[i], q[i + 1], 0.3, (a, b), (a + 0.24, b + 0.24), BAR)
 
 
 PROF_ = 2.6
 Z0_, RRZ = 42636.0, 42603.0
 
 
-def hazard(P, g, p, up):
+def hazard(P, g, p, up, lo=0.05):
     """yellow and black on the first 6 studs of a parapet, 0.06 off its faces"""
     h = g.buffer(0.07, join_style='mitre')
     c = np.array(g.centroid.coords[0])
     for i in range(4):
         r = h.intersection(p.buffer(1.5 * (i + 1) + .2).difference(p.buffer(1.5 * i + .2) if i else Polygon()))
-        for q in polys(r):
-            solid_bg(P, q, lambda x: up(x) + 0.07, 0.05, YB[i % 2])
+        for q in polys(r.simplify(0.02)):
+            solid_bg(P, q, lambda x: up(x) + 0.35, lo, YB[i % 2])          # a small cap: the road dips under one of these ends
 
 
 def solid_bg(P, g, hi, lo, col):
@@ -66,16 +67,16 @@ def solid_bg(P, g, hi, lo, col):
 def nose(P, U, up, void):
     """stripes on the round end between the two bridges, seen by who comes from the south"""
     s0 = max(np.arange(0, U.length, 0.5), key=lambda s: U.interpolate(s).y)
-    n = 8
+    n = 5
     for i in range(-n, n):
-        a = shapely.ops.substring(U, s0 + i * 1.4, s0 + (i + 1) * 1.4)
-        o = a.buffer(0.09, cap_style='flat')
+        a = shapely.ops.substring(U, s0 + i * 2.2, s0 + (i + 1) * 2.2)
+        o = a.simplify(0.06).buffer(0.1, cap_style='flat', join_style='mitre')
         solid_bg(P, o, 2.45, 0.55, YB[i % 2])
 
 
 def taper(P, l, at, A):
     """the pavement (8 wide) runs out along the outside of the parapet in 34 studs"""
-    s = np.linspace(0, 34, 12)
+    s = np.linspace(0, 34, 8)
     L = l.length
     pt = np.array([l.interpolate(x if at == 0 else L - x).coords[0] for x in s])
     d = np.gradient(pt, axis=0)
@@ -87,12 +88,15 @@ def taper(P, l, at, A):
     ray = P.wide['P'].buffer(0.3).intersection(LineString([o + n[0] * 0.5, o + n[0] * 14]))
     full = max([np.hypot(*(np.array(c) - o)) for c in shapely.get_coordinates(ray)], default=8.4)
     w = 1.0 + (min(full, 9.5) - 1.0) * 0.5 * (1 + np.cos(np.pi * s / 34))
-    g = Polygon(np.vstack([pt + n * 0.95, (pt + n * w[:, None])[::-1]])).buffer(0)
+    g = Polygon(np.vstack([pt + n * 0.75, (pt + n * w[:, None])[::-1]])).buffer(0)
     b = pt[0] - d[0] * 9
     g = g.union(Polygon([b + n[0] * 0.95, pt[0] + n[0] * 0.95, pt[0] + n[0] * w[0], b + n[0] * w[0]]).buffer(0.01).intersection(P.D.buffer(1.3)).difference(P.wide['P'].difference(P.D))).buffer(0.05).buffer(-0.05)
-    g = max(polys(g), key=lambda p: p.area)
+    g = max(polys(g), key=lambda p: p.area).simplify(0.12)
     P.top('P', g, UPP, grid=1e6)
     P.wall('P', g, UPP, -4.0, skip=P.D.exterior)
+    # a sill 0.07 lower under the joint of old and new pavement and kerb: no slit to see the ground through
+    a, b, u = pt[0] - d[0] * 2.2, pt[0] + d[0] * 0.5, n[0]
+    P.top('P', Polygon([a - u * 0.05, b - u * 0.05, b + u * (w[0] - 0.4), a + u * (w[0] - 0.4)]), UPP - 0.07, grid=1e6)
 
 
 def bridge(P, work, A):
@@ -179,6 +183,10 @@ def lines(P, L, zz, f, A, med, void, work):
                 move = [(shapely.contains_xy(p.buffer(.06), t.mean(1)[:, 0], t.mean(1)[:, 2]), x - tip(p)[0]) for p, x in zip(ar, mids)] if len(ar) == 4 else []
                 for i, dx in move:
                     t[i, :, 0] += dx
+                if move:                                 # the outer one was drawn half under the kerb: a copy of the next one
+                    a, b = move[0][0], move[1][0]
+                    t = np.concatenate([t[~a], t[b] - [mids[1] - mids[0], 0, 0]])
+                    t[np.flatnonzero(move[3][0][~a]), :, 0] -= 1.4
                 keep = np.concatenate([keep, t[~shapely.contains_xy(med.buffer(.3), t.mean(1)[:, 0], t.mean(1)[:, 2])]])
             P.keep[d, c, k] = keep
     P.paint('LY', shapely.union_all([g for g in polys(Y) if g.area > .3]))

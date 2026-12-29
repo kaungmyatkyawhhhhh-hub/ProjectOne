@@ -15,12 +15,12 @@ def pebble(h, w, k, seed, much=.10):
 def cushion(hw, hh, col=(47, 47, 49), horn=None, word=None, word_y=0, seed=3):
     """The right half (mirrored by the triangles), hw x hh mm from the middle of the top edge."""
     def d(h, w):
-        k = h/hh; v, n = pebble(h, w, k, seed, .13); y, x = np.mgrid[:h, :w]/k; v = v*(1+.36*np.exp(-((y-.13*hh)/(.13*hh))**2)-.16*np.clip((y/hh-.5)/.5, 0, 1)); r = np.clip(.47-.03*n, .35, .6); m = np.zeros((h, w))
+        k = h/hh; v, n = pebble(h, w, k, seed, .13); y, x = np.mgrid[:h, :w]/k; v = v*(1+.36*np.exp(-((y-.13*hh)/(.13*hh))**2)-.16*np.clip((y/hh-.5)/.5, 0, 1)); r = .47+0*n; m = np.zeros((h, w))
         if horn:
             X, Y = horn; e = np.linspace(0, 2*pi, 24); m = lines(h, w, k, [[(X+a, Y+b) for a, b in ((-6.4, -3.4), (-3.2, -.9), (6.2, -.9), (6.2, .7), (-3.2, .9), (-6.4, 3.4), (-6.4, -3.4))], [(X+.8+3.1*np.cos(q), Y+1.4+2.1*np.sin(q)) for q in e]], .62)
         if word:                                                                             # half of a word that reads the same in a mirror does not exist: the word is drawn by the wheel itself as bars
             pass
-        m = gf(m, .10*k); low = np.roll(m, round(.42*k), 0); v = v*(1-.50*m)+.24*np.clip(low-m, 0, 1); return v[..., None]*A(*col), r+.12*m, 0*m
+        m = gf(m, .10*k); low = np.roll(m, round(.42*k), 0); v = v*(1-.50*m)+.24*np.clip(low-m, 0, 1); return v[..., None]*A(*col), r, 0*m
     return d
 def shield(s=1.): t = np.linspace(0, 1, 6)[1:]; R = [(-.36, .40), (-.36, -.02)]+[(-.36+.36*q**1.7, -.02-.46*q**.72) for q in t]; R = np.array(R); return np.r_[R, (R[:-1]*[-1, 1])[::-1]]*s        # counter-clockwise from the upper left, in parts of the badge's radius
 SH = 1.32                                                                                    # the shield's size on the badge
@@ -39,7 +39,7 @@ def badge(h, w):
     f = lambda a: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), float); return f(C), f(r*255)/255, f(met*255)/255
 def holes(h, w):
     """Holed leather: a hole every 3.2 mm, rows set off by half; a tile of 32 mm."""
-    k = w/32; y, x = (np.mgrid[:h, :w]+.5)/k; near = lambda a, o: (a-o+1.6) % 3.2-1.6; r = np.minimum(np.hypot(near(x, 0), near(y, 0)), np.hypot(near(x, 1.6), near(y, 1.6))); r2 = np.minimum(np.hypot(near(x, 0), near(y, .42)), np.hypot(near(x, 1.6), near(y, 2.02))); a = 1-smooth(.42, .66, r); b = (1-smooth(.62, .95, r2))*(1-a); n = noise(h, w, .22*k, 9); return ((1+.035*n)*(1-.80*a)+.38*b)[..., None]*A(40, 40, 42), np.clip(.50+.25*a, 0, 1), 0*a
+    k = w/32; y, x = (np.mgrid[:h, :w]+.5)/k; near = lambda a, o: (a-o+1.6) % 3.2-1.6; r = np.minimum(np.hypot(near(x, 0), near(y, 0)), np.hypot(near(x, 1.6), near(y, 1.6))); r2 = np.minimum(np.hypot(near(x, 0), near(y, .42)), np.hypot(near(x, 1.6), near(y, 2.02))); a = 1-smooth(.42, .66, r); b = (1-smooth(.62, .95, r2))*(1-a); n = noise(h, w, .22*k, 9); return ((1+.035*n)*(1-.80*a)+.38*b)[..., None]*A(40, 40, 42), .52+0*a, 0*a
 def suede(h, w):
     """Suede: fine short hair, a little lighter and darker, no shine."""
     k = w/32; p = round(8*k); n = gf(np.random.default_rng(5).normal(size=(p, p)), (.22*k, .13*k), mode='wrap'); n /= n.std(); b = noise(p, p, .8*k, 6); T_ = lambda z: np.tile(z, (h//p+2, w//p+2))[:h, :w]; v = T_(1+.085*n+.018*b); return v[..., None]*A(80, 80, 83), T_(.93+0*n), 0*v
@@ -50,7 +50,7 @@ def sewing(col, base, kind='cross', period=5.):
         for i in range(-2, int(40/p)+3):
             if kind == 'cross': L += [[(i*p, 1.5), (i*p+p*.98, 7.5)], [(i*p, 7.5), (i*p+p*.98, 1.5)]]
             else: L += [[(i*p+.5, 2.7), (i*p+p*.72, 2.5)], [(i*p+.5, 6.3), (i*p+p*.72, 6.5)]]
-        m = gf(lines(h, w, k, L, .78), .07*k); s = np.roll(m, round(.38*k), 0)*(1-m); g = gf(m, .20*k); lit = np.clip((np.roll(g, -1, 0)-np.roll(g, 1, 0))*3, -.5, .5); C = C*(1-.55*s[..., None]); C = C*(1-m[..., None])+m[..., None]*(1+lit)[..., None]*A(*col); return C, .55+.15*m, 0*m
+        m = gf(lines(h, w, k, L, .78), .07*k); s = np.roll(m, round(.38*k), 0)*(1-m); g = gf(m, .20*k); lit = np.clip((np.roll(g, -1, 0)-np.roll(g, 1, 0))*3, -.5, .5); C = C*(1-.55*s[..., None]); C = C*(1-m[..., None])+m[..., None]*(1+lit)[..., None]*A(*col); return C, .60+0*m, 0*m
     return d
 def silver(h, w): n = noise(h, w, 2.2, 8); return (1+.012*n)[..., None]*A(224, 225, 228), .33+.02*n, np.full((h, w), .55)
 def small(kind, dark=False):

@@ -30,6 +30,8 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local Config = require(Shared:WaitForChild("Config"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local PlateSpots = require(Shared:WaitForChild("PlateSpots"))
+local BadgeSpots = require(Shared:WaitForChild("BadgeSpots"))
+local BrandLogos = require(Shared:WaitForChild("BrandLogos"))
 local DialLooks = require(script.Parent:WaitForChild("DialLooks"))
 local DashLive = require(script.Parent:WaitForChild("DashGauges"):WaitForChild("Live")) :: any
 local BrandMarks = require(script.Parent:WaitForChild("BrandMarks"))
@@ -1089,6 +1091,33 @@ local function coverParts(cf: CFrame, w: number, h: number, color: Color3, disc:
 	return out
 end
 
+-- (29 Dec 2026, owner: "car brands logo") our own made-up make's badge: a see-through square with one cell of the badge
+-- picture on its Front face (a Texture: one draw, no SurfaceGui). nil = the make has no badge
+local function badgePart(name: string, side: number): Part?
+	local image, at, size = BrandLogos.get(Cars.makeOf(name))
+	if not image or not at or not size then
+		return nil
+	end
+	local p = Instance.new("Part")
+	p.Name = "MakeBadge"
+	p.Size = Vector3.new(side, side, 0.01)
+	p.Transparency = 1
+	p.CastShadow = false
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	local t = Instance.new("Texture")
+	t.Face = Enum.NormalId.Front
+	t.Texture = image
+	t.StudsPerTileU = side * BrandLogos.SHEET / size.X
+	t.StudsPerTileV = side * BrandLogos.SHEET / size.Y
+	t.OffsetStudsU = side * at.X / size.X
+	t.OffsetStudsV = side * at.Y / size.Y
+	t.Parent = p
+	return p
+end
+
 -- a round leather cap over a maker's mark that is pressed into the hub's own shape (metres from the wheel's centre at
 -- wheelbase wb, +Z towards the driver; w = across). It fills the round pad, so it reads as the pad itself. No words on it.
 -- (28 Dec 2026: the Focus's square plate is gone, its hub has a blank oval of its own; measured with tools/cars/carfix_geo.py)
@@ -1706,6 +1735,17 @@ function readGeneric(src: Instance, dims: { [string]: number }): Imported
 		if hubPlate then
 			for _, t in hubPlateParts(hubPlate, dims.wb / hubPlate.wb) do
 				table.insert(parts, t)
+			end
+		end
+		local badge = BadgeSpots.of(src.Name)
+		local onHub = badge and badge.hub
+		local badgeSpec = onHub and Cars.get(src.Name)
+		if onHub and badgeSpec then
+			local k = scale / 3 -- (measured in studs at the usual 3 studs per metre)
+			local p = badgePart(badgeSpec.Name, onHub[4] * k)
+			if p then
+				local face = CFrame.new(0, onHub[1] * k, onHub[2] * k) * CFrame.Angles(-math.rad(onHub[3]), math.pi, 0)
+				table.insert(parts, { part = p, offset = face * CFrame.new(0, 0, 0.005) })
 			end
 		end
 		out.steer = { mount = mount, parts = parts, radius = radius }
@@ -3224,8 +3264,9 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		-- thing") a model with its own plate holder gets our plate on it (PlateSpots: measured from the model), sized to
 		-- cover it; placed from the skin's own box in root space, like the exhaust tips
 		local spots = PlateSpots.of(id)
+		local badges, spec = BadgeSpots.of(id), Cars.get(id)
 		local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
-		if spots then
+		if spots or badges then
 			for _, d in skin:GetDescendants() do
 				if d:IsA("BasePart") and d.Transparency < 1 and d.Name ~= "PlateText" then
 					local cf = root.CFrame:ToObjectSpace(d.CFrame)
@@ -3240,6 +3281,24 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 						end
 					end
 				end
+			end
+		end
+		local long = hi.Z - lo.Z
+		for _, side in { -1, 1 } do
+			local spot = badges and spec and (badges :: any)[if side < 0 then "front" else "rear"]
+			local p = if spot and long > 4 and long < 80 then badgePart((spec :: any).Name, spot[4] * long) else nil
+			if p then
+				local t = math.rad(spot[3])
+				local n = Vector3.new(0, math.sin(t), side * math.cos(t))
+				local z = if side > 0 then hi.Z - spot[2] * long else lo.Z + spot[2] * long
+				local at = root.CFrame * Vector3.new((lo.X + hi.X) / 2, -height / 2 + spot[1] * long, z)
+				local out = root.CFrame:VectorToWorldSpace(n)
+				p.CFrame = CFrame.lookAt(at, at + out, up) * CFrame.new(0, 0, 0.005)
+				p.Parent = skin
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = root
+				w.Part1 = p
+				w.Parent = p
 			end
 		end
 		for _, side in { { -1, { 1.5, 1.8, 1.25, 2.1 }, "front" }, { 1, { 2.3, 2.0, 2.7, 1.7 }, "rear" } } do

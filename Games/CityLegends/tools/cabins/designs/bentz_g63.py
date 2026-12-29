@@ -329,14 +329,14 @@ def wheel(c):
     o = poly(both(A((.0330, -.0945), (.0580, -.0980), (.1195, -.1345), (.1420, -.1020), (.0915, -.0480), (.1000, -.0205), (.1500, -.0200), (.1360, .0280), (.0950, .0365), (.0600, .0480))), [.03, .020, .006, .006, .02, .012, .004, .008, .04, .01]+[.01, .04, .008, .004, .012, .02, .006, .006, .020, .03], 3)
     cu = poly(both(A((.0180, -.0830), (.0640, -.0745), (.0790, -.0440), (.0905, -.0060), (.0845, .0334), (.0510, .0520))), [.03, .022, .03, .03, .022, .016]+[.016, .022, .03, .03, .022, .03], 4); S = Polygon(o).difference(Polygon(cu).buffer(.0012)); turn_ = lambda q: (q*[-1, 1])[[1, 0, 3, 2]]
     K = A((-.1325, .0140), (-.0955, .0170), (-.0985, -.0150), (-.1410, -.0160)); B1, B2 = A((-.1055, .0300), (-.0900, .0328), (-.0922, .0228), (-.1080, .0209)), A((-.1290, .0252), (-.1078, .0292), (-.1105, .0198), (-.1325, .0172)); slot = A((-.0755, -.0690), (-.0655, -.0800), (-.1140, -.1135), (-.1205, -.1062))
-    W29.silver_(c, WH, S, lb, [W29.oc(poly(W29.oc(q), .002, 2)) if q is slot else W29.oc(q) for q in (K, B1, B2, slot)]+[W29.oc(poly(W29.oc(slot*[-1, 1]), .002, 2))]+[W29.oc(turn_(q)) for q in (K, B1, B2)], xs=(-.13, -.11, -.09, .09, .11, .13), ys=(-.12, -.105, -.09, -.075, -.06, -.02))
+    W29.silver_(c, WH, S, lb, [W29.oc(poly(W29.oc(q), .002, 2)) if q is slot else W29.oc(q) for q in (K, B1, B2, slot)]+[W29.oc(poly(W29.oc(slot*[-1, 1]), .002, 2))]+[W29.oc(turn_(q)) for q in (K, B1, B2)], xs=(-.13, -.114, -.099, -.06, -.045, -.022, 0, .022, .045, .06, .099, .114, .13), ys=(-.12, -.105, -.09, -.075, -.06, -.02))
     for s in (-1, 1):
-        f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR'); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
+        f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR', ribs=False); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
         q = inset(poly(W29.oc(slot*[-s, 1]), .002, 2), .0009); c.add('Wheel', plate(q, .004, .0008, xs=(-.11, -.09, .09, .11), ys=(-.105, -.09, -.075), bend=lambda x, y: lb(x, y)-.0018), (30, 30, 32), WH, 50, tag='wheel29')
     dome = lambda x, y: -.0040-.0150*(x/.095)**2-.0110*((y+.015)/.075)**2; R = .0260; z = W29.cushion_(c, WH, cu, dome, R, .0930, -.0835, .0525, (-.065, -.035, .035, .065), (-.055, -.025, .025), n=32); W29.badge_(c, WH, R, z+.0004, n=32)
     c.add('Wheel', lathe([(.034, -.040), (.044, -.060), (.046, -.078)], 18), (22, 22, 24), WH, tag='wheel29'); c.add('Wheel', plate(poly(px((420, 350), (710, 350), (735, 470), (640, 545), (490, 545), (395, 470)), .02, 2), .030, .004), (24, 24, 26), WH.at(0, 0, -.0380), tag='wheel29')
     for s in (-1, 1): W29.paddle_(c, WH, s, poly([(-.1450, .012), (-.1020, .012), (-.1035, .040), (-.1140, .0565), (-.1330, .0530), (-.1440, .033)], [.004, .004, .02, .012, .014, .03], 4), lambda x, y: -.0360+.06*(np.abs(x)-.10), (206, 207, 210), [s*.095, .028, -.038])
-    W29.finish(c, WH, n0); c.info.update(wheel=WH.o.tolist(), tilt=TILT)
+    W29.finish(c, WH, n0, metal=.72); c.info.update(wheel=WH.o.tolist(), tilt=TILT)
 
 # ---------------------------------------------------------------- 6. front seats: black leather sides, quilted brown middle with a yoke on top, head rest on two posts
 def frontseat(c, s):

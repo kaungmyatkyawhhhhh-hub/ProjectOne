@@ -16,7 +16,8 @@ def draw(S, work):
     kerb = shapely.union_all([g for g in polys(kerb) if g.area > 1])
     P.top('K', kerb, UPK, grid=40)
     P.wall('K', kerb, UPK, -0.35, skip=D.exterior)
-    pave = shapely.union_all([A.buffer(8.4), W0['P'], W0['K'], W0['R'].difference(A)]).buffer(3).buffer(-4.6).buffer(1.6, quad_segs=4)
+    pave = shapely.union_all([A.buffer(8.4), W0['P'], W0['K'], W0['R'].difference(A)]).buffer(18, quad_segs=6).buffer(-36, quad_segs=6).buffer(18, quad_segs=6)
+    pave = shapely.union_all([pave, A.buffer(8.4), W0['P'].intersection(rc.buffer(10)), W0['P'].difference(D.buffer(-14))]).buffer(5).buffer(-6.6).buffer(1.6, quad_segs=4)
     pave = pave.difference(Q.buffer(0.3)).simplify(0.08).intersection(D)
     pave = shapely.union_all([g for g in polys(pave) if g.area > 25])
     P.top('P', pave, UPP, grid=40)
@@ -72,7 +73,7 @@ def paint(B, S, solid):
     def line(m, into):
         """solid (into the ring) or short dashes (out of it) near the ring, long dashes further off"""
         for q in shapely.get_parts(m.intersection(D.buffer(40)).difference(rng)):
-            if q.geom_type != 'LineString' or q.length < 8:
+            if q.geom_type != 'LineString' or q.length < 8 or into and q.difference(solid.buffer(3)).length < 45:       # no stumps
                 continue
             for z in shapely.get_parts(q.intersection(rm)):
                 if z.geom_type == 'LineString':
@@ -100,11 +101,12 @@ def paint(B, S, solid):
                 yellow += [q.difference(q.buffer(-YW)), chevrons(q, axis, C)]
     yellow.append(solid.buffer(2 * YW).difference(solid.buffer(YW)))
     band = shapely.union_all([Polygon(p.exterior) for p in polys(shapely.union_all([A, rc]).buffer(0.06).buffer(-0.06))])
-    yellow.append(band.buffer(-0.9).difference(band.buffer(-0.9 - YW)).difference(shapely.union_all([Point(C).buffer(ro + 36), rc.buffer(9)])))
+    yellow.append(band.buffer(-0.9).difference(band.buffer(-0.9 - YW)).difference(rc.buffer(9)))
     yellow.append(Point(C).buffer(S['r_in'] + 1.35, quad_segs=24).difference(Point(C).buffer(S['r_in'] + 0.9, quad_segs=24)))
     inside = A.difference(solid.buffer(0.2)).intersection(D)
     Y = shapely.union_all([g.buffer(0) for g in yellow]).simplify(0.05).intersection(inside)
-    P.paint('LY', shapely.union_all([g for g in polys(Y) if g.area > 0.3]))
+    Y = shapely.union_all([g for g in polys(Y) if g.area > 0.3])
+    P.paint('LY', Y)
     X = shapely.union_all(white).simplify(0.03).intersection(inside).difference(shapely.union_all([Y.buffer(0.6), gore])).buffer(-0.17).buffer(0.17, join_style='mitre')
     P.paint('L', shapely.union_all([g for g in polys(X) if g.area > 0.8]))
 

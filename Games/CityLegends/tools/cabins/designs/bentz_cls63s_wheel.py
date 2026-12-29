@@ -42,7 +42,7 @@ def wheel(c):
         f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR', ribs=False); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
     c.add('Wheel', plate(poly([(-.0215, -.1590), (.0215, -.1590), (.0235, -.1340), (-.0235, -.1340)], .004, 2), .014, .0030, seg=1, ys=(-.146,), bend=lambda x, y: lb(x, y)+.0055), (24, 24, 26), WH, 50, tag='wheel29')
     dome = lambda x, y: -.0010-.0150*(np.abs(x)/.088)**2.2-.0130*(np.abs(y+.008)/.070)**2.2; R = .0250; z = W29.cushion_(c, WH, cu, dome, R, .0880, -.0770, .0580, (-.045, .045), (-.045, 0, .035), seg=2, n=24); W29.badge_(c, WH, R, z+.0004, n=24)
-    c.add('Wheel', lathe([(.036, -.020), (.050, -.036), (.054, -.0517)], 16), (22, 22, 24), WH, tag='wheel29'); c.add('Wheel', plate(poly(px((540, 370), (858, 370), (870, 480), (780, 600), (620, 600), (528, 480)), .02, 1), .0190, 0, seg=1), (22, 22, 24), WH.at(0, 0, -.0340), tag='wheel29')
+    c.add('Wheel', lathe([(.036, -.0240), (.050, -.0395), (.054, -.0517)], 16), (22, 22, 24), WH, tag='wheel29'); c.add('Wheel', plate(inset(poly(px((540, 370), (858, 370), (870, 480), (780, 600), (620, 600), (528, 480)), .02, 1), .0040), .0150, 0, seg=1), (22, 22, 24), WH.at(0, 0, -.0340), tag='wheel29')
     for s in (-1, 1): W29.paddle_(c, WH, s, poly([(-.1400, .008), (-.1010, .008), (-.1020, .042), (-.1130, .0620), (-.1300, .0580), (-.1385, .035)], [.003, .003, .02, .012, .014, .03], 2), lambda x, y: -.0360+.16*(np.abs(x)-.10), (160, 161, 164), None)
     W29.finish(c, WH, n0); c.info.update(wheel=WH.o.tolist(), tilt=TILT)
 def feet(c):

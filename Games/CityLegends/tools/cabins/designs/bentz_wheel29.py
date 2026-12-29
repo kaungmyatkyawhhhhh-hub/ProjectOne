@@ -42,7 +42,7 @@ def rim(c, W, r_of, GW, side, seams, zone, flare, look, period, col, RY=0., smoo
 def cushion_(c, W, o, dome, R, hw, y0, y1, xs, ys, depth=.026, bev=.0080, seg=3, dip=.0060, n=28):
     """The airbag's cushion: outline o, soft edge, the leather sinks in round the badge (radius R)."""
     f = lambda x, y: dome(x, y)-dip*smooth(R+.0150, R+.0005, np.hypot(x, y)); ring = lambda r: circle(r, n); g = plate(o, depth, bev, [(ring(R+.0150), 0, 0)], seg=seg, xs=sorted({0., *xs}), ys=ys, bend=dome)
-    rs = (R+.0150, R+.0090, R+.0036, R-.0004); q = grid(np.array([np.c_[ring(r), f(ring(r)[:, 0], ring(r)[:, 1])] for r in rs]), cv=True); q = q if np.cross(q[0][q[1][0, 1]]-q[0][q[1][0, 0]], q[0][q[1][0, 2]]-q[0][q[1][0, 0]])[2] > 0 else flip(q)
+    rs = (R+.0150, R+.0090, R+.0036, R+.0012); q = grid(np.array([np.c_[ring(r), f(ring(r)[:, 0], ring(r)[:, 1])] for r in rs]), cv=True); q = q if np.cross(q[0][q[1][0, 1]]-q[0][q[1][0, 0]], q[0][q[1][0, 2]]-q[0][q[1][0, 0]])[2] > 0 else flip(q)
     V, F = join(g[:2], q); T = V[F]; put(c, W, 'Pad', V, F, lay_(c, 'cushion', np.stack([np.abs(T[..., 0]), T[..., 1]], -1), (0, y0, hw, y1)), crease=62); gleam(c, .55); return f(R, 0)
 def badge_(c, W, R, z, n=28, rise=.0016):
     """Black plate, bright ring, the shield standing up from it: one closed skin, nothing lies on top of anything."""
@@ -91,11 +91,11 @@ def paddle_(c, W, s, o, bend, col, at):
     n = 'PaddleL' if s < 0 else 'PaddleR'; o = oc(np.asarray(o)*[-s, 1]); xm = np.mean(o[:, 0]); g = plate(o, .0040, .0013, seg=1, back=True, xs=(xm,), ys=(.030,), bend=lambda x, y: bend(x, y)-.0016*np.clip(1-((x-xm)/.020)**2, 0, 1)); c.add(n, g[:2], col, W, 60)
     gleam(c, .55)
     if at is not None: c.info.setdefault('moves', {})[n] = dict(part=n, at=W(at).round(4).tolist(), axis=W.y.round(4).tolist())
-def finish(c, W, n0, most=9000):
+def finish(c, W, n0, most=9000, metal=.45):
     """Shade in the corners from the wheel itself, then the faces nobody can see from any side go out (the wheel turns as one, so this holds in every position)."""
     L = [l for l in c.L[n0:] if l['part'] in ('Wheel', 'Pad')]; T = Tree(np.concatenate([l['p'] for l in c.L[n0:]])); k = np.arange(40)+.5; h = np.sqrt(k/40); a = k*2.399963; D = np.stack([h*np.cos(a), h*np.sin(a), np.sqrt(1-h*h)], 1); tot = out = 0
     for l in L:
-        P, N = l['p'], l['n']; m = P.mean(1, keepdims=True); s = shade((P+(m-P)*.05).reshape(-1, 3), N.reshape(-1, 3), T, .042, 64, .0005).reshape(-1, 3); l['c'] = l['c']*((.45 if l['part'] == 'Pad' else .32)+(.55 if l['part'] == 'Pad' else .68)*np.clip(s*1.12, 0, 1))[..., None]
+        P, N = l['p'], l['n']; m = P.mean(1, keepdims=True); s = shade((P+(m-P)*.05).reshape(-1, 3), N.reshape(-1, 3), T, .042, 64, .0005).reshape(-1, 3); lo = .32 if l['part'] != 'Pad' else metal if np.ptp(l['uv'], axis=(0, 1)).max() < 1e-9 else .45; l['c'] = l['c']*(lo+(1-lo)*np.clip(s*1.12, 0, 1))[..., None]      # (metal: how dark one-colour pieces may get in their corners)
         fn = unit(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0])); see = np.zeros(len(P), bool); t = unit(np.cross(fn, np.where(np.abs(fn[:, :1]) < .9, A(1, 0, 0), A(0, 1, 0)))); b = np.cross(fn, t)
         for w in A((1, 1, 1), (6, 1, 1), (1, 6, 1), (1, 1, 6), (4, 4, 1), (1, 4, 4), (4, 1, 4)):
             q = np.where(~see)[0]

@@ -58,7 +58,7 @@ def lanes(box):
 
 
 class Place:
-    def __init__(self, cells, D, work=OLD):
+    def __init__(self, cells, D, work=OLD, tidy=False):
         self.cells, self.D, self.keep, self.new = cells, D, {}, {}
         self.old = {}
         for d, ks in DIRS.items():
@@ -69,6 +69,7 @@ class Place:
                     self.keep[d, c, k], cut = self.split(z[k])
                     self.old.setdefault(k, []).append(cut)
         self.old = {k: np.concatenate(v) for k, v in self.old.items()}
+        self.tidy = tidy
         self.heights(work)
 
     def split(self, T, D=None):
@@ -76,8 +77,10 @@ class Place:
         D = self.D if D is None else D
         n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
         G = shapely.polygons(T[:, :, [0, 2]])
-        b = shapely.box(*D.bounds)
-        far = ~shapely.intersects(b, G)
+        shapely.prepare(D)
+        far = ~shapely.intersects(D, G)
+        if far.all():
+            return T, T[:0]
         ins = ~far & shapely.covers(D, G)
         out, inn = [T[far]], [T[ins]]
         E = D.exterior
@@ -129,14 +132,35 @@ class Place:
                     m = shapely.intersects(big, shapely.polygons(T[:, :, [0, 2]]))
                     self.wide.setdefault(k, []).append(T[m])
         self.wide = {k: shapely.make_valid(flat(np.concatenate(v))) for k, v in self.wide.items()}
-        self.rtree = shapely.STRtree(shapely.polygons(self.raw[:, :, [0, 2]]))
         S = np.concatenate(S)
+        if self.tidy:                                        # flat ground: pieces that hang down into a hole of the old road do not count
+            from scipy.ndimage import distance_transform_edt, median_filter
+            o = np.array(b[:2])
+            from scipy.stats import binned_statistic_2d
+            i = (S[:, 0] > b[0]) & (S[:, 0] < b[2]) & (S[:, 2] > b[1]) & (S[:, 2] < b[3])
+            G = binned_statistic_2d(S[i, 0], S[i, 2], S[i, 1], 'median', [np.arange(b[k], b[k + 2] + 8, 8) for k in (0, 1)]).statistic
+            j = distance_transform_edt(np.isnan(G), return_distances=False, return_indices=True)
+            G = median_filter(G[tuple(j)], 9)
+            level = lambda p: G[tuple(np.clip(((p - o) // 8).astype(int), 0, np.array(G.shape) - 1).T)]
+            S = S[np.abs(S[:, 1] - level(S[:, [0, 2]])) < 1.4]
+            self.raw = self.raw[(np.abs(self.raw[:, :, 1] - level(self.raw[:, :, [0, 2]].reshape(-1, 2)).reshape(-1, 3)) < 1.4).all(1)]
+        self.rtree = shapely.STRtree(shapely.polygons(self.raw[:, :, [0, 2]]))
         u, i = np.unique(np.round(S[:, [0, 2]], 1), axis=0, return_index=True)
         self.lin, self.near = LinearNDInterpolator(u, S[i, 1]), NearestNDInterpolator(u, S[i, 1])
         gx, gz = np.arange(b[0], b[2] + 4, 4.0), np.arange(b[1], b[3] + 4, 4.0)
         X, Z = np.meshgrid(gx, gz, indexing='ij')
-        Y = self.exact(np.column_stack([X.ravel(), Z.ravel()])).reshape(X.shape)
-        self.field = RegularGridInterpolator((gx, gz), gaussian_filter(Y, 1.2), bounds_error=False, fill_value=None)
+        q = np.column_stack([X.ravel(), Z.ravel()])
+        Y = self.exact(q).reshape(X.shape)
+        # only places with road under them count: beside a bridge the ground or the next bridge must not pull its edge up or down
+        from scipy.ndimage import distance_transform_edt
+        on = np.zeros(len(q), bool)
+        on[np.unique(self.rtree.query(shapely.points(q), predicate='intersects')[0])] = True
+        on = on.reshape(X.shape)
+        w = gaussian_filter(on.astype(float), 1.2)
+        F = np.where(on, gaussian_filter(np.where(on, Y, 0.0), 1.2) / np.maximum(w, 1e-9), Y)
+        d, j = distance_transform_edt(~on, return_indices=True)
+        F = np.where(on | (d > 4), F, F[tuple(j)])           # up to 16 studs beside the road: level with it
+        self.field = RegularGridInterpolator((gx, gz), F, bounds_error=False, fill_value=None)
 
     def exact(self, q):
         """the old road's own height (highest where two lie over each other), else from what is around"""
@@ -156,7 +180,9 @@ class Place:
         y = self.field(q)
         m = w < 1
         if m.any():
-            y[m] = w[m] * y[m] + (1 - w[m]) * self.exact(q[m])
+            on = np.zeros(m.sum(), bool)
+            on[self.rtree.query(shapely.points(q[m]), predicate='intersects')[0]] = True
+            y[m] = np.where(on, w[m] * y[m] + (1 - w[m]) * self.exact(q[m]), y[m])
         return y
 
     def add(self, kind, T, C=None):
@@ -181,11 +207,11 @@ class Place:
             y = H(c.reshape(-1, 2)).reshape(-1, 3)
             self.add(kind, np.stack([c[:, :, 0], y + (up(c.reshape(-1, 2)).reshape(-1, 3) if callable(up) else up), c[:, :, 1]], 2))
 
-    def wall(self, kind, line, hi, lo, H=None, skip=None):
+    def wall(self, kind, line, hi, lo, H=None, skip=None, step=GRID):
         """a standing face under every outline of a polygon (outward) or a line (to its right); hi / lo over the road"""
         H = H or self.H
         for ln in ([r for p in polys(line) for r in [shapely.geometry.polygon.orient(p).exterior, *shapely.geometry.polygon.orient(p).interiors]] if line.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection') else [line]):
-            c = np.array(shapely.segmentize(ln, GRID).coords)
+            c = np.array(shapely.segmentize(ln, step).coords)
             f = lambda v, q: v(q) if callable(v) else np.full(len(q), v)
             y = H(c)
             a, b = np.column_stack([c[:, 0], y + f(hi, c), c[:, 1]]), np.column_stack([c[:, 0], y + f(lo, c), c[:, 1]])
@@ -200,7 +226,10 @@ class Place:
                 self.add(kind, q)
 
     def paint(self, kind, g):
-        self.top(kind, g, 0.08, 32)          # short pieces: road_drape loses parts of long ones on a slope
+        """long pieces are cut every 32 studs: road_drape loses parts of long ones on a slope; dashes stay whole"""
+        big = [np.hypot(p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1]) > 30 for p in polys(g)]
+        for w, grid in ((True, 32), (False, 1e6)):
+            self.top(kind, shapely.union_all([p for p, x in zip(polys(g), big) if x == w]), 0.08, grid)
 
     def save(self, work):
         for d, ks in DIRS.items():

@@ -17,7 +17,9 @@ RB1 = dict(cells=['22x24', '23x24'], c=(35288.23, 38108.4), r_in=76.0, r_out=114
                      E=dict(inn=[[('Kan Yeiktha', -1, k)] * (k < 3) + [('Kan Yeiktha Road', 1, k)] for k in (1, 2, 3, 4)],
                             out=[[('Kan Yeiktha #2', 1, k), ('Kan Yeiktha', 1, k)] for k in (1, 2)])),
            off=shapely.union_all([Polygon([(35384, 37898), (35366, 37960), (35366, 38026), (35420, 38026), (35420, 37898)]), shapely.box(35345, 38225, 35380, 38300)]),
-           isle_at=[(35440, 38135)], slips=[('Lane #8112', 5.6)])
+           isle_at=[(35440, 38135)],
+           mouths=[Polygon([(35386, 38195.4), (35416, 38195.8), (35428, 38198.6), (35428, 38228), (35400, 38228)]), Polygon([(35381.5, 37884), (35383, 37899.8), (35400, 37900.5), (35400, 37884)])],
+           strip=[LineString([(35385.6, 37836.2), (35382.6, 37848), (35381.6, 37861)]).buffer(1.9, quad_segs=6)], slips=[('Lane #8112', 5.6)])
 
 
 def chain(L, segs):
@@ -59,7 +61,7 @@ def mid(a, b):
     return LineString((p + q)[i[0]:i[-1] + 1] / 2)
 
 
-def chevrons(g, axis, tip, pitch=4.4, w=0.95, deep=11.0):
+def chevrons(g, axis, tip, pitch=4.4, w=0.95, deep=60.0):
     """yellow strokes from both long sides of a gore, pointing away from the ring, open in the middle where it is wide"""
     out, u = [], np.array([-axis[1], axis[0]])
     S = np.array(g.exterior.coords) - tip
@@ -77,7 +79,18 @@ def chevrons(g, axis, tip, pitch=4.4, w=0.95, deep=11.0):
     for h in half.geoms:
         k = 1 if (np.array(h.representative_point().coords[0]) - tip) @ u > 0 else 0
         r.append(side[k].intersection(h))
-    return shapely.union_all(r).intersection(core).intersection(rim)
+    return shapely.union_all([p for p in polys(shapely.union_all(r).intersection(core).intersection(rim)) if p.area > 0.45])
+
+
+def even(p, D, stay, step=2.0, s=8):
+    """the outline as one flowing line (weights over about 16 studs); it stays where it is at the region's edge and at side roads"""
+    from scipy.ndimage import gaussian_filter1d
+    r = p.exterior
+    q = np.array([r.interpolate(x).coords[0] for x in np.arange(0, r.length, step)])
+    pt = shapely.points(q)
+    w = np.clip(shapely.distance(D.exterior, pt) / 40, 0, 1) * np.where(shapely.contains(D, pt), 1, 0) * np.clip((shapely.distance(stay, pt) - 4) / 24, 0, 1)
+    f = gaussian_filter1d(q, s, axis=0, mode='wrap')
+    return Polygon(q + (f - q) * w[:, None]).buffer(0)
 
 
 def pole(g):
@@ -87,7 +100,7 @@ def pole(g):
 def build(S, work):
     C = np.array(S['c'])
     D = Point(C).buffer(S['R'], quad_segs=16)
-    P = Place(S['cells'], D)
+    P = Place(S['cells'], D, tidy=True)
     big = D.buffer(60)
     L = {}
     for r, w, l, k, p in lanes(big.bounds):                 # a lane may come in several pieces: the longest one here
@@ -115,12 +128,17 @@ def build(S, work):
     A = shapely.union_all([drive.intersection(D.buffer(-50)), old.difference(S['off'])])
     A = Polygon(max(polys(A.buffer(16, quad_segs=12).buffer(-16, quad_segs=12)), key=lambda g: g.area).exterior)
     A = Polygon(max(polys(A.buffer(40, quad_segs=16).buffer(-62, quad_segs=16).buffer(22, quad_segs=16)), key=lambda g: g.area).exterior)
+    A = A.union(drive.intersection(D.buffer(-50)))
+    A = even(Polygon(max(polys(A), key=lambda g: g.area).exterior), D, W0['RC'])
     A = A.union(drive.intersection(D.buffer(-50))).buffer(24, quad_segs=16).buffer(-48, quad_segs=16).buffer(24, quad_segs=16).simplify(0.12)
     rc = smooth(shapely.union_all([W0['RC'].intersection(big), A]), 0.5, 3.0).difference(A)
     rc = shapely.union_all([p for p in polys(rc) if p.area > 40 and p.intersection(W0['RC']).area > 0.6 * p.area])
     both = shapely.union_all([A, rc])
     fill = both.buffer(10, quad_segs=8).buffer(-10, quad_segs=8).difference(both)
     A = shapely.union_all([A, *[g.buffer(0.03) for g in polys(fill) if g.distance(rc) < .1 and g.distance(A) < .1 and g.area > .3]]).difference(rc)
+    A = max(polys(A), key=lambda g: g.area)
+    rc = shapely.union_all([rc, *[A.intersection(m) for m in S.get('mouths', ())]]).buffer(0.05).buffer(-0.05)       # concrete up to the end of the kerb's curve
+    A = A.difference(rc)
     A = max(polys(A), key=lambda g: g.area)
     # what no lane needs between lanes in and lanes out: kerbed where an island or median stands today, painted in front of it
     islands, gores = [], []
@@ -140,11 +158,14 @@ def build(S, work):
         long = max(med, key=lambda p: p.length ** 2 / p.area)
         q = np.array(long.exterior.coords)
         nose = shapely.multipoints(q[np.hypot(*(q - C).T) < np.hypot(*(q - C).T).min() + 4])
-        g = shapely.union_all([nose, gap.intersection(near.buffer(5))]).convex_hull.intersection(gap)
+        hull = shapely.union_all([nose, gap.intersection(near.buffer(5))]).convex_hull
+        g = hull if hull.difference(gap.buffer(1.3)).area < 12 else hull.intersection(gap)          # straight sides where the lanes leave room
+        g = g.difference(near)
         if g.area < 1.5 * gap.intersection(near.buffer(5)).area:
             g = gap
         m = np.array(nose.centroid.coords[0]) - C
         gores.append((g.difference(shapely.union_all([p.buffer(0.45) for p in med])), m / np.hypot(*m)))
+    islands += [('P', g.simplify(0.04)) for g in S.get('strip', ())]        # a side street beside the ring road: a kerbed strip between them, open at its mouth
     free = A.difference(drive)
     for at in S['isle_at']:
         for g in polys(free):

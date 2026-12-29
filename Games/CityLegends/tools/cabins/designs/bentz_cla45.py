@@ -88,8 +88,9 @@ def hood(c):
     for s in (-1, 1):                                                                        # the dash turns in towards the hood on both sides, so that no gap opens
         X0 = HX[0] if s < 0 else HX[1]; w = lambda y: np.interp(y-Y0, [-.074, .020, .078], [.176, .183, .172])-.0045; G = [[[X0+s*.0004, y, z], [X0, y-dy, z-dz], [CX+s*w(y), y-dy, z-dz]] for z, y in TOPS+FACE for dy, dz in [((.010, .004) if z < -.60 else (.004, .012))]]
         for a, b in ((0, 1), (1, 2)): add('Hard', facing(grid(np.array([[q[a], q[b]] for q in G])), (-s, 0, 0) if a == 0 else (0, .5, 1)), TOP, crease=50)
+    add('Hard', facing(grid(np.array([[[CX+x, y, -.637] for x in (-.120, .120)] for y in (.070, .108)])), (0, 0, 1)), SOFT)
     for s in (-1, 1):                                                                        # (29 Dec) a plain dark wall and shelf behind the hood's shoulders and lower corners: without it one looked past the hood at the road. At least 6 mm under and behind what one sees
-        X = sorted((CX+s*.120, CX+s*.1835)); P_ = ((.070, -.637), (.246, -.637), (.252, -.660), (.255, -.720), (.255, -.860)); add('Hard', facing(grid(np.array([[[x, y, z] for x in X] for y, z in P_[:2]])), (0, 0, 1)), SOFT); add('Hard', facing(grid(np.array([[[x, y, z] for x in X] for y, z in P_[1:]])), (0, 1, 0)), SOFT, crease=60)
+        X = sorted((CX+s*.120, CX+s*.1835)); Z = sorted((CX+s*.1835, CX+s*.2140)); add('Hard', facing(grid(np.array([[[x, y, -.637] for x in Z] for y in (.070, .135)])), (0, 0, 1)), SOFT); P_ = ((.070, -.637), (.246, -.637), (.252, -.660), (.255, -.720), (.255, -.860)); add('Hard', facing(grid(np.array([[[x, y, z] for x in X] for y, z in P_[:2]])), (0, 0, 1)), SOFT); add('Hard', facing(grid(np.array([[[x, y, z] for x in X] for y, z in P_[1:]])), (0, 1, 0)), SOFT, crease=60)
     add('Hard', facing(grid(np.array([[[x, y, z] for x in (HX[0]-.004, CX-.09, CX, CX+.09, HX[1]+.004)] for y, z in ((.1060, -.6000), (.1045, -.5880), (.1020, -.5740), (.0970, -.5610), (.0900, -.5530), (.0700, -.5500))])), (0, .5, 1)), SOFT, crease=60)
     q = Lay(c, nh, nh+1); a = np.linspace(-.150, .150, 15); ylim = lambda x: Y0+.14-(abs(x)/.17)**4*.05; P, n = q([(CX+x, .40, -.6240) for x in a], (0, -1, 0), 0)
     ribbon(c, 'Detail', P, n, 'seam', .0085, .0038, .025)
@@ -204,7 +205,7 @@ def wheel(c):
     S = Polygon(o).difference(Polygon(cu).buffer(.0012)).difference(Polygon(win)); K = A((-.1255, .0235), (-.0850, .0275), (-.0900, -.0075), (-.1370, -.0090)); B1, B2 = A((-.0985, .0398), (-.0805, .0438), (-.0818, .0312), (-.1000, .0295)), A((-.1240, .0345), (-.1012, .0391), (-.1026, .0290), (-.1262, .0258)); turn_ = lambda q: (q*[-1, 1])[[1, 0, 3, 2]]
     W29.silver_(c, WH, S, lb, [W29.oc(q) for k in (K, B1, B2) for q in (k, turn_(k))], xs=(-.13, -.105, -.08, .08, .105, .13), ys=(-.146, -.134, -.122, -.110, -.098, -.086, -.074, 0))
     for s in (-1, 1):
-        f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR'); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
+        f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR', ribs=False); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
     c.add('Wheel', plate(poly([(-.0205, -.1445), (.0205, -.1445), (.0225, -.1225), (-.0225, -.1225)], .004, 3), .016, .0030, seg=2, ys=(-.137, -.130), bend=lambda x, y: lb(x, y)+.0020), (24, 24, 26), WH, 50, tag='wheel29')
     # the cushion, the badge
     dome = lambda x, y: -.0010-.0120*(np.abs(x)/.083)**2.2-.0100*(np.abs(y)/.062)**2.2; R = .0245; z = W29.cushion_(c, WH, cu, dome, R, .0835, -.0635, .0595, (-.055, -.028, .028, .055), (-.040, 0, .040)); W29.badge_(c, WH, R, z+.0004)
@@ -215,6 +216,7 @@ def wheel(c):
 
 # ---------------------------------------------------------------- all together
 from bentz_cla45_body import frontseat, rearbench, door, reardoor, shell, views, line_black
+W29.hook('SteeringWheel_t%d_Rim')                                                              # again: the import above loads the G 63, which sets its own name
 def build(car, side=1):
     c = Cabin(ID, 1, pictures(Sheet())); dash(c); hood(c); column(c, WH); middle(c); console(c); feet(c); wheel(c)
     for s in (-1, 1): frontseat(c, s)
