@@ -127,3 +127,12 @@ The big Robux fall was in the week after 16 Nov, when far fewer players came, be
 | Bad | Starter Pack 29 R$ card from the first seconds, invite card, eight menu buttons, coach box over the lower screen | Calm, clean, better gym and bodies |
 
 Comeback update gets from this: Benny scene (short, skippable), next goal always on screen, weight goes up by itself in the first sets, grow then new gym and boss. Not back: early paid card, button wall. Not played: Beach Gym, the Benny fight, anything after growth 1.
+
+## CCU and playtime are two different drops (30 Dec; owner: "i dont think the beach gym is the reason that ccu dropped", right)
+
+- CCU fell 14-22 Nov: ads ended 7-8 Nov (up to ~13,000 ad players on the big day), then Home new players went 2,406 (14 Nov), 855 (16), 306 (19), 189 (22). Robux fell in the same week.
+- Playtime was steady then (10.5 min, 7-25 Nov) and few updates came out. The Beach Gym left on 14 Dec, a month later. So no removal or revamp started the CCU drop.
+- December then cut playtime (10.5 to 4.2 min), which makes it harder for Home to come back.
+- Not an age limit: Creator Hub says Audience reach All Ages, access Public.
+- Likely reason Home stopped: too many left early (37% gone within 3 min on 16 Nov) and almost no friends playing together. Roblox does not say it, so not proven.
+- So a full revert would not bring the players back alone. Order: longer first 10 minutes, then a real update (gives about a week of Home views), then ads.
