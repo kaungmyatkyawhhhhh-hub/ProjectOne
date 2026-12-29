@@ -85,3 +85,32 @@ What the 4 Nov version had and the 28 Dec copy does not:
 - After the first growth: beat Benny at arm wrestling, he opens the Beach Gym.
 - In the tutorial reps went by themselves and tapping made them faster; each step named the next muscle with gold arrows.
 - Client scripts: 104 on 4 Nov, 178 on 28 Dec.
+
+## Found in the code: the guided muscles were cut
+
+From the 13 Dec file on (not in the 1 Dec one) `Onboarding.NextStep` jumps from StopBench straight to GrowthSpurt1: legs, core and back are never shown. Live v5404 still did this.
+
+## v5406 = the November start back (saved 30 Dec, NOT published)
+
+- Changed: `Config/Onboarding`, `TutorialClient` (the live half) and its `Round2`, `MachineClient`. Way back: v5404.
+- Bench 8 reps, off by itself, legs, core, back 5 reps each with one GO button, then "Fill your GROWTH SPURT bar to GROW TALLER!". No pick card.
+- In those counted sets the reps go by themselves after the first tap (or after 4 s); never outside them, so the AUTO pass keeps its worth.
+- Seen in one PC Play as a new player: all steps in order, growth bar 90% after the last one, about 2.5 min after PLAY. Not checked: the growth itself and what follows, phone, FULL.
+- Never publish v5405 (saved while the test switch was on, probably).
+- `FirstMinute_Share` stays off; its players (`fresh`) still skip the muscles.
+
+## Robux (Creator Hub, average a day, weeks counted back from the last day shown)
+
+| Week ending about | Robux a day | Paying users a day | Payer rate | Robux per daily player |
+|---|---|---|---|---|
+| 9 Nov | 3,377 | 16 | 0.43% | 1.12 |
+| 16 Nov | 2,953 | 13 | 0.29% | 0.65 |
+| 23 Nov | 692 | 4 | 0.32% | 0.57 |
+| 7 Dec | 540 | 1.7 | 0.15% | 0.47 |
+| 28 Dec | 480 | 1.3 | 0.19% | 0.81 |
+
+The big Robux fall was in the week after 16 Nov, when far fewer players came, before the December updates. Robux per player is about the same as in mid November, so players and playtime come first, not prices.
+
+## Owner, 30 Dec
+
+- Wants one big comeback update, not one tiny change at a time. November was fun but also overstimulating and laggy (dislikes): take the fun, not the mess.
