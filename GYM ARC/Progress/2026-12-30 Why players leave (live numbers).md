@@ -19,4 +19,23 @@ Owner: launch ads gave ~30 CCU for about 3 weeks; now ~10 CCU, gone when the ads
 - Onboarding, 7 days, 3,299 players (mixed versions; steps 8+ are not usable): first rep 79%, 10 reps 67%, growth bar full 34%, Growth Spurt 1 30%, Ned or POWER BAR 16%.
 - **Biggest leak: half the players who do 10 reps leave before the first growth.** Next: after the first growth, 48% never reach Ned or the POWER BAR.
 - Since v5026/v5060 (26 Dec) new sessions went up from ~3 to ~4.5 min. v5404 has no full day of data yet.
-- Not proven: WHICH change between Nov and mid Dec caused the fall.
+
+## Which update? (owner: "i dont think its because of the first growth, we did like so many updates")
+
+First growth is WHERE children quit, not what made it worse (it did not get slower).
+New player session, minutes, read from the daily chart line:
+
+| Days | All new players | "Other" source (no ads, no Home) | Published |
+|---|---|---|---|
+| 3-12 Nov | ~10 | ~9 | many until 12 Nov |
+| 13-30 Nov | 9.3 -> 6.4, slow slide | 8.4 -> 5 to 6 | only 6 versions |
+| 1-7 Dec | ~6.2 | ~5.8 | v2376 UI overhaul, ~30 more |
+| 8-12 Dec | 4.1 to 6.0 (ads ran) | ~5.6 | v3222 to v3637 |
+| **13 Dec** | **4.1** | **3.8** | **v3697 (12 Dec 23:45), v3733, v3755, v3762 (14 Dec 00:27)** |
+| 14-25 Dec | ~3.0 | ~2.5 | nothing |
+| 26-28 Dec | ~4.5 | ~4.6 | v5026, v5060, v5315 |
+
+- **Main suspect: the four versions of 12-14 Dec.** Home, Friends, Search and Other all fell together, so it was not only the ads stopping.
+- In them (2026-12-13 Studio handoff): exact strength and fatigue on bench, squat and deadlift (a max single costs ~65% stamina, 4 s wait, failed lifts stall, heavy reps slower), new bars and sleeve limits, side column moved into More, new loading screen, calmer bench effects.
+- Not proven: which of these did it. The slow November slide has few updates in it, so it is mostly not one update (likely the launch rush and Home traffic fading).
+- Not checked: which of these rules are still in v5404 (Studio was closed). Next: compare v3637 with v3762 and with the live scripts.
