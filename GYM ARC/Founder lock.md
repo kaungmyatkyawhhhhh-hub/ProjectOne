@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: WORKING | Doing: owner wants new content fast; looking at the stored Beach Gym in Studio, no changes yet
 Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: DONE | v5406 saved, NOT published: the November start (guided legs, core, back). Never publish v5405. Studio free
 Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: WORKING | Doing: owner said yes to the November start; editing the tutorial in Studio
 Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: DONE | Doing: v5404 is live (gym sounds on); Studio free
@@ -11,4 +12,3 @@ Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-
 Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: WORKING | Doing: owner said yes to the gym sounds; switching them on and saving
 Holder: gym-arc-three-fixes | Since: 2026-12-28 23:29 UTC | Heartbeat: 2026-12-28 23:29 UTC | Status: DONE | Doing: sound set installed OFF, saved v5403, FreshPlayer off; Studio free
 Holder: gym-arc-three-fixes | Since: 2026-12-28 23:24 UTC | Heartbeat: 2026-12-28 23:24 UTC | Status: WORKING | Doing: sound part 2: measure, install switched off, one recording Play
-Holder: gym-arc-older-look | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: DONE | Doing: lifting layout + switch Hierarchy ON saved as v5400, FreshPlayer off, not published, SHORT not run; Studio free
