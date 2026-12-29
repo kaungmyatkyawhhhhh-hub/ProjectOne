@@ -150,3 +150,13 @@ Comeback update gets from this: Benny scene (short, skippable), next goal always
 - Lesson: read the old map's notes BEFORE building a map change (Features/GYM ARC - Members Gym and Free Coins.md had the answer).
 
 - **Same evening, after walking through it: "this is the weirdest gym ever".** Cause: small brick room inside the giant black building of 15 Dec, so the street front, lobby, ceilings and back were another gym. NOT SAVED. Rule: inside and outside must be one building. The real 4 Nov building (owner's file) = brick box x -44..44, z -90..-3, 16 high, small brick entrance; Members Gym (red) left and VIP Gym (glass) right of the front door, both facing the street. Asked the owner whether to bring that building back.
+
+## 30 Dec, later: the owner chose the small brick gym ("this is better, if...") = THE PLAN
+
+NOT the November building. Keep the new small brick room and change:
+1. Middle (back) door leads to the **arm wrestling room, like Power Lifters**.
+2. **Members Gym and VIP Gym see-through** (glass) from the brick gym, "so that players can flex and be jealous and want to go".
+3. Brick gym **a bit bigger**: between now (66 x 52) and November (88 x 87).
+4. Members and VIP Gym **smaller** (November ones were small, about 40 x 27; the new ones, 58 x 60, are too big).
+5. **More equipment in the brick gym**, dumbbells named by the owner.
+6. "a small gym with a **high ceiling** for breathability".
