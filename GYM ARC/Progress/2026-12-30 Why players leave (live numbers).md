@@ -63,3 +63,25 @@ New player session, minutes, read from the daily chart line:
 - 13 Dec: big grey hall, Squat Rack 40; the 1,299 pack stand is straight ahead in the first view.
 - 28 Dec: bigger and darker, Squat Rack 84, Deadlift 81; the pack stand is no longer in that view.
 - The layout changed around 8 Dec, not only on 12-14 Dec, so the map is a possible second reason, not proven.
+
+## November (owner: "check november stuff too, game was peaked in november")
+
+New players from Roblox Home only (same kind of player, so ads don't mix in), average of the daily minutes:
+
+| Days | Minutes | Files / versions around it |
+|---|---|---|
+| 1-6 Nov | 13.0 | 1, 2, 4 Nov files |
+| 7-25 Nov | 10.5, steady | 16 Nov file; 5 Nov: start strength 35,294 -> 0, early growths re-tuned; 12 Nov: shorter chapter 1 |
+| 26 Nov-2 Dec | 8.8 | 1 Dec file: tutorial lifting no longer goes by itself (TutorialAutoReps false) |
+| 3-12 Dec | 6.9 | after the UI overhaul v2376; 8 Dec: no auto-moves, new layout |
+| 13-25 Dec | 4.2 | tutorial lost its words |
+| 26-28 Dec | 6.0 | v5026, v5060 |
+
+So most of November was steady; the fall came in three steps from 26 Nov on. The days with few Home players are noisy. Dates match, cause not proven.
+
+What the 4 Nov version had and the 28 Dec copy does not:
+- Every growth +4 inches (4'0" to 6'0" in 6 growths). Now the first is +4.3 (5'0" to 5'4.3"), the next ones about +0.5 (FirstGrowth table; body sizes also step up).
+- Something new opened: Beach Gym at growth 1, Pro Gym at 3, Powerlifting at 5. Now nothing opens that way (Beach and Powerlifting stored away, Pro open for all; owner's 14-15 Dec replan).
+- After the first growth: beat Benny at arm wrestling, he opens the Beach Gym.
+- In the tutorial reps went by themselves and tapping made them faster; each step named the next muscle with gold arrows.
+- Client scripts: 104 on 4 Nov, 178 on 28 Dec.
