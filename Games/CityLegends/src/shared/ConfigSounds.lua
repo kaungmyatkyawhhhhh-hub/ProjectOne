@@ -255,7 +255,7 @@ return function(Config)
 	end
 
 	-- per-car exhaust loudness (every loop and one-shot of the car's set), 1 = as recorded
-	Config.ExhaustVolume = { lambrini_lp750 = 0.5, lambrini_lp700 = 0.5 / 1.6 } :: { [string]: number }
+	Config.ExhaustVolume = { lambrini_lp750 = 0.5, lambrini_lp700 = 0.5 / 1.6, nisun_gtr = 1.35 } :: { [string]: number }
 
 	-- a car's own start-up clip, in seconds from pressing start: `idleAt` + `fade` the idle comes in,
 	-- `out` to `ends` the clip fades away (touching the throttle jumps to `out`), `settleFrom` the rpm the
@@ -696,7 +696,7 @@ return function(Config)
 				bands = {
 					bands = { Idle = 1200, Low = 3320, Mid = 5800, High = 6920 },
 					gains = { Idle = 0.27, Low = 0.85, Mid = 0.8, High = 0.58 },
-					reachDown = { Low = 0.5 }, whine = 0.6, bov = 0.5, turbo = 0.7,
+					reachDown = { Low = 0.5 }, whine = 0.6, bov = 0.5, turbo = 0.4, -- (29 Dec: exhaust up a third, turbo down)
 					-- the pull's engine speed at each second of the file (measured every 0.1 s). Audio plays it while the car
 					-- really accelerates, at the place in the file and the speed that match the car's own revs
 					pull = { gain = 0.3, curve = { { 0.2, 1300 }, { 0.6, 1400 }, { 1.0, 1550 }, { 1.4, 1700 }, { 1.8, 1870 }, { 2.2, 2090 }, { 2.6, 2300 }, { 3.0, 2535 }, { 3.4, 2810 }, { 3.8, 3080 }, { 4.2, 3420 }, { 4.6, 3800 }, { 5.0, 4220 }, { 5.4, 4650 }, { 5.8, 5110 }, { 6.2, 5560 }, { 6.6, 6020 }, { 7.0, 6500 }, { 7.4, 6890 } } },

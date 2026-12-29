@@ -3,7 +3,7 @@
 	Studio, Edit:	local G = <this text>()	G.find() counts them and says how many stand near a new one	G.cut() takes them out of the data
 	G.undo = { [StringValue] = old text }. The grey control boxes (sigcab) stay. ]]
 local RS = game:GetService("ReplicatedStorage")
-local KD = require(RS.Shared.YangonKitData:Clone())
+local KD = require(RS.Shared.YangonKitData) -- (not a loose Clone: the module looks at script.Parent)
 local num = KD.num
 local LEN = { [80] = 21, [81] = 27, [66] = 25, [76] = 31, [75] = 25, [84] = 22 }
 local OLD = { sig6 = true, sig8 = true, sig10 = true }

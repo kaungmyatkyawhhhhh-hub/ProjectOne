@@ -3,6 +3,7 @@ from kit import *
 from bentz_cls63s_mats import twill, hide, redraw
 W_, KEYC, G_ = (222, 224, 224), (33, 34, 37), (52, 53, 56)
 RED = (170, 26, 40)
+import bentz_wheel29_pics as WP
 def grain(p, col, much=.05, seed=4, scale=2.2, r=None):
     """Leather: a fine soft grain on one colour."""
     h, w = p.I[0].size[::-1]; g = np.random.default_rng(seed); a = np.asarray(Image.fromarray(g.normal(size=(int(p.h*scale), int(p.w*scale))).astype(np.float32)).resize((w, h), Image.BICUBIC)); b = np.asarray(Image.fromarray(g.normal(size=(5, 5)).astype(np.float32)).resize((w, h), Image.BICUBIC))
@@ -138,8 +139,9 @@ def grille(p):
 def pictures(s):
     P = s.put; P('dials', 336, 136, dials, 2.08); P('unit', 222, 110, unitpic, 2.1); P('clima', 196, 62, clima, 2.1); P('clock', 44, 44, clockpic, 3.2); P('shift', 112, 150, shiftpic, 1.25)
     for k, w, z in (('mode', 30, 3), ('esp', 25, 2.6), ('damp', 25, 2.6), ('user', 25, 2.6), ('start', 34, 2.6), ('light', 52, 2.5)): P(k, w, w, face(k), z)
-    P('padL', 50, 34, padpic('L'), 2.4); P('padR', 50, 34, padpic('R'), 2.4); P('win4', 60, 124, winpic(4), 1.5); P('win1', 32, 40, winpic(1), 1.7); P('dkeys', 78, 44, doorkeys, 2.3); P('dkeysR', 78, 44, lambda p: doorkeys(p, False), 2.3); P('over', 128, 176, overhead, .9); P('sitk', 20, 92, sitkeys, 1.6)
+    P('padL', 50, 34, WP.signs('L'), 2.4); P('padR', 50, 34, WP.signs('R'), 2.4); P('win4', 60, 124, winpic(4), 1.5); P('win1', 32, 40, winpic(1), 1.7); P('dkeys', 78, 44, doorkeys, 2.3); P('dkeysR', 78, 44, lambda p: doorkeys(p, False), 2.3); P('over', 128, 176, overhead, .9); P('sitk', 20, 92, sitkeys, 1.6)
     P('perf', 60, 60, perf, 3.4, r=.5); P('redl', 120, 120, hide(RED, 7), 1.55); P('blkl', 120, 120, hide((41, 42, 45), 9, .18, .46), 1.55); P('weave', 72, 72, twill, 2.6667); P('mesh', 60, 60, grille, 2.2)
     P('seamr', 100, 9.4, stitch(RED, (226, 196, 198)), 2.6, r=.5); P('seamb', 100, 9.4, stitch((41, 42, 45), (20, 20, 22)), 2.6, r=.5); P('seamw', 100, 9.4, stitch((38, 39, 42), (196, 186, 190)), 2.6, r=.5)
+    WP.patch(s, 'whl', 304, 272, dict(cushion=(0, 0, 174, 272, WP.cushion(88, 135, horn=(55, 21))), badge=(176, 0, 128, 128, WP.badge), sewing=(176, 130, 128, 28, WP.sewing((22, 22, 23), (80, 80, 83), 'side')), suede=(176, 160, 80, 80, WP.suede), silver=(260, 160, 32, 48, WP.silver), back=(176, 242, 56, 28, WP.small('back')), talk=(236, 242, 56, 28, WP.small('talk'))))
     return s.pack()
 if __name__ == '__main__': S = pictures(Sheet()); S.save(sys.argv[1]); print('used', S.used)

@@ -568,6 +568,40 @@ function CarStats.stage(id: string, group: string, parts: Parts?, bag: { [string
 	return out
 end
 
+-- (29 Dec, owner: "make it so u can revert the tuning") a group back to stock and back again: `off` = the slots of the group with a
+-- part on, `back` = the best spare for each slot that is free to fit (paid for on a car as dear as this one or dearer)
+function CarStats.revert(id: string, group: string, parts: Parts?, bag: { [string]: { number } }?): ({ string }, Parts)
+	local now = parts or {}
+	local off: { string }, back: Parts, with = {}, {}, table.clone(now)
+	local carK = Config.partK(Cars.get(id).Price)
+	for _, cat in PartData.Cats do
+		for _, slot in if cat.key == group then cat.slots else {} do
+			if CarStats.Extras[slot] then
+				continue
+			end
+			if now[slot] then
+				table.insert(off, slot)
+				continue
+			end
+			local best: PartData.Part? = nil
+			for _, def in PartData.BySlot[slot] or {} do
+				local free = false
+				for _, k in (bag or {})[def.id] or {} do
+					free = free or k >= carK
+				end
+				if free and (not best or worth(def) > worth(best)) and CarStats.fits(id, def.id, with) then
+					best = def
+				end
+			end
+			if best then
+				back[slot] = best.id
+				with[slot] = best.id
+			end
+		end
+	end
+	return off, back
+end
+
 -- what the spare parts sell for in all
 function CarStats.bagWorth(bag: { [string]: { number } }): (number, number)
 	local cash, n = 0, 0

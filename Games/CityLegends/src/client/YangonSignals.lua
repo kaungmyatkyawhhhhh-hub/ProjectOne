@@ -117,7 +117,25 @@ local function approaches(signals): { any }
 		a.inner = inner
 		a.mid = (outer + inner) / 2
 	end
-	return list
+	-- (29 Dec, owner: "in most places, there are multiple traffic lights") where the road data has two stop lines for the same way close
+	-- together, only the one with more lanes gets a pole
+	table.sort(list, function(a, b)
+		if #a.pts ~= #b.pts then
+			return #a.pts > #b.pts
+		end
+		return a.outer.X + a.outer.Z * 3 < b.outer.X + b.outer.Z * 3
+	end)
+	local one = {}
+	for _, a in list do
+		local double = false
+		for _, b in one do
+			double = double or (a.dir:Dot(b.dir) > 0.75 and (a.outer - b.outer).Magnitude < 90 and math.abs(a.outer.Y - b.outer.Y) < 15)
+		end
+		if not double then
+			table.insert(one, a)
+		end
+	end
+	return one
 end
 
 local rayParams = RaycastParams.new()

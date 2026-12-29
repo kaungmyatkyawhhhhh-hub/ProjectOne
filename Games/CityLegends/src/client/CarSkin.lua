@@ -131,6 +131,13 @@ CarSkin.CLUSTER_STYLE = {
 	bugotti_veyron = "Veyron",
 } :: { [string]: string }
 
+-- how far (metres) our live picture floats before the model's printed one. (29 Dec, owner: "like 2 speedometers and gauges and it
+-- overlaps and flickers") 2 to 4 mm was less than Roblox can tell apart 35,000 studs from the map's middle (0.004 studs a
+-- step, for each of the two parts): they swapped places all the time while driving. Never under 1 cm
+local FLOAT = 0.011
+-- (screens that lie behind the model's own frame, with its printed picture cut away: they stay where they are)
+CarSkin.FRAMED = { lambrini_svj = true, lambrini_svj63 = true, lambrini_lp750 = true, lambrini_lp700 = true } :: { [string]: boolean }
+
 -- where a car's own cluster screen is (measured on the model): its middle from the middle of the
 -- steering wheel part, in metres along the car's right / up / back, the way it faces (towards the
 -- driver) and its width and height in metres. A cluster style is drawn right there, covering it
@@ -2993,7 +3000,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local m = CarBuilder.STUDS_PER_METRE
 				local face = rect.face.Unit
 				local upV = (Vector3.yAxis - face * face.Y).Unit
-				local pos = imported.steer.mount.Position + rect.at * m + face * 0.004 * m
+				local pos = imported.steer.mount.Position + rect.at * m + face * (if CarSkin.FRAMED[id] then 0.004 else FLOAT) * m
 				cluster.Size = Vector3.new(rect.w * m * k, rect.h * m * k, 0.02)
 				cluster.CFrame = groundCF * CFrame.lookAt(pos, pos - face, upV) * CFrame.new(0, up, -fwd) -- back face looks at the driver
 				cluster:SetAttribute("Placed", true) -- Driving leaves it where it is
@@ -3018,7 +3025,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		if mfd and imported.steer and not liteMode then
 			local m = CarBuilder.STUDS_PER_METRE
 			local face = mfd.face.Unit
-			local pos = imported.steer.mount.Position + mfd.at * m + face * 0.002 * m
+			local pos = imported.steer.mount.Position + mfd.at * m + face * FLOAT * m
 			local p = Instance.new("Part")
 			p.Name = "DashMfd"
 			p.Size = Vector3.new(mfd.w * m, mfd.h * m, 0.02)
@@ -3039,7 +3046,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local face = dl.face.Unit
 				local up = (Vector3.yAxis - face * face.Y).Unit
 				local digits = dl.kind == "digits" or dl.kind == "gear"
-				local pos = imported.steer.mount.Position + dl.at * m + face * (if digits then 0.004 else 0.002) * m
+				local pos = imported.steer.mount.Position + dl.at * m + face * (if digits then FLOAT + 0.002 else FLOAT) * m
 				local size = if digits then dl.length * m * (dl.grow or 1) else dl.length * 2.3 * m
 				local p = Instance.new("Part")
 				p.Name = "DialPanel" .. i

@@ -149,7 +149,7 @@ function OwnDials.build(model: Model, root: BasePart, id: string, DashGauges: an
 
 	for _, p in car.panels do
 		local face = Vector3.new(p.face[1], p.face[2], p.face[3]).Unit
-		local pos = mount.Position + Vector3.new(p.at[1], p.at[2], p.at[3]) * M + face * (p.gap / 1000 * M)
+		local pos = mount.Position + Vector3.new(p.at[1], p.at[2], p.at[3]) * M + face * ((p.gap + 9) / 1000 * M) -- (+9 mm, 29 Dec: see FLOAT in CarSkin)
 		local up = (Vector3.yAxis - face * face.Y).Unit
 		local part = new("Part", {
 			Name = "OwnDial",

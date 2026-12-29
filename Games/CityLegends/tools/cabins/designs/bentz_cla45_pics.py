@@ -113,4 +113,8 @@ def meshpic(p):
     put_(p, nap(p, (25, 25, 27), .22, ((.36, .05, 1.),), 9))
 def pictures(s):
     s.put('dials', DW, DH, dials, 2.05); s.put('unit', 222, 78, headunit, 1.95); s.put('row7', 182, 17, row7, 1.9); s.put('clima', 168, 50, clima, 2.2); s.put('gate', 62, 74, gate, 2.1); s.put('ctl', 62, 86, ctl, 1.5); s.put('seatsw', 112, 50, seatsw, 1.9); s.put('lights', 44, 44, lights, 2.); s.put('win4', 140, 48, win4, 1.7); s.put('win1', 34, 24, win1, 1.9); s.put('over', 200, 120, over, 1.05)
-    s.put('ribs', 76, 72, ribpic, 2.5, r=.86); s.put('suede', 90, 90, suedepic, 1.7, r=.88); s.put('plain', 90, 90, plainpic, 1.7, r=.66); s.put('hide', 90, 90, hidepic, 1.7, r=.42); s.put('brush', 734, 138, brushpic, .9, r=.36, m=1); s.put('seam', 100, 9.4, seam_((33, 33, 34), (222, 48, 40)), 2.6); s.put('seam1', 100, 4.8, one_((33, 33, 34), (222, 48, 40)), 2.6); s.put('mesh', 60, 60, meshpic, 1.4, r=.8); return s.pack()
+    s.put('ribs', 76, 72, ribpic, 2.5, r=.86); s.put('suede', 90, 90, suedepic, 1.7, r=.88); s.put('plain', 90, 90, plainpic, 1.7, r=.66); s.put('hide', 90, 90, hidepic, 1.7, r=.42); s.put('brush', 734, 138, brushpic, .9, r=.36, m=1); s.put('seam', 100, 9.4, seam_((33, 33, 34), (222, 48, 40)), 2.6); s.put('seam1', 100, 4.8, one_((33, 33, 34), (222, 48, 40)), 2.6); s.put('mesh', 60, 60, meshpic, 1.4, r=.8)
+    import bentz_wheel29_pics as WP                                                          # the steering wheel (29 Dec)
+    s.put('padL', 50, 34, WP.signs('L'), 2.8); s.put('padR', 50, 34, WP.signs('R'), 2.8)
+    WP.patch(s, 'whl', 384, 248, dict(cushion=(0, 0, 168, 248, WP.cushion(83.5, 123, horn=(51, 19))), badge=(172, 0, 176, 176, WP.badge), sewing=(172, 180, 160, 36, WP.sewing((178, 42, 36), (35, 35, 36))), silver=(352, 0, 32, 64, WP.silver)))
+    WP.one(s, 'holes', 128, 128, WP.holes); WP.one(s, 'back', 60, 30, WP.small('back')); WP.one(s, 'talk', 60, 30, WP.small('talk')); return s.pack()

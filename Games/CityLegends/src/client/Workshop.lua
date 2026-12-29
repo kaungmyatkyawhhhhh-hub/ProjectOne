@@ -711,6 +711,11 @@ local function buildUpgrade()
 		end
 		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
 	end)
+	-- (29 Dec) the way back: all parts of this group off, free, and on again
+	ui.revert, ui.revertWord = button("dark", "", 12, { Name = "Revert", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 43), ZIndex = 2, Visible = false, Parent = f }, function()
+		local off = CarStats.revert(st.carId, st.group, parts(), CarUpgrades.bag())
+		act("revert", { group = st.group, back = #off == 0 }, if #off > 0 then "Back to stock" else "Upgrade fitted")
+	end)
 	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 43), ZIndex = 2, Parent = f }, function()
 		local s = stageOf(st.group)
 		if s.parts and s.cp then
@@ -794,6 +799,14 @@ local function refreshUpgrade()
 	-- (Car Points come from driving this car: only shown when they can pay)
 	ui.buyCp.Visible = s.cp ~= nil and cp >= (s.cp or 0)
 	ui.buyCpWord.Text = string.format("OR USE %d OF %d CP", s.cp or 0, cp)
+	local off, back = CarStats.revert(st.carId, st.group, parts(), CarUpgrades.bag())
+	ui.revert.Visible = #off > 0 or next(back) ~= nil
+	ui.revertWord.Text = if #off > 0 then "BACK TO STOCK" else "PUT PARTS BACK"
+	-- (both: side by side)
+	local both = ui.revert.Visible and ui.buyCp.Visible
+	local w = if both then (ui.sideW - 34) / 2 else ui.sideW - 28
+	ui.buyCp.Size, ui.revert.Size = UDim2.fromOffset(w, 43), UDim2.fromOffset(w, 43)
+	ui.revert.Position = UDim2.fromOffset(if both then 20 + w else 14, 267)
 end
 
 ---------------------------------------------------------------------

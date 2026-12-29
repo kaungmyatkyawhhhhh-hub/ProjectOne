@@ -343,6 +343,9 @@ return function(E: any)
 			if load then
 				flameShot(s, FlameRule.lift(s.flameRule, s.flameRule.hardRpm, s.flameRule.hardGear, load))
 			end
+			-- (29 Dec, owner: "when the flame tune is equiped the flames needs to come out while revving too")
+			local revving = s.engineOn and (s.launchReady or s.burnout or (s.manual and (s.mgear == 0 or s.clutch)))
+			flameShot(s, FlameRule.rev(s.flameRule, dt, real, s.dialRedline, throttle, revving, s.launchReady))
 		end
 		-- lifting off at high revs: a short crackle of pops
 		if s.throttleIn > 0.7 and throttle < 0.2 and not s.electric then
@@ -1110,6 +1113,9 @@ return function(E: any)
 			s.chirp = math.max(0, s.chirp - dt)
 			if s.chirp > 0 then
 				cry = math.max(cry, 0.8)
+			end
+			if s.launchReady then
+				cry, s.slip = 0, 0 -- (29 Dec, owner: a screech "in the middle of launch control even before i release": the brakes hold it, no tyre turns)
 			end
 			s.screech = cry
 

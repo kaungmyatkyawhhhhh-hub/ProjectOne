@@ -864,6 +864,9 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	local bandList: { { name: string, rpm: number } } = {}
 	local redlineRpm = if carId then CarStats.redline(carId) * 1000 else 7000
 	local boost, seqK, bovCool = 0, 0, 0
+	-- (29 Dec, owner: "the turbo tuning blowoff making it loud", "the exhaust needs to be stronger") a turbo part's blow-off and
+	-- whistle stay under the exhaust
+	local BOV, SPOOL = 0.4, 0.65
 	-- lifting off: the throttle (smoothed by Driving) passes from high to low over a few frames, so a
 	-- lift is "low now, and high a moment ago"
 	local highAt, liftDone, boostAtHigh = -1e9, true, 0
@@ -1297,7 +1300,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 				-- (owner, 2026-11-21: "dont add a turbo flutter until the player adds performance mods") a stock turbo car's
 				-- recirculating valve is quiet; the flutter comes with a boost part (more boost, a downpipe, a BOV)
 				if ex and ex.BlowOff and mods.boostMod and running and throttle < 0.3 and os.clock() - highAt < 0.4 and not liftDone and boostAtHigh > 0.3 and bovCool <= 0 then
-					oneShot(ex.BlowOff, ((bandCfg and bandCfg.bov) or 1) * shotK("BlowOff") * (0.45 + 0.65 * boostAtHigh), flutterPitch())
+					oneShot(ex.BlowOff, BOV * ((bandCfg and bandCfg.bov) or 1) * shotK("BlowOff") * (0.45 + 0.65 * boostAtHigh), flutterPitch())
 					bovCool = 0.9
 					boost *= 0.2
 				end
@@ -1353,7 +1356,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 			local want = throttle * math.clamp((r - 0.22) / 0.3, 0, 1)
 			spoolK += (want - spoolK) * (if want > spoolK then 0.05 else 0.16)
 			if spoolSnd then
-				spoolSnd.Volume = (0.3 + (if mods.downpipe then 0.2 else 0)) * math.min(mods.spool, 1.2) * spoolK ^ 1.3 * power
+				spoolSnd.Volume = SPOOL * (0.3 + (if mods.downpipe then 0.2 else 0)) * math.min(mods.spool, 1.2) * spoolK ^ 1.3 * power
 				spoolSnd.PlaybackSpeed = 0.6 * (0.55 + 0.45 * spoolK) * (0.8 + 0.4 * r) * ts
 			end
 			if throttle > 0.6 then
@@ -1363,7 +1366,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 				if (mods.bov or mods.boostMod) and spoolK > 0.3 and bovCool <= 0 and running then
 					local id = (ex and ex.BlowOff) or pickCustom("SharedBlowOff")
 					if id then
-						oneShot(id, 0.4 + 0.5 * spoolK, flutterPitch())
+						oneShot(id, BOV * ((bandCfg and bandCfg.bov) or 1) * (0.4 + 0.5 * spoolK), flutterPitch())
 						bovCool = 0.7
 					end
 					spoolK *= 0.25
@@ -1458,14 +1461,14 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 			end
 			-- under boost the blow-off sighs on each upshift too (quieter than a lift-off)
 			if ex and ex.BlowOff and mods.boostMod and boost > 0.5 and bovCool <= 0 then
-				oneShot(ex.BlowOff, (0.4 + 0.3 * boost) * shotK("BlowOff"), flutterPitch())
+				oneShot(ex.BlowOff, BOV * ((bandCfg and bandCfg.bov) or 1) * (0.4 + 0.3 * boost) * shotK("BlowOff"), flutterPitch())
 				bovCool = 0.5
 				boost *= 0.6
 			end
 			if mods.bov and spoolK > 0.4 and bovCool <= 0 then
 				local id = (ex and ex.BlowOff) or pickCustom("SharedBlowOff")
 				if id then
-					oneShot(id, 0.3 + 0.35 * spoolK)
+					oneShot(id, BOV * ((bandCfg and bandCfg.bov) or 1) * (0.3 + 0.35 * spoolK))
 					bovCool = 0.5
 				end
 				spoolK *= 0.5

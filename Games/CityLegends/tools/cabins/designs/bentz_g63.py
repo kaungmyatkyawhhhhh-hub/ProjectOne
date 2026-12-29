@@ -3,6 +3,8 @@ Studied 28 Dec 2026 from press and magazine photos (links in the vault note "ins
 Drawn as the car really is, driver at X < 0, nothing mirrored: build it with --side left. No maker's names; the picture holds no dot, checker or bar patterns."""
 import sys
 from kit import *
+import bentz_wheel29 as W29
+import bentz_wheel29_pics as WP
 from car import comps
 _B = sys.modules.get('__main__')                                                             # moving pieces the kit has no kind for: they borrow a material
 if hasattr(_B, 'KINDS'): [_B.KINDS.setdefault(_k, _B.KINDS[_v]) for _k, _v in dict(StalkTurn='Hard', Handbrake='Leather', PaddleL='Metal', PaddleR='Metal').items()]
@@ -126,11 +128,12 @@ def stitch(base, th):
     def d(p): p.box(0, 0, p.w, p.h, base, .62); p.box(0, 4.3, p.w, 5.1, tuple(int(i*.4) for i in base), .7); [p.line([(x+.9, y), (x+4.6, y+.12)], .95, th, .7) for y in (2.3, 7.1) for x in np.arange(0, 100, 5.5556)]
     return d
 def pictures(s):
-    s.put('dials', 313, 126, dials, 1.95); s.put('unit', 225, 78, headunit, 2.1); s.put('row9', 213.4, 18, row9, 2.1); s.put('clima', 200, 58, clima, 2.2); s.put('lock3', 78, 36, lock3, 2.6); s.put('padL', 52, 42, padpic('L'), 2.4); s.put('padR', 52, 42, padpic('R'), 2.4); s.put('lever', 80, 128, lever_, 1.9)
+    s.put('dials', 313, 126, dials, 1.95); s.put('unit', 225, 78, headunit, 2.1); s.put('row9', 213.4, 18, row9, 2.1); s.put('clima', 200, 58, clima, 2.2); s.put('lock3', 78, 36, lock3, 2.6); s.put('padL', 50, 34, WP.signs('L'), 2.5); s.put('padR', 50, 34, WP.signs('R'), 2.5); s.put('lever', 80, 128, lever_, 1.9)
     s.put('ctl', 110, 56, ctl, 1.6); s.put('seatsw', 56, 56, seatsw, 2.1); s.put('lights', 44, 44, lights, 2.3); s.put('win4', 62, 92, win(4), 1.6); s.put('win1', 30, 34, win(1), 1.8)
     s.put('quilt', 126, 120, quiltpic, 2.3, r=.58); s.put('plain', 90, 90, plainpic, 1.7, r=.58); s.put('seam', 100, 9.4, stitch(BLK, (196, 104, 48)), 2.6); s.put('seamb', 100, 9.4, stitch((150, 81, 43), (214, 128, 70)), 2.6)
     s.put('mesh', 60, 60, cloth(base=(24, 24, 26), style='plain', seed=8), 1.); s.put('zero', 12, 8, lambda p: (p.box(0, 0, 12, 8, (25, 26, 28), .5), p.text(6, 4, '0', 5.6, WHITE_, 'din')), 2.); s.put('open', 12, 8, lambda p: (p.box(0, 0, 12, 8, (25, 26, 28), .5), p.frame(2.6, 1.8, 9.4, 6.2, .9, WHITE_)), 2.)
     s.put('over', 150, 70, lambda p: (p.box(0, 0, p.w, p.h, (24, 24, 26), .4, rad=8), p.box(60, 8, 90, 62, (168, 169, 172), .34, 1, rad=4), p.box(63, 11, 87, 59, (20, 20, 22), .4, rad=3), btn(p, 66, 15, 18, 13, None, 3, 'up'), btn(p, 66, 32, 18, 13, None, 3, 'down'), [p.box(x, 14, x+34, 56, (206, 202, 190), .3, rad=6) for x in (14, 102)]), 1.3)
+    WP.patch(s, 'whl', 500, 214, dict(cushion=(0, 0, 146, 214, WP.cushion(93, 136, horn=(61, 18))), badge=(150, 0, 176, 176, WP.badge), sewing=(150, 178, 160, 36, WP.sewing((66, 66, 69), (40, 40, 42), 'side')), holes=(330, 0, 128, 128, WP.holes), silver=(462, 0, 32, 64, WP.silver), back=(330, 132, 60, 30, WP.small('back', True)), talk=(394, 132, 60, 30, WP.small('talk', True))))
     return s.pack()
 
 # ---------------------------------------------------------------- 1. the dash: a soft flat top, black above, saddle brown below
@@ -317,37 +320,23 @@ def feet(c):
 # ---------------------------------------------------------------- 5. the wheel: flat below, smooth above and below, holed leather at the sides, silver keys at 9 and 3, two silver legs
 TILT = 24; WH = Fr.look((CX, .1650, -.3950), (0, np.sin(rad(TILT)), np.cos(rad(TILT)))); RW, GW, RY = .1925, .0168, -.0130       # the rim's middle lies RY below the airbag's
 px = lambda *P: np.array([((x-565)*.000538, (400-y)*.000538) for x, y in P])
+W29.hook('SteeringWheel_t%d_Pad')
 def wheel(c):
-    add = lambda g, col, fr=WH, cr=46, **k: c.add('Wheel', g, col, fr, cr, **k); R = RW-GW; edges = (46, 134, 222, 318)
-    a = np.unique(np.round(np.r_[np.linspace(0, 360, 61), [e+d for e in edges for d in (-.6, .6)]], 2)); q = rad(a); s_ = np.sin(q); r = np.where(s_ < 0, 1/((1/R)**14+(np.maximum(-s_, 1e-6)/.1605)**14)**(1/14), R); t = np.linspace(-pi, pi, 13); Q, U = np.meshgrid(q, t, indexing='ij'); side = np.exp(-((((a+90) % 180)-90)/34)**2); k = (GW*(.94+.09*side))[:, None]
-    rr = r[:, None]+k*np.cos(U)*.93; P = np.stack([rr*np.cos(Q), rr*np.sin(Q)+RY, k*np.sin(U)*1.05], -1); P[-1] = P[0]; P[:, -1] = P[:, 0]; mid = (a[1:]+a[:-1])/2
-    row = np.where(np.any([np.abs(mid-e) < .7 for e in edges], 0), 's', np.where((mid < 46) | (mid > 318) | ((mid > 134) & (mid < 222)), 'p', 'l')); E.quilt(c, P, np.repeat(row[:, None], 12, 1), dict(p=('Wheel', (50, 50, 52)), l=('Wheel', (38, 38, 40)), s=('Wheel', (10, 10, 11))), WH, 62)
-    for i in range(0, 72):                                                                   # the sewing inside the rim
-        b = rad(5*i+2.5); sb = np.sin(b); rb = 1/((1/R)**14+(max(-sb, 1e-6)/.1605)**14)**(1/14) if sb < 0 else R; o = WH([(rb-GW*.945)*np.cos(b), (rb-GW*.945)*np.sin(b)+RY, .0005]); z = -(np.cos(b)*WH.x+np.sin(b)*WH.y); add(bar(.0070, .0013, .0008, faces='F'), (70, 70, 74), Fr(o, WH.z, np.cross(z, WH.z)).at(0, 0, .0012).turn('z', 55 if i % 2 else 125))
-    # the airbag lid
-    o = px((470, 303), (662, 303), (722, 338), (737, 418), (722, 484), (690, 541), (600, 556), (532, 556), (440, 541), (408, 484), (393, 418), (408, 338)); o[:, 0] -= o[:, 0].mean(); o = poly(o, [.012, .012, .02, .03, .03, .02, .03, .03, .02, .03, .03, .02], 3); dome = lambda x, y: -.0040-.0150*(x/.095)**2-.0110*((y+.015)/.075)**2
-    add(plate(o, .030, .0075, seg=3, xs=(-.06, -.03, 0, .03, .06), ys=(-.05, -.02, .02), bend=dome), (45, 45, 47), cr=60)
-    # silver: the two key panels and the legs
-    leg = px((398, 436), (432, 506), (303, 600), (309, 616), (338, 645), (354, 643), (478, 566), (565, 562)); leg = np.r_[leg, (leg[:-1]*[-1, 1])[::-1]]; leg = poly(leg, [.004, .012, .006, .004, .004, .006, .02, .0, .02, .006, .004, .004, .006, .012, .004], 3); lb = lambda x, y: -.0270+.0205*smooth(.085, .165, np.hypot(x, y))
-    m = 'Wheel'; sil = (178, 179, 182); add(plate(leg, .012, .0036, seg=2, xs=(-.12, -.09, -.05, .05, .09, .12), ys=(-.11, -.085), bend=lb), sil, cr=50)
-    for s in (-1, 1): o = px((447, 528), (459, 541), (361, 603), (349, 591)); o = o*[-s, 1]; o = o if s < 0 else o[::-1]; add(plate(poly(o, .003, 2), .004, .0012, bend=lambda x, y: lb(x, y)+.0054), (26, 26, 28))
-    for s, n in ((-1, 'padL'), (1, 'padR')):
-        o = px((284, 436), (311, 350), (408, 330), (398, 432)); o = o*[-s, 1]; b2 = lambda x, y: -.0225+.0150*smooth(.080, .160, np.abs(x)); o = poly(o if s < 0 else o[::-1], .005, 3); add(plate(o, .014, .0030, seg=2, xs=(-.13, -.11, .11, .13), bend=b2), sil, cr=50)
-        h = px((299, 424), (318, 362), (404, 346), (396, 422))*[-s, 1]; h = h if s < 0 else h[::-1]; h = poly(h, .003, 2); u0, v0, u1, v1 = c.sheet.uv[n]; lo_, hi = h.min(0), h.max(0); c.add('Wheel', plate(h, .004, .0010, bend=lambda x, y: b2(x, y)+.0040), (22, 22, 24), WH)
-        keys(c, s, h, b2)
-    add(lathe([(.034, -.040), (.044, -.060), (.046, -.078)], 18), (22, 22, 24)); add(plate(poly(px((420, 350), (710, 350), (735, 470), (640, 560), (490, 560), (395, 470)), .02, 2), .030, .004), (24, 24, 26), WH.at(0, 0, -.0360))
-    for s in (-1, 1):                                                                        # the two shift tabs, brushed metal, they turn with the wheel's column behind the rim
-        o = A((-.152, .012), (-.100, .012), (-.106, .046), (-.128, .0485), (-.147, .034))*[-s, 1]; o = poly(o, [.004, .004, .010, .010, .012], 3); n = 'PaddleL' if s < 0 else 'PaddleR'; c.add(n, plate(o, .004, .0014, back=True, bend=lambda x, y: -.0360+.06*(np.abs(x)-.10)**1), (196, 197, 200), WH); c.info.setdefault('moves', {})[n] = dict(part=n, at=WH([s*.095, .028, -.038]).round(4).tolist(), axis=WH.y.round(4).tolist())
-    c.info.update(wheel=WH.o.tolist(), tilt=TILT)
-def keys(c, s, h, b2):
-    """The keys of the wheel are part of the wheel: small caps with signs of thin bars, so that they turn with it."""
-    ctr = A(s*.1155, .0045); W_, H_ = .0440, .0290; add = lambda o, z, col, d=.0040: c.add('Wheel', plate(o, d, .0008, bend=lambda x, y: b2(x, y)+z), col, WH, 40); K = (38, 39, 42); L = lambda *q: np.array(q)*[W_/2, H_/2]+ctr
-    for q in ([(-.92, 1), (-.45, .36), (.45, .36), (.92, 1)], [(-.92, -1), (.92, -1), (.45, -.36), (-.45, -.36)], [(-1, .90), (-1, -.90), (-.52, -.30), (-.52, .30)], [(1, -.90), (1, .90), (.52, .30), (.52, -.30)], [(-.42, -.26), (.42, -.26), (.42, .26), (-.42, .26)]): add(L(*q), .0078, K)
-    add(rect(.0230, .0078, .0015, 1, s*.1085, .0245), .0078, K); W2 = (206, 207, 206); tri = lambda x, y, a: (A((0, .0024), (-.0022, -.0014), (.0022, -.0014))@A((np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a))))+ctr+[x, y]
-    def flat(o): o = np.asarray(o, float); g = disc(o, 0); g[0][:, 2] = b2(o[:, 0].mean(), 0)+.0090 if False else b2(g[0][:, 0], g[0][:, 1])+.0115; c.add('Wheel', g, W2, WH)
-    bar_ = lambda x, y, w, hh: flat(rect(w, hh, 0, 1, ctr[0]+x, ctr[1]+y))
-    if s < 0: [flat(tri(x, y, a)) for x, y, a in ((0, .0099, 0), (0, -.0099, pi), (-.0165, 0, pi/2), (.0165, 0, -pi/2))]; bar_(-.0022, 0, .0009, .0044); bar_(-.0005, 0, .0009, .0044); bar_(-.00135, .0018, .0018, .0008); bar_(-.00135, -.0018, .0018, .0008); bar_(.0016, 0, .0009, .0044); bar_(.0029, .0012, .0022, .0009); bar_(.0029, -.0012, .0022, .0009)
-    else: bar_(0, .0099, .0044, .0010); bar_(0, .0099, .0010, .0044); bar_(0, -.0099, .0044, .0010); bar_(-.0012, 0, .0018, .0022); flat(A((-.0006, -.0010), (.0018, -.0028), (.0018, .0028), (-.0006, .0010))+ctr); [flat(np.r_[circle(.0034, 30)[0:13], circle(.0019, 30)[0:13][::-1]]@A((np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a)))+ctr+[x, -.0010]) for x, a in ((-.0165, .20), (.0165, .75))]
+    """(29 Dec, second version, from the real wheel's photos.) Holed leather at the sides, smooth above and below, satin key panels that run down into two legs with a black slot, a wide cushion, our round badge."""
+    n0 = len(c.L); R_ = RW-GW; side = lambda a: .94+.09*np.exp(-((((a+90) % 180)-90)/34)**2); both = lambda P: np.r_[P, (P*[-1, 1])[::-1]]; r_of = lambda s_: np.where(s_ < 0, 1/((1/R_)**14+(np.maximum(-s_, 1e-6)/.1605)**14)**(1/14), R_)
+    W29.rim(c, WH, r_of, GW, side, (46, 134, 222, 318), lambda a: -42 < a < 46 or a > 134 or a < -138, [(-6, 19, .0110), (161, 186, .0110)], 'holes', 5., (38, 38, 40), RY=RY)
+    lb = lambda x, y: -.0235+.0165*smooth(.080, .160, np.hypot(x, y))+.0255*smooth(.122, .163, np.hypot(x, y))*smooth(-.050, -.085, y)      # the legs' ends come forward and lie on the rim
+    o = poly(both(A((.0330, -.0945), (.0580, -.0980), (.1195, -.1345), (.1420, -.1020), (.0915, -.0480), (.1000, -.0205), (.1500, -.0200), (.1360, .0280), (.0950, .0365), (.0600, .0480))), [.03, .020, .006, .006, .02, .012, .004, .008, .04, .01]+[.01, .04, .008, .004, .012, .02, .006, .006, .020, .03], 3)
+    cu = poly(both(A((.0180, -.0830), (.0640, -.0745), (.0790, -.0440), (.0905, -.0060), (.0845, .0334), (.0510, .0520))), [.03, .022, .03, .03, .022, .016]+[.016, .022, .03, .03, .022, .03], 4); S = Polygon(o).difference(Polygon(cu).buffer(.0012)); turn_ = lambda q: (q*[-1, 1])[[1, 0, 3, 2]]
+    K = A((-.1325, .0140), (-.0955, .0170), (-.0985, -.0150), (-.1410, -.0160)); B1, B2 = A((-.1055, .0300), (-.0900, .0328), (-.0922, .0228), (-.1080, .0209)), A((-.1290, .0252), (-.1078, .0292), (-.1105, .0198), (-.1325, .0172)); slot = A((-.0755, -.0690), (-.0655, -.0800), (-.1140, -.1135), (-.1205, -.1062))
+    W29.silver_(c, WH, S, lb, [W29.oc(poly(W29.oc(q), .002, 2)) if q is slot else W29.oc(q) for q in (K, B1, B2, slot)]+[W29.oc(poly(W29.oc(slot*[-1, 1]), .002, 2))]+[W29.oc(turn_(q)) for q in (K, B1, B2)], xs=(-.13, -.11, -.09, .09, .11, .13), ys=(-.12, -.105, -.09, -.075, -.06, -.02))
+    for s in (-1, 1):
+        f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR'); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
+        q = inset(poly(W29.oc(slot*[-s, 1]), .002, 2), .0009); c.add('Wheel', plate(q, .004, .0008, xs=(-.11, -.09, .09, .11), ys=(-.105, -.09, -.075), bend=lambda x, y: lb(x, y)-.0018), (30, 30, 32), WH, 50, tag='wheel29')
+    dome = lambda x, y: -.0040-.0150*(x/.095)**2-.0110*((y+.015)/.075)**2; R = .0260; z = W29.cushion_(c, WH, cu, dome, R, .0930, -.0835, .0525, (-.065, -.035, .035, .065), (-.055, -.025, .025), n=32); W29.badge_(c, WH, R, z+.0004, n=32)
+    c.add('Wheel', lathe([(.034, -.040), (.044, -.060), (.046, -.078)], 18), (22, 22, 24), WH, tag='wheel29'); c.add('Wheel', plate(poly(px((420, 350), (710, 350), (735, 470), (640, 545), (490, 545), (395, 470)), .02, 2), .030, .004), (24, 24, 26), WH.at(0, 0, -.0380), tag='wheel29')
+    for s in (-1, 1): W29.paddle_(c, WH, s, poly([(-.1450, .012), (-.1020, .012), (-.1035, .040), (-.1140, .0565), (-.1330, .0530), (-.1440, .033)], [.004, .004, .02, .012, .014, .03], 4), lambda x, y: -.0360+.06*(np.abs(x)-.10), (206, 207, 210), [s*.095, .028, -.038])
+    W29.finish(c, WH, n0); c.info.update(wheel=WH.o.tolist(), tilt=TILT)
 
 # ---------------------------------------------------------------- 6. front seats: black leather sides, quilted brown middle with a yoke on top, head rest on two posts
 def frontseat(c, s):

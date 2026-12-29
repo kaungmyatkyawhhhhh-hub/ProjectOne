@@ -10,6 +10,7 @@ import ct9a as E
 from ct9a import facing, rays, lay, thin
 from nisun_gtr import ribbon, Lay
 from bentz_cla45_pics import *
+import bentz_wheel29 as W29
 ID = 'bentz_cla45'
 BLK, TOP, SOFT, LOW, HOLE = (27, 26, 26), (46, 45, 45), (37, 38, 41), (22, 22, 24), (7, 7, 8)
 RED, CARB, SIL, CARPET, ROOF = (150, 30, 26), (70, 71, 74), (178, 179, 182), (24, 24, 26), (33, 33, 35)
@@ -87,6 +88,8 @@ def hood(c):
     for s in (-1, 1):                                                                        # the dash turns in towards the hood on both sides, so that no gap opens
         X0 = HX[0] if s < 0 else HX[1]; w = lambda y: np.interp(y-Y0, [-.074, .020, .078], [.176, .183, .172])-.0045; G = [[[X0+s*.0004, y, z], [X0, y-dy, z-dz], [CX+s*w(y), y-dy, z-dz]] for z, y in TOPS+FACE for dy, dz in [((.010, .004) if z < -.60 else (.004, .012))]]
         for a, b in ((0, 1), (1, 2)): add('Hard', facing(grid(np.array([[q[a], q[b]] for q in G])), (-s, 0, 0) if a == 0 else (0, .5, 1)), TOP, crease=50)
+    for s in (-1, 1):                                                                        # (29 Dec) a plain dark wall and shelf behind the hood's shoulders and lower corners: without it one looked past the hood at the road. At least 6 mm under and behind what one sees
+        X = sorted((CX+s*.120, CX+s*.1835)); P_ = ((.070, -.637), (.246, -.637), (.252, -.660), (.255, -.720), (.255, -.860)); add('Hard', facing(grid(np.array([[[x, y, z] for x in X] for y, z in P_[:2]])), (0, 0, 1)), SOFT); add('Hard', facing(grid(np.array([[[x, y, z] for x in X] for y, z in P_[1:]])), (0, 1, 0)), SOFT, crease=60)
     add('Hard', facing(grid(np.array([[[x, y, z] for x in (HX[0]-.004, CX-.09, CX, CX+.09, HX[1]+.004)] for y, z in ((.1060, -.6000), (.1045, -.5880), (.1020, -.5740), (.0970, -.5610), (.0900, -.5530), (.0700, -.5500))])), (0, .5, 1)), SOFT, crease=60)
     q = Lay(c, nh, nh+1); a = np.linspace(-.150, .150, 15); ylim = lambda x: Y0+.14-(abs(x)/.17)**4*.05; P, n = q([(CX+x, .40, -.6240) for x in a], (0, -1, 0), 0)
     ribbon(c, 'Detail', P, n, 'seam', .0085, .0038, .025)
@@ -190,38 +193,25 @@ def feet(c):
 TILT = 23; WH = Fr.look((CX, .1360, -.3700), (0, np.sin(rad(TILT)), np.cos(rad(TILT)))); RW, GW = .1840, .0168; RF = .1545
 rimr = lambda s_: np.where(s_ < 0, 1/((1/(RW-GW))**14+(np.maximum(-s_, 1e-6)/RF)**14)**(1/14), RW-GW)
 both = lambda P: np.r_[P, (P*[-1, 1])[::-1]]                                                  # right half -> whole outline
+W29.hook('SteeringWheel_t%d_Rim')
 def wheel(c):
-    add = lambda g, col, fr=WH, cr=46, **k: c.add('Wheel', g, col, fr, cr, **k); edges = (42, 138, 216, 324)
-    a = np.unique(np.round(np.r_[np.linspace(0, 360, 61), [e+d for e in edges for d in (-.6, .6)]], 2)); q = rad(a); r = rimr(np.sin(q)); t = np.linspace(-pi, pi, 13); Q, U = np.meshgrid(q, t, indexing='ij'); side = np.exp(-((((a+90) % 180)-90)/34)**2); th = .10*np.exp(-((a-32)/9)**2)+.10*np.exp(-((a-148)/9)**2); k = (GW*(.94+.09*side+th))[:, None]
-    rr = r[:, None]+k*np.cos(U)*.93; P = np.stack([rr*np.cos(Q), rr*np.sin(Q), k*np.sin(U)*1.05], -1); P[-1] = P[0]; P[:, -1] = P[:, 0]; mid = (a[1:]+a[:-1])/2
-    row = np.where(np.any([np.abs(mid-e) < .7 for e in edges], 0), 's', np.where((mid < 42) | (mid > 324) | ((mid > 138) & (mid < 216)), 'p', 'l')); E.quilt(c, P, np.repeat(row[:, None], 12, 1), dict(p=('Wheel', (27, 27, 28)), l=('Wheel', (35, 35, 36)), s=('Wheel', (9, 9, 10))), WH, 62)
-    for i in range(80):                                                                      # red crossed sewing inside the rim
-        b = rad(4.5*i+2.2); rb = float(rimr(np.sin(b)))-GW*.955; o = WH([rb*np.cos(b), rb*np.sin(b), .0010]); z = -(np.cos(b)*WH.x+np.sin(b)*WH.y); add(bar(.0092, .0016, .0008, faces='F'), (205, 44, 38), Fr(o, WH.z, np.cross(z, WH.z)).at(0, 0, .0010).turn('z', 52 if i % 2 else 128))
-    # the silver Y
-    o = both(A((.034, -.1500), (.0440, -.1410), (.0565, -.0790), (.0930, -.0275), (.1500, -.0215), (.1545, -.0120), (.1470, .0290), (.0880, .0450), (.0500, .0480))); o = poly(o, [.006, .010, .03, .035, .006, .006, .008, .02, .01]+[.01, .02, .008, .006, .006, .035, .03, .010, .006], 3)
-    lb = lambda x, y: -.0250+.0180*smooth(.080, .160, np.hypot(x, y)); w = poly([(-.0255, -.1290), (.0255, -.1290), (.0365, -.0680), (-.0365, -.0680)], [.008, .008, .004, .004], 3); xs = (-.13, -.105, -.07, -.03, .03, .07, .105, .13)
-    c.add('Pad', plate(o, .013, .0038, [(w, .011, .0030)], seg=2, xs=xs, ys=(-.12, -.095, -.05, 0), bend=lb), SIL, WH, 50); add(plate(poly([(-.0225, -.1400), (.0225, -.1400), (.0245, -.1150), (-.0245, -.1150)], .005, 3), .016, .0030, bend=lambda x, y: lb(x, y)+.0045), (20, 20, 22), cr=50); add(plate(o*[.93, .93], .002, 0, bend=lambda x, y: lb(x, y)-.016), (20, 20, 22))
-    # the cushion with the soft ring pressed into its middle (no sign on it)
-    o = both(A((.0340, -.0620), (.0730, -.0250), (.0830, .0070), (.0720, .0490), (.0300, .0610))); o = poly(o, [.014, .02, .03, .018, .06, .06, .018, .03, .02, .014], 4); dome = lambda x, y: -.0010-.0120*(x/.083)**2-.0100*((y)/.062)**2; hole = circle(.0300, 32)
-    add(plate(o, .032, .0085, [(hole, .0030, .0022)], seg=3, xs=(-.055, -.03, 0, .03, .055), ys=(-.04, -.015, .015, .04), bend=dome), (36, 36, 37), cr=60); add(lathe([(0, .0002), (.0120, 0), (.0225, -.0012), (.0250, -.0030)], 32), (36, 36, 38), WH.at(0, 0, -.0010), 40); add(lathe([(.0250, -.0030), (.0259, .0006), (.0280, .0008), (.0298, -.0026)], 36), (126, 127, 130), WH.at(0, 0, -.0010), 50)
-    for s in (-1, 1): keys(c, s, lb)
-    for s in (-1, 1):                                                                        # a small trumpet pressed in at both upper corners
-        f = WH.at(s*.0500, .0400, 0); z = float(dome(.050, .040))+.0010; g = plate(poly([(-.0052, -.0014), (-.0022, -.0014), (.0024, -.0040), (.0024, .0040), (-.0022, .0014), (-.0052, .0014)], 0), .0012, .0002, bend=lambda x, y: dome(x+s*.05, y+.04)-dome(.05, .04)+z); add(g, (74, 74, 78), f)
-    add(lathe([(.034, -.040), (.044, -.060), (.046, -.078)], 18), (22, 22, 24)); add(plate(poly(both(A((.030, -.070), (.070, -.040), (.090, .010), (.070, .045), (.02, .055))), .02, 2), .030, .004), (22, 22, 24), WH.at(0, 0, -.0420))
-    for s in (-1, 1):                                                                        # silver shift paddles behind the rim
-        o = A((-.156, .010), (-.100, .010), (-.106, .046), (-.130, .0520), (-.152, .036))*[-s, 1]; o = poly(o, [.004, .004, .010, .012, .012], 3); n = 'PaddleL' if s < 0 else 'PaddleR'; c.add(n, plate(o, .004, .0014, back=True, bend=lambda x, y: -.0380+.06*(np.abs(x)-.10)), (196, 197, 200), WH); c.info.setdefault('moves', {})[n] = dict(part=n, at=WH([s*.095, .028, -.038]).round(4).tolist(), axis=WH.y.round(4).tolist())
-    c.info.update(wheel=WH.o.tolist(), tilt=TILT)
-def keys(c, s, lb):
-    """The keys belong to the wheel: caps with signs of thin bars, so that they turn with it."""
-    K, W2 = (33, 33, 36), (206, 207, 206); add = lambda o, z, col, d=.0040, b=.0008: c.add('Wheel', plate(o, d, b, bend=lambda x, y: lb(x, y)+z), col, WH, 40)
-    h = A((-.1470, -.0165), (-.0935, -.0180), (-.0860, .0250), (-.1405, .0235)); ctr = h.mean(0); W_, H_ = .0255, .0195; h = h*[-s, 1]; h = h if s < 0 else h[::-1]; add(poly(h, .003, 2), .0040, (12, 12, 13), .006); ctr = ctr*[-s, 1]
-    L = lambda *q: (np.array(q)*[W_, H_])[::1]+ctr
-    for q in ([(-.92, .96), (-.44, .34), (.44, .34), (.92, .96)], [(-.92, -.96), (.92, -.96), (.44, -.34), (-.44, -.34)], [(-1, .88), (-1, -.88), (-.52, -.28), (-.52, .28)], [(1, -.88), (1, .88), (.52, .28), (.52, -.28)], [(-.42, -.24), (.42, -.24), (.42, .24), (-.42, .24)]): add(L(*q), .0078, K)
-    for x0, x1 in ((.0640, .0800), (.0880, .1040), (.1070, .1230)): o = A((x0, .0310), (x1, .0300-.0010), (x1, .0385-.0020), (x0, .0395))*[s, 1]; o = o if s > 0 else o[::-1]; add(poly(o, .0015, 1), .0044, (24, 24, 26), .005) if x0 > .08 else None
-    def flat(o): g = disc(np.asarray(o, float), 0); g[0][:, 2] = lb(g[0][:, 0], g[0][:, 1])+.0116; c.add('Wheel', g, W2, WH)
-    tri = lambda x, y, a: (A((0, .0024), (-.0022, -.0014), (.0022, -.0014))@A((np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a))))+ctr+[x, y]; bar_ = lambda x, y, w, hh: flat(rect(w, hh, 0, 1, ctr[0]+x, ctr[1]+y))
-    if s < 0: [flat(tri(x, y, a)) for x, y, a in ((0, .0113, 0), (0, -.0113, pi), (-.0170, 0, pi/2), (.0170, 0, -pi/2))]; [bar_(*q) for q in ((-.0034, 0, .0009, .0052), (-.0010, 0, .0009, .0052), (-.0022, .0022, .0020, .0008), (-.0022, -.0022, .0020, .0008), (.0016, 0, .0010, .0052))]; [flat((A((.0018, -.0004), (.0036, .0026), (.0047, .0026), (.0026, -.0004)) if q > 0 else A((.0018, .0004), (.0026, .0004), (.0047, -.0026), (.0036, -.0026)))+ctr) for q in (1, -1)]
-    else: [bar_(*q) for q in ((0, .0113, .0044, .0010), (0, .0113, .0010, .0044), (0, -.0113, .0044, .0010), (-.0016, 0, .0016, .0022))]; flat(A((-.0006, -.0010), (.0018, -.0028), (.0018, .0028), (-.0006, .0010))+ctr); [flat(np.r_[circle(.0034, 30)[0:13], circle(.0019, 30)[0:13][::-1]]@A((np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a)))+ctr+[x, -.0010]) for x, a in ((-.0170, .20), (.0170, .75))]
+    """(29 Dec, second version, from the real wheel's photos.) Holed leather at the sides, red crossed sewing, satin limbs that hug the cushion and wrap over the flat foot, five keys and two small ones each side, our round badge."""
+    n0 = len(c.L); deg = lambda a: (a+180) % 360-180; side = lambda a: .94+.09*np.exp(-((((a+90) % 180)-90)/34)**2)+.10*np.exp(-((a % 360-32)/9)**2)+.10*np.exp(-((a % 360-148)/9)**2)
+    W29.rim(c, WH, rimr, GW, side, (42, 138, 216, 324), lambda a: -36 < a < 42 or a > 138 or a < -144, [(-9, 15, .0110), (165, 189, .0110)], 'holes', 5., (35, 35, 36), step=8.)
+    # the satin limbs: from the cushion's shoulders over the key panels down to the foot, which lies over the rim
+    lb = lambda x, y: -.0250+.0180*smooth(.080, .160, np.hypot(x, y))+.0265*smooth(-.075, -.152, y); o = poly(both(A((.0355, -.1630), (.0420, -.1560), (.0445, -.1035), (.0515, -.0690), (.0940, -.0140), (.1485, -.0125), (.1385, .0345), (.1075, .0437), (.0710, .0572), (.0380, .0655))), [.006, .010, .05, .03, .025, .004, .007, .05, .05, .01]+[.01, .05, .05, .007, .004, .025, .03, .05, .010, .006], 3)
+    cu = poly(both(A((.0335, -.0632), (.0550, -.0510), (.0832, -.0020), (.0700, .0490), (.0300, .0590))), [.012, .02, .024, .016, .08]+[.08, .016, .024, .02, .012], 4); win = poly([(-.0225, -.1410), (.0225, -.1410), (.0265, -.0640), (.0265, -.0400), (-.0265, -.0400), (-.0265, -.0640)], [.007, .007, .02, 0, 0, .02], 3)
+    S = Polygon(o).difference(Polygon(cu).buffer(.0012)).difference(Polygon(win)); K = A((-.1255, .0235), (-.0850, .0275), (-.0900, -.0075), (-.1370, -.0090)); B1, B2 = A((-.0985, .0398), (-.0805, .0438), (-.0818, .0312), (-.1000, .0295)), A((-.1240, .0345), (-.1012, .0391), (-.1026, .0290), (-.1262, .0258)); turn_ = lambda q: (q*[-1, 1])[[1, 0, 3, 2]]
+    W29.silver_(c, WH, S, lb, [W29.oc(q) for k in (K, B1, B2) for q in (k, turn_(k))], xs=(-.13, -.105, -.08, .08, .105, .13), ys=(-.146, -.134, -.122, -.110, -.098, -.086, -.074, 0))
+    for s in (-1, 1):
+        f = (lambda q: q) if s < 0 else turn_; W29.keys_(c, WH, f(K), lb, 'padL' if s < 0 else 'padR'); W29.button_(c, WH, f(B1), lb, 'back' if s < 0 else 'talk'); W29.button_(c, WH, f(B2), lb, 'silver')
+    c.add('Wheel', plate(poly([(-.0205, -.1445), (.0205, -.1445), (.0225, -.1225), (-.0225, -.1225)], .004, 3), .016, .0030, seg=2, ys=(-.137, -.130), bend=lambda x, y: lb(x, y)+.0020), (24, 24, 26), WH, 50, tag='wheel29')
+    # the cushion, the badge
+    dome = lambda x, y: -.0010-.0120*(np.abs(x)/.083)**2.2-.0100*(np.abs(y)/.062)**2.2; R = .0245; z = W29.cushion_(c, WH, cu, dome, R, .0835, -.0635, .0595, (-.055, -.028, .028, .055), (-.040, 0, .040)); W29.badge_(c, WH, R, z+.0004)
+    # behind: hub and housing, the two shift tabs
+    c.add('Wheel', lathe([(.034, -.040), (.044, -.060), (.046, -.078)], 18), (22, 22, 24), WH, tag='wheel29'); c.add('Wheel', plate(poly(both(A((.030, -.060), (.066, -.040), (.086, .010), (.070, .045), (.02, .055))), .02, 2), .030, .004), (22, 22, 24), WH.at(0, 0, -.0420), tag='wheel29')
+    for s in (-1, 1): W29.paddle_(c, WH, s, poly([(-.1500, .010), (-.1040, .010), (-.1050, .044), (-.1190, .0620), (-.1390, .0565), (-.1490, .033)], [.004, .004, .02, .012, .014, .03], 4), lambda x, y: -.0370+.06*(np.abs(x)-.10), (196, 197, 200), [s*.095, .028, -.038])
+    W29.finish(c, WH, n0); c.info.update(wheel=WH.o.tolist(), tilt=TILT)
 
 # ---------------------------------------------------------------- all together
 from bentz_cla45_body import frontseat, rearbench, door, reardoor, shell, views, line_black

@@ -6,7 +6,7 @@
 	"Body2_Node", "FL2_Node" ... (a model of mesh parts each) and turns the car round: its front is
 	+Z, its left +X. The first time a model is used it is scaled to its real length
 	(Config.Traffic.ModelLengths, by type letter) and given what Traffic expects: an anchored
-	"Chassis" root (the hitbox), Wheel_* Motor6Ds on the root (no lights: owner 2026-11-02), and
+	"Chassis" root (the hitbox), Wheel_* Motor6Ds on the root (lights at night: TrafficLamps, 29 Dec), and
 	Length / Width / Height attributes. Every car after that is a clone of the ready one.
 ]]
 
@@ -270,7 +270,7 @@ local function prepare(template: Model): Model
 		end
 		weld(body, band)
 	end
-	-- (no brake-light strips: traffic cars have no lights, owner 2026-11-02)
+	-- (no brake-light strips here: TrafficLamps does the lights since 29 Dec)
 	m:SetAttribute("Length", box.Z)
 	m:SetAttribute("Width", box.X)
 	m:SetAttribute("Height", box.Y)

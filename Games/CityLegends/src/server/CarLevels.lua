@@ -484,6 +484,42 @@ handlers.uninstall = function(player, arg)
 	end)
 end
 
+-- a whole group back to stock, or its spares back on: arg = { car = id, group = category key, back = boolean }. Free both ways, the parts
+-- wait in My Parts
+handlers.revert = function(player, arg)
+	local profile = PlayerData.get(player)
+	if not profile or type(arg) ~= "table" or type(arg.group) ~= "string" then
+		return { ok = false, message = "Try again" }
+	end
+	local carId = arg.car
+	if not ownedCar(profile, carId) then
+		return { ok = false, message = "You don't own that car" }
+	end
+	local _, _, _, allParts = tables(profile)
+	local off, back = CarStats.revert(carId, arg.group, allParts[carId], bagOf(profile))
+	if arg.back == true and next(back) == nil or arg.back ~= true and #off == 0 then
+		return { ok = false, message = "Nothing fitted there" }
+	end
+	return transact(player, profile, carId, function()
+		local bag = bagOf(profile)
+		local parts = allParts[carId] or {}
+		allParts[carId] = parts
+		if arg.back == true then
+			for slot, partId in back do
+				if takeSpare(bag, partId) then
+					parts[slot] = partId
+				end
+			end
+		else
+			for _, slot in off do
+				putSpare(bag, parts[slot], Config.partK(Cars.ById[carId].Price))
+				parts[slot] = nil
+			end
+		end
+		return { group = arg.group }
+	end)
+end
+
 -- sell a spare: arg = { part = part id }. Gives back SellShare of what it was paid for
 handlers.sell = function(player, arg)
 	local profile = PlayerData.get(player)

@@ -182,6 +182,32 @@ function FlameRule.shift(st: State, gear: number): (number, number)
 	return math.min(count, 1), size * 0.85
 end
 
+-- revving on the spot (29 Dec): out of gear or with the clutch down, letting the gas go after high revs; holding launch control or
+-- sitting on the limiter, one after the other (the spark is cut there and the fuel burns in the pipe). Only the Flame Tune and anti-lag.
+-- It has its own pause, so it never takes the flame of the start itself. `held` = launch control holds the revs
+FlameRule.REV = { from = 0.6, limit = 0.93, hold = 0.5, wait = 0.55, more = 0.5 }
+function FlameRule.rev(st: State, dt: number, rpm: number, redline: number, throttle: number, revving: boolean, held: boolean): (number, number)
+	local v, s = FlameRule.REV, st :: any
+	s.revWait = math.max(0, (s.revWait or 0) - dt)
+	if not revving or (st.level < 2 and not st.antilag) then
+		s.peak = 0
+		return 0, 0
+	end
+	s.peak = math.max(s.peak or 0, rpm)
+	local go = false
+	if throttle < 0.3 then
+		go = s.peak >= redline * v.from
+		s.peak = 0
+	elseif throttle > 0.7 then
+		go = rpm >= redline * (if held then v.hold else v.limit)
+	end
+	if not go or s.revWait > 0 then
+		return 0, 0
+	end
+	s.revWait = v.wait + math.random() * v.more
+	return 1, st.row.size * (0.65 + math.random() * 0.25)
+end
+
 -- a launch: one flame off the line when the exhaust is hot already, only on the Flame Tune or anti-lag
 function FlameRule.launch(st: State): (number, number)
 	if st.level < 2 and not st.antilag or st.hot < FlameRule.WARM or st.since < st.row.wait then

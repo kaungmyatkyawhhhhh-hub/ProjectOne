@@ -15,6 +15,7 @@ local EngineSim = require(script.Parent:WaitForChild("EngineSim"))
 local Live = require(script.Parent.DashGauges:WaitForChild("Live"))
 local LiveCluster = require(script.Parent.DashGauges:WaitForChild("LiveCluster")) :: any
 local OwnDials = require(script.Parent:WaitForChild("OwnDials"))
+local CabinShade = require(script.Parent:WaitForChild("CabinShade"))
 
 local DialNeedles = {}
 
@@ -64,6 +65,7 @@ local PART_BIND: { [string]: string } = { rpm = "rpm", power = "power", oil = "o
 local function clear()
 	local w = work
 	work = nil
+	CabinShade.leave()
 	if w and w.own then
 		w.own.stop()
 	end
@@ -74,6 +76,7 @@ local function start(d: any, units: string): Work
 	local w: Work = { model = d.model, units = units, on = nil, hands = {}, parts = {}, texts = {}, lights = {}, own = nil, wait = 0, quick = 1, slow = 10, fuelSaid = false, handSaid = false, handT = 0 }
 	work = w
 	EngineSim.use(d.spec.Id)
+	CabinShade.sit(d.model)
 	if not d.dashPanel then
 		Live.switch(true) -- (DashGauges.build does it for the drawn ones: you just sat down)
 	end

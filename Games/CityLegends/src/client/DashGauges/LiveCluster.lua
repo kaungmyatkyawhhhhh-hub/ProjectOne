@@ -183,7 +183,8 @@ function LiveCluster.light(gui: SurfaceGui, name: string, screen: boolean): (on:
 		local bright, cabin = Live.glow(name, on and Live.since() < Live.SWEEP_TIME)
 		shine = if shine < 0 then bright else shine + (bright - shine) * math.min(1, dt * 5)
 		local b = if screen then shine * k else shine
-		local i = if screen then 0 else 1 - k * (1 - cabin)
+		-- (29 Dec) by day nearly their own light, on or off: the noon sun burnt the white dials out
+		local i = if screen then 0 else 0.15 * cabin + (1 - k) * (1 - cabin)
 		if math.abs(b - shownB) > 0.004 or (b == 0 and shownB ~= 0) then
 			shownB = b
 			gui.Brightness = b
