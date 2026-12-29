@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+- 30 Dec, night: DONE, v5429 saved (not published): camera never changes on exercises, + / - and PUSH on every machine, slower realistic weights. Studio free.
 - 30 Dec: DONE, v5424 saved (not published): arm room with 22 tables, Winter Yard removed, Christmas = pass only, 4 treadmills. Studio free.
 Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: DONE | v5420 saved, NOT published: one brick gym on the street. Never publish v5405, v5407-v5419. Studio free
 Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: WORKING | Doing: owner approved the warm main room (30 Dec, 'yes, start building it'); building it in the live place
