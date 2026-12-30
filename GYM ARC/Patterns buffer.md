@@ -2,6 +2,9 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 31 Dec: ScrollingFrame.CanvasPosition is in screen pixels, card positions are not: under a UIScale divide by AbsoluteSize / Size.Offset.
+- 31 Dec: a study's colour numbers from product photos looked like toys in our gym light: always put 3 versions side by side in the real room before choosing.
+- 31 Dec | coordinator | two scripts each set the same text size when it changed: endless loop, 50 GB, PC down 3 times; packed-away maps kept live tags | a script that answers a change it also makes needs a stop; remove live tags from anything moved to storage
 - 30 Dec, any game: a button shown before the game can act on it must KEEP the press, not spend it. Test loading with the world made 35 s late, pressing Skip and Play early.
 28 Dec | The old-to-new picture swap turned the lifting screen's flame into a heart, later a jar: after any picture swap, look at every picture it touches; mark one that must stay with KeepArt | gym-arc-speed
 - 28 Dec (lift-screen overlap, gym-arc-three-fixes): my overlap check measured a round button as its square, so a padlock poking past the circle passed; a separate checker saw it. Measure round things as circles.
@@ -39,6 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | speed | phones lost people's shadows, your own too: the hiding script filed them by their first spot and they walk along with people | whatever hides things by place must skip everything that moves; test it 100 studs from where you started
 - 27 Dec | legends td | called an icon a winner after 3 judges, four times; each fell back to a tie | 3 judges filter, 10 decide, and the old one gets the same number the same day
 - 27 Dec | legends td | new lettering lost the story words (LVL 1, 1 HP!) and the pictures scored worse | list every word and arrow of the old picture first, change only how they look
-- 27 Dec | three-fixes | belt, dragon and star kept numbers measured on the old body: belt sank in, star hung 2.4 studs off | a new body = measure every worn thing again at sizes 0, 12, 25
-- 27 Dec | three-fixes | an offer's stand, page and card had no idea of its end | whatever sells for a time also needs its last minute tested
-- 27 Dec | three-fixes | the tank's picture has no cloth on the shoulders; nobody looked from above, where players look from | look at clothes from above and behind too
