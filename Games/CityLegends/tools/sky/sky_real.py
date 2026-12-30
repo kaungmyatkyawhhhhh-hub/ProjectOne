@@ -26,7 +26,8 @@ def ramp(el, stops):
 # (28 Dec, owner: "it must look identical to real life") the day of nine photos of Yangon streets: a pale, soft blue that is nearly white
 # over the roofs, few thin clouds. Was (158,192,226) at 10 degrees down to (42,82,150) overhead under big cumulus: a postcard
 SKY = [(-90, (40, 41, 43)), (-30, (50, 51, 52)), (-6, (58, 61, 61)), (-1.2, (74, 80, 76)), (0, (222, 227, 228)), (4, (212, 224, 234)),
-       (10, (194, 215, 238)), (20, (168, 200, 236)), (35, (142, 183, 232)), (55, (120, 166, 227)), (90, (104, 152, 219))]  # (bluer than the photos: the game's day grade takes a sixth of the colour out)
+       (10, (194, 215, 238)), (20, (178, 203, 230)), (35, (166, 191, 222)), (55, (148, 176, 212)), (90, (130, 158, 200))]  # (31 Dec: paler overhead, car paint mirrored a strong blue: build/carlook31/STUDY.md)
+       # (bluer than the photos: the game's day grade takes a sixth of the colour out)
 
 DARK = [(-90, (26, 25, 26)), (-30, (32, 31, 31)), (-6, (38, 36, 35)), (-1.2, (52, 46, 42))]
 WARM = DARK + [(0, (255, 214, 156)), (4, (255, 212, 158)), (10, (244, 206, 168)), (20, (206, 192, 184)), (35, (146, 162, 186)), (55, (98, 128, 172)), (90, (66, 98, 150))]

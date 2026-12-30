@@ -6,6 +6,7 @@
 	New cars after the freeze (2026-12-07): model.py's price today x (frozen / today of a like car), marked on their line.
 	The prices are frozen at the approved run (before the delivery 7 -> 4 and post changes): re-running the
 	model after those changes gives lower numbers.
+	(31 Dec 2026, owner: "the AUDI R8 4S will be import and the 2 type 42 wont be import": both Type 42 are Local now)
 ]]
 return {
 	astin_db9 = { p = 690000, s = "I", r = "Rare" },
@@ -17,11 +18,11 @@ return {
 	astin_vantage = { p = 850000, s = "I", r = "Rare" },
 	astin_vantage_sport = { p = 1300000, s = "I", r = "Epic" },
 	astin_vantage_top = { p = 1900000, s = "I", r = "Epic" },
-	audy_r8 = { p = 570000, s = "I", r = "Rare" },
+	audy_r8 = { p = 570000, s = "L", r = "Rare" },
 	audy_r8_4s = { p = 1900000, s = "I", r = "Epic" },
-	audy_r8_lw = { p = 1400000, s = "I", r = "Epic" },
-	audy_r8_sport = { p = 830000, s = "I", r = "Rare" },
-	audy_r8_top = { p = 1200000, s = "I", r = "Epic" },
+	audy_r8_lw = { p = 1400000, s = "L", r = "Epic" },
+	audy_r8_sport = { p = 830000, s = "L", r = "Rare" },
+	audy_r8_top = { p = 1200000, s = "L", r = "Epic" },
 	bentlee_bentayga = { p = 880000, s = "L", r = "Rare" },
 	bentlee_bentayga_sport = { p = 1000000, s = "L", r = "Epic" },
 	bentlee_bentayga_top = { p = 1200000, s = "L", r = "Epic" },

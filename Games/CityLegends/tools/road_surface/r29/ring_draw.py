@@ -15,6 +15,11 @@ def middle(P, S, data):
     if M.get('paved'):
         P.top('P', disc(r - KERB + 0.4), UPP, grid=60, H=level)
         data['middle'] = 'paved, flat at %.2f' % (y0 + UPP)
+        for v in M.get('rings', ()):                               # low hedges set in the paving
+            ln = LineString(disc(r * v).exterior.coords)
+            for s in np.arange(1.5, ln.length, 3.0):
+                a, b = (np.array(ln.interpolate(e).coords[0]) for e in (max(0, s - .5), min(ln.length, s + .5)))
+                data['plants'].append(dict(x=round((a + b)[0] / 2, 2), z=round((a + b)[1] / 2, 2), y=round(y0 + UPP, 2), kind='hedge', yaw=round(float(np.degrees(np.arctan2((b - a)[0], (b - a)[1]))) % 360, 1)))
         return
     lip = 5.0 if r > SMALL else 2.6
     P.top('P', disc(r - KERB + 0.4).difference(disc(r - lip)), UPP, grid=60, H=level)
@@ -52,6 +57,8 @@ def middle(P, S, data):
             put('shrub', C + g * rng.uniform(.5, .72) * np.array([np.cos(t), np.sin(t)]), rng.uniform(0, 6.28))
     if M.get('ball'):
         row('hedge', LineString(disc(g * M['ball']).exterior.coords), 3.0)
+    for v in M.get('rings', ()):
+        row('hedge', LineString(disc(g * v).exterior.coords), 3.0)
     if M.get('spot'):
         put(M['spot'], C)
     rng = np.random.default_rng(100 + n)

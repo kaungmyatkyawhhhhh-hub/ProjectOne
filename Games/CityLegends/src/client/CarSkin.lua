@@ -3299,6 +3299,19 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				w.Part0 = root
 				w.Part1 = p
 				w.Parent = p
+				if BadgeSpots.BACK[id] then
+					local disc = Instance.new("Part")
+					disc.Name = "MakeBadgeBack"
+					disc.Shape = Enum.PartType.Cylinder
+					disc.Size = Vector3.new(0.012, p.Size.X * 0.94, p.Size.X * 0.94)
+					disc.Color = Color3.fromRGB(14, 14, 15)
+					disc.Material = Enum.Material.SmoothPlastic
+					disc.CastShadow, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.Massless = false, false, false, false, true
+					disc.CFrame = p.CFrame * CFrame.new(0, 0, 0.018) * CFrame.Angles(0, math.pi / 2, 0)
+					disc.Parent = skin
+					local dw = Instance.new("WeldConstraint")
+					dw.Part0, dw.Part1, dw.Parent = root, disc, disc
+				end
 			end
 		end
 		for _, side in { { -1, { 1.5, 1.8, 1.25, 2.1 }, "front" }, { 1, { 2.3, 2.0, 2.7, 1.7 }, "rear" } } do

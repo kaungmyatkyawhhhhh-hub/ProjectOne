@@ -67,7 +67,7 @@ function L.place(holding: Instance, cells: { [string]: boolean }?): string
 				-- the road's own look (YangonRoadSwap.LOOK.R): what shows until the picture has loaded
 				p.Material = Enum.Material.Asphalt
 				p.MaterialVariant = "YgnRoadAsphalt"
-				p.Color = Color3.fromRGB(110, 110, 112)
+				p.Color = Color3.fromRGB(116, 110, 100)
 				look:Clone().Parent = p
 				p.Parent = folder
 				p.RenderFidelity = Enum.RenderFidelity.Precise

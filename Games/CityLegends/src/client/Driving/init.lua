@@ -2255,11 +2255,11 @@ function Driving.attach(model: Model)
 	local glass = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
-			if model:GetAttribute("OwnInterior") then
+			if d:GetAttribute("InsideClear") then
+				table.insert(glass, d) -- (dark from outside, clear from the seat: CarFinish.darkGlass)
+			elseif model:GetAttribute("OwnInterior") then
 				if d.Name == "Underglow" then
 					table.insert(hidden, d) -- shows through the floor in first person
-				elseif d:GetAttribute("InsideClear") then
-					table.insert(glass, d) -- (27 Dec: dark from outside, CarFinish.LOOK)
 				end
 				continue -- imported model: our cabin and driver are hidden for good
 			elseif d.Name == "DriverHead" or d.Name == "DriverHair" or d.Name == "DriverNeck" then

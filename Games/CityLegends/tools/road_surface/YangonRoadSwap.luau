@@ -19,7 +19,7 @@ W.FIDELITY = Enum.RenderFidelity.Automatic -- 24 Dec: same picture and counts as
 
 -- kind -> { base material, variant, colour } (the looks the old meshes had)
 W.LOOK = {
-	R = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(110, 110, 112) },
+	R = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(116, 110, 100) },
 	RA = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(140, 139, 135) },
 	RC = { Enum.Material.Concrete, "", Color3.fromRGB(228, 224, 214) }, -- + SurfaceAppearance
 	RU = { Enum.Material.Pebble, "YgnGravel", Color3.fromRGB(176, 160, 136) },

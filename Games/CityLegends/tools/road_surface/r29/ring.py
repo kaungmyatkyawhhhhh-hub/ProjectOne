@@ -9,10 +9,17 @@ RBS = {int(r[0]): r[1:] for r in json.load(open(os.path.join(ROOT, 'build', 'roa
 # what the satellite pictures show in the middle: spokes = (number, curved, rows, from, to in shares of the radius), rim = hedge along the edge
 MIDDLE = {1: dict(spokes=(8, 0, 2, .24, .80), rim=1, ball=.14), 2: dict(spokes=(10, 1, 1, .12, .88), rim=1), 3: dict(spokes=(10, 0, 2, .22, .84), rim=1, spot='statue'),
           4: dict(paved=1), 5: dict(spokes=(6, 0, 4, .24, .84), rim=1, spot='statue', ball=.2), 6: dict(tree=3, shrub=8), 7: dict(tree=1, shrub=6, big=1),
-          25: dict(rim=1, palm=4, shrub=7), 26: dict(tree=2, shrub=6)}
+          25: dict(rim=1, palm=4, shrub=7), 26: dict(tree=2, shrub=6),
+          8: dict(rings=(.35, .62), rim=1), 9: dict(tree=1, big=1, shrub=4), 10: dict(rim=1, palm=3, shrub=5), 11: dict(tree=2, shrub=7), 12: dict(tree=1, shrub=3),
+          13: dict(tree=2, big=1, shrub=5), 14: dict(tree=1, big=1, shrub=6), 15: dict(rim=1, tree=1, shrub=6), 16: dict(tree=1, shrub=5),
+          17: dict(rings=(.16, .36, .56, .76), rim=1), 18: dict(tree=1, shrub=5), 19: dict(tree=1, big=1, shrub=4), 20: dict(tree=1, big=1, shrub=5),
+          21: dict(palm=3, shrub=9), 22: dict(tree=1, shrub=4), 23: dict(tree=1, shrub=4), 24: dict(paved=1, rings=(.42, .78))}
 EDGE = {3: 'Pyay Road'}                       # yellow line along the outer kerb: only the park avenues of paint_rules.py
 ZEBRA = {4: 24.0}                             # crossings the satellite shows and the old road had not: distance from the ring
 SMALL = 60.0
+ROUND = {17: (7, 4)}                          # small corners, so the ring stays a clear circle
+ISLET = {13: 25}                              # small islands the satellite shows: kept from this size on (else 160)
+REACH = {21: 44}                               # how far out it is redrawn: another street's corner lies on the usual edge
 
 
 def fillet(Q, radii, lim=1.4):
@@ -66,7 +73,7 @@ def plan(n, work):
     C, small = np.array([x, z]), ro < SMALL
     ro += 1.0
     S = dict(n=n, c=(x, z), r_in=ri, r_out=ro, small=small)
-    D = Point(C).buffer(ro + (58 if small else 172), quad_segs=16)
+    D = Point(C).buffer(ro + REACH.get(n, 58 if small else 172), quad_segs=16)
     b = D.bounds
     cells = ['%dx%d' % (i, k) for i in range(int(b[0] // 1536), int(b[2] // 1536) + 1) for k in range(int(b[1] // 1536), int(b[3] // 1536) + 1)
              if D.intersects(shapely.box(i * 1536, k * 1536, i * 1536 + 1536, k * 1536 + 1536)) and os.path.exists(os.path.join(work, 'npz', '%dx%d.npz' % (i, k)))]
@@ -110,11 +117,12 @@ def plan(n, work):
     was = ext
     holes += [h for h in (Polygon(r) for r in main.interiors) if h.intersection(torn).area < .5 * h.area and h.difference(raised).area > 150]
     stay = shapely.union_all([W0['RC']]) if not small else Point(1e6, 1e6)
-    ext = even(ext, D, stay if not stay.is_empty else Point(1e6, 1e6), s=3 if small else 8)
+    if n not in ROUND:
+        ext = even(ext, D, stay if not stay.is_empty else Point(1e6, 1e6), s=3 if small else 8)
     tight = shapely.union_all([ring, drive.intersection(Point(C).buffer(ro + (20 if small else 40)))])        # further out the smoothed outline is enough
     ext = max(polys(shapely.union_all([ext, tight])), key=lambda g: g.area)
     ext = open_(ext, 4.0).union(tight)
-    ext = fillet(ext, (26, 18, 12, 8, 5) if not small else (20, 14, 9, 5))
+    ext = fillet(ext, (26, 18, 12, 8, 5) if not small else ROUND.get(n, (20, 14, 9, 5)))
     whole = max(polys(ext), key=lambda g: g.area)
     inner = Polygon(whole.exterior)
     holes += [Polygon(r) for r in whole.interiors if Polygon(r).area > 60]      # a slot between two roads that a corner further out closed
@@ -187,7 +195,7 @@ def plan(n, work):
         if g.area < 25:
             continue
         r = 0.42 * min(10.0, 2 * g.area / g.length)
-        if kind(g) == 'P' and g.area < 160:
+        if kind(g) == 'P' and g.area < ISLET.get(n, 160):
             continue
         isl += [(kind(p), p) for p in polys(g.buffer(1.0).buffer(-1.0 - r).buffer(r, quad_segs=8).simplify(0.05)) if p.area > 25 and p.distance(Q.boundary) > .5]
     near = Point(C).buffer(ro - 1.5, quad_segs=48)

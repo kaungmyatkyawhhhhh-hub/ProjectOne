@@ -339,7 +339,7 @@ LOCAL_IDS = {  # id (base car) -> reason
     "bnw_540i": "BMW 5: common", "bnw_330i_g20": "BMW 3: common", "bnw_x6": "BMW X: common with the rich", "bnw_x7": "BMW X: common with the rich",
     "bnw_750li": "BMW 7: business cars", "bentz_e400": "Mercedes E: common", "bentz_e63s": "AMG E, rare?", "bentz_s65_w221": "S-Class: common with the rich",
     "bentz_s63": "S-Class", "bentz_s680": "Maybach: a few", "bentz_gle53": "GLE: common", "bentz_g63": "G-Class: popular with the rich",
-    "bentz_cls63s": "owner: Local (28 Dec)", "bentz_cla45": "owner: Local (28 Dec)", "lexis_lx570": "owner: Local (28 Dec)",
+    "bentz_cls63s": "owner: Local (28 Dec)", "bentz_cla45": "owner: Local (28 Dec)", "lexis_lx570": "owner: Local (28 Dec)", "audy_r8": "owner: Local (31 Dec)", "audy_r8_lw": "owner: Local (31 Dec)", "audy_r8_sport": "owner: Local (31 Dec)", "audy_r8_top": "owner: Local (31 Dec)",
     "bentz_gls": "GLS Maybach: a few", "bentz_190e": "old Mercedes, the Evo II is rare?", "dearb_focus_rs": "Ford: sold, the RS is rare?",
     "ronin_cp9a": "Mitsubishi: JDM used import", "ronin_ct9a": "JDM", "ronin_cz4a": "JDM", "pleiad_gc8": "Subaru: JDM", "pleiad_gdb": "JDM", "pleiad_zc6": "JDM",
     "rolls_cullinan": "a few Rolls in Yangon", "rolls_wraith": "a few Rolls in Yangon?", "bentlee_bentayga": "a few Bentleys", "lambrini_urusp": "one or two Urus in Yangon?",

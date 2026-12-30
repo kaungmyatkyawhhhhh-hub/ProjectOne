@@ -5,6 +5,8 @@
 -- + = looking up). EVERY model needs both rows (check: python tools/plates/test_plates.py): the old way without a row, a ray
 -- at one height, hit the parts' boxes and not the bodywork. A new car: tools/plates/PlateScan.luau measures the real outline;
 -- its fitAll() says whether bodywork cuts a corner off the plate or it hangs in the air (32 of 116 did, 27 Dec).
+-- (31 Dec, owner: "there is like license holder place but license plate is somewhere else") the row must be the car's OWN recess:
+-- look at the bare rear first. The R34, GC8, LP560 and LP570 had it in the bumper, with our plate on the boot.
 local Cars = require(script.Parent.Cars)
 
 local PlateSpots = {}
@@ -39,8 +41,8 @@ PlateSpots.CARS = {
 	ferrara_california = { rear = { 0.1258, 0.0177, 14.0, 0.0679, 0.0329 }, front = { 0.0876, 0.0042, 0.0, 0.0759, 0.0347 } },
 	lambrini_countach = { rear = { 0.1186, 0.0366, 0.6, 0.0724, 0.0363 }, front = { 0.0812, 0.0005, 0.0, 0.0845, 0.0386 } },
 	lambrini_huracan = { rear = { 0.1287, 0.0210, 6.3, 0.0675, 0.0334 }, front = { 0.0774, 0.0038, 0.0, 0.0767, 0.0350 } },
-	lambrini_lp560 = { rear = { 0.1563, 0.0148, 5.0, 0.0793, 0.0362 }, front = { 0.0762, 0.0013, 0.0, 0.0793, 0.0362 } },
-	lambrini_lp570 = { rear = { 0.1677, 0.0199, 10.0, 0.0786, 0.0359 }, front = { 0.0831, 0.0054, 0.0, 0.0786, 0.0359 } },
+	lambrini_lp560 = { rear = { 0.0875, 0.0156, 0.0, 0.0700, 0.0319 }, front = { 0.0762, 0.0013, 0.0, 0.0793, 0.0362 } },
+	lambrini_lp570 = { rear = { 0.0944, 0.0215, 0.0, 0.0695, 0.0317 }, front = { 0.0831, 0.0054, 0.0, 0.0786, 0.0359 } },
 	lambrini_lp640 = { rear = { 0.1323, 0.0197, 21.2, 0.0654, 0.0307 }, front = { 0.0690, 0.0004, 0.0, 0.0755, 0.0345 } },
 	lambrini_lp670 = { rear = { 0.1216, 0.0284, 23.0, 0.0644, 0.0298 }, front = { 0.0603, 0.0010, 0.0, 0.0737, 0.0337 } },
 	lambrini_lp700 = { rear = { 0.1314, 0.0311, 19.3, 0.0639, 0.0303 }, front = { 0.0532, 0.0096, 0.0, 0.0728, 0.0333 } },
@@ -57,8 +59,8 @@ PlateSpots.CARS = {
 	mclaran_12c = { rear = { 0.1116, 0.0053, 15.0, 0.0667, 0.0333 }, front = { 0.0704, 0.0004, 0.0, 0.0770, 0.0352 } },
 	nisun_350z = { rear = { 0.1513, 0.0169, 13.0, 0.0807, 0.0368 }, front = { 0.1164, -0.0002, 0.0, 0.0807, 0.0368 } },
 	nisun_gtr = { rear = { 0.1362, 0.0108, 11.0, 0.0650, 0.0321 }, front = { 0.0948, 0.0065, -0.6, 0.0650, 0.0325 } },
-	nisun_r34 = { rear = { 0.1637, 0.0131, 8.0, 0.0757, 0.0346 }, front = { 0.1091, -0.0003, 0.0, 0.0757, 0.0346 } },
-	pleiad_gc8 = { rear = { 0.1595, 0.0183, 0.0, 0.0790, 0.0361 }, front = { 0.1064, -0.0002, 0.0, 0.0790, 0.0361 } },
+	nisun_r34 = { rear = { 0.1058, 0.0146, -5.0, 0.0757, 0.0346 }, front = { 0.1091, -0.0003, 0.0, 0.0757, 0.0346 } },
+	pleiad_gc8 = { rear = { 0.0878, 0.0109, 6.0, 0.0790, 0.0361 }, front = { 0.1064, -0.0002, 0.0, 0.0790, 0.0361 } },
 	pleiad_gdb = { rear = { 0.1069, 0.0052, 9.5, 0.0837, 0.0381 }, front = { 0.1009, -0.0003, 0.0, 0.0777, 0.0355 } },
 	pleiad_zc6 = { rear = { 0.1693, 0.0226, 13.0, 0.0819, 0.0374 }, front = { 0.1103, -0.0003, 0.0, 0.0819, 0.0374 } },
 	porsha_gt3 = { rear = { 0.1131, 0.0087, 12.1, 0.0671, 0.0327 }, front = { 0.0914, 0.0031, 0.0, 0.0760, 0.0347 } },
@@ -68,7 +70,7 @@ PlateSpots.CARS = {
 	ronin_cz4a = { rear = { 0.0918, 0.0111, 0.0, 0.0681, 0.0326 }, front = { 0.1036, 0.0004, 0.0, 0.0770, 0.0352 } },
 	toyoka_ae86 = { rear = { 0.1627, 0.0285, 11.0, 0.0791, 0.0359 }, front = { 0.1198, 0.0002, 0.0, 0.0831, 0.0379 } },
 	toyoka_chaser = { rear = { 0.1570, 0.0196, 4.0, 0.0736, 0.0336 }, front = { 0.0919, 0.0045, 0.0, 0.0736, 0.0336 } },
-	toyoka_lc300 = { rear = { 0.1898, 0.0287, 3.0, 0.0991, 0.0258 }, front = { 0.1054, 0.0020, 0.0, 0.0991, 0.0258 } },
+	toyoka_lc300 = { rear = { 0.1898, 0.0205, 3.0, 0.0991, 0.0258 }, front = { 0.1054, 0.0020, 0.0, 0.0991, 0.0258 } },
 	toyoka_supra_mk4 = { rear = { 0.1341, 0.0133, 1.1, 0.0675, 0.0337 }, front = { 0.1103, 0.0002, 0.0, 0.0765, 0.0349 } },
 	-- (28 Dec 2026) the four new models, worked out from the shape; the G63's spare wheel sticks out, so its rear plate is far in
 	bentz_cla45 = { rear = { 0.1660, 0.0290, 21.8, 0.0669, 0.0305 }, front = { 0.0941, 0.0003, 0.0, 0.0669, 0.0305 } },

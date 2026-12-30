@@ -494,6 +494,7 @@ function SedonaClient.init()
 		elseif m.kind == "over" then
 			local got = m.got
 			finish()
+			Audio.play("SedonaLand", 0.8) -- both feet on the ground, bag or no bag
 			if m.why == "down" and got > 0 then
 				Audio.play("RobAway", 0.8)
 				UI.toast("Out with the bag: bring it to the drop-off", Config.Theme.Money)

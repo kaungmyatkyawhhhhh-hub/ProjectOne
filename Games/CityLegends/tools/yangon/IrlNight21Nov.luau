@@ -560,6 +560,7 @@ local GREEN = rgb(64, 106, 50) -- photo (128, 211, 100)
 local LED_GOLD = rgb(128, 106, 46)
 
 function M.parkFence(): string
+	-- (31 Dec) after a rebuild delete the parts named Neon: without a fence behind them they read as glowing zigzags in the air
 	local f = item("ParkFence")
 	local c = centroid(PARK)
 	local rp = RaycastParams.new()

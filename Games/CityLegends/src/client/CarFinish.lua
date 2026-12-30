@@ -293,18 +293,59 @@ end
 -- satin black, its glass is dark from outside. lamp, trim = brightness of the part's own picture, 0 to 255.
 CarFinish.LOOK = {
 	lambrini_lp750 = { lamp = 97, trim = 84 },
-} :: { [string]: { lamp: number, trim: number } }
+	lambrini_lp700 = { lamp = 184 },
+} :: { [string]: { lamp: number, trim: number? } }
 local TRIM = { Body_Trim = true, Body_Trim2 = true, Body_Belt = true, Body_Base = true }
 
-local function dress(look: { lamp: number, trim: number }, d: BasePart, src: string)
+local function dress(look: { lamp: number, trim: number? }, d: BasePart, src: string)
 	local v = if src == "Body_Lamp" then look.lamp elseif TRIM[src] then look.trim else nil
 	local s = d:FindFirstChildOfClass("SurfaceAppearance")
 	if v and s then
 		s.Color = Color3.fromRGB(v, v + 1, v + 4)
-	elseif src:sub(1, 17) == "SeeThrough_Window" then
-		d.Color = Color3.fromRGB(6, 8, 9)
-		d.Transparency = math.min(d.Transparency, 0.5)
-		d:SetAttribute("InsideClear", 0.8) -- (Driving: from the driver's seat it is as clear as before)
+	end
+end
+
+-- (31 Dec, owner: "in real life, from outside its super tinted like a 5% tint and from interior inside, its super clear") At 0.9
+-- see-through every window was a hole. Now closed and near black, so it mirrors the sky; solid, because Roblox drew the far window
+-- over the near one. From a seat seeOut makes it clear. (seven cars had windows and lamp covers in one mesh: split by tools/cars/GlassSplit31.luau)
+local WINDOW = { Window = true, SeeThrough_black_glass = true, SeeThrough_ClearGlass = true, SeeThrough_ChironMI_Glass1 = true, SeeThrough_GLASS = true, SeeThrough_Bugatti_VeyronSuperSport = true } :: { [string]: boolean }
+local function darkGlass(d: BasePart, src: string)
+	if not (WINDOW[src] or src:sub(1, 17) == "SeeThrough_Window" or (src == "SeeThrough_Bugatti_VeyronGrandSport" and d:GetAttribute("DoorSide"))) then
+		return
+	end
+	local a = { d.Size.X, d.Size.Y, d.Size.Z }
+	table.sort(a)
+	if a[2] < 0.45 or d.Size.Y < 0.45 then
+		return -- (a side marker or a strip; both markers of a car can be one wide piece)
+	end
+	d.Material = Enum.Material.SmoothPlastic
+	d.MaterialVariant = GLASS
+	d.Color = Color3.fromRGB(7, 8, 9)
+	d.Transparency = 0
+	d:SetAttribute("InsideClear", 0.97)
+end
+-- the camera is in this car's cabin (or left it)
+function CarFinish.seeOut(model: Instance, on: boolean)
+	for _, d in model:GetDescendants() do
+		local clear = if d:IsA("BasePart") then d:GetAttribute("InsideClear") else nil
+		if clear then
+			(d :: BasePart).LocalTransparencyModifier = if on then clear :: number else 0
+		end
+	end
+end
+
+-- (31 Dec, against photos of an Aventador, a 911 and GT-Rs in Yangon: City Legends/2026-12-31 Cars against real Yangon supercars.md)
+-- a real black car is never 0: it shows its surroundings. Dark gloss paint is lifted, everything else stays the player's colour
+function CarFinish.tone(c: Color3): Color3
+	local m = math.max(c.R, c.G, c.B)
+	local add = (m ^ 4 + 0.1 ^ 4) ^ 0.25 - m
+	return Color3.new(math.min(1, c.R + add), math.min(1, c.G + add), math.min(1, c.B + add))
+end
+-- bright trim was white from every side; real chrome is a dark mirror with a bright edge
+local CHROME = { Body_Chrome = true, Body_Chrome2 = true, Body_Chrome_Pipe = true, Body_Chrome_Satin = true, Body_Exhaust = true, Body_Mirror = true, Body_Rail = true, Body_Steel = true }
+local function darkChrome(d: BasePart, src: string) -- (by name: a running game may not read a SurfaceAppearance's maps)
+	if CHROME[(src:gsub("_D[LR]%d?$", ""))] and d:FindFirstChildOfClass("SurfaceAppearance") and math.min(d.Color.R, d.Color.G, d.Color.B) > 0.5 then
+		d.Color = d.Color:Lerp(Color3.new(), 0.5)
 	end
 end
 
@@ -312,12 +353,22 @@ local function coat(d: BasePart, id: string)
 	d.Material = Enum.Material.SmoothPlastic
 	d.MaterialVariant = CarFinish.VARIANT[CarFinish.FACTORY[id] or "gloss"]
 	d.Reflectance = 0
+	if not CarFinish.FACTORY[id] then
+		d.Color = CarFinish.tone(d.Color)
+	end
 	d:SetAttribute("PbrPaint", true)
 end
 
 function CarFinish.apply(id: string, skin: Instance)
 	contactShadow(skin) -- (every car since 26 Dec: phones draw no real shadows, so the others floated)
 	nightShine(skin)
+	for _, d in skin:GetDescendants() do
+		if d:IsA("BasePart") then
+			local src = tostring(d:GetAttribute("SrcName") or "")
+			darkGlass(d, src)
+			darkChrome(d, src)
+		end
+	end
 	if not CarFinish.NEW[id] then
 		return
 	end
@@ -346,8 +397,8 @@ function CarFinish.apply(id: string, skin: Instance)
 		end
 		if src:sub(1, 10) == "Body_Paint" then
 			coat(d, id)
-		elseif src:sub(1, 16) == "SeeThrough_Lens_" then
-			local kind = src:sub(17):match("^%a+") or ""
+		elseif src:sub(1, 16) == "SeeThrough_Lens_" or src == "SeeThrough_LampCover" then -- (31 Dec: LampCover = cut out of the window mesh, GlassSplit31)
+			local kind = if src == "SeeThrough_LampCover" then "Clear" else src:sub(17):match("^%a+") or ""
 			local lens = if kind == "Red" and CarFinish.CLEAR_TAIL[id] then STRIP else LENS[kind]
 			if lens then
 				bare(d)
@@ -364,7 +415,7 @@ function CarFinish.apply(id: string, skin: Instance)
 				end
 			end
 		elseif src:sub(1, 17) == "SeeThrough_Window" then
-			d.MaterialVariant = GLASS
+			d.MaterialVariant = GLASS -- (the small ones; darkGlass did the windows)
 		end
 		if CarFinish.LOOK[id] then
 			dress(CarFinish.LOOK[id], d, src)

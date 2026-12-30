@@ -50,7 +50,7 @@ def corner_end(p, q, off):
 
 
 # ---------------------------------------------------------------- outside walls, in walking order: west, Sule corner, front, east, back
-A, B = (-195.7, -67.2), (-144.6, -21.7); ARC = arc(A, B, 3.2, [13.2, 14.2, 14.2, 14.2, 13.2])
+A, B = (-195.7, -67.2), (-144.6, -21.7); ARC = arc(A, B, 1.7, [13.2, 14.2, 14.2, 14.2, 13.2])
 WEST = [(-198.6, -236), (-201.2, -233.2), (-201.2, -216.8), (-198.6, -214), (-198.6, -89), (-201.2, -86.2), (-201.2, -70.2), (-199.2, -66.8)]
 LEFT = WEST + ARC + [(-144.9, -18.0), (-141.2, -15.5), (-124.2, -15.5), (-121.4, -18.1), (-49.5, -18.1)]
 RIGHT = [(49.5, -18.1), (121.6, -18.1), (124.4, -15.5), (138.3, -15.5), (141.5, -17.5), (159.2, -35.2), (161.2, -38.4), (161.2, -56.4), (158.6, -59.2), (158.6, -197), (161.2, -199.8), (161.2, -215.2), (158.6, -218)]
@@ -73,6 +73,19 @@ for (p, q), n in zip(zip(BACK, BACK[1:]), (2, 20, 1)): back(Edge(p, q), n)
 import ch30_mid                                    # the middle block, porch, roofs, courtyard
 
 # ---------------------------------------------------------------- write
+def bake():
+    """soft shadow into the corner colours; pictures of rooms, lit rooms and the rail stay as they are"""
+    import subprocess
+    W = os.path.join(ROOT, "build/famous30/cityhall/work"); K = [k for k in sorted(M) if k not in ("LIT", "LTH", "RLG")]
+    np.savez(W + "/ao.npz", T=np.concatenate([np.array(M[k].P, float).reshape(-1, 3, 3) - (O[0], Y0, O[1]) for k in K]))
+    subprocess.run(["C:/Program Files/Blender Foundation/Blender 3.6/blender.exe", "-b", "-P", HERE + "/ch30_ao.py", "--", W + "/ao.npz", W + "/ao.npy"], capture_output=True, check=True)
+    A = np.load(W + "/ao.npy").reshape(-1); i = 0
+    for k in K:
+        m = M[k]; low = .75 if k == "WIN" else .6
+        for j in range(len(m.C)): m.C[j] = (int(255 * (low + (1 - low) * min(1, A[i] * 1.12)) * (m.C[j][0] / 255) ** .5),) * 3; i += 1
+
+
+bake()
 named, place = [], {"origin": [O[0], Y0, O[1]], "yaw_deg": math.degrees(A0), "new": []}
 def halves(k, m):
     """a mesh over 17,000 triangles goes in two pieces: west and east of the middle"""

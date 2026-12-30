@@ -352,6 +352,10 @@ local function paintCar(model: Model, look: Look)
 			end
 			restore(d)
 			local coat = if kind == "roof" then accent else paint
+			local shine = look.finish or factory or "gloss"
+			if coat and shine == "gloss" and (roofs[d] or d:GetAttribute("PbrPaint")) then
+				coat = CarFinish.tone(coat)
+			end
 			if roofs[d] and coat then
 				-- (its picture, carbon weave or black comes off; STOCK puts it back)
 				solid(d, coat)
@@ -361,8 +365,8 @@ local function paintCar(model: Model, look: Look)
 					d.Reflectance = 0
 				end
 			elseif kind == "paint" then
-				if paint then
-					solid(d, paint)
+				if coat then
+					solid(d, coat)
 				end
 				if finish then
 					remember(d)
@@ -376,7 +380,7 @@ local function paintCar(model: Model, look: Look)
 				end
 			elseif kind == "accent" and accent then
 				solid(d, accent)
-			elseif kind == "glass" and tint > 0 then
+			elseif kind == "glass" and tint > 0 and not d:GetAttribute("InsideClear") then
 				local o = remember(d)
 				d.Color = o.color:Lerp(Color3.fromRGB(8, 10, 12), tint)
 				d.Transparency = math.clamp(o.transparency - tint * 0.5, 0.08, 1)
@@ -1035,7 +1039,7 @@ local function open()
 	end
 
 	-- the tabs down the left side, each with what a change costs on this car
-	local PAGES = {
+	local PAGES: { any } = {
 		{ "PAINT", CU.Prices.paint, function()
 			colourPage("paint")
 		end },
@@ -1047,6 +1051,13 @@ local function open()
 		{ "RIMS", CU.Prices.rim, rimPage },
 		{ "LIGHTS", nil, lightsPage },
 	}
+	-- (31 Dec) every window is dark from the factory now: nothing left to sell, except on the few cars with older glass
+	for _, d in car:GetDescendants() do
+		if d:IsA("BasePart") and d:GetAttribute("InsideClear") then
+			table.remove(PAGES, 4)
+			break
+		end
+	end
 	local tabs: { any } = {}
 	local shown = 0
 	local function show(n: number)

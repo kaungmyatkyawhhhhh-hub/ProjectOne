@@ -3,8 +3,8 @@
 	X = loadstring(text of RoadSwap29.luau)()
 	D = loadstring(text of build/roads29/upload/<batch>_data.luau)()   = { name =, pieces =, list = "cell kind" lines, road =, median = boxes }
 	X.go(S, D, packs)   packs = the inserted models of <batch>_<n>.glb. The old pieces wait in ServerStorage["RoadSwap29Old_" .. name]
-	X.boxes(D)          driving boxes: a ray first; something solid within 0.3 of the wanted top = nothing to do. A pavement box standing
-	                    over the new road goes to the store. Else a new box in Roads["CollideFix_Road29_" .. name]
+	X.boxes(D)          driving boxes: a ray first; something solid within 0.3 of the wanted top = nothing to do. A pavement box, or a
+	                    road box with no side over 12, standing over the new road goes to the store. Else a new box in Roads["CollideFix_Road29_" .. name]
 	X.undo(name)        this batch out, everything back as it was before it. Batches go out in the opposite order they came in
 	X.done(name)        after the owner's yes and BEFORE saving: the old pieces go for good
 	X.state()           which batches are in
@@ -12,6 +12,7 @@
 local X = {}
 local SS = game:GetService("ServerStorage")
 local OLD, FIX = "RoadSwap29Old_", "CollideFix_Road29_"
+local SMALL = 12                                                         -- an old road box this small may go when it stands over the new road
 local COPY = { "Material", "MaterialVariant", "Color", "Transparency", "CastShadow", "Reflectance" }
 
 local function roads() return workspace.Yangon1to1.Roads end
@@ -89,7 +90,7 @@ function X.boxes(D)
 	end
 	local rp = RaycastParams.new()
 	rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, solid
-	local fine, out, odd, i = 0, 0, {}, 0
+	local fine, out, little, odd, i = 0, 0, 0, {}, 0
 	for _, t in { { "R", D.road }, { "P", D.median } } do              -- the road first: it takes old pavement boxes away
 		local tag, list = t[1], t[2]
 		for _, b in list do
@@ -98,9 +99,13 @@ function X.boxes(D)
 			local hit
 			for _ = 1, 6 do
 				hit = workspace:Raycast(Vector3.new(b[1], b[2] + 3, b[3]), Vector3.new(0, -9, 0), rp)
-				if hit and tag == "R" and hit.Position.Y > b[2] + 0.3 and hit.Instance:GetAttribute("RoadBox") == "P" then
-					away(hit.Instance, store)
+				local p = hit and hit.Instance
+				local kind = p and p:GetAttribute("RoadBox")
+				local small = kind == "R" and math.max(p.Size.X, p.Size.Y, p.Size.Z) <= SMALL
+				if hit and tag == "R" and hit.Position.Y > b[2] + 0.3 and (kind == "P" or small) then
+					away(p, store)
 					out += 1
+					if small then little += 1 end
 				else
 					break
 				end
@@ -124,7 +129,7 @@ function X.boxes(D)
 	end
 	local n = #f:GetChildren()
 	f.Parent = roads()
-	return n .. " boxes in, " .. fine .. " were fine, " .. out .. " old pavement boxes out, look at " .. #odd .. ": " .. table.concat(odd, "; "):sub(1, 3000)
+	return n .. " boxes in, " .. fine .. " were fine, " .. out .. " old boxes out (" .. little .. " small road boxes, the rest pavement), look at " .. #odd .. ": " .. table.concat(odd, "; "):sub(1, 3000)
 end
 
 function X.undo(name)

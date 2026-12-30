@@ -36,6 +36,7 @@ local CityLayout = require(Shared:WaitForChild("CityLayout"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
+local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 
 local Cutscene = {}
@@ -175,6 +176,7 @@ function Cutscene.play()
 	end
 	local upperLen = (hero:GetAttribute("UpperLen") :: number?) or 1.1
 	local foreLen = (hero:GetAttribute("ForeLen") :: number?) or 1.05
+	local seated = false
 	local windshield = hero:FindFirstChild("SkinGlass", true) or hero:FindFirstChild("Windshield")
 
 	-- light trails: two tail lights + a wide underglow ribbon + headlight streaks
@@ -574,6 +576,10 @@ function Cutscene.play()
 		grade.Saturation = 0.12 - 0.35 * (1 - ts) / (1 - SLOW_SCALE)
 		if windshield and windshield:IsA("BasePart") then
 			windshield.LocalTransparencyModifier = if shot == 6 then 0.7 else 0
+		end
+		if (shot == 6) ~= seated then
+			seated = shot == 6
+			CarFinish.seeOut(hero, seated)
 		end
 
 		---------------------------------------------------- captions

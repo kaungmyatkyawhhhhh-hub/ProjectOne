@@ -334,6 +334,9 @@ function WorldFx.setLandmarkGlow(p: Instance)
 		p.Color = p:GetAttribute("DayColor") or Color3.fromRGB(246, 176, 52)
 	end
 end
+function WorldFx.lampsAreLit(): boolean
+	return lampsLit
+end
 CollectionService:GetInstanceAddedSignal("LandmarkGlow"):Connect(function(p)
 	WorldFx.setLandmarkGlow(p)
 end)

@@ -155,8 +155,10 @@ local RIVIERA_KEYS: { Key } = {
 	{ hour = 17.3, brightness = 2.05, ambient = rgb(148, 155, 172), outdoor = rgb(184, 194, 215), shiftTop = rgb(255, 200, 165), exposure = 0.22, density = 0.09, haze = 0.4, glare = 0.2, atmo = rgb(236, 216, 196), decay = rgb(150, 158, 172), bloom = 0.56, rays = 0.26, tint = rgb(255, 249, 241), water = rgb(40, 47, 50), sat = 0.09, con = 0.03, soft = 0.12, cover = 0.3, offset = 0.18, fog = 0.4, cloud = rgb(255, 200, 175) },
 	-- golden hour / sunset: warm, long shadows (the sun just above the sea: see sunClock)
 	{ hour = 18.3, brightness = 1.9, ambient = rgb(148, 146, 166), outdoor = rgb(186, 182, 200), shiftTop = rgb(255, 170, 120), exposure = 0.45, density = 0.1, haze = 0.5, glare = 0.3, atmo = rgb(244, 206, 178), decay = rgb(142, 144, 164), bloom = 0.5, rays = 0.24, tint = rgb(255, 244, 232), water = rgb(36, 45, 54), sat = 0.11, con = 0.03, soft = 0.12, cover = 0.3, offset = 0.2, fog = 0.4, cloud = rgb(255, 176, 150) },
-	-- blue hour: a navy sky, buildings still readable, the lamps and windows coming on
-	{ hour = 19.6, brightness = 1.7, ambient = rgb(96, 108, 148), outdoor = rgb(116, 132, 182), shiftTop = rgb(120, 140, 210), exposure = 0.72, density = 0.22, haze = 0.5, glare = 0.2, atmo = rgb(62, 86, 152), decay = rgb(36, 52, 112), bloom = 0.35, rays = 0, tint = rgb(246, 244, 255), water = rgb(14, 28, 44), sat = 0.08, con = 0.05, fog = 0.3 },
+	-- the lamps just on. (31 Dec, seen in a Play) the night sky is already black from 19.4 (NIGHT_SKY_FROM), but the light was still
+	-- navy (ambient 96,108,148, outdoor 116,132,182, atmo 62,86,152): white walls and cars turned lilac under a black sky. Now the
+	-- night's own neutral light, a little brighter and cooler
+	{ hour = 19.4, brightness = 0.95, ambient = rgb(88, 91, 101), outdoor = rgb(99, 103, 116), shiftTop = rgb(122, 121, 122), exposure = 0.7, density = 0.2, haze = 0.45, glare = 0, atmo = rgb(37, 40, 50), decay = rgb(24, 26, 34), bloom = 0.35, rays = 0, tint = rgb(252, 249, 252), water = rgb(14, 24, 36), sat = 0.08, con = 0.05, fog = 0.3 },
 	table.freeze(with(R_NIGHT, 21)),
 }
 -- the realistic grade laid over RIVIERA_KEYS (see DayCycle.start)

@@ -32,6 +32,7 @@ local ChauffeurRoute = require(Shared:WaitForChild("ChauffeurRoute"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
+local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Traffic = require(script.Parent:WaitForChild("Traffic"))
@@ -976,6 +977,7 @@ function ChauffeurClient.nextShot(manual: boolean?)
 	end
 end
 
+local seated: Model? = nil -- the car whose windows are clear because the camera sits inside
 local function cameraStep(r: Ride, dt: number)
 	local car = r.car
 	if not (car and car.PrimaryPart) then
@@ -989,6 +991,16 @@ local function cameraStep(r: Ride, dt: number)
 	local eye = (car:GetAttribute("Eye") :: Vector3?) or Vector3.new(-1, 1, -1)
 	local s = SHOTS[shot]
 	local from, to = s.at(car, eye)
+	local inCar = if s.inside then car else nil
+	if inCar ~= seated then
+		if seated then
+			CarFinish.seeOut(seated, false)
+		end
+		if inCar then
+			CarFinish.seeOut(inCar, true)
+		end
+		seated = inCar
+	end
 	local rcf = root.CFrame
 	-- outside shots follow a level frame (no tilt on ramps), the cabin rides with the car
 	local frame = if s.inside then rcf else CFrame.lookAt(rcf.Position, rcf.Position + Vector3.new(rcf.LookVector.X, 0, rcf.LookVector.Z))

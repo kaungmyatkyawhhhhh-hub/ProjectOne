@@ -64,6 +64,30 @@ def lanes(box):
     return out
 
 
+def cut_wall(t, m, a, b, D):
+    """[(triangle, inside D)]: a standing face is cut where its foot line crosses the edge (31 Dec 2026: before, a long one stayed whole)"""
+    L = float(np.hypot(*(b - a)))
+    whole = [(t, bool(shapely.contains_xy(D, *(a + b) / 2)))]
+    if L < 1e-3:
+        return whole
+    u = (b - a) / L
+    foot = shapely.LineString([a, b])
+    at = sorted({0.0, L, *[round(float(np.dot(c - a, u)), 4) for c in shapely.get_coordinates(foot.intersection(D.boundary))]})
+    at = [v for i, v in enumerate(at) if i in (0, len(at) - 1) or .02 < v < L - .02]
+    if len(at) < 3:
+        return whole
+    flat2 = np.column_stack([(t[:, [0, 2]] - a) @ u, t[:, 1]])
+    g, out = shapely.Polygon(flat2), []
+    for p, q in zip(at, at[1:]):
+        inside = bool(shapely.contains_xy(D, *(a + u * (p + q) / 2)))
+        for r in polys(g.intersection(shapely.box(p if p else -1, -1e5, q if q < L else L + 1, 1e5))):
+            for e in shapely.get_parts(shapely.constrained_delaunay_triangles(r)):
+                c = np.array(e.exterior.coords)[:3]
+                w = np.column_stack([a[0] + u[0] * c[:, 0], c[:, 1], a[1] + u[1] * c[:, 0]])
+                out.append((w[::-1] if np.dot(np.cross(w[1] - w[0], w[2] - w[0]), m) < 0 else w, inside))
+    return out or whole
+
+
 class Place:
     def __init__(self, cells, D, work=OLD, tidy=False):
         self.cells, self.D, self.keep, self.new = cells, D, {}, {}
@@ -95,7 +119,8 @@ class Place:
             if abs(m[1]) < 0.02 * np.linalg.norm(m):                 # a standing face: cut along its foot line
                 a = t[:, [0, 2]]
                 i, j = max(((0, 1), (1, 2), (0, 2)), key=lambda e: np.hypot(*(a[e[0]] - a[e[1]])))
-                (inn if shapely.contains_xy(D, *(a[i] + a[j]) / 2) else out).append(t[None])
+                for w, inside in cut_wall(t, m, a[i], a[j], D):
+                    (inn if inside else out).append(w[None])
                 continue
             for part, L in ((shapely.difference(g, D), out), (shapely.intersection(g, D), inn)):
                 for p in polys(part):

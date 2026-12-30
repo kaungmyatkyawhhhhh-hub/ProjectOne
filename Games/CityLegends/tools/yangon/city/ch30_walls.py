@@ -50,7 +50,7 @@ def bay(e, a, b, lit=.13):
     room(e, "lo%d" % rng.randrange(4), c - LX, c + LX, -5.5, 17.95, 24.95, lit); room(e, "up%d" % rng.randrange(4), c - LX, c + LX, -5.5, 25.25, 42.25, lit)
     lattice(e, c, -.9); balcony(e, c)
     for s in (-1, 1):
-        x0, x1 = sorted((c + s * 4.75, c + s * 5.45)); e.box("WAL", x0, x1, 0, .35, 17.65, 43.2, "fse")
+        x0, x1 = sorted((c + s * 4.75, c + s * 5.45)); e.box("WAL", x0, x1, 0, .35, 17.65, 42.45, "fse")
     e.box("WAL", c - 5.45, c + 5.45, 0, .35, 42.45, 43.2, "fb"); e.box("ORN", c - 5.7, c + 5.7, 0, .6, 43.3, 44.6, "ftbse", orn("hood", a, b))
 
 

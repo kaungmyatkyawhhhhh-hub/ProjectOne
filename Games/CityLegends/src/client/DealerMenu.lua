@@ -219,8 +219,9 @@ local function showCar(id: string, colour: number?)
 		pcall(CustomsClient.paintCar, m, lookFor(id, colour))
 	end
 	car = m
-	-- (the camera's FOV is 40: the car fills the gap between the list and the card)
-	dist = (carLen * 1.3 + 6) * 1.2
+	-- (31 Dec, owner: "some cars are big but in game, those cars are small": the camera stood further back for a long car, so
+	-- all looked alike. One distance for every car now, FOV 40; only the longest saloons push it back a little)
+	dist = math.max(31, (carLen * 1.3 + 6) * 1.14)
 end
 
 ---------------------------------------------------------------------

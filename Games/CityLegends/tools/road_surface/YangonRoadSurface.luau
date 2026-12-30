@@ -28,7 +28,7 @@ S.IDS = {
 
 -- kind -> { base material, variant, colour } (the maps are neutral grey: the colour sets the shade)
 S.LOOK = {
-	R = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(110, 110, 112) }, -- owner 27 Nov: dark charcoal (swatch 25,25,25); the v4 map is darker (mean 0.42), so the tint is higher
+	R = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(116, 110, 100) }, -- owner 27 Nov: dark charcoal (swatch 25,25,25); the v4 map is darker (mean 0.42), so the tint is higher
 	RP = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(112, 112, 116) },
 	RT = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(62, 62, 66) },
 	RA = { Enum.Material.Asphalt, "YgnRoadAsphalt", Color3.fromRGB(140, 139, 135) }, -- lane asphalt: a little lighter

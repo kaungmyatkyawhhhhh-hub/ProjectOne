@@ -1427,6 +1427,10 @@ if RunService:IsStudio() then
 	end)
 end
 
+startStep("ShopLight", function()
+	require(script.Parent:WaitForChild("ShopLight")).init(WorldFx.lampsAreLit) -- (31 Dec) open shops light the pavement
+end)
+
 startStep("Round", function()
 	require(script.Parent:WaitForChild("RoundClient")).init() -- (27 Dec) the first car after the prison, the next robbery
 end)

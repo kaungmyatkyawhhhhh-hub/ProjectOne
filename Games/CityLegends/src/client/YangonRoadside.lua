@@ -15,7 +15,6 @@
 	    something keeps standing without its lamp.
 	  * at big signalled junctions (4+ approaches, 4+ lanes): a camera gantry over the widest approach, 3-4 cameras
 	    (clips 0929: 4 cameras, 0930: 3).
-	  * at real compound gates (OSM barrier=gate, Shared.YangonRoadsideData): a guard booth with a red-white striped roof.
 	  * round real construction sites (OSM landuse / building = construction): blue sheet hoarding.
 	  * billboards (24 Dec, owner: "they stand out because its so bad", "some billboards are on roads and overhead
 	    roads"): real steel boards with printed ads (ReplicatedStorage.RoadsideKit Billboard_L / Billboard_S, put there by
@@ -1173,8 +1172,6 @@ local function buildPole(m: Instance, dir: Vector3, right: Vector3, base: Vector
 	local roadSide = CFrame.lookAt(base, base - right) -- facing the road (-Z of this frame points at it)
 	if id % 3 == 0 then
 		part(m, Vector3.new(1.3, 1.8, 0.7), roadSide * CFrame.new(0, 11, -(W / 2 + 0.35)), BOXGREY, Enum.Material.Metal) -- junction box
-	elseif id % 3 == 1 then
-		part(m, Vector3.new(0.55, 2.4, 2.4), roadSide * CFrame.new(0, 15.5, -(W / 2 + 0.275)) * CFrame.Angles(0, math.pi / 2, 0), CABLE, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder) -- coil of spare cable
 	end
 	if id % 7 == 0 then
 		-- a transformer: two grey drums on the back of the pole
@@ -1683,7 +1680,7 @@ local function resolveSide(c, sets): Vector3?
 end
 
 ---------------------------------------------------------------------
--- camera gantries, guard booths, site hoarding
+-- camera gantries, site hoarding (31 Dec: the guard booths are gone, they were plain boxes, one stood on the Shwedagon steps)
 ---------------------------------------------------------------------
 local GANTRY_WHITE = Color3.fromRGB(232, 234, 236)
 local LENS = Color3.fromRGB(18, 20, 24)
@@ -1725,57 +1722,6 @@ local function buildGantry(m: Instance, sets, gt): boolean
 					local body = face.Rotation + c
 					part(m, Vector3.new(0.7, 0.7, 1.6), body, GANTRY_WHITE, Enum.Material.SmoothPlastic)
 					part(m, Vector3.new(0.5, 0.5, 0.12), body * CFrame.new(0, 0, -0.86), LENS, Enum.Material.Glass)
-				end
-				return true
-			end
-		end
-	end
-	return false
-end
-
-local BOOTH_WALL = Color3.fromRGB(226, 220, 204)
-local ROOF_RED = Color3.fromRGB(190, 36, 32)
-
-local function buildBooth(m: Instance, sets, gate: Vector3): boolean
-	-- a spot beside the gate: off the road, on the pavement / ground, clear of walls and trees
-	for k = 0, 23 do
-		local a = (k % 8) * math.pi / 4 + (k // 8) * math.pi / 8
-		local off = Vector3.new(math.cos(a), 0, math.sin(a))
-		local at = gate + off * (9 + (k // 8) * 4) -- 9, 13, 17 studs out (the gate stands on its driveway)
-		local y, kind = ground(at)
-		if y and (kind == "P" or kind == "T") then
-			local base = Vector3.new(at.X, y, at.Z)
-			local cf = CFrame.lookAt(base, base - off) -- the window faces the gate
-			local ok = not solidAt(cf * CFrame.new(0, 4.6, 0), Vector3.new(6.4, 8.6, 6.4))
-			if ok then
-				for _, o in { Vector3.new(0, 1, 0), Vector3.new(2.5, 1, 2.5), Vector3.new(-2.5, 1, 2.5), Vector3.new(2.5, 1, -2.5), Vector3.new(-2.5, 1, -2.5), Vector3.new(0, 4, 0), Vector3.new(0, 7.5, 0), Vector3.new(3, 7.6, 3), Vector3.new(-3, 7.6, -3) } do
-					local q = (cf * CFrame.new(o)).Position
-					if blocked(sets, q, 0.4) or nearPalm(q, 2) then
-						ok = false
-						break
-					end
-				end
-			end
-			if ok then
-				-- off the road on all four corners
-				for _, o in { Vector3.new(3, 0, 3), Vector3.new(-3, 0, 3), Vector3.new(3, 0, -3), Vector3.new(-3, 0, -3) } do
-					local _, k2 = ground((cf * CFrame.new(o)).Position)
-					if k2 == "R" or k2 == "D" or k2 == "M" then
-						ok = false
-						break
-					end
-				end
-			end
-			if ok then
-				part(m, Vector3.new(5, 7, 5), cf * CFrame.new(0, 3.5, 0), BOOTH_WALL, Enum.Material.SmoothPlastic)
-				-- windows on three sides and a door at the back: thin sheets standing on the walls
-				part(m, Vector3.new(3.6, 2.2, 0.1), cf * CFrame.new(0, 4.6, -2.55), LENS, Enum.Material.Glass)
-				part(m, Vector3.new(0.1, 2.2, 3.4), cf * CFrame.new(2.55, 4.6, 0), LENS, Enum.Material.Glass)
-				part(m, Vector3.new(0.1, 2.2, 3.4), cf * CFrame.new(-2.55, 4.6, 0), LENS, Enum.Material.Glass)
-				part(m, Vector3.new(2.2, 5.6, 0.1), cf * CFrame.new(0, 2.8, 2.55), Color3.fromRGB(96, 70, 52), Enum.Material.Wood)
-				-- the roof: red and white stripes side by side, overhanging the walls
-				for i = 0, 3 do
-					part(m, Vector3.new(1.6, 0.4, 6.4), cf * CFrame.new(-2.4 + i * 1.6, 7.2, 0), if i % 2 == 0 then ROOF_RED else WHITE, Enum.Material.SmoothPlastic)
 				end
 				return true
 			end
@@ -1954,11 +1900,6 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 			any = true
 		end
 	end
-	for _, gate in chunk and chunk.gates or {} do
-		if buildBooth(m, sets, gate) then
-			any = true
-		end
-	end
 	if chunk and chunk.hoard and buildHoarding(m, sets, chunk.hoard) > 0 then
 		any = true
 	end
@@ -2077,7 +2018,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 			chunks[bk] = chunks[bk] or { p = {}, b = {} }
 			table.insert(chunks[bk].b, { pos = pos, dir = Vector3.new(tonumber(fx) :: number, 0, tonumber(fz) :: number).Unit, size = size, n = nb })
 		end
-		-- real OSM gates (guard booths) and construction sites (hoarding), into the chunks
+		-- construction sites (hoarding), into the chunks
 		local dataMod = Shared:FindFirstChild("YangonRoadsideData")
 		local okData, data = pcall(function()
 			return dataMod and require(dataMod)
@@ -2087,12 +2028,6 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 				local key = math.floor(x / CHUNK) .. "," .. math.floor(z / CHUNK)
 				chunks[key] = chunks[key] or { p = {}, b = {} }
 				return chunks[key]
-			end
-			for xs, zs in string.gmatch(data.Gates or "", "(%-?[%d%.]+),(%-?[%d%.]+)") do
-				local x, z = tonumber(xs) :: number, tonumber(zs) :: number
-				local c = chunkOf(x, z)
-				c.gates = c.gates or {}
-				table.insert(c.gates, Vector3.new(x, 0, z))
 			end
 			-- (27 Nov) bus stops: snapped to the nearest outer lane they stand to the right of (Myanmar drives on the
 			-- right), off P1's street-layer tiles

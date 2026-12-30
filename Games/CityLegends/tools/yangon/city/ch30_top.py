@@ -50,7 +50,7 @@ def tower(c, hw, y0, ys, tiers, sp, step=1.45, nich=(1.5, 3.2, 4.6)):
     for i in range(4):
         e = Edge(P[i], P[(i + 1) % 4]); m = e.L / 2; h = (m - w, m + w, y0 + up, y0 + up + hh); e.column("WAL", 0, e.L, 0, y0, ys, [h]); e.reveal(h, 0, -.9); room(e, "lg0", h[0], h[1], -.9, h[2], h[3], 0)
         for a, b in ((.0, hw * .22), (e.L - hw * .22, e.L), (m - w - hw * .2, m - w - .25), (m + w + .25, m + w + hw * .2)): e.box("WAL", a, b, 0, .3, y0 + 1.2, ys, "fse")
-        e.box("WAL", -.45, e.L + .45, 0, .45, y0, y0 + 1.1, "ft")
+        e.face("WAL", -.45, e.L + .45, .45, y0, y0 + 1.1); e.box("WAL", -.45, e.L, 0, .45, y0, y0 + 1.1, "t")
     wall = hw
     for j, (E, y) in enumerate(tiers):
         eave(c, E, E, y, (wall, wall), .17 * E * (.8 if j else .7), 1.55 * (.85 ** j), step * (.9 ** j))
