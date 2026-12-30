@@ -109,13 +109,30 @@ local function clearKeepOut(f: Instance, key: string)
 	if #mine == 0 then
 		return
 	end
+	local poles = {} -- (30 Dec) a pole inside the box went, its lamp hung just outside and stayed in the air: both go
 	for _, d in f:GetDescendants() do
 		if d:IsA("BasePart") then
 			for _, k in mine do
 				local l = k.cf * d.Position
 				if math.abs(l.X) < k.hx and math.abs(l.Z) < k.hz then
+					if d.Name:sub(1, 9) == "SCO_ppole" then
+						table.insert(poles, { d.Name:sub(5), d.Position })
+					end
 					d:Destroy()
 					break
+				end
+			end
+		end
+	end
+	if #poles > 0 then
+		for _, d in f:GetDescendants() do
+			if d:IsA("BasePart") and d.Name:find("^S%u%u_ppole") then
+				for _, g in poles do
+					local v = d.Position - g[2]
+					if d.Name:sub(5) == g[1] and Vector2.new(v.X, v.Z).Magnitude < 8 then
+						d:Destroy()
+						break
+					end
 				end
 			end
 		end

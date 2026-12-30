@@ -41,7 +41,7 @@ def one(c):
     o, st = {}, collections.Counter()
     if len(T):
         R = rd.Road(T)
-        for tol in (.025, .04, .055):                        # few cuts where a cell would get more than 5 % heavier (the paint lies .08 over the road)
+        for tol in (.025, .04, .055, .065):                        # few cuts where a cell would get more than 5 % heavier (the paint lies .08 over the road)
             globals()['TOL'] = tol
             D = {k: drape(z[k], R, rd.PAINT) for k in z.files}
             if sum(len(d[0]) for d in D.values()) <= ROOM.get(c, 0):

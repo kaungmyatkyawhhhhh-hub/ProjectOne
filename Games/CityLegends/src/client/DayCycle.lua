@@ -164,8 +164,9 @@ local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.
 
 -- On the Riviera the sun follows a stretched evening clock, so the golden hour and the blue hour
 -- last (in Roblox the sun sets at 18:00 and it is dark by 18:40): game hour -> sun clock
--- (26 Dec: Roblox dyes the sky purple from 18:40 to 21:30, so the sun clock hurries over those hours at 20.3 to 20.9)
-local SUN_CLOCK = { { 0, 0 }, { 16.5, 16.5 }, { 18.3, 17.72 }, { 19.6, 18.32 }, { 20.3, 18.7 }, { 20.9, 22.4 }, { 24, 24 } }
+-- (26 Dec: Roblox dyes the sky purple from 18:40 to 21:30, so the sun clock jumps over those hours.
+-- 30 Dec: it is purple from 18:15 already, seen at The Central: the jump comes with the change to the night sky at 19.4)
+local SUN_CLOCK = { { 0, 0 }, { 16.5, 16.5 }, { 18.3, 17.72 }, { 19.39, 18.1 }, { 19.4, 21.7 }, { 20.9, 22.4 }, { 24, 24 } }
 local function sunClock(hour: number): number
 	for i = 2, #SUN_CLOCK do
 		local a, b = SUN_CLOCK[i - 1], SUN_CLOCK[i]

@@ -7,7 +7,7 @@ def draw(S, work):
     B = build(S, work)
     P, D, A, rc, isl, islands, W0, C = (B[k] for k in ('P', 'D', 'A', 'rc', 'isl', 'islands', 'W0', 'C'))
     solid = shapely.union_all([p for _, p in islands])
-    P.top('R', A.difference(shapely.union_all([solid.buffer(-0.6), isl.buffer(-2)])).intersection(D))
+    P.top('R', A.difference(shapely.union_all([solid.difference(shapely.union_all(S.get('strip', [])).buffer(0.2)).buffer(-0.6), isl.buffer(-2)])).intersection(D))
     P.top('RC', rc.intersection(D), grid=40)
     # kerb all round, closed; pavement behind it, also over every piece of asphalt no lane needs any more
     Q = shapely.union_all([A, rc]).buffer(0.06).buffer(-0.06)

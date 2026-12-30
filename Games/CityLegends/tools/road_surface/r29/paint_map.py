@@ -50,6 +50,15 @@ def plan(src, out, old):
             c = np.array(q.representative_point().coords[0])
             W['%dx%d' % (c[0] // 1536, c[1] // 1536)].append((k, w, shapely.to_wkb(q), float(y_of(name, c) if y is None else y)))
         st[w] += 1
+    # two solid lines under 6 apart (a lane that tapers out right before the stop line): only the longer one stays
+    L = [i for i in d['items'] if i['w'] == 'lane' and Polygon(i['p']).length > 40]
+    G = [shapely.make_valid(Polygon(i['p'])) for i in L]
+    a, b = shapely.STRtree(G).query(G, predicate='dwithin', distance=6.8)
+    drop = {id(L[i] if G[i].area < G[j].area else L[j]) for i, j in zip(a, b) if i < j and L[i].get('r') == L[j].get('r')
+            and abs(long_axis(G[i]) @ long_axis(G[j])) > .97 and G[i].distance(G[j]) > .3}
+    d['items'] = [i for i in d['items'] if id(i) not in drop]
+    st['solid line in a tapering lane, out'] = len(drop)
+    seen = collections.defaultdict(list)
     # arrows as they were before (the new solid lines cut some of them), made smaller where they would touch a line
     solid = [shapely.make_valid(Polygon(i['p'])) for i in d['items'] if i['k'] == 'LW' and i['w'] not in ('arrow', 'stop')]
     white = shapely.STRtree(solid)
@@ -70,6 +79,9 @@ def plan(src, out, old):
         if k == 'LZ' or w in ('hatch', 'hatch edge', 'giveway'):
             continue
         g = shapely.make_valid(Polygon(it['p']))
+        if w == 'edge' and g.length < 60:                        # a stump of kerb line between two mouths
+            st['short kerb line, out'] += 1
+            continue
         if w == 'centre' and n in busy:                          # one-way there (the branches of an overpass): no centre line
             c = np.array(g.representative_point().coords[0])
             i = np.array(T.tree.query_ball_point(c, 24.0), int)
@@ -102,6 +114,13 @@ def plan(src, out, old):
                     break
             st['arrow smaller'] += f < 1
             g = h
+            c = np.array(g.centroid.coords[0])
+            if any(np.hypot(*(c - q)) < 4.5 for q in seen[int(c[0] // 32), int(c[1] // 32)]):      # two arrows in one lane
+                st['arrow beside another, out'] += 1
+                continue
+            for u_ in (-9, 9):
+                for v_ in (-9, 9):
+                    seen[int((c[0] + u_) // 32), int((c[1] + v_) // 32)].append(c)
             if len(white.query(g, predicate='intersects')):
                 st['arrow on a line, out'] += 1
                 continue
@@ -148,11 +167,17 @@ def plan(src, out, old):
                         ln = shapely.ops.substring(LineString(q), 0, 9)
                         put('L', 'add', ln.buffer(.225, cap_style='flat'), name, p[i + a + 1, 1])
             i = max(j, i + 1)
-    # a dash with no other white line within 30 studs is a leftover
-    P = [(c, n, shapely.centroid(shapely.from_wkb(i[2])).coords[0]) for c, v in W.items() for n, i in enumerate(v) if i[0] == 'L' and i[1] not in ('arrow', 'stop')]
-    t = cKDTree(np.array([p[2] for p in P]))
-    lone = {(c, n) for (c, n, _), q in zip(P, t.query([p[2] for p in P], k=2)[0]) if q[1] > 30 and W[c][n][1] in ('lane', 'add')}
-    st['lone dashes, out'] = len(lone)
+    # leftovers: groups of lane dashes (each within 30 of the next) with under 60 studs of line to them, and no other white line near
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    P = [(c, n, i[1], g.centroid.coords[0], g.area / .45) for c, v in W.items() for n, i in enumerate(v) if i[0] == 'L' and i[1] not in ('arrow', 'stop') for g in [shapely.from_wkb(i[2])]]
+    q = np.array([p[3] for p in P])
+    e = cKDTree(q).query_pairs(30.0, output_type='ndarray')
+    lab = connected_components(coo_matrix((np.ones(len(e)), e.T), (len(q), len(q))), directed=False)[1]
+    size = np.bincount(lab, [p[4] for p in P])
+    dash = np.bincount(lab, [p[2] not in ('lane', 'add') for p in P]) == 0
+    lone = {(p[0], p[1]) for p, l in zip(P, lab) if dash[l] and size[l] < 60}
+    st['pieces of leftover lines, out'] = len(lone)
     W = {c: [i for n, i in enumerate(v) if (c, n) not in lone] for c, v in W.items()}
     print(dict(st))
     pickle.dump(dict(W), open(out, 'wb'))
@@ -207,8 +232,14 @@ def lay(cell):
                 r[a].append(b)
             return {a: shapely.union_all(shapely.buffer(g[b], grow, join_style='mitre')) for a, b in r.items()}
         on, off = under(tr, R, gr, None, 2.2, .04), under(te, E, ge, None, 2.6, .3) if len(E) else {}
+        # a lane line under 5.5 from a kerb leaves no lane beside it: a lane that tapers out, no line there
+        a, b = te.query(shapely.centroid(G), predicate='dwithin', distance=5.5) if len(E) else (np.zeros(0, int),) * 2
+        slim = set(a[np.abs(E[b][:, :, 1].mean(1) - Y[a]) < 2.0].tolist())
         for n, (k, w, _, y) in enumerate(items):
             g = G[n]
+            if n in slim and w in ('lane', 'add'):
+                st['beside a kerb, out'] += 1
+                continue
             if n not in on:
                 st['no road, ' + w] += 1
                 continue

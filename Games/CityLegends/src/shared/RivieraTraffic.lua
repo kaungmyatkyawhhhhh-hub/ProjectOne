@@ -415,6 +415,12 @@ function RivieraTraffic.build()
 				end
 			end
 			row[k] = seg
+			if inRanges(l.merged, k) then
+				-- (30 Dec, tools/yangon/city/lanes_merge30.py) two lanes of one road on ONE line: cars drove inside each other.
+				-- The outer lane has no traffic here; its cars change into the inner one before and back out after
+				(seg :: any).cliff, (seg :: any).merged = true, true
+				continue
+			end
 			if l.yangon and isCliff and isCliff(a, b) then
 				-- (no way in: the lane's pieces before it end here and are pruned back to the last junction; no spawns on it)
 				(seg :: any).cliff = true
@@ -530,7 +536,7 @@ function RivieraTraffic.build()
 		end
 		local before = fromRow and fromRow[fromK - 1] -- the piece ending at point fromK
 		local after = toRow and toRow[toK] -- the piece starting at point toK
-		if before and after then
+		if before and after and not before.merged and not after.merged then
 			if fromLane == toLane and toK == 1 then
 				-- a loop closing on itself: straight on
 				table.insert(before.next, after)
