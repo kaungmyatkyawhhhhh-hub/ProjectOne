@@ -580,6 +580,10 @@ function Check.ServerMain(holder)
 	end
 	local function getOn(id: string): boolean
 		set("TestEnterNear", nil)
+		-- (30 Dec, one brick gym) the nearest one could stand in a club, and without the pass you are put out of it: go to the starter gym's own
+		for _, m in ipairs(workspace.Gym.Machines:GetChildren()) do
+			if m:GetAttribute("MachineId") == id and not m:GetAttribute("UserId") then root().CFrame = m:GetPivot() + Vector3.new(0, 4, 0) task.wait(0.3) break end
+		end
 		set("TestEnterNear", id)
 		return waitFor(5, function() return player:GetAttribute("OnMachine") ~= nil and player:GetAttribute("OnMachine") ~= false end)
 	end
@@ -653,20 +657,27 @@ function Check.ServerMain(holder)
 		b.note("in the gym " .. math.floor(workspace.DistributedGameTime) .. " s after Play started")
 	end })
 	-- (28 Dec) graphics level 1: four painted light layers on each other made the floor white
-	table.insert(B, { "phonefloor", 40, false, function(b)
-		local before = workspace:GetAttribute("TestLowEnd")
-		set("TestLowEnd", true)
-		task.wait(9)
+	table.insert(B, { "phonefloor", 70, false, function(b)
+		-- (29 Dec) a phone is BOTH flags (the low flag alone is a slow PC, which keeps the PC floor: failed every FULL run).
+		-- Off, on, off, on: a graphics change in the middle of a game must not bring the old floor back
+		local before, mobile = workspace:GetAttribute("TestLowEnd"), workspace:GetAttribute("TestMobile")
+		for _ = 1, 2 do
+			set("TestLowEnd", false) set("TestMobile", false)
+			task.wait(7)
+			set("TestMobile", true) set("TestLowEnd", true)
+			task.wait(9)
+		end
 		local got = ask(6, "floorLayers")
 		set("TestLowEnd", before)
+		task.wait(7)
+		set("TestMobile", mobile)
 		must(got)
-		b.want(got.phone and got.tiles > 50, string.format("phone look %s, floor light tiles showing %d | want true, over 50", tostring(got.phone), got.tiles))
-		b.want(got.pools == 0, got.pools .. " Pool_ pictures lie on top of the floor light | want 0")
-		b.want(got.wash >= 0.7, string.format("BayWash / AisleWash too strong: transparency %.2f | want 0.70 or more", got.wash))
-		b.want(got.warm >= 0.75, string.format("WarmLight floor too strong: transparency %.2f (%s) | want 0.75 or more", got.warm, got.warmName))
+		b.want(got.phone and got.floors > 8, string.format("phone look %s, floor pieces found %d | want true, over 8", tostring(got.phone), got.floors))
+		b.want(got.dark >= 80, string.format("the floor is too dark on a phone: %s is %d of 255 | want 80 or more (black on the owner's phone at 51)", got.darkName, got.dark))
+		b.want(got.tiles == 0, got.tiles .. " painted light pictures show on a phone | want 0")
 		-- (28 Dec) from graphics 5 up the real lamps shone on top of the painted light: floor brightness 31 -> 120
-		b.want(got.lamps > 100 and got.lampLight <= 0.08, string.format("%d hall lamps still shine at %.2f on average over the painted floor | want over 100 lamps, 0.08 or less", got.lamps, got.lampLight))
-		b.note(string.format("%d tiles, %d pools, wash %.2f, warm %.2f, lamps %.2f", got.tiles, got.pools, got.wash, got.warm, got.lampLight))
+		b.want(got.lamps > 40 and got.lampLight <= 0.08, string.format("%d hall lamps still shine at %.2f on average over the painted floor | want over 40 lamps (one brick gym since 30 Dec), 0.08 or less", got.lamps, got.lampLight))
+		b.note(string.format("%d floor pieces, darkest %d, %d pictures, lamps %.2f", got.floors, got.dark, got.tiles, got.lampLight))
 		task.wait(5)
 	end })
 	-- (28 Dec, owner: "i think npcs max height should be 6'6 too") sole to top of head; statues left out
@@ -841,6 +852,7 @@ function Check.ServerMain(holder)
 		windows(b, Check.Windows)
 	end })
 	table.insert(B, { "christmas", 40, false, function(b)
+		if require(ReplicatedStorage.Shared.Config.Advent).PassOnly then return b.skip("Christmas is the pass only (30 Dec): no shop, no calendar, no North Star") end
 		ready(9)
 		-- (27 Dec) the North Star offer ends: while it runs its page must open, after its end "no" is the right answer
 		local item = require(ReplicatedStorage.Shared.Config.Limiteds).ByKey.NorthStar
@@ -879,7 +891,7 @@ function Check.ServerMain(holder)
 	end })
 	table.insert(B, { "reps", 110, false, function(b)
 		ready(9)
-		for _, id in ipairs({ "FlatBench", "SquatRack", "Deadlift", "BicepCurl", "LegPress" }) do lift(b, id, 3, 15, true) end
+		for _, id in ipairs({ "FlatBench", "SquatRack", "Deadlift", "OverheadPress", "LegPress" }) do lift(b, id, 3, 15, true) end
 		local n = b.reps or 0
 		local c0 = data().coins or 0
 		lift(b, "FlatBench", 11, 45)
@@ -1062,7 +1074,7 @@ function Check.ServerMain(holder)
 				end
 			end
 		end
-		b.want(inside > 700, "only " .. inside .. " spots under a roof found: this check does not see the buildings any more")
+		b.want(inside > 350, "only " .. inside .. " spots under a roof found: this check does not see the buildings any more")
 		if #bad > 0 then b.fail(#bad .. " of " .. inside .. " spots inside a building allow skating (x,z): " .. table.concat(bad, "  ", 1, math.min(8, #bad))) else b.pass(inside) end
 		local OUT = { { "under the canopy", 0, 23 }, { "street", 0, 45 }, { "street west", -120, 45 }, { "street east", 120, 45 }, { "beside the gym", -170, 8 }, { "plaza", 0, 75 }, { "Hall of Fame steps", 0, 95 },
 			{ "west car park", -135, 119 }, { "east car park", 155, 119 }, { "skate park", -120, 210 }, { "court", 100, 200 }, { "beach", 0, 215 }, { "beach west", -60, 230 }, { "east side", 185, 60 } }
@@ -1599,14 +1611,14 @@ function Check.ClientMain(holder)
 			end
 		end
 		got.lampLight /= math.max(got.lamps, 1)
+		-- (29 Dec, black floor on a real phone) the floor must be readable by its own colour: no picture, no lamp needed
+		got.floors, got.dark, got.darkName = 0, 255, ""
 		for _, d in ipairs(workspace:GetDescendants()) do
-			if not d:IsA("Decal") then continue end
-			local p = d.Parent
-			local group = p and p.Parent and p.Parent.Name
-			if group == "FloorLight" and d.Transparency < 1 then got.tiles += 1
-			elseif group == "StationPools" and d.Name == "Bake" and d.Transparency < 1 then got.pools += 1
-			elseif group == "BayWash" or group == "AisleWash" then got.wash = math.min(got.wash, d.Transparency)
-			elseif group == "WarmLight" and string.sub(p.Name, 1, 6) == "Floor_" and p.Name ~= "Floor_goal" and d.Transparency < got.warm then got.warm, got.warmName = d.Transparency, p.Name end
+			if d:IsA("BasePart") and (d.MaterialVariant == "GA_TrainingRubber" or d.MaterialVariant == "GA_GymRubberTile") and d.Size.Y < 2 and d.Size.X * d.Size.Z > 40 then
+				got.floors += 1
+				local v = math.floor(math.max(d.Color.R, d.Color.G, d.Color.B) * 255 + 0.5)
+				if v < got.dark then got.dark, got.darkName = v, d.Name end
+			elseif d:IsA("Decal") and d.Name == "Bake" and d.Transparency < 1 then got.tiles += 1 end
 		end
 		return got
 	end
@@ -1618,7 +1630,7 @@ function Check.ClientMain(holder)
 		local n, on, off, menu = 0, {}, {}, 0
 		for _, g in ipairs(gui:GetChildren()) do
 			if not (g:IsA("ScreenGui") and g.Enabled) then continue end
-			if table.find({ "MainHud", "HudBottom", "RightColumn", "Hotbar", "TopTiles", "TopBar" }, g.Name) then
+			if table.find({ "MainHud", "HudBottom", "RightColumn", "Hotbar", "TopTiles", "TopBar", "CalmBar", "NovStamina" }, g.Name) then
 				for _, x in ipairs(drawn(g)) do if inside(x) then n += 1 elseif #off < 6 then table.insert(off, short(x)) end end
 				local bar = g.Name == "MainHud" and g:FindFirstChild("MenuBar", true)
 				for _, x in ipairs(if bar then bar:GetChildren() else {}) do

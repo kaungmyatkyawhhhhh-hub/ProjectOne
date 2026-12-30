@@ -4,11 +4,11 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
-Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: DONE | Doing: v5404 is live (gym sounds on); Studio free
-Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: DONE | Doing: gym sounds ON, v5404 saved, ready to publish; NOBODY saves until the owner has published
-Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: WORKING | Doing: owner said yes to the gym sounds; switching them on and saving
-Holder: gym-arc-three-fixes | Since: 2026-12-28 23:29 UTC | Heartbeat: 2026-12-28 23:29 UTC | Status: DONE | Doing: sound set installed OFF, saved v5403, FreshPlayer off; Studio free
-Holder: gym-arc-three-fixes | Since: 2026-12-28 23:24 UTC | Heartbeat: 2026-12-28 23:24 UTC | Status: WORKING | Doing: sound part 2: measure, install switched off, one recording Play
-Holder: gym-arc-older-look | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: DONE | Doing: lifting layout + switch Hierarchy ON saved as v5400, FreshPlayer off, not published, SHORT not run; Studio free
-Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: DONE | Doing: v5401 saved, ready to publish; NOBODY saves until the owner has published; Studio free after that
-Holder: coordinator (planning session) | Since: 2026-12-29 | Heartbeat: 2026-12-29 | Status: WORKING | Doing: saves the lifting layout, one FULL test, publish version; everyone else waits
+- 30 Dec, newest: DONE, v5457 saved (not published): tutorial SKIP after the first set. Live = v5455. Never publish v5456. Way back: v5455. Studio free.
+- 30 Dec, newest: WORKING, coordinator adds the tutorial skip button (owner: 'Yes, add the skip button'). Hands off the live place until DONE. Live = v5455.
+- 30 Dec, newest: v5455 PUBLISHED 20:10 PC clock, outdated servers restarted 20:13. Way back: v5404. Compare new-player playtime 1-2 Jan, ads only if longer. Studio free.
+- 30 Dec, newest: owner says v5455 is PUBLISHED (not checked on the Creator Hub). Way back: v5404. Servers not restarted yet. Studio free.
+- 30 Dec, newest: DONE, v5455 saved (not published): weekly champion + loading can't get stuck on slow internet. Never publish v5446, v5448-v5454. Studio free.
+- 30 Dec, newest: WORKING, coordinator builds the weekly champion (owner: 'Yes, build it'). Hands off the live place until DONE.
+- 30 Dec, newest: DONE, v5447 saved (not published) = the same game as v5445. Never publish v5446. Weekly champion waits for the owner's yes. Studio free.
+- 30 Dec, newest: DONE, v5445 saved (not published): tutorial works to its end, small overlaps fixed. Never publish v5438, v5439, v5441-v5444. Studio free.
