@@ -18,6 +18,7 @@ A.UpWindows = 4 -- good windows in a row before it tries the next level
 A.GpuRoom = 0.011 -- s: the graphics chip may be busy this long per frame (of 0.0167) before a higher level is tried
 A.TryWindows = 6 -- a new level has this many windows to prove itself
 A.Again = 60 -- windows (5 minutes) until a level that failed once may be tried again
+A.Start, A.StartIdle = 4, 8 -- (30 Dec) a PC's first windows while the city loads: 4 say nothing, up to 8 nothing when the graphics chip is idle (a strong PC went to Low for its first minute)
 -- a phone's memory, MB: over In it goes down whatever its fps (Roblox closes on a 2-4 GB phone at 1,300 to 2,000), up only under Out
 A.PhoneIn, A.PhoneOut = 1600, 1200
 
@@ -35,6 +36,10 @@ end
 -- picture would disturb. Returns the new level, or nil when it stays
 function A.step(s: State, phone: boolean, fps: number, mem: number, gpu: number, calm: boolean): number?
 	s.n += 1
+	if not phone and fps < A.Good and (s.n <= A.Start or (s.n <= A.StartIdle and gpu > 0 and gpu < A.GpuRoom)) then
+		s.good = 0
+		return nil
+	end
 	local full = phone and mem > A.PhoneIn
 	-- held at 30 by the phone itself (battery saver) while the chip has nothing to do: less quality would not help
 	local capped = fps > 28.5 and fps < 31 and gpu > 0 and gpu < 0.008

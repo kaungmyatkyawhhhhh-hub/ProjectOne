@@ -26,6 +26,7 @@ src/client/TrafficSounds.lua: Attachment
 src/client/TruckClient.lua: PointLight
 src/client/UI.lua: daily (used above its local)
 src/client/WorldFx.lua: SurfaceGui
+src/client/YangonKitStream.client.lua: Attachment
 src/client/YangonRoadside.lua: Attachment
 src/client/YangonStreetLife.lua: ModuleScript
 src/server/Chauffeur.lua: ProximityPrompt

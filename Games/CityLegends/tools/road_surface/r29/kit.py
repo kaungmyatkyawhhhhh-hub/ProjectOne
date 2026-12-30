@@ -240,6 +240,7 @@ class Place:
     def wall(self, kind, line, hi, lo, H=None, skip=None, step=GRID):
         """a standing face under every outline of a polygon (outward) or a line (to its right); hi / lo over the road"""
         H = H or self.H
+        step = 40.0 if getattr(self, 'lean', False) and step == GRID else step
         for ln in ([r for p in polys(line) for r in [shapely.geometry.polygon.orient(p).exterior, *shapely.geometry.polygon.orient(p).interiors]] if line.geom_type in ('Polygon', 'MultiPolygon', 'GeometryCollection') else [line]):
             c = np.array(shapely.segmentize(ln, step).coords)
             f = lambda v, q: v(q) if callable(v) else np.full(len(q), v)

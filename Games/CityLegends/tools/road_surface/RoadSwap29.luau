@@ -90,7 +90,8 @@ function X.boxes(D)
 	local rp = RaycastParams.new()
 	rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, solid
 	local fine, out, odd, i = 0, 0, {}, 0
-	for tag, list in { R = D.road, P = D.median } do
+	for _, t in { { "R", D.road }, { "P", D.median } } do              -- the road first: it takes old pavement boxes away
+		local tag, list = t[1], t[2]
 		for _, b in list do
 			i += 1
 			rest(i)

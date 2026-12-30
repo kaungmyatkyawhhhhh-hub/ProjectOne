@@ -343,6 +343,7 @@ end)
 -- Shown with the street lamps at night, hidden by day (tools/yangon/YangonBuildingMeshes.luau, glow(3) looked right).
 local FACADE_GLOW = 1.5 -- (29 Dec: was 3, every window burnt out to orange)
 local NIGHT_TINT = Color3.fromRGB(165, 188, 218) -- (the same for the painted night windows of the big buildings)
+local ROOM_NEAR = Color3.fromRGB(82, 87, 97) -- (30 Dec) the flats' lit rooms (one glowing mesh a cell, its own warm and cold tints): 150, 168, 210 burnt every one to white
 local WINDOW_AMBER, WINDOW_YELLOW = Color3.fromRGB(125, 150, 215), Color3.fromRGB(150, 168, 210)
 local FACADE_TINT = Color3.fromRGB(190, 222, 255) -- (the pictures are all yellow; most real rooms at night are cold white)
 function WorldFx.setFacadeNight(p: Instance)
@@ -351,19 +352,22 @@ function WorldFx.setFacadeNight(p: Instance)
 	end
 	-- (26 Dec) the shop signs carry the tag too: seen all day (attribute Glow), the lit boxes shine at night
 	local sign = p:GetAttribute("Glow")
+	local shop = string.sub(p.Name, 1, 4) == "SHO_" -- (30 Dec) the inside of an open shop is the brightest thing in a night street
 	if not sign then
 		p.Transparency = if lampsLit then 0 else 1
 		-- (29 Dec) the towers' amber and yellow window meshes: nearly white, like the rooms in the night photos
 		if p.Name == "NWA" then
 			p.Color = WINDOW_AMBER
-		elseif p.Name == "NWY" or p.Name == "NWH" then
+		elseif p.Name == "NWH" then
+			p.Color = ROOM_NEAR
+		elseif p.Name == "NWY" then
 			p.Color = WINDOW_YELLOW
 		end
 	end
 	for _, sa in p:GetChildren() do
 		if sa:IsA("SurfaceAppearance") then
 			pcall(function()
-				(sa :: any).EmissiveStrength = if lampsLit then (if sign then sign * 0.7 else FACADE_GLOW) else 0
+				(sa :: any).EmissiveStrength = if lampsLit then (if sign then sign * (if shop then 2.2 else 0.7) else FACADE_GLOW) else 0
 				if not sign then
 					(sa :: any).EmissiveTint = FACADE_TINT
 				end

@@ -24,7 +24,7 @@ local TREE_MESH = "rbxassetid://72216789274544"
 local LOOK = {
 	asphalt = { m = Mat.Asphalt, v = "YgnRoadAsphalt", c = rgb(110, 110, 112) },
 	wear = { sa = "wear", alpha = true }, bars = { sa = "bars", alpha = true, both = true },
-	barrier = { sa = "barrier" }, kerbtex = { sa = "barrier" }, concrete = { sa = "concrete", c = rgb(225, 224, 222) }, ccroad = { sa = "ccroad" }, joint = { sa = "joint" },
+	barrier = { sa = "barrier" }, kerbtex = { sa = "barrier" }, concrete = { sa = "concrete", c = rgb(225, 224, 222) }, ccroad = { sa = "ccroad", c = rgb(196, 190, 180) }, joint = { sa = "joint" },
 	pylon = { sa = "concrete", em = "flood", glow = 0.4, tint = rgb(250, 238, 236) }, pylonin = { sa = "concrete", em = "flood", glow = 0.45, tint = rgb(252, 214, 240) },
 	pylonlow = { sa = "concrete", em = "flood", glow = 0.35, tint = rgb(252, 238, 226) },
 	cable = { sa = "cable", em = "flood", glow = 0.3, tint = rgb(242, 240, 255) }, socket = { sa = "socket", em = "flood", glow = 0.25, tint = rgb(255, 232, 205) },
@@ -400,7 +400,7 @@ local TREES = "30981 49573 206 91;31059 49565 46 81;30749 49594 44 124;30654 495
 local SIGNS = "31572.58 46.99 44029.49 -0.0302;31461.41 134.63 45825.95 -0.2471;31068.81 134.63 47614.24 2.8945;30894.61 21.20 49477.20 -3.0963"
 local BOARD = "30870.69 42.11 49952.22 -0.1068;30868.38 42.11 49973.82 3.0348"
 local LAND = { { 29000, 49400, 2000, 2000 }, { 31000, 49400, 2000, 2000 }, { 33000, 49400, 2000, 2000 }, { 29000, 51200, 2000, 1600 }, { 31000, 51200, 2000, 1600 }, { 33000, 51200, 2000, 1600 } }
-local LAND_Y = 13.1
+local LAND_Y = 14.36
 
 local function nums(s) local t = {} for v in string.gmatch(s, "%-?%d+%.?%d*") do table.insert(t, tonumber(v)) end return t end
 local function cf(n) return CFrame.new(n[1] / 100, n[2] / 100, n[3] / 100) * (n[4] and CFrame.fromEulerAnglesYXZ(n[5] / 1e5, n[4] / 1e5, n[6] / 1e5) or CFrame.identity) end
@@ -533,13 +533,13 @@ end
 local function dalaSide(f)
 	local d = Instance.new("Folder")
 	d.Name = "DalaSide"
-	for i, L in LAND do
-		local p = plain("Land", Vector3.new(L[3], 6, L[4]), CFrame.new(L[1], LAND_Y - 3 - i * 0.06, L[2]), Mat.Grass, rgb(96, 108, 66), d)
+	for _, L in LAND do
+		local p = plain("Land", Vector3.new(L[3], 6, L[4]), CFrame.new(L[1], LAND_Y - 3, L[2]), Mat.Grass, rgb(96, 108, 66), d)
 		p.CanCollide = true
 	end
 	for s in string.gmatch(BANK, "[^;]+") do
 		local n = nums(s)
-		plain("Bank", Vector3.new(n[7], n[8], n[9]) / 100, cf(n), Mat.Grass, rgb(104, 108, 74), d)
+		plain("Bank", Vector3.new(n[7], n[8], n[9]) / 100, cf(n), Mat.Grass, rgb(96, 108, 66), d)
 	end
 	-- a tree of the game's own far green, looked up by its mesh
 	local far, src = map():FindFirstChild("Green") and map().Green:FindFirstChild("Far"), nil

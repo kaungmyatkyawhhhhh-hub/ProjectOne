@@ -467,7 +467,7 @@ function DayCycle.start()
 		end
 		sky.MoonAngularSize = if src then 7 else baseSky.MoonAngularSize
 		sky.StarCount = if src then 0 else baseSky.StarCount -- (27 Nov: no stars over Yangon; 28 Dec: nor white dots in the evening sky)
-		sky.SunAngularSize = if name == "Sunset" then 9 else baseSky.SunAngularSize
+		sky.SunAngularSize = if name == "Sunset" then 5 elseif src then 4 else baseSky.SunAngularSize -- (30 Dec: was 9 and Roblox's own 21, a white plate with a cut-out edge; the real one is half a degree plus its glow)
 		-- (28 Dec) one side that failed to download (seen: HTTP 502) left Roblox's own blue sky for the whole visit: ask again
 		if src then
 			task.spawn(function()

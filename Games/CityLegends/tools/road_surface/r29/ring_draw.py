@@ -9,7 +9,7 @@ def middle(P, S, data):
     M = MIDDLE.get(n, dict(tree=1, shrub=6))
     y0 = float(np.median(P.H(np.array(Point(C).buffer(r + 4).exterior.coords))))
     level = lambda q: np.full(len(q), y0)
-    disc = lambda a: Point(C).buffer(a, quad_segs=24 if r > SMALL else 14)
+    disc = lambda a: Point(C).buffer(a, quad_segs=15 if r > SMALL else 11)
     P.top('K', disc(r).difference(disc(r - KERB)), UPK, H=level)
     P.wall('K', disc(r), UPK, -0.5, H=level)
     if M.get('paved'):
@@ -68,21 +68,39 @@ def lay(S, data):
     hole = shapely.union_all([solid.buffer(-0.6), Point(C).buffer(S['r_in'] - 2)])
     for k, g in S['part'].items():
         P.top(k, g.difference(hole).intersection(D), grid=GRID if k == 'R' else 40)
-    kerb = Q.buffer(KERB, quad_segs=3).difference(Q).simplify(0.07).intersection(D)
+    kerb = Q.buffer(KERB, quad_segs=2).difference(Q).simplify(0.1).intersection(D)
     kerb = shapely.union_all([g for g in polys(kerb) if g.area > 1])
     P.top('K', kerb, UPK, grid=40)
     P.wall('K', kerb, UPK, -0.35, skip=D.exterior)
-    def wide(g):                                               # how wide the pavement along these roads is today
-        far = D.buffer(30).difference(Point(C).buffer(S['r_out'] + 25))
-        l = g.intersection(far).boundary.intersection(Q.boundary.buffer(.2)).length
-        return float(np.clip(W0['P'].intersection(g.buffer(12)).difference(Q).intersection(far).area / l + .9, 4.5, 8.4)) if l > 40 else 6.0
+    far = D.buffer(30).difference(Point(C).buffer(S['r_out'] + 25))
+
+    def wide(ln):                                              # how wide the pavement along this kerb is today, away from the ring
+        got = []
+        for l in shapely.get_parts(ln.intersection(far)):
+            for t in np.arange(3, l.length - 3, 6.0) if l.geom_type == 'LineString' else ():
+                a, b = (np.array(l.interpolate(t + e).coords[0]) for e in (-.5, .5))
+                u = np.array([-(b - a)[1], (b - a)[0]]) / max(1e-6, np.hypot(*(b - a)))
+                m = (a + b) / 2
+                u = u if not Q.contains(Point(m + u * .6)) else -u
+                hit = shapely.contains_xy(oldp, *(m + u * np.arange(1.2, 12, .5)[:, None]).T)
+                if hit[0]:
+                    got.append(1.0 + .5 * (len(hit) if hit.all() else np.argmin(hit)))
+        return float(np.clip(np.median(got), 4.2, 8.4)) if len(got) > 3 else 6.0
+    oldp = shapely.union_all([W0['P'], W0['K']]).buffer(.6).buffer(-.6)
     wideP = open_(shapely.union_all([W0['P'], W0['K']]).buffer(.6).buffer(-.6), 5.0)
-    strip = shapely.union_all([g.buffer(wide(g)) for g in S['part'].values() if not g.is_empty])
-    print('pavement', {k: round(wide(g), 1) for k, g in S['part'].items() if not g.is_empty})
+    runs = shapely.get_parts(shapely.line_merge(Q.boundary.intersection(D.buffer(30))))
+    runs = [(r, wide(r)) for r in runs if r.length > 1]
+    strip = shapely.union_all([r.buffer(w, quad_segs=6) for r, w in runs])
+    print('pavement', [round(w, 1) for r, w in runs if r.length > 60])
+    nigh = Point(C).buffer(S['r_out'] + (30 if small else 75))          # further out the old pavement stays; only where there is none along the road it gets a new strip
+    bare = Q.boundary.difference(oldp.buffer(1.7)).difference(nigh).buffer(6.0)
+    strip = shapely.union_all([strip.intersection(nigh), open_(oldp, .8).difference(nigh), bare.intersection(strip)])
     edge = shapely.union_all([W0['P'], W0['K']]).difference(D.buffer(-10))
     gone = shapely.union_all([W0[k] for k in ('R', 'RC')]).difference(Q)
-    pave = shapely.union_all([strip, wideP, edge, gone]).buffer(5, quad_segs=4).buffer(-6.6, quad_segs=4).buffer(1.6, quad_segs=4)
+    pave = shapely.union_all([strip, wideP, edge, gone]).buffer(4, quad_segs=4).buffer(-4.7, quad_segs=4).buffer(.7, quad_segs=4)
     pave = pave.intersection(shapely.union_all([strip.buffer(1), wideP.buffer(2), edge, gone.buffer(3)])).difference(Q.buffer(0.3)).simplify(0.08).intersection(D)
+    hem = pave.buffer(14).buffer(-14).difference(pave).difference(Q.buffer(.3)).intersection(nigh.buffer(28).difference(nigh.buffer(-28)))
+    pave = shapely.union_all([pave, *[g.buffer(.05) for g in polys(hem) if g.area < 45]]).difference(Q.buffer(.3)).simplify(0.12).difference(Q.buffer(.3)).intersection(D)      # no step where new meets old
     pave = shapely.union_all([g for g in polys(pave) if g.area > 25])
     P.top('P', pave, UPP, grid=40)
     P.wall('P', pave, UPP, -4.0, skip=shapely.union_all([D.exterior, Q.buffer(KERB)]))
@@ -114,6 +132,18 @@ def zebra(S, a, off):
     """yellow bars across an arm (3.2 apart, 13 long), clear of islands"""
     ls = a['i'] + a['o']
     C, r = S['C'], S['r_out'] + off
+    lens = {}
+    for o in range(int(off) - 6, int(off) + 50, 4):                # not in the funnel at the ring: the first place where the arm has its normal width
+        p = [np.array(shapely.get_coordinates(l.intersection(Point(C).buffer(S['r_out'] + o).exterior))[0]) for l in ls if l.intersects(Point(C).buffer(S['r_out'] + o).exterior)]
+        if len(p) == len(ls):
+            l = max(ls, key=lambda v: v.length)
+            t = l.project(Point(np.mean(p, 0)))
+            e = np.subtract(l.interpolate(t + 4).coords[0], l.interpolate(t - 4).coords[0])
+            e = np.array([-e[1], e[0]]) / np.hypot(*e)
+            g = [z for z in shapely.get_parts(LineString([np.mean(p, 0) - e * 90, np.mean(p, 0) + e * 90]).intersection(S['Q'])) if z.distance(Point(np.mean(p, 0))) < 5]
+            lens[o] = sum(z.length for z in g)
+    if lens:
+        r = S['r_out'] + next(o for o in sorted(lens) if lens[o] < 1.12 * min(lens.values()))
     q = np.array([shapely.get_coordinates(l.intersection(Point(C).buffer(r).exterior))[0] for l in ls if l.intersects(Point(C).buffer(r).exterior)])
     d = []
     for l in a['o'] + [shapely.reverse(l) for l in a['i']]:
@@ -159,6 +189,8 @@ def lines(S):
         if a['tight']:
             own += [l.buffer(4).intersection(S['ring'].buffer(3)) for l in a['i'] + a['o']]
             continue
+        if small and mid(a['i'][0], a['o'][0]) is None if a['i'] and a['o'] else small:
+            continue
         own += [l.buffer(HALF + SIDE + 6) for l in a['i'] + a['o']]
         for how in 'io':
             for x, y in zip(a[how], a[how][1:]):
@@ -186,8 +218,9 @@ def lines(S):
         band = Polygon(max(polys(Q), key=lambda g: g.area).exterior)
         yellow.append(band.buffer(-0.9).difference(band.buffer(-0.9 - YW)).intersection(near).difference(shapely.union_all([S['part'][k] for k in ('RC', 'RA')]).buffer(9)))
     inside = asphalt.difference(solid.buffer(0.2)).difference(Point(C).buffer(ri + .4)).intersection(D)
-    own = shapely.union_all(own + [rng.buffer(6), gore.buffer(1.5)] + ([] if small else [rng.buffer(75).difference(shapely.union_all([l.buffer(9) for a in S['arms'] if a['tight'] for l in a['i'] + a['o']]))]))
-    old = {k: flat(P.old[k]).buffer(-.03).difference(own) if k in P.old and k != 'LZ' else Polygon() for k in ('L', 'LY')}       # other roads in the region keep their lines
+    own = shapely.union_all(own + [rng.buffer(12 if small else 6), gore.buffer(1.5)] + ([] if small else [rng.buffer(75).difference(shapely.union_all([l.buffer(9) for a in S['arms'] if a['tight'] for l in a['i'] + a['o']]))]))
+    own = {'L': own, 'LY': own if small else shapely.union_all([own, rng.buffer(100), solid.buffer(4)])}
+    old = {k: flat(P.old[k]).buffer(-.03).difference(own[k]) if k in P.old and k != 'LZ' else Polygon() for k in ('L', 'LY')}       # other roads in the region keep their lines
     oldz = flat(P.old['LZ']).buffer(-.03) if 'LZ' in P.old else Polygon()
     zz = shapely.union_all([oldz.difference(rng.buffer(4)), *Z]).intersection(inside)
     zz = shapely.union_all([g for g in polys(zz) if g.area > 3])
