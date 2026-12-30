@@ -187,3 +187,9 @@ NOT the November building. Keep the new small brick room and change:
 - FULL (508 s): every block passed or was explained. Old numbers in the test from the big building were lowered (lamps, machines, roof spots), and "reps" now uses the brick gym's own machines. FULL needs up to 15 min: wait for it.
 - Seen once: in one long test Play mouse clicks were swallowed (`processed` true even with every ScreenGui off). Not repeated in three fresh Plays, also not after each test block. Cause unknown; if a player says taps do nothing, start here.
 - NOT checked: tutorial to its end, speed on a real phone, several players, coach box in the new look by eye.
+
+### New player played through, v5440 (saved, NOT published)
+- A fresh player played bench, legs, core, back, first Growth Spurt, up to "GO TO SHOP". Buying the POWER BAR and beating Ned were not played.
+- Fixed: the tutorial's green button lay on the stamina bar (`StatCard.walkStand` now also looks at `Tutorial.GoTo`). Seen with TRAIN; GO TO SHOP is the same button.
+- Fixed: gym characters blocked machines (red OCCUPIED, prompt off). Before: 0 of 6 busy machines let the player on. After: 6 of 6 at once. `MachineService.NpcEnter` keeps the prompt on and marks the occupant `Yields`; `MachineKeyClient` shows OCCUPIED only for a real player. Lesson: the FULL test only picked free machines, so it never saw this.
+- No FULL after these two fixes. Never publish v5438, v5439 (saved between, not checked).
