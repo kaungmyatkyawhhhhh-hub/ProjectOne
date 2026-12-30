@@ -179,3 +179,11 @@ NOT the November building. Keep the new small brick room and change:
 - PUSH meter on every exercise. Cause it was missing: `ActiveRep.Owns` still kept strength machines for the removed timing bar. Lesson: the live copies are `RepFeel.Round2` and `ActiveRep.Round2`, look at line 1 of a UI module before editing.
 - Owner: "i alreayd got 455 lbs in a squat in like 1-2 min". Sim of the old rules: 2.1 min. Two causes: weights unlocked by level 95, and you could lift ~1.95x your working weight. Now: unlock levels 0/3/12/30/60/105/145/185/225/265/305/345, at most 15% over the working weight. Sim: 39 min squat only, 68 min training everything, nonstop. Growth Spurts at the same minutes as before (6,6,7,11,12,21,31). Older saves keep their weights (`progress.keep`, set once by `weightPace`).
 - NOT checked: phone look, tutorial to its end with +, a real old save loading, FULL.
+
+### November GUI, v5437 (saved, NOT published)
+- Owner on the mock: "yes its good except for the lifting one, this one is better for lifting because it doesnt take up much space on the visibility". So: walking screen + every window = the real 4 Nov icons and black glass; lifting screen untouched.
+- Switch `GlowUI.Switch.IconNov` (false = the metal look back). Code: `IconMenus.Nov`, `Walk`, `Calm`, `Paint`; old sources in `ServerStorage.Hud_Before30Dec`.
+- Gym people crossed the arrival spot and filled the camera: an `ArriveView` box in `NpcPath` makes them go round it. 53 s of people in 280 s before, 9 s in 165 s after.
+- FULL (508 s): every block passed or was explained. Old numbers in the test from the big building were lowered (lamps, machines, roof spots), and "reps" now uses the brick gym's own machines. FULL needs up to 15 min: wait for it.
+- Seen once: in one long test Play mouse clicks were swallowed (`processed` true even with every ScreenGui off). Not repeated in three fresh Plays, also not after each test block. Cause unknown; if a player says taps do nothing, start here.
+- NOT checked: tutorial to its end, speed on a real phone, several players, coach box in the new look by eye.
