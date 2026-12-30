@@ -34,3 +34,12 @@ Picture: `Art/2026-12-31 Plates today vs real.jpg`. Waits for the owner's choice
 - Seen in Play on PC: 39 machines read out (size, colour, bar height), deadlift set-up, own bar with +, graphics 1; 0 errors. 455 lb still loads. Not checked: a full deadlift rep, a phone screen, the thinner 5 lb plate (changed after the Play), the heavy 100+ plates by eye.
 - Later, needs new art: bright edge line, scuffs on the rim; plates rattling at lockout with a real recording.
 - Goal: plates look real | Check: own picture, 1 (today) vs 3; live values match | Verified by: author only | Buffer: Patterns line | 3D gate: not needed, no new shape.
+
+## 5. Publish check: v5483 (saved, clean, not published)
+- FULL on v5480's code, 549 s: 25 pass, 4 fail, 1 skip. `place` = test switches on during a Play (TestFlags PASS after). The other three repaired and re-run in a new Play: start, prompts, hud, bag, apart, icons, errors 7/7.
+  - `icons`: the Items window is drawn smaller on PC, `CanvasPosition` counts screen pixels: the last live 3D item (Frost Scarf) stayed empty in a long bag. `IconMenus.Items.sight` now divides by the scale.
+  - `hud`: the machine key lay on the 2 x 4 menu by 9% at 844x390, not every time. `MachineKeyClient.place` keeps right of `MenuBar`. Phone simulator, 48 camera angles: 30 with both on screen, 0 overlaps.
+  - `apart`: the test moved a boss who was already on a machine. Test repaired (skips `OnMachine`), not the game: 2 pairs part in 2 s.
+- Plates: full deadlift reps measured: lowest plate 1.69, platform 1.70, hands follow the bar; 100, 35 and thin 5 seen; phone picture on graphics 1 good.
+- FULL was not run again as a whole after the three repairs. Not checked: a real phone, several real players.
+- Goal: v5480 safe to publish | Check: icons, hud, apart failed, pass now | Verified by: GymArcCheck, run by the author | Buffer: Patterns line | 3D gate: not needed.

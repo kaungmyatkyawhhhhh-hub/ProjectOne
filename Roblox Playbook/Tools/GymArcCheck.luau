@@ -1129,7 +1129,7 @@ function Check.ServerMain(holder)
 			bosses = {}
 			for _, m in ipairs(workspace.NPCs:GetChildren()) do
 				local r = m:GetAttribute("BossRoam") and m:FindFirstChild("HumanoidRootPart")
-				if r and r.Anchored and not m:FindFirstChildOfClass("Humanoid").SeatPart then table.insert(bosses, m) end
+				if r and r.Anchored and not m:GetAttribute("OnMachine") and not m:FindFirstChildOfClass("Humanoid").SeatPart then table.insert(bosses, m) end
 			end
 			return #bosses >= 4
 		end)
