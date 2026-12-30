@@ -16,7 +16,7 @@ def main(work, plan, force):
     tree = shapely.STRtree(G)
     LP, LG = paint(work)
     LT = shapely.STRtree(LG)
-    R = [r for r in pickle.load(open(plan, 'rb')) if r['corners'] == 0 and 8 < r['long'] < 60]
+    R = [r for r in pickle.load(open(plan, 'rb')) if r['corners'] == 0 and 8 < r["long"] < 110]
     mid = np.array([r['old'].interpolate(.5, normalized=True).coords[0] for r in R])
     st, now, spots = collections.Counter(), {}, []
     pairs = []
@@ -32,7 +32,7 @@ def main(work, plan, force):
         if np.hypot(*(a - b).T).sum() > np.hypot(*(a - b[::-1]).T).sum():
             b = b[::-1]
         u, v = a[1] - a[0], b[1] - b[0]
-        if u @ v < .55 * np.hypot(*u) * np.hypot(*v):
+        if u @ v < .25 * np.hypot(*u) * np.hypot(*v):
             continue
         q = Polygon([a[0], a[1], b[1], b[0]])
         if not q.is_valid or q.area < 40:

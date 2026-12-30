@@ -42,3 +42,11 @@ So road and tree colours already sit inside the real range: do not change them a
 4. Same tree and palm shapes in rows; dead fronds, lean, different heights.
 
 **A strong PC started on Low:** AUTO measured the first seconds, while the city loads (21 to 56 fps), and went to Low; back on High after about 40 s. A PC's first 4 windows (20 s) now say nothing, up to 8 when the graphics chip is idle (`AutoQuality.Start`, `StartIdle`). Found by the FULL check, row "pc".
+
+## 31 Dec: eight roundabouts redrawn (batch c1, in the game)
+- Sule, Hanthawaddy, Inya side and five more (numbers 1 to 7, 25, 26 in `build/roads29/HANDOVER.md`): 121 road pieces, 3,862 new driving boxes, 474 old pavement boxes that stood over the new road out.
+- Islands: grass dome, paved ring, and hedges in the pattern seen on the satellite. One mesh per island (`tools/road_surface/r29/hedges.py` bends our own hedge along the runs; model 71263276804907), so about 5 draws for 1,848 planted points. Palms and trees are clones. All in `Landmarks.Rings29`.
+- Checked in a Play by day: Hanthawaddy, 3 and Sule look like roads now; a car-sized box slid round Sule's ring on three circles meets nothing.
+- Edit draws the ground late after a cut and may show it over the road or not at all: judge in a Play.
+- Road pieces are now 3,646 (`cloud_check.py`). Undo = the version before the save of 31 Dec.
+- Open: Sule's shop ring and City Hall behind it are now the worst things there; statue of roundabout 5 has no photo, left out; the gold bowl on 3 is flat yellow.

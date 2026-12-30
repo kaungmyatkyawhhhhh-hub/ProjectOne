@@ -1,6 +1,6 @@
 """python seam_check.py <before> <after> [fix]   same ground, same heights, no overlap, no open T-joints after seam_cut.py (31 Dec 2026)
 fix: a triangle with a new corner in the middle of its edge is split there, so no hairline can open"""
-import glob, os, sys
+import collections, glob, os, sys
 import numpy as np
 import shapely
 from scipy.spatial import cKDTree
@@ -25,10 +25,45 @@ def mid(T, V):
     return e[ok] // 3, e[ok] % 3, p[ok]
 
 
+def whole(X, Y):
+    """a triangle whose pieces all ended up on the same surface is put back in one piece"""
+    n = 0
+    a, b = np.concatenate(list(X.values())), [k for k in Y if len(Y[k])]
+    T, K = np.concatenate([Y[k] for k in b]), np.repeat(b, [len(Y[k]) for k in b])
+    have = {t.tobytes() for t in T}
+    old = {t.tobytes() for t in a}
+    lost = np.array([t for t in a if t.tobytes() not in have])
+    piece = np.flatnonzero([t.tobytes() not in old for t in T])
+    if not len(lost) or not len(piece):
+        return Y, 0
+    m = T[piece].mean(1)
+    i, j = shapely.STRtree(shapely.polygons(lost[:, :, [0, 2]])).query(shapely.points(m[:, [0, 2]]), predicate='intersects')
+    nn = np.cross(lost[:, 1] - lost[:, 0], lost[:, 2] - lost[:, 0])
+    ok = np.abs(((m[i] - lost[j, 0]) * nn[j]).sum(1)) < .02 * np.linalg.norm(nn[j], axis=1)
+    i, j = i[ok], j[ok]
+    ar = lambda t: np.abs(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 1])
+    gone, back = set(), collections.defaultdict(list)
+    for u in np.unique(j):
+        p = piece[i[j == u]]
+        if len(set(K[p])) == 1 and len(p) > 1 and abs(ar(T[p]).sum() - ar(lost[u:u + 1])[0]) < .02 and not gone & set(p.tolist()):
+            gone |= set(p.tolist())
+            back[K[p[0]]].append(lost[u])
+            n += len(p) - 1
+    keep = np.ones(len(T), bool)
+    keep[list(gone)] = False
+    return {k: np.concatenate([T[keep & (K == k)]] + ([np.array(back[k])] if k in back else [])) for k in Y}, n
+
+
 def main(old, new, fix=''):
     F = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(new, 'npz', '*.npz'))]
     X, Y = ({c: cell(os.path.join(w, 'npz', c + '.npz')) for c in F} for w in (old, new))
     diff = [c for c in F if any(not np.array_equal(X[c].get(k), Y[c].get(k)) for k in {*X[c], *Y[c]})]
+    if fix:
+        n = 0
+        for c in diff:
+            Y[c], m = whole(X[c], Y[c])
+            n += m
+        print('triangles saved by putting whole ones back', n)
     vo = np.concatenate([v.reshape(-1, 3) for c in F for v in X[c].values()])
     vn = np.unique(np.concatenate([v.reshape(-1, 3) for c in diff for v in Y[c].values()]), axis=0)
     vn = vn[cKDTree(vo).query(vn)[0] > 1e-3]
