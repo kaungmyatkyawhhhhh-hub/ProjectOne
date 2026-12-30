@@ -26,3 +26,11 @@ Picture: `Art/2026-12-31 Plates today vs real.jpg`. Waits for the owner's choice
 - Order: (1) prove stable: crash 20% -> under 3%; (2) grow after bench + legs, core and back next (10-rep players who grow 45% -> 65%); (3) "you now / next you" at the goal; (4) free trainer roll at each quarter of the bar, minutes 5-20 (check the v2902 card first); (5) one present for tomorrow (D1 6.2% -> 8%).
 - Not: ads now, new currencies or menus, a longer tutorial, higher prices.
 - Sources: create.roblox.com/docs/discovery, .../analytics/retention, .../game-design/onboarding; gameanalytics.com/reports/2025-roblox-report.
+
+## 4. Real plates built (v5480, saved, not published)
+- Owner picked 3, "real size too". `Shared.PlateLook`: `RealSize` 2.2/2.7 on every plate but the 5 (forged ones too), `ByWeight` = 45 #12406F, 35 #9C4A1E, 25 #A8820F, 10 #1D5A33, 5 #ADB0B6, drawn exactly (no GlossDeepen when coloured), real thickness per weight; `Config.PlateTiers.Gap` 0.003; `PlateClient.turned` = random turns, outer plate nearly upright; Deadlift / BarbellRow bars may come down to the new plates (PlateLift may be negative: -0.06). 76 stored plates in the map recoloured (old colour in attribute `Was31Dec`); their sizes stay (the pegs are built for them).
+- Existing meshes and prints only: no new 3D shape, no upload.
+- Way back: v5479.
+- Seen in Play on PC: 39 machines read out (size, colour, bar height), deadlift set-up, own bar with +, graphics 1; 0 errors. 455 lb still loads. Not checked: a full deadlift rep, a phone screen, the thinner 5 lb plate (changed after the Play), the heavy 100+ plates by eye.
+- Later, needs new art: bright edge line, scuffs on the rim; plates rattling at lockout with a real recording.
+- Goal: plates look real | Check: own picture, 1 (today) vs 3; live values match | Verified by: author only | Buffer: Patterns line | 3D gate: not needed, no new shape.
