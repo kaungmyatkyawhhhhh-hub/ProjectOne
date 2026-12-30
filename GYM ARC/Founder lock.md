@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+- 30 Dec, newest: WORKING, coordinator builds the weekly champion (owner: 'Yes, build it'). Hands off the live place until DONE.
 - 30 Dec, newest: DONE, v5447 saved (not published) = the same game as v5445. Never publish v5446. Weekly champion waits for the owner's yes. Studio free.
 - 30 Dec, newest: DONE, v5445 saved (not published): tutorial works to its end, small overlaps fixed. Never publish v5438, v5439, v5441-v5444. Studio free.
 - 30 Dec, latest: DONE, v5440 saved (not published): v5437 + tutorial button off the stamina bar + gym characters step off machines at once. Never publish v5438, v5439. Studio free.
@@ -11,4 +12,3 @@ Who is in Studio now. **Only the top line under the mark counts.** Add yours wit
 - 30 Dec: DONE, v5424 saved (not published): arm room with 22 tables, Winter Yard removed, Christmas = pass only, 4 treadmills. Studio free.
 - 30 Dec, late: DONE, v5437 saved (not published): November look for the walking screen and all windows (switch `GlowUI.Switch.IconNov`), lifting screen unchanged, gym people go round the arrival spot. Studio free.
 Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: DONE | v5420 saved, NOT published: one brick gym on the street. Never publish v5405, v5407-v5419. Studio free
-Holder: coordinator (planning session) | Since: 2026-12-30 | Heartbeat: 2026-12-30 | Status: WORKING | Doing: owner approved the warm main room (30 Dec, 'yes, start building it'); building it in the live place
