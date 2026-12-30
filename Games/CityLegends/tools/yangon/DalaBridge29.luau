@@ -12,7 +12,7 @@
 local M = {}
 local IDS = {
 	main = 126093548307880, street = 82743042111249, dala = 122594737358359, cells = 75515824268558,                              -- dala29_main.glb, _street, _dala, _cells (as Model)
-	barrier = 75822729110316, concrete = 124049804180652, flood = 77226542054854, cable = 129888872721684, bars = 137446209272699, joint = 116568079010567, socket = 107234727821225, wear = 119866832597924, ccroad = 106544653208747, -- dala_<name>_c.png, dala_flood_m.png
+	barrier = 75822729110316, concrete = 124049804180652, flood = 77226542054854, cable = 129888872721684, bars = 137446209272699, joint = 116568079010567, socket = 107234727821225, wear = 98967601775399, ccroad = 106544653208747, -- dala_<name>_c.png, dala_flood_m.png
 }
 local CS, SS, IS = game:GetService("CollectionService"), game:GetService("ServerStorage"), game:GetService("InsertService")
 local NAME, STORE = "DalaBridge29", "DalaOld29"
@@ -35,7 +35,7 @@ local LOOK = {
 	white2 = { m = Mat.Concrete, c = rgb(222, 220, 214) }, brown = { m = Mat.Metal, c = rgb(92, 74, 64) }, yellow2 = { m = Mat.Metal, c = rgb(214, 168, 44) }, board = { m = Mat.Metal, c = rgb(70, 56, 40) },
 }
 -- seen from the whole river: about 4,000 triangles that never stream out
-local FAR = { pylon_up = true, pylon_in = true, pylon_low = true, fan_main = true, fan_side = true, G_half = true }
+local FAR = { pylon_up = true, pylon_in = true, pylon_low = true, fan_main = true, fan_side = true, G_half = true, A_half = true }
 local SHADOW = { pylon_up = true, pylon_low = true, G_half = true }
 
 -- name, look, triangles, size x 1000
@@ -484,6 +484,7 @@ local function dress(p, look, I)
 		a.ColorMapContent = Content.fromUri("rbxassetid://" .. I[L.sa])
 		if L.c then a.Color = L.c end
 		if L.alpha then a.AlphaMode = Enum.AlphaMode.Transparency end
+		if L.sa == "wear" then p.Transparency = 0.02 end -- else drawn in hard steps
 		if L.em then
 			a.EmissiveMaskContent = Content.fromUri("rbxassetid://" .. I[L.em])
 			a.EmissiveTint, a.EmissiveStrength = L.tint, 0

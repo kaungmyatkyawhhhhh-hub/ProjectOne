@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 3253**, published 29 Dec, 00:42 UTC (= 3250, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 329 of 329 scripts equal. It replaced 3172.
-- **READY: nothing newer.** 3295 (3286 plus the new Dala bridge, roads, traffic lanes, The Central, dusk sky) is saved clean. Still to do: SHORT and FULL check, scripts compared, cloud check. Do not publish it before this line says so. Every version after 3275 other than 3286 and 3295 is an automatic save with test switches in it: never publish those.
+- **READY: nothing newer.** 3300 (3286 plus the new Dala bridge, roads, traffic lanes, The Central, dusk sky, Novotel wall) is saved clean; SHORT 14 of 14 on 3295. Still to do: FULL check, scripts compared, cloud check. Do not publish it before this line says so. Every version after 3275 other than 3286, 3295 and 3300 is an automatic save with test switches in it: never publish those.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

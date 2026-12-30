@@ -109,6 +109,23 @@ local function clearKeepOut(f: Instance, key: string)
 	if #mine == 0 then
 		return
 	end
+	-- (30 Dec) so do the cables that hung on what the box took out: they ended in the air (Optima)
+	for _, d in f:GetDescendants() do
+		if d:IsA("Beam") then
+			for _, at in { d.Attachment0, d.Attachment1 } do
+				for _, k in mine do
+					local l = k.cf * (at :: Attachment).WorldPosition
+					if math.abs(l.X) < k.hx + 1 and math.abs(l.Z) < k.hz + 1 then
+						d:Destroy()
+						break
+					end
+				end
+				if not d.Parent then
+					break
+				end
+			end
+		end
+	end
 	local poles = {} -- (30 Dec) a pole inside the box went, its lamp hung just outside and stayed in the air: both go
 	for _, d in f:GetDescendants() do
 		if d:IsA("BasePart") then

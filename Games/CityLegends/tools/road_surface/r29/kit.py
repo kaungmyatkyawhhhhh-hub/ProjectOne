@@ -23,7 +23,8 @@ WHERE = {k: d for d, ks in DIRS.items() for k in ks}
 def src(work, d, c):
     """file of a cell; lines come from the whole map's new ones (paint_map.py) when they are there: build/road29b/paint_a"""
     a = os.path.join(ROOT, 'build', 'road29b', 'paint_a', c + '.npz')
-    return a if d == 'paint_src' and os.path.exists(a) else os.path.join(work, d, c + '.npz')
+    own = 'roads29' in os.path.abspath(work).replace(os.sep, '/').split('/')         # build/roads29/live and later: complete by themselves
+    return a if d == 'paint_src' and not own and os.path.exists(a) else os.path.join(work, d, c + '.npz')
 
 
 def polys(g):
@@ -195,9 +196,32 @@ class Place:
         if len(T):
             self.new.setdefault(kind, []).append(np.asarray(T, float))
 
+    def even_boxes(self, g, grid, H, top=80.0, tol=0.04):
+        """squares of 80, cut smaller only where the ground is not one slope: [(box, polygon part)]"""
+        out, b = [], g.bounds
+        todo = [(i * top, k * top, top) for i in range(int(b[0] // top), int(b[2] // top) + 1) for k in range(int(b[1] // top), int(b[3] // top) + 1)]
+        while todo:
+            x, z, s = todo.pop()
+            q = shapely.intersection(g, shapely.box(x, z, x + s, z + s))
+            if q.is_empty:
+                continue
+            if s > grid:
+                e = q.bounds
+                c = np.stack(np.meshgrid(np.linspace(e[0], e[2], 7), np.linspace(e[1], e[3], 7)), -1).reshape(-1, 2)
+                c = np.vstack([c[shapely.dwithin(q, shapely.points(c), 1.0)], shapely.get_coordinates(q)[::3]])
+                y = H(c)
+                A = np.c_[c - c.mean(0), np.ones(len(c))]
+                if np.abs(A @ np.linalg.lstsq(A, y, rcond=None)[0] - y).max() > tol:
+                    todo += [(x + i * s / 2, z + k * s / 2, s / 2) for i in (0, 1) for k in (0, 1)]
+                    continue
+            out.append(q)
+        return out
+
     def top(self, kind, g, up=0.0, grid=GRID, H=None):
         H = H or self.H
         out = []
+        if getattr(self, 'lean', False) and not callable(up) and not g.is_empty:
+            g, grid = shapely.GeometryCollection([p for q in self.even_boxes(g, grid, H) for p in polys(q)]), 1e6
         for p in polys(g):
             b = p.bounds
             for i in range(int(b[0] // grid), int(b[2] // grid) + 1):
