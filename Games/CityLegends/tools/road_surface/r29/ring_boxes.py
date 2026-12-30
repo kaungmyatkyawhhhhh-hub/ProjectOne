@@ -44,7 +44,7 @@ def cover(g, y, need, size, out, why):
         if len(idx) < 3:
             return 0
         p = g[idx]
-        lo, hi = p.min(0) - .5, p.max(0) + .5
+        lo, hi = p.min(0) - edge, p.max(0) + edge
         c = (lo + hi) / 2
         a = np.linalg.lstsq(np.c_[p - c, np.ones(len(p))], y[idx], rcond=None)[0] if len(idx) > 3 and np.all(np.ptp(p, axis=0) > 0) else np.array([0, 0, y[idx].min()])
         q = np.array(tree.query_ball_point(c, np.hypot(*(hi - lo)) / 2 + .3))
@@ -62,6 +62,7 @@ def cover(g, y, need, size, out, why):
                 m = (p[:, 0] >= x0 + u * h) & (p[:, 0] < x0 + u * h + h) & (p[:, 1] >= z0 + v * h) & (p[:, 1] < z0 + v * h + h)
                 left += one(idx[m], x0 + u * h, z0 + v * h, h)
         return left
+    edge = .5 if why == 'road' else 0.0                            # a raised box never hangs over the road beside it
     global Y
     Y = Y_all
     sq = {}

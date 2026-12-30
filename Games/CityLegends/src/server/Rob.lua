@@ -324,10 +324,10 @@ function Rob.hit(player: Player)
 end
 
 -- a police player's hit
-function Rob.shake(player: Player, share: number)
+function Rob.shake(player: Player, share: number, why: string?) -- (why "late": the light of the Sedona Drop, quietly)
 	local b = bags[player]
 	if b then
-		lose(player, b.full * share, "shot")
+		lose(player, b.full * share, why or "shot")
 	end
 end
 

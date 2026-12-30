@@ -138,7 +138,8 @@ def plan(n, work):
         part['RC'] = shapely.union_all([part['RC'], ring.intersection(Q)]).difference(part['R'])
     side_ = shapely.union_all([part[j] for j in part if j != 'R' and not part[j].is_empty]).buffer(14 if base == 'R' else 1e4)
     new_ = Q.difference(shapely.union_all(list(part.values())))
-    for g in polys(new_.intersection(side_)) + polys(new_.difference(side_)):       # a long thin strip beside the main road stays asphalt
+    far_ = lambda g: np.hypot(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) > 75          # a long thin strip beside the main road stays asphalt
+    for g in [q for g in polys(new_) for q in (polys(g.intersection(side_)) + polys(g.difference(side_)) if far_(g) else [g])]:
         touch = {j: part[j].intersection(g.buffer(.3)).area if not part[j].is_empty else 0 for j in part}
         k = max(touch, key=lambda j: touch[j] * (1 if j == 'R' else 6))          # concrete runs on to the end of the kerb's curve
         part[k] = shapely.union_all([part[k], g.buffer(.02).intersection(Q)])

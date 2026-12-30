@@ -381,6 +381,7 @@ local function onEvent(info: any)
 				elseif info.reason == "atm" then "ATM BROKEN OPEN"
 				elseif info.reason == "breakout" then "YOU BROKE OUT"
 				elseif info.reason == "gems" then "GEM ROBBERY"
+				elseif info.reason == "sedona" then "HOTEL ROBBERY"
 				elseif info.reason == "car theft" then "CAR STOLEN"
 				else ""
 			showBanner("YOU ARE A CRIMINAL", why, STAR_ON, 2.5) -- (how many stars: they are at the top)

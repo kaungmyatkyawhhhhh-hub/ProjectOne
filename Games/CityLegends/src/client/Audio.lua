@@ -429,7 +429,7 @@ end
 -- Not here: music, windows and buttons (the bank varies those), the vault's wheel and its lamp (their pitch tells the player something)
 -- RobNote climbs with every note in a row (0.05 a note): a fifth of the change, so the next one is always higher
 local VARIES: { [string]: number } = { RobNote = 0.2 }
-for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit", "RobFull", "Impact", "ShieldHit", "ShieldDown", "GunHitFast", "GunHitFar", "StunHit" } do
+for _, key in { "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "CutUp", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit", "RobFull", "Impact", "ShieldHit", "ShieldDown", "GunHitFast", "GunHitFar", "StunHit", "SedonaKick", "SedonaLand", "SedonaSwitch", "SedonaClip" } do
 	VARIES[key] = 1
 end
 local unheard = Instance.new("Sound") -- what a caller gets when the bank kept quiet (too far, too many)

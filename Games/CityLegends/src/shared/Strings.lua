@@ -924,6 +924,7 @@ local T: { [string]: { any } } = {
 	["police.bank"] = { "BANK ROBBERY", "ဘဏ်ဓားပြ" },
 	["police.wanted"] = { "YOU ARE A CRIMINAL", "ရာဇဝတ်ကောင် ဖြစ်သွားပြီ", true },
 	["police.gems"] = { "GEM ROBBERY", "ကျောက်မျက် ဓားပြ", true },
+	["police.sedona"] = { "HOTEL ROBBERY", "ဟိုတယ် ဓားပြ", true },
 	["police.car"] = { "CAR STOLEN", "ကား ခိုးပြီးပြီ", true },
 	["police.atm"] = { "ATM BROKEN OPEN", "ATM ဖောက်လိုက်ပြီ" },
 	["police.breakout"] = { "YOU BROKE OUT", "အချုပ်ခန်းက လွတ်လာပြီ" },

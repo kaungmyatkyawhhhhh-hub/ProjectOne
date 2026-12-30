@@ -134,6 +134,7 @@ Config.Robberies = {
 	CrashCost = false, -- (28 Dec, owner: "remove losing money when crashing")
 	Streak = true, -- one bag after the other without being caught pays more
 	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
+	Sedona = true, -- (30 Dec) the Sedona Drop: on a rope down the front of the hotel (shared/SedonaData)
 	Jump = game:GetService("RunService"):IsStudio(), -- (27 Dec, a test: in Studio only) NEXT on the pay card brings you and your car to the next robbery: you only drive with a full bag
 }
 Config.BigPrison = true -- (27 Dec) the big prison behind the police station (shared/PrisonData, needs the map part Prison and ReplicatedStorage.PrisonKit); false = the four cells in the station (JailData)

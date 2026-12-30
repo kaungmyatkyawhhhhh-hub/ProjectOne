@@ -755,6 +755,21 @@ function Minimap.start()
 			workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
 		end
 	end
+	-- (30 Dec) the Sedona Drop: the same green coin as an ATM, a size bigger
+	if okCrime and Config.activeMap() == "Yangon" and Config.Robberies.Sedona then
+		for _, a in CrimeData.Places do
+			if a.id == "sedona" then
+				local f = makeBlip(layer, "", Color3.fromRGB(80, 230, 130), 15, 22, "coin")
+				local open = f.BackgroundColor3
+				table.insert(fixed, { frame = f, pos = a.pos, edge = false })
+				local function paint()
+					f.BackgroundColor3 = if workspace:GetAttribute("Rob_sedona") then Pack.DARK else open
+				end
+				paint()
+				workspace:GetAttributeChangedSignal("Rob_sedona"):Connect(paint)
+			end
+		end
+	end
 	-- (26 Dec) the City Police station with the jail (shared/JailData)
 	local okJail, JailData = pcall(function()
 		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("JailData")) :: any

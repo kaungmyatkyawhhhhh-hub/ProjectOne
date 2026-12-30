@@ -224,7 +224,7 @@ task.spawn(function()
 			startup = UI.loadingHeld(),
 			loading = UI.loadingVisible(),
 			busy = pendingAttach or attaching or toCell,
-			gui = (hud ~= nil and hud.Visible) or (MainMenu ~= nil and MainMenu.isOpen()) or UI.isGarageOpen() or not UI.screen().Enabled or UI.screen():FindFirstChild("HandGame") ~= nil,
+			gui = (hud ~= nil and hud.Visible) or (MainMenu ~= nil and MainMenu.isOpen()) or UI.isGarageOpen() or not UI.screen().Enabled or UI.screen():FindFirstChild("HandGame") ~= nil or UI.screen():FindFirstChild("SedonaDrop") ~= nil,
 			inGame = Driving.isDriving() or (OnFoot.active and player.Character ~= nil),
 		})
 		idle = if action == "ok" then 0 else idle + 1
@@ -698,6 +698,9 @@ startStep("CarJobs", function()
 end)
 startStep("Rob", function()
 	require(script.Parent:WaitForChild("RobClient")).init() -- (26 Dec) every robbery's lock, losses and pay card
+end)
+startStep("Sedona", function()
+	require(script.Parent:WaitForChild("SedonaClient")).init() -- (30 Dec) the robbery on the rope, Config.Robberies.Sedona
 end)
 startStep("Guns", function()
 	require(script.Parent:WaitForChild("GunsClient")).init() -- (26 Dec) the two guns

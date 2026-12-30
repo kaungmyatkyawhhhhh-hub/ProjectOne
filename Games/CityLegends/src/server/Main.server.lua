@@ -527,6 +527,9 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	if player:GetAttribute("Lockup") then
 		return -- (24 Dec) no car in the lockup (server/Crime.lua)
 	end
+	if player:GetAttribute("Rope") then
+		return -- (30 Dec) on the rope of the Sedona Drop (server/SedonaDrop.lua)
+	end
 	if ctx.holdCar and ctx.holdCar(player, opts) then
 		return -- (27 Dec) out of the prison without a first car: he picks it now (server/Round.lua)
 	end
@@ -859,6 +862,7 @@ guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx,
 guard("CarJobs", function() CarJobs.init(ctx, Police) end)
 guard("Guns", function() require(script.Parent:WaitForChild("Guns")).init(ctx, Police) end) -- (26 Dec 2026) the two guns, Config.Guns
 guard("Punch", function() require(script.Parent:WaitForChild("Punch")).init(ctx) end) -- (27 Dec 2026) the fist, Config.Punch
+guard("SedonaDrop", function() require(script.Parent:WaitForChild("SedonaDrop")).init(ctx, Police) end) -- (30 Dec 2026) the robbery on the front of the Sedona, Config.Robberies.Sedona
 guard("CashTruck", function() require(script.Parent:WaitForChild("CashTruck")).init(ctx, Police) end) -- (26 Dec 2026) Config.Robberies.Truck
 guard("Round", function() require(script.Parent:WaitForChild("Round")).init(ctx) end) -- (27 Dec 2026) the side picked at the start, Config.SideStart
 guard("PlayerDots", function() require(script.Parent:WaitForChild("PlayerDots")).init(ctx) end) -- (27 Dec 2026) every player on both maps, Config.PlayerDots

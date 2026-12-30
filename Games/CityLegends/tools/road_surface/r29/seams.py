@@ -35,7 +35,10 @@ def straight(a, b, Q, tol=.12):
         ch = LineString([p, q])
         if ln.is_ring or max(p.distance(Q.boundary), q.distance(Q.boundary)) > tol or ch.length < 1 or ln.hausdorff_distance(ch) < .05:
             continue
-        if ch.difference(Q.buffer(.4)).length > .5:                  # the chord would leave the road
+        out = ch.difference(Q.buffer(.4)).length
+        moved = sum(f.intersection(Q).area for f in shapely.get_parts(shapely.polygonize([shapely.union_all([ln, ch])]))) if out > .5 else 0
+        print('   seam', [round(v) for v in ch.coords[0]], 'long', round(ch.length), 'outside', round(out), 'moved', round(moved)) if out > .5 else None
+        if out > .6 * ch.length or moved > 6 * ch.length:            # where the chord cuts a kerbed corner the big road's surface runs to that kerb
             continue
         for f in shapely.get_parts(shapely.polygonize([shapely.union_all([ln, ch])])):
             r = f.representative_point()

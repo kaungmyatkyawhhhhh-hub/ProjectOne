@@ -57,5 +57,6 @@ return {
 	Places = {
 		{ id = "bank", name = "CB Bank", pos = v(38843.75, 0, 45133.71) },
 		{ id = "gems", name = "Gems Museum", pos = v(35247, 0, 18346) },
+		{ id = "sedona", name = "Sedona Hotel", pos = v(34873.4, 0, 26840.1) },
 	},
 }

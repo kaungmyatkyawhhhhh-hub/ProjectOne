@@ -23,7 +23,7 @@ def strip(work, line, w, cells, step=5.0):
 if __name__ == '__main__':
     name = sys.argv[1]
     row = lambda b: '\t{ %s, %s, %s, %s, %s, %s, %s },' % (b['x'], b['top'], b['z'], b['sx'], b['sz'], b['slopeX'], b['slopeZ'])
-    road = [b for b in json.load(open(sys.argv[2])) if not b['why'].startswith('height -')] if len(sys.argv) > 2 else []   # lower than the old picture: the box there is right already
+    road = [b for b in json.load(open(sys.argv[2])) if not b.get('why', '').startswith('height -')] if len(sys.argv) > 2 else []   # lower than the old picture: the box there is right already
     med = []
     for f in sys.argv[3:]:
         for b in json.load(open(f)):

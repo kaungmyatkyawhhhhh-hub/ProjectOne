@@ -71,7 +71,6 @@ def lay(S, data):
     kerb = Q.buffer(KERB, quad_segs=2).difference(Q).simplify(0.1).intersection(D)
     kerb = shapely.union_all([g for g in polys(kerb) if g.area > 1])
     P.top('K', kerb, UPK, grid=40)
-    P.wall('K', kerb, UPK, -0.35, skip=D.exterior)
     far = D.buffer(30).difference(Point(C).buffer(S['r_out'] + 25))
 
     def wide(ln):                                              # how wide the pavement along this kerb is today, away from the ring
@@ -102,12 +101,35 @@ def lay(S, data):
     hem = pave.buffer(14).buffer(-14).difference(pave).difference(Q.buffer(.3)).intersection(nigh.buffer(28).difference(nigh.buffer(-28)))
     pave = shapely.union_all([pave, *[g.buffer(.05) for g in polys(hem) if g.area < 45]]).difference(Q.buffer(.3)).simplify(0.12).difference(Q.buffer(.3)).intersection(D)      # no step where new meets old
     pave = shapely.union_all([g for g in polys(pave) if g.area > 25])
+    F, rim = shapely.union_all([Q.buffer(.4), pave]).buffer(.1), []       # the back edge of the pavement in one easy line: no nicks where old and new width meet
+    for p in polys(F):
+        o = even(Polygon(p.exterior), D, Point(1e6, 1e6), s=6)
+        hs = [even(Polygon(r), D, Point(1e6, 1e6), s=5) for r in p.interiors if Polygon(r).area > 25]
+        rim.append(o.difference(shapely.union_all(hs)) if hs else o)
+    calm = shapely.union_all([shapely.make_valid(g) for g in rim]).union(Q.buffer(3.4).intersection(pave.buffer(.2)))
+    inn = D.buffer(-14)
+    pave = shapely.union_all([calm.intersection(inn), pave.difference(inn)]).buffer(.3).buffer(-.3).difference(Q.buffer(.3)).simplify(.12).difference(Q.buffer(.3)).intersection(D)
+    drawn = shapely.union_all([g for g in W0.values()]).buffer(.3).buffer(-.3)       # a thin strip of grass between two roads keeps its old edges
+    bare = D.buffer(20).difference(drawn)
+    slots = [g for g in polys(bare.difference(open_(bare, 6.0))) if g.area > 100 and g.length > 60]
+    if slots:
+        pave = pave.difference(shapely.union_all(slots).difference(Q.buffer(2.6)))
+    pave = shapely.union_all([g for g in polys(pave) if g.area > 25])
     P.top('P', pave, UPP, grid=40)
+    P.wall('K', kerb, UPK, -0.35, skip=shapely.union_all([D.exterior, pave.buffer(-.2)]))        # no face on the pavement's side: it was a dark stripe
     P.wall('P', pave, UPP, -4.0, skip=shapely.union_all([D.exterior, Q.buffer(KERB)]))
     for k, p in S['islands']:
         P.top('K', p.difference(p.buffer(-KERB)).intersection(D), UPK, grid=40)
         P.wall('K', p.intersection(D), UPK, -0.35, skip=D.exterior)
         P.top(k, p.buffer(-KERB + 0.4).intersection(D), UPP, grid=40)
+    mc = shapely.union_all([p for k, p in S['islands'] if k == 'MC'])
+    if 'MC' in P.old and not mc.is_empty:                       # the low wall and rail on a concrete median stay as they are
+        T = P.old['MC']
+        q = T.reshape(-1, 3)[:, [0, 2]]
+        h = (T.reshape(-1, 3)[:, 1] - P.H(q)).reshape(-1, 3)
+        T = T[(h.max(1) > 1.0) & (h.min(1) > 0) & shapely.contains_xy(mc.buffer(-.1), q[:, 0], q[:, 1]).reshape(-1, 3).all(1)]
+        if len(T):
+            P.add('MC', T)
     S.update(kerb=kerb, pave=pave)
     middle(P, S, data)
     lines(S)

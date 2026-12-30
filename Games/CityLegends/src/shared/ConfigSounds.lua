@@ -89,6 +89,16 @@ return function(Config)
 		HandThud = "rbxassetid://9120370893",
 		HandBeep = "rbxassetid://9117060347",
 		-- ...one name for every moment of a robbery (client/HandGames, TruckClient, GunsClient, RobClient, Police, server/Crime)
+		-- (30 Dec) the Sedona Drop (client/SedonaClient), all Pro Sound Effects recordings
+		SedonaClip = { "rbxassetid://9125921376", "rbxassetid://9125921121" }, -- the belt clicks onto the rope
+		SedonaWinch = "rbxassetid://9114241060", -- the motor that pulls you up (a loop): Electric Drill Makita Cordless Drill 1
+		SedonaRope = "rbxassetid://9118718452", -- the rope runs over the edge (a loop): Rope Slide 2
+		SedonaKick = { "rbxassetid://9118718610", "rbxassetid://9118718436" }, -- off the wall: Rope Slide 4, 3
+		SedonaLand = { "rbxassetid://9114523161", "rbxassetid://9114523345", "rbxassetid://9114523358" }, -- both feet back on it: Foot Stomp
+		SedonaSwitch = { "rbxassetid://9125610009", "rbxassetid://9125609918", "rbxassetid://9125609497" }, -- a room near you: Hotel Light Switch
+		SedonaTake = { "rbxassetid://9114596112" }, -- a stone into the bag (higher every time)
+		SedonaStar = "rbxassetid://9119447936", -- the star of the house: Sparkle Bell Tree Wind Chimes 1
+		SedonaAlarm = "rbxassetid://9119717286", -- the first moment of the alarm
 		RobStart = "rbxassetid://9113260699", -- the bag opens: his hands begin
 		RobNoteOut = "rbxassetid://9126143504", -- a note flies out of the ATM's slot
 		RobRedOut = "rbxassetid://9113948784", -- a red paint pack flies out
