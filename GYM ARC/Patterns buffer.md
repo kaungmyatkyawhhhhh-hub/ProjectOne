@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 30 Dec, any game: a button shown before the game can act on it must KEEP the press, not spend it. Test loading with the world made 35 s late, pressing Skip and Play early.
 28 Dec | The old-to-new picture swap turned the lifting screen's flame into a heart, later a jar: after any picture swap, look at every picture it touches; mark one that must stay with KeepArt | gym-arc-speed
 - 28 Dec (lift-screen overlap, gym-arc-three-fixes): my overlap check measured a round button as its square, so a padlock poking past the circle passed; a separate checker saw it. Measure round things as circles.
 - 28 Dec | body-limbs | offline test bodies had a guessed height scale (1.30, real 1.38) and the root a stud too low, so the first tuning was wrong in the real game | before tuning anything offline, measure the real rig in one Play and build the test bodies from it
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | three-fixes | belt, dragon and star kept numbers measured on the old body: belt sank in, star hung 2.4 studs off | a new body = measure every worn thing again at sizes 0, 12, 25
 - 27 Dec | three-fixes | an offer's stand, page and card had no idea of its end | whatever sells for a time also needs its last minute tested
 - 27 Dec | three-fixes | the tank's picture has no cloth on the shoulders; nobody looked from above, where players look from | look at clothes from above and behind too
-- 27 Dec | three-fixes | the boxes that keep NPCs out of machines stood in the place for 9 days without any effect | a safeguard counts only when measured with it and without it
