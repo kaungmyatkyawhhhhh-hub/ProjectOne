@@ -206,3 +206,11 @@ NOT the November building. Keep the new small brick room and change:
 - The old marble "strongest lifter" statue was removed on the owner's word (14 Dec, reason not written down). The owner has to say yes to this one.
 - Reuse: `ShowOffService` (statue, ordered store), `LeaderboardService` (a new store per day already exists). A plain `Clone()` of the own character loses the muscle meshes: build the statue from the stage body, not from a clone.
 - v5447 = the same game as v5445 (nothing built). Never publish v5446.
+
+### v5455: weekly champion built + slow internet can't trap you (saved, NOT published)
+- **Weekly champion** (owner: "Yes, build it"): `Shared.Config.WeeklyChampion`, `WeeklyChampionService`, `WeeklyBoardClient`, parts `ChampionStand` + `WeekBoard` in `Gym.WarmRoom`. All reps count, AUTO too, not the truck pull. The week starts Monday 00:00 UTC.
+- **Loading** (owner on bad wifi: black screen, "Getting the gym ready..." for ever). Cause: Skip shows a Play button before the world is in; pressing it hid the logo, and `MenuClient` used up the press while `play()` could not run yet, so the game never opened. The Michroma font and the menu song also waited in the same slow line.
+- Fix: the press is kept until the world is ready; logo, words and bar stay on screen ("Slow internet, still loading..." after 8 s); built-in font; the song loads after the menu pictures; last way out after 90 s. Old code: `ServerStorage.Loading_Before30Dec`. Studio switch `TestSlowLoad` = seconds late.
+- Checked in one Play with the world 35 s late: Skip, Play, waiting screen, then the game opened by itself. 4 bench reps = 240 lb on the board.
+- NOT checked: a really slow line, a phone, real saves of the week list, the change of week, big bodies on the statue. No FULL.
+- Never publish v5448-v5454 (saved between).
