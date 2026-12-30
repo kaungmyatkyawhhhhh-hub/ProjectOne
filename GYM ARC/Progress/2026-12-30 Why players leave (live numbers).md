@@ -193,3 +193,9 @@ NOT the November building. Keep the new small brick room and change:
 - Fixed: the tutorial's green button lay on the stamina bar (`StatCard.walkStand` now also looks at `Tutorial.GoTo`). Seen with TRAIN; GO TO SHOP is the same button.
 - Fixed: gym characters blocked machines (red OCCUPIED, prompt off). Before: 0 of 6 busy machines let the player on. After: 6 of 6 at once. `MachineService.NpcEnter` keeps the prompt on and marks the occupant `Yields`; `MachineKeyClient` shows OCCUPIED only for a real player. Lesson: the FULL test only picked free machines, so it never saw this.
 - No FULL after these two fixes. Never publish v5438, v5439 (saved between, not checked).
+
+### Tutorial played to its end, v5445 (saved, NOT published)
+- GO TO SHOP, buying the POWER BAR (1,000 -> 400 coins), GO TO NED, F, win card, step 100: all work. The steps were played from test starts (step 29 and 30), not in one single run from zero.
+- Fixed: plate pictures in Coach Dex's "All plates" list had width 0 (`PlateForgeUI`); your trainer stood in the lens after a GO button (`TrainerFollowClient`: picks again for 1 s after a jump); Ned's words, the win card and Dex's words lay over each other (`BossGateClient`, `StoryClient.cardUp`); Dex's old line about the PUMP SHOP in town.
+- Tool lesson: Studio screen_capture does NOT draw BillboardGuis with AlwaysOnTop = true (the F sign over Ned). Check `Enabled` and the place, never call it missing from a picture.
+- Never publish v5438, v5439, v5441-v5444. No FULL after these fixes.
