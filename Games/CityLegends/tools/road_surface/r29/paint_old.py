@@ -26,7 +26,7 @@ if NEW:                                                      # the rules of 29 D
     for b, c in (("for d in dashes(ln, DASH_ON, DASH_OFF):\n                P.line('LW', d, LINE_W, 'ring lane'", "for d in dashes(ln, 5.0, 5.0):\n                P.line('LW', d, LINE_W, 'ring lane'"),
                  ("        centre_line(P, offset_line(s, lambda q: 0.0, rng), 'deck centre', d['name'], None, deck=True)", """        for sg in (-1, 1):                                   # a flyover: double solid white, yellow along both walls
             P.line('LW', offset_line(s, lambda q, sg=sg: sg * 0.5, rng), CENTRE_W, 'deck centre', d['name'], None, deck=True)
-            P.line('LY', offset_line(s, lambda q, sg=sg: sg * (q[6] - 1.1), rng), YELLOW_W, 'edge', d['name'], None, deck=True)""")):
+            P.line('LY', offset_line(s, lambda q, sg=sg: sg * (q[6] - 1.9), rng), YELLOW_W, 'edge', d['name'], None, deck=True)""")):
         assert b in src, b
         src = src.replace(b, c)
     src += open(os.path.join(HERE, 'paint_rules.py'), encoding='utf-8').read()

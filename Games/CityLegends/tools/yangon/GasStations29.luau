@@ -185,7 +185,7 @@ local function turns(parts) -- 0 or 180 for the whole kit, proved on every mesh 
 	return votes[180] > 0 and 180 or 0, table.concat(why, ", ")
 end
 
-local GLOW = { Lamps = 8, Strip = 1.6, Board = 2, Shop = 2 } -- WorldFx: EmissiveStrength at night = 0.7 of it, by day 0
+local GLOW = { Lamps = 30, Strip = 1.6, Board = 2, Shop = 2 } -- WorldFx: EmissiveStrength at night = 0.7 of it, by day 0
 local function dress(p, n, ids)
 	local kind = n:match("^%a+")
 	p.Name, p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.TextureID = n, true, false, false, false, ""
@@ -195,6 +195,7 @@ local function dress(p, n, ids)
 		p.Material, p.MaterialVariant, p.Color = Enum.Material.Concrete, "YgnLaneConcrete", rgb(214, 210, 200)
 	elseif kind == "Digits" then
 		p.Material, p.Color = Enum.Material.Neon, rgb(255, 58, 44)
+		p.RenderFidelity = Enum.RenderFidelity.Precise -- (30 Dec) Automatic simplifies the thin strokes away: an empty board
 	else
 		local a = Instance.new("SurfaceAppearance")
 		local function map(prop, id) a[prop] = Content.fromUri("rbxassetid://" .. id) end
@@ -224,10 +225,17 @@ local function build(s, kit, turn)
 				local a, q = Instance.new("Attachment"), Instance.new("SpotLight")
 				a.Name, a.Parent = "RoofLight", p
 				a.WorldCFrame = f * CFrame.new(x, 14.8, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
-				q.Face, q.Color, q.Brightness, q.Range, q.Angle, q.Shadows, q.Enabled = Enum.NormalId.Front, rgb(250, 246, 238), 3, 45, 150, false, false
-				for _, t in { "LODLight", "DayOff" } do CS:AddTag(q, t) end
+				q.Face, q.Color, q.Brightness, q.Range, q.Angle, q.Shadows, q.Enabled = Enum.NormalId.Front, rgb(250, 248, 242), 7, 60, 160, false, false
+				for _, t in { "LODLight", "DayOff", "LowKeep" } do CS:AddTag(q, t) end
 				q.Parent = a
 			end
+			-- what the floor throws back: ceiling, columns and pumps (LowKeep: WorldFx leaves these three on in Low mode too)
+			local a, q = Instance.new("Attachment"), Instance.new("PointLight")
+			a.Name, a.Parent = "RoofBounce", p
+			a.WorldCFrame = f * CFrame.new(0, 7, 6)
+			q.Color, q.Brightness, q.Range, q.Shadows, q.Enabled = rgb(250, 248, 242), 1.6, 55, false, false
+			for _, t in { "LODLight", "DayOff", "LowKeep" } do CS:AddTag(q, t) end
+			q.Parent = a
 		end
 	end
 	local solid = Instance.new("Folder")

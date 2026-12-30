@@ -4,17 +4,17 @@
    "Cabin_PaddleL": [
     "PaddleL",
     [
-     -0.46979,
-     0.14568,
-     -0.41743
+     -0.47157,
+     0.14798,
+     -0.41756
     ]
    ],
    "Cabin_PaddleR": [
     "PaddleR",
     [
-     -0.25996,
-     0.14533,
-     -0.41834
+     -0.25843,
+     0.14727,
+     -0.41756
     ]
    ],
    "Cabin_StalkTurn": [
@@ -100,24 +100,24 @@
    }
   },
   "say": [],
-  "stamp": "ddb57639afdaaf9ee337d4a1d5d3c4ed"
+  "stamp": "e88ed2aa08e65e60336161711d486ca9"
  },
  "bentz_cls63s": {
   "hinge": {
    "Cabin_PaddleL": [
     "PaddleL",
     [
-     -0.4464,
-     0.12886,
-     -0.47585
+     -0.48498,
+     0.14692,
+     -0.48262
     ]
    ],
    "Cabin_PaddleR": [
     "PaddleR",
     [
-     -0.3136,
-     0.12886,
-     -0.47585
+     -0.27502,
+     0.14692,
+     -0.48262
     ]
    ],
    "Cabin_StalkTurn": [
@@ -203,7 +203,7 @@
    }
   },
   "say": [],
-  "stamp": "215f3c77d17aaf430554e44fb29ab09e"
+  "stamp": "5dc183d0275f664f94a3642d20d39514"
  },
  "bentz_g63": {
   "hinge": {
@@ -218,17 +218,17 @@
    "Cabin_PaddleL": [
     "PaddleL",
     [
-     -0.47477,
-     0.17535,
-     -0.44122
+     -0.47427,
+     0.17519,
+     -0.44163
     ]
    ],
    "Cabin_PaddleR": [
     "PaddleR",
     [
-     -0.2651,
-     0.17535,
-     -0.44108
+     -0.26573,
+     0.17519,
+     -0.44154
     ]
    ],
    "Cabin_StalkTurn": [
@@ -319,7 +319,7 @@
   "say": [
    "PedalGas only 10 degrees (floor or wall behind it)"
   ],
-  "stamp": "de964ef2c0fc80d5f9fbfac08b85c43d"
+  "stamp": "e129492260858cea933ddf26cb6c30ff"
  },
  "bnw_m3_f80": {
   "hinge": {

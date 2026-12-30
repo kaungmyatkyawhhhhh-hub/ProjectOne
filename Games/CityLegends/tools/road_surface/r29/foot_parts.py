@@ -170,7 +170,8 @@ def lines(P, L, zz, f, A, med, void, work):
     for d, c, k in list(P.keep):                          # the old lines of the whole stretch go out, arrows at the stop line stay
         if d == 'paint_src' and k != 'LZ':
             z = np.load(os.path.join(OLD, d, c + '.npz'))[k]
-            keep, cut_ = P.split(z, Dp)
+            _, cut_ = P.split(z, Dp)
+            keep = P.split(np.load(src(OLD, d, c))[k], Dp)[0]
             if k == 'L':
                 t = cut_[(cut_.mean(1)[:, 2] > 43396)]
                 g = [p for p in polys(flat(t)) if p.area > 1.5 and min(LineString(p.minimum_rotated_rectangle.exterior.coords[i:i + 2]).length for i in (0, 1)) > 0.8]        # arrows and the stop line, no dashes

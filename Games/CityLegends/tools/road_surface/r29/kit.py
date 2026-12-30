@@ -20,6 +20,12 @@ DIRS = {'npz': ('R', 'RA', 'RC', 'RU'), 'kp': ('K', 'P'), 'mg': ('MG', 'MC'), 'p
 WHERE = {k: d for d, ks in DIRS.items() for k in ks}
 
 
+def src(work, d, c):
+    """file of a cell; lines come from the whole map's new ones (paint_map.py) when they are there: build/road29b/paint_a"""
+    a = os.path.join(ROOT, 'build', 'road29b', 'paint_a', c + '.npz')
+    return a if d == 'paint_src' and os.path.exists(a) else os.path.join(work, d, c + '.npz')
+
+
 def polys(g):
     return [p for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 1e-3] if g is not None and not g.is_empty else []
 
@@ -63,7 +69,7 @@ class Place:
         self.old = {}
         for d, ks in DIRS.items():
             for c in cells:
-                f = os.path.join(work, d, c + '.npz')
+                f = src(work, d, c)
                 z = np.load(f) if os.path.exists(f) else {}
                 for k in z:
                     self.keep[d, c, k], cut = self.split(z[k])

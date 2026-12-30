@@ -36,3 +36,4 @@ src/server/Jobs.lua: BillboardGui
 src/server/Parking.lua: pool (used above its local)
 src/server/Rob.lua: ends (used above its local)
 src/shared/YangonKitData.lua: StringValue
+src/client/TrafficLamps.lua: Attachment

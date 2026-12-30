@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 3253**, published 29 Dec, 00:42 UTC (= 3250, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 329 of 329 scripts equal. It replaced 3172.
-- **READY: nothing newer.** 3275 (lights, invisible walls, dials, places against photos, badges) is saved but not fully checked: do not publish it before this line says so.
+- **READY: nothing newer.** 3286 (3275 plus petrol stations and three steering wheels) is saved clean, SHORT check 14 of 14. Still to do: FULL, scripts compared, cloud check. Do not publish it before this line says so. Every other version after 3275 is an automatic save with test switches in it: never publish those.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

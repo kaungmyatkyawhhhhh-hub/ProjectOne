@@ -54,6 +54,7 @@ end
 local played, known = {}, false
 module("Audio", client, nil, { play = function(key) table.insert(played, key) end })
 module("LowEnd", client, nil, { on = false })
+module("CabinShade", client, nil, { sit = function() end, leave = function() end }) -- colours of the seats and dash, no dials
 module("SoundBank", shared, nil, { get = function(k) return known and (k == "LowFuel" or k == "HandbrakeChime") and { k } or nil end })
 for _, n in { "CarStats", "Cars", "CarMeta", "Config", "ConfigFeel", "ConfigSounds", "Credits", "ExhaustRB26", "PartData" } do
 	module(n, shared, n)

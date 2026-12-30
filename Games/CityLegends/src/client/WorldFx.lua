@@ -765,7 +765,7 @@ local function startLod(scale: number)
 				local own = l:GetAttribute("LodRange")
 				local range = if type(own) == "number" then own * lodS elseif at.X > 9000 then rivieraLightRangeNow else lightRangeNow
 				-- (27 Nov) low-end mode: no real street-lamp lights at all (the heads and glow sprites still show)
-				local on = dist < range and (lampsLit or not l:HasTag("DayOff")) and not (LowEnd.on and l:HasTag("DayOff"))
+				local on = dist < range and (lampsLit or not l:HasTag("DayOff")) and not (LowEnd.on and l:HasTag("DayOff") and not l:HasTag("LowKeep"))
 				if l.Enabled ~= on then
 					l.Enabled = on
 				end

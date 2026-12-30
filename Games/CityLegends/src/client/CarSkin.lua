@@ -372,19 +372,19 @@ CarSkin.OWN_NEEDLES = {
 		{ kind = "fuel", unit = "share", at = Vector3.new(0.1411, 0.0374, -0.2086), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0130, scale = "0:142,1:38", rest = 142 },
 	},
 	bentz_g63 = { -- (27 Dec 2026) its new cabin, tools/cabins
-		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0765, 0.0437, -0.1959), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0345, scale = "0:-180,40:-130,280:90", rest = -180 },
-		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0765, 0.0437, -0.1959), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0345, scale = "0:-180,8000:90", rest = -180 },
-		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0569, 0.0246, -0.1958), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0118, scale = "0:-180,1:0", rest = -180 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0765, 0.0437, -0.1960), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0345, scale = "0:-180,40:-130,280:90", rest = -180 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0765, 0.0437, -0.1960), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0345, scale = "0:-180,8000:90", rest = -180 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0569, 0.0247, -0.1959), face = Vector3.new(-0.0000, 0.2250, 0.9744), length = 0.0118, scale = "0:-180,1:0", rest = -180 },
 	},
 	bentz_cls63s = { -- (27 Dec 2026) its new cabin, tools/cabins
-		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0000, 0.0268, -0.2217), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0505, scale = "0:-123.5,200:52.9,320:123.5", rest = -123.5 },
-		{ kind = "rpm", unit = "redline", at = Vector3.new(0.1005, 0.0156, -0.2148), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0318, scale = "0:-133,8000:134.2", rest = -133 },
-		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1090, 0.0132, -0.2142), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0245, scale = "0:-128,1:-52", rest = -128 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(0.0000, 0.0268, -0.2208), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0505, scale = "0:-123.5,200:52.9,320:123.5", rest = -123.5 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.1005, 0.0157, -0.2139), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0318, scale = "0:-133,8000:134.2", rest = -133 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.1090, 0.0132, -0.2133), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0245, scale = "0:-128,1:-52", rest = -128 },
 	},
 	bentz_cla45 = { -- (27 Dec 2026) its new cabin, tools/cabins
-		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0900, 0.0269, -0.2253), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0415, scale = "0:-180,120:-92,320:88", rest = -180 },
-		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0900, 0.0269, -0.2253), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0415, scale = "0:-180,8000:87", rest = -180 },
-		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0665, 0.0055, -0.2244), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0118, scale = "0:-180,1:0", rest = -180 },
+		{ kind = "speed", unit = "kmh", at = Vector3.new(-0.0900, 0.0271, -0.2253), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0415, scale = "0:-180,120:-92,320:88", rest = -180 },
+		{ kind = "rpm", unit = "redline", at = Vector3.new(0.0900, 0.0271, -0.2253), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0415, scale = "0:-180,8000:87", rest = -180 },
+		{ kind = "fuel", unit = "share", at = Vector3.new(-0.0665, 0.0057, -0.2244), face = Vector3.new(-0.0000, 0.2419, 0.9703), length = 0.0118, scale = "0:-180,1:0", rest = -180 },
 	},
 	lexis_lfa_circuit = { -- (27 Dec 2026) its new cabin, tools/cabins
 		{ kind = "rpm", unit = "redline", at = Vector3.new(-0.0036, 0.0323, -0.2115), face = Vector3.new(-0.0000, 0.1409, 0.9900), length = 0.0440, scale = "0:-180,9000:90", rest = -180 },

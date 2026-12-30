@@ -1,6 +1,7 @@
 """Only what changed goes up again (26 Dec 2026): compares two sets of road packs and writes the kinds of a cell that differ.
     python glb_changed.py <old glb dir> <new glb dir> <out dir> <name>      -> <out dir>/<name>_<n>.glb + <name>_swap.txt
 A fifth word = a .json list of cells: only those (the rest differs by a hair and may stay).
+A sixth word = only these kinds, e.g. L,LY,LZ (the new folder holds nothing else).
 The .txt has a line "cell kind" for every kind of a cell to take out in Studio before the new pieces go in (also kinds that are gone)."""
 import collections, glob, hashlib, json, os, sys
 import glb_join
@@ -40,7 +41,7 @@ def parts(d):
 
 A, B = parts(old), parts(new)
 only = set(json.load(open(sys.argv[5]))) if len(sys.argv) > 5 else None
-diff = sorted(k for k in set(A) | set(B) if set(A.get(k, ())) != set(B.get(k, ())) and (only is None or k[0] in only))
+diff = sorted(k for k in set(A) | set(B) if set(A.get(k, ())) != set(B.get(k, ())) and (only is None or k[0] in only) and (len(sys.argv) < 7 or k[1] in sys.argv[6].split(',')))
 os.makedirs(out, exist_ok=True)
 for f in glob.glob(os.path.join(out, name + '_*.glb')):
     os.remove(f)
