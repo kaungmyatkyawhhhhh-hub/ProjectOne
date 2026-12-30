@@ -199,3 +199,10 @@ NOT the November building. Keep the new small brick room and change:
 - Fixed: plate pictures in Coach Dex's "All plates" list had width 0 (`PlateForgeUI`); your trainer stood in the lens after a GO button (`TrainerFollowClient`: picks again for 1 s after a jump); Ned's words, the win card and Dex's words lay over each other (`BossGateClient`, `StoryClient.cardUp`); Dex's old line about the PUMP SHOP in town.
 - Tool lesson: Studio screen_capture does NOT draw BillboardGuis with AlwaysOnTop = true (the F sign over Ned). Check `Enabled` and the place, never call it missing from a picture.
 - Never publish v5438, v5439, v5441-v5444. No FULL after these fixes.
+
+### Weekly champion: picture made, waiting for the owner's yes (30 Dec)
+- Owner: AFK players are welcome, AFK lifting counts ("thats how we get retention"). No separate AFK stage: players already use auto clickers.
+- Plan: most total weight lifted in the week wins; only that number resets; two winners (everyone, and players who joined that week). Statue = the winner's own body in colour, on a dark stand with gold edges at (0, -49), plus a THIS WEEK board left of the Gym Race board.
+- The old marble "strongest lifter" statue was removed on the owner's word (14 Dec, reason not written down). The owner has to say yes to this one.
+- Reuse: `ShowOffService` (statue, ordered store), `LeaderboardService` (a new store per day already exists). A plain `Clone()` of the own character loses the muscle meshes: build the statue from the stage body, not from a clone.
+- v5447 = the same game as v5445 (nothing built). Never publish v5446.
