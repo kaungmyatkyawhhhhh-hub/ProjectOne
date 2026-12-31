@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 31 Dec: attribute left as "" counted as true (Pose), bosses stood stiff after the first pose; and the sound box kept the old map's walls. Test (x or "") ~= ""; after a map change grep for fixed positions.
 - 31 Dec: count how many things call for attention before touching brightness. 4 NEW tags to 1 was seen by blind checkers; dimmer boards were not. Studio clicks: picture y / 1.25 - 58.
 - 31 Dec: a lift effect at the hands is hidden by the player's own body (camera behind). Put it at the plates; judge from the player's camera on graphics 1.
 - 31 Dec: ScrollingFrame.CanvasPosition is in screen pixels, card positions are not: under a UIScale divide by AbsoluteSize / Size.Offset.
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | speed | Roblox's shared-editing server hung: 5 saves timed out after 4 minutes each, script updates and Download a Copy too | copy Studio's file in RobloxStudio/AutoSaves first, compare it with the open place, then close and reopen: it saved at once
 - 27 Dec | legends td | owner praised one picture; I made it the icon, but they meant its quality | say which part of the praise you understood before changing a decision
 - 27 Dec | speed | a test said "0 missing" while phone mode was not even on (the edit before it had hung) | a test prints the mode it ran in, and off = no result
-- 27 Dec | speed | phones lost people's shadows, your own too: the hiding script filed them by their first spot and they walk along with people | whatever hides things by place must skip everything that moves; test it 100 studs from where you started
