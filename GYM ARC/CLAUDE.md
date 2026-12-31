@@ -35,7 +35,7 @@ Studio is the slowest part of our work: come with everything ready, do it in one
 2. **Every correction becomes a check.** First a GymArcDoctor check that FAILS on it (`Roblox Playbook/Tools/GymArcDoctor*.luau`, list in `Doctor checks.md`), then fix until it PASSES. A rule in a note is the last resort.
 3. **Patterns buffer.** Every mistake caught gets one line: `vault.sh line "GYM ARC/Patterns buffer.md" "- date | session | what went wrong | class"`. A class seen twice becomes a check or a design change.
 4. **Question the premise.** Two fixes fail in the same place: write the premise in one sentence and test it before fix 3.
-5. **Verifier is not the author.** The author runs the one-button check (`GymArcCheck`, SHORT, skill `verify-gymarc`) once per save. A separate checker and FULL come once, right before a publish, over everything new since the live version. Show screenshots or Doctor output and the version number.
+5. **Verifier is not the author.** The author runs the one-button check (`GymArcCheck`, SHORT, skill `verify-gymarc`) once per save. A separate checker and FULL come once, right before a publish, over everything new since the live version. Show screenshots or Doctor output and the version number. Changed scripts: also run ArchCheck; look in `Architecture.md` before writing a helper.
 6. **Lessons as principles,** one level above the incident.
 7. **Receipt** at the end of every report: `Goal | Check (failed before, passes now) | Verified by (not the author) | Buffer | 3D gate`.
 8. **Sound is part of done** (owner, 27 Dec: "sound is a crucial part of games"): rules in the vault's `CLAUDE.md`; list in `Shared.Config.Sounds`, played through `Shared.Audio`; check with `Roblox Playbook/Tools/SoundCheck.luau`.
