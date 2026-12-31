@@ -50,7 +50,29 @@ local function infoOf(id: string): Info?
 	return if UI.carInfo then UI.carInfo(id) :: any else nil
 end
 
-export type Callbacks = { drive: (string) -> (), close: (() -> ())?, buyCars: (() -> ())? }
+export type Callbacks = { drive: (string) -> (), close: (() -> ())?, buyCars: ((string?) -> ())? }
+
+-- (31 Dec, rival video 2: a number that climbs and one empty case) what all your cars cost together, counted up when it grew
+local counted = 0
+-- the empty place behind your cars: the dearest car at the dealer you can pay for, else the cheapest one you still save for
+local function nextCar(data: any): any
+	local have: { [string]: boolean } = {}
+	for _, id in data.Owned do
+		have[id] = true
+	end
+	local can: any, save: any = nil, nil
+	for _, spec in Cars.List do
+		local price = spec.Price or 0
+		if not have[spec.Id] and spec.Source == "Local" and price > 0 then
+			if price <= data.Cash then
+				can = if not can or price > can.Price then spec else can
+			else
+				save = if not save or price < save.Price then spec else save
+			end
+		end
+	end
+	return can or save
+end
 
 -- data = { Cash, Owned, Selected }. Returns the page; destroying it is closing it
 function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
@@ -80,7 +102,7 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 	if callbacks.buyCars then
 		local buy = Pack.button("dark", "BUY CARS", q(26, 14), { Name = "BuyCars", Position = UDim2.fromOffset(win.free, q(16, 1)), Size = UDim2.fromOffset(q(250, 124), q(70, 42)), ZIndex = 4, Parent = win.frame })
 		buy.Activated:Connect(function()
-			leave(callbacks.buyCars)
+			leave(callbacks.buyCars :: any)
 		end)
 	end
 
@@ -104,13 +126,16 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 	local rowGap = q(14, 7)
 	local cardW = math.floor((listW - 2 * math.ceil(Pack.K) - q(16, 9) - rowGap) / 2)
 	local rowH = math.floor(cardW * q(0.66, 0.68))
-	local rows = math.ceil(#list / 2)
+	local free = if callbacks.buyCars then nextCar(data) else nil -- (from the start screen the dealer can't open)
+	local rows = math.ceil((#list + (if free then 1 else 0)) / 2)
+	local totalH = q(58, 30) -- the line over the cards: what they are worth together
 	local edge = math.ceil(Pack.K) -- (room for the outlines, which a scrolling frame cuts off)
 	local scroll = new("ScrollingFrame", {
 		Name = "Cars",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Size = UDim2.new(0, listW, 1, 0),
+		Position = UDim2.fromOffset(0, totalH),
+		Size = UDim2.new(0, listW, 1, -totalH),
 		CanvasSize = UDim2.fromOffset(0, rows * (rowH + rowGap) - rowGap + 2 * edge),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = q(8, 4),
@@ -124,6 +149,31 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 	if #list == 0 then
 		line(holder, "No cars yet", q(40, 20), q(20, 10), q(20, 10))
 		return page
+	end
+
+	local total = 0
+	for _, car in list do
+		total += car.spec.Price or 0
+	end
+	local sum = new("Frame", { Name = "Total", BackgroundTransparency = 1, Size = UDim2.fromOffset(listW - q(16, 9), totalH - q(8, 4)), ZIndex = 4, Parent = win.page })
+	line(sum, "COLLECTION VALUE", q(20, 11), edge, q(14, 7), { Name = "Label", TextColor3 = Color3.fromRGB(196, 201, 207), Size = UDim2.new(0.6, 0, 0, q(30, 17)) })
+	local worth = line(sum, UI.formatCash(total), q(38, 20), edge, q(2, 1), { Name = "Worth", TextXAlignment = RIGHT })
+	if total > counted then
+		local from, began = counted, os.clock()
+		counted = total
+		task.spawn(function()
+			while worth.Parent do
+				local k = math.min(1, (os.clock() - began) / 0.9)
+				worth.Text = UI.formatCash(math.floor(from + (total - from) * (1 - (1 - k) ^ 3)))
+				if k >= 1 then
+					Audio.ui("Cash")
+					break
+				end
+				task.wait()
+			end
+		end)
+	else
+		counted = total
 	end
 
 	local lit: { [string]: any } = {} -- [car id] = the gold line round its row
@@ -231,11 +281,37 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 			show(car)
 		end)
 	end
+	-- the empty place: the next car as a dark shape, its price, how far your cash gets
+	if free then
+		local i = #list + 1
+		local y = edge + math.floor((i - 1) / 2) * (rowH + rowGap)
+		local card = Pack.card(Pack.LOOK.dark, { Name = "NextCar", Position = UDim2.fromOffset(edge + (i - 1) % 2 * (cardW + rowGap), y), Size = UDim2.fromOffset(cardW, rowH), ZIndex = 2, Parent = scroll }, "TextButton")
+		line(card, "NEXT CAR", q(20, 10.5), q(12, 6), q(10, 4), { TextColor3 = Pack.MONEY })
+		local barH = q(12, 6)
+		local priceH = q(34, 17)
+		local shape = MarketKit.carPicture(card, free.Id, q(8, 4), q(26, 13), cardW - q(16, 8), rowH - priceH - barH - q(32, 16), Color3.fromRGB(8, 9, 11))
+		for _, d in shape:GetDescendants() do
+			if d:IsA("ImageLabel") then
+				d.ImageColor3 = Color3.fromRGB(20, 22, 26)
+			end
+		end
+		shrink(line(card, UI.formatCash(free.Price), q(20, 10.5), cardW / 2, q(10, 4), { Name = "Price", TextXAlignment = RIGHT, Size = UDim2.fromOffset(cardW / 2 - q(12, 6), q(26, 14)) }))
+		shrink(line(card, free.Name, q(21, 11), q(10, 5), rowH - priceH - barH - q(12, 6), { Name = "Name", TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, -q(20, 10), 0, priceH) }))
+		local _, fill = Pack.bar({ Position = UDim2.fromOffset(q(12, 6), rowH - barH - q(12, 6)), Size = UDim2.new(1, -q(24, 12), 0, barH), ZIndex = 4, Parent = card })
+		fill.Size = UDim2.fromScale(math.clamp(data.Cash / free.Price, 0.04, 1), 1)
+		fill.ZIndex = 4
+		card.Activated:Connect(function()
+			Audio.click()
+			leave(function()
+				(callbacks.buyCars :: any)(free.Id)
+			end)
+		end)
+	end
 	local late: { [number]: number } = {}
 	for i, car in list do
 		late[i] = edge + math.floor((i - 1) / 2) * (rowH + rowGap)
 		if car.id == data.Selected then
-			first, top = car, math.max(0, late[i] + rowH / 2 - win.h / 2)
+			first, top = car, math.max(0, late[i] + rowH / 2 - (win.h - totalH) / 2)
 		end
 	end
 	local function load()

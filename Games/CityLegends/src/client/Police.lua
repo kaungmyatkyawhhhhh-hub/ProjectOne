@@ -19,6 +19,8 @@ local Config = require(Shared:WaitForChild("Config"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
+local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 
@@ -161,7 +163,7 @@ end
 ---------------------------------------------------------------------
 local RED, RED_OFF = Color3.fromRGB(255, 30, 30), Color3.fromRGB(90, 0, 0)
 local BLUE, BLUE_OFF = Color3.fromRGB(40, 90, 255), Color3.fromRGB(0, 10, 90)
-type Bar = { red: BasePart, blue: BasePart, siren: Sound?, on: boolean }
+type Bar = { red: BasePart, blue: BasePart, siren: Sound?, on: boolean, lamp: PointLight?, spot: Attachment?, odd: boolean? }
 local bars: { [Model]: Bar } = {}
 
 local function paint(b: Bar, red: boolean, blue: boolean)
@@ -191,6 +193,9 @@ local function setBar(model: Model, on: boolean)
 	end
 	b.on = on
 	paint(b, false, false)
+	if b.lamp and not on then
+		b.lamp.Enabled = false
+	end
 	local snd = b.siren
 	if on and not snd then
 		local id = Audio.pickCustom("Siren")
@@ -259,6 +264,8 @@ local barPhase = false
 local function stepBars()
 	barPhase = not barPhase -- (2.5 flashes a second: under the limit of 3)
 	local phase = barPhase
+	local lit: { any } = {}
+	local eye = workspace.CurrentCamera.CFrame.Position
 	local cars = workspace:FindFirstChild("PlayerCars")
 	for _, car in if cars then cars:GetChildren() else {} do
 		if car:IsA("Model") and car:GetAttribute("JobCar") == "police" then
@@ -272,7 +279,40 @@ local function stepBars()
 		if model.Parent == nil then
 			bars[model] = nil
 		elseif b.on then
-			paint(b, phase, not phase)
+			if b.odd == nil then
+				b.odd = math.random() < 0.5 -- (each car on its own beat, as real ones)
+			end
+			local red = phase ~= b.odd
+			paint(b, red, not red)
+			table.insert(lit, { b = b, red = red, d = (b.red.Position - eye).Magnitude })
+		end
+	end
+	-- (31 Dec) the colour lands on the road and the walls: one light without shadows, on the nearest four; on a weak phone the nearest
+	table.sort(lit, function(x, y)
+		return x.d < y.d
+	end)
+	local night = 0.25 + 0.75 * CarLamps.night()
+	for i, e in lit do
+		local show = i <= (if LowEnd.on then 1 else 4) and e.d < 260
+		local lamp = e.b.lamp
+		if show and not (lamp and lamp.Parent) then
+			local spot = Instance.new("Attachment") -- (beside the car, on the side of its colour: two pools, not one wash)
+			spot.Name = "PatrolGlow"
+			spot.Parent = e.b.red
+			lamp = Instance.new("PointLight")
+			lamp.Name = "PatrolGlow"
+			lamp.Range = 22
+			lamp.Shadows = false
+			lamp.Parent = spot
+			e.b.lamp, e.b.spot = lamp, spot
+		end
+		if lamp then
+			lamp.Enabled = show
+			local red, blue = e.b.red.Position, e.b.blue.Position
+			local side = if (red - blue).Magnitude > 0.05 then (red - blue).Unit else Vector3.xAxis
+			e.b.spot.WorldPosition = (red + blue) / 2 + side * (if e.red then 5.5 else -5.5) - Vector3.new(0, 1.5, 0)
+			lamp.Brightness = 3 * night
+			lamp.Color = if e.red then RED else BLUE
 		end
 	end
 end

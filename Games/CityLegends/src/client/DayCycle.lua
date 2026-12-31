@@ -123,7 +123,8 @@ end
 -- (29 Dec, owner: "0 of 3 passed ... people dont suspect that its a game"; 26 night photos of Yangon) house fronts were lit evenly
 -- up to the roof, the first thing every judge named: less light from everywhere (was brightness 1.3, ambient 108,108,112,
 -- outdoor 126,126,132), the lamps' light on the road stronger instead (LampPools MAIN, SIDE), so the road stays easy to see
-local R_NIGHT: Key = { hour = 0, brightness = 0.76, ambient = rgb(82, 84, 92), outdoor = rgb(92, 94, 104), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(34, 35, 40), decay = rgb(18, 19, 23), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
+-- (31 Dec, rival video 3: the night was black; the air's colour paints the sky, the sky's picture hardly shows. Before: atmo 34,35,40, decay 18,19,23)
+local R_NIGHT: Key = { hour = 0, brightness = 0.76, ambient = rgb(82, 84, 92), outdoor = rgb(92, 94, 104), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(158, 162, 196), decay = rgb(112, 104, 112), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),
@@ -161,7 +162,7 @@ local RIVIERA_KEYS: { Key } = {
 	-- the lamps just on. (31 Dec, seen in a Play) the night sky is already black from 19.4 (NIGHT_SKY_FROM), but the light was still
 	-- navy (ambient 96,108,148, outdoor 116,132,182, atmo 62,86,152): white walls and cars turned lilac under a black sky. Now the
 	-- night's own neutral light, a little brighter and cooler
-	{ hour = 19.4, brightness = 0.95, ambient = rgb(88, 91, 101), outdoor = rgb(99, 103, 116), shiftTop = rgb(122, 121, 122), exposure = 0.7, density = 0.2, haze = 0.45, glare = 0, atmo = rgb(37, 40, 50), decay = rgb(24, 26, 34), bloom = 0.35, rays = 0, tint = rgb(252, 249, 252), water = rgb(14, 24, 36), sat = 0.08, con = 0.05, fog = 0.3 },
+	{ hour = 19.4, brightness = 0.95, ambient = rgb(88, 91, 101), outdoor = rgb(99, 103, 116), shiftTop = rgb(122, 121, 122), exposure = 0.7, density = 0.2, haze = 0.45, glare = 0, atmo = rgb(160, 160, 192), decay = rgb(114, 104, 112), bloom = 0.35, rays = 0, tint = rgb(252, 249, 252), water = rgb(14, 24, 36), sat = 0.08, con = 0.05, fog = 0.3 },
 	table.freeze(with(R_NIGHT, 21)),
 }
 -- the realistic grade laid over RIVIERA_KEYS (see DayCycle.start)

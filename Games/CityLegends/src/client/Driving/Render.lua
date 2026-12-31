@@ -300,12 +300,21 @@ return function(E: any)
 		local reversing = s.engineOn and (fwdSpeed < -1 or (s.manual and s.mgear < 0))
 		-- the new models' lamps (CarLamps): the beam it should be now, told to everyone when it changes
 		if s.lamps then
-			local beam = CarLamps.beamFor(s.engineOn, s.inTunnel == true)
+			local final = CarLamps.beamFor(s.engineOn, s.inTunnel == true)
+			-- (31 Dec, rival video 2) the car wakes up in order: the dials at once, the day strips 0.35 s later, then the low beam
+			local beam, age = final, os.clock() - s.warmT
+			if age < 0.35 then
+				beam = "off"
+			elseif age < 0.8 and final ~= "off" then
+				beam = "drl"
+			end
 			if beam ~= s.beam then
 				s.beam = beam
 				setLights(s, beam == "low" or beam == "high")
 				UI.setIndicators(indicatorState(s))
-				remote("CarSignals"):FireServer({ blinker = s.blinker, lights = s.lightsOn, beam = beam })
+				if beam == final then -- (the others only need the end of it)
+					remote("CarSignals"):FireServer({ blinker = s.blinker, lights = s.lightsOn, beam = beam })
+				end
 			end
 			CarLamps.drive(s.model, beam, s.blinker, s.blinker ~= "" and (s.blinkT % 0.8) < 0.4, reversing)
 			CarLamps.wet = Driving.wet

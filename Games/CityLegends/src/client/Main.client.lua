@@ -1103,9 +1103,9 @@ local function openGarage(fromMenu: boolean)
 		-- (24 Dec) the HUD has no DEALER button any more: MY CARS leads there. Not from the start screen: the
 		-- dealer menu needs you in the world to come back to
 		buyCars = if Driving.isDriving() or OnFoot.active
-			then function()
+			then function(id: string?)
 				if UI.onDealerButton then
-					UI.onDealerButton()
+					(UI.onDealerButton :: any)(id)
 				end
 			end
 			else nil,
@@ -1208,8 +1208,8 @@ end
 DealerOpen.OnClientEvent:Connect(openDealer)
 -- (19 Nov, owner: easy to find) the HUD's DEALER button: the same screen from anywhere (buying and
 -- test drives are allowed away from the showroom; the server still checks them)
-UI.onDealerButton = function()
-	openDealer(nil)
+UI.onDealerButton = function(id: any)
+	openDealer(if type(id) == "string" then id else nil) -- (a car: MY CARS' empty place leads to it)
 end
 
 -- the main menu (owner, 2026-11-02: big tiles, CAMPAIGN / CARS / STORE): the start screen, and

@@ -99,6 +99,7 @@ return function(Config)
 		SedonaTake = { "rbxassetid://9114596112" }, -- a stone into the bag (higher every time)
 		SedonaStar = "rbxassetid://9119447936", -- the star of the house: Sparkle Bell Tree Wind Chimes 1
 		SedonaAlarm = "rbxassetid://9119717286", -- the first moment of the alarm
+		GarageLamps = { "rbxassetid://9119727134" }, -- (31 Dec) the upgrade garage: each row of tubes comes on (Switch Impact On Flip Up Large Metal 2)
 		RobStart = "rbxassetid://9113260699", -- the bag opens: his hands begin
 		RobNoteOut = "rbxassetid://9126143504", -- a note flies out of the ATM's slot
 		RobRedOut = "rbxassetid://9113948784", -- a red paint pack flies out

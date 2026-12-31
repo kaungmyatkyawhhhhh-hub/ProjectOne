@@ -607,7 +607,7 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.want(wait(3, function() return player.Character:FindFirstChildOfClass("Tool") end), "no gun in the hand")
 		b.note("the free gun is in the hand")
 	end)
-	block("robbery", 75, function(b)
+	block("robbery", 95, function(b)
 		local atms = workspace:WaitForChild("StreetAtms", 5)
 		local box = atms and atms:FindFirstChild("Box", true) :: BasePart?
 		if not b.want(box, "no ATM on the street") then return end
@@ -633,8 +633,12 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.want((tonumber(player:GetAttribute("Loot")) or 0) == 0, "still has the loot after the arrest")
 		b.at = "bail"
 		local bail, cash = tonumber(player:GetAttribute("Bail")) or 0, data().Cash
-		task.wait(3)
-		local said = ask(12, "bail")
+		-- (31 Dec: the card comes once the cell has loaded, 13 s at most: it gave up after 9 and called that a broken bail)
+		local since = os.clock()
+		local said = ask(26, "bail")
+		local took = os.clock() - since
+		b.note(string.format("the bail button came after %.1f s", took))
+		b.want(took < 14, string.format("%.1f s of black screen before the bail button", took))
 		b.want(said == true, "BAIL: " .. tostring(said))
 		b.want(wait(5, function() return player:GetAttribute("Lockup") == nil end), "BAIL does not let him out")
 		b.want(cash - data().Cash == bail, string.format("bail says $%d and took $%d", bail, cash - data().Cash))
@@ -1085,7 +1089,7 @@ function Check.Client()
 		return true
 	end
 	function do_.bail()
-		return press("Bail", 6) or true
+		return press("Bail", 20) or true
 	end
 	function do_.crate(price: string)
 		local faults = {}

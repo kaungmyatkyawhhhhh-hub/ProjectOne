@@ -35,11 +35,13 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local ShortCash = require(script.Parent:WaitForChild("ShortCash")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
+local CarFinish = require(script.Parent:WaitForChild("CarFinish")) :: any
 local CustomsClient = require(script.Parent:WaitForChild("CustomsClient"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local PartArt = require(script.Parent:WaitForChild("PartArt"))
 local CarUpgrades = require(script.Parent:WaitForChild("CarUpgrades"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local RewardFx = require(script.Parent:WaitForChild("RewardFx"))
 
@@ -295,6 +297,125 @@ local function surfaceLight(p: BasePart, face: Enum.NormalId, color: Color3, bri
 	l.Range = range
 	l.Angle = angle
 	l.Parent = p
+	return l
+end
+
+-- (31 Dec, rival video 2) the garage wakes up: three rows of tubes, back to front, a big switch for each; and the paint mirrors them
+-- (Roblox paint mirrors only the sky: tools/garage_sky.py is this room as a sky). Not on a weak phone: there the sky stays
+local GARAGE_SKY = { Up = "rbxassetid://134255756113897", Dn = "rbxassetid://92089228974587", Ft = "rbxassetid://72142921560270", Bk = "rbxassetid://72142921560270", Lf = "rbxassetid://118545753893741", Rt = "rbxassetid://118545753893741" }
+local tubes: { { any } } = {}
+local townSky: Sky? = nil
+local garageSky: Sky? = nil
+local function skyBack()
+	if garageSky then
+		garageSky:Destroy()
+		garageSky = nil
+	end
+	if townSky then
+		townSky.Parent = Lighting
+		townSky = nil
+	end
+end
+local function skyIn()
+	skyBack()
+	local now = Lighting:FindFirstChildOfClass("Sky")
+	if LowEnd.on or not now then
+		return
+	end
+	townSky = now
+	now.Parent = nil
+	local s = Instance.new("Sky")
+	s.Name = "GarageSky"
+	for side, id in GARAGE_SKY do
+		(s :: any)["Skybox" .. side] = id
+	end
+	s.CelestialBodiesShown = false
+	s.StarCount = 0
+	s.Parent = Lighting
+	garageSky = s
+end
+-- the room's own light at every hour (31 Dec: the evening outside dyed it brown). The clock writes the town's light 4 times a second:
+-- set again before every picture; when the garage shuts, the clock brings the town's back
+local ROOM = {
+	Ambient = Color3.fromRGB(78, 80, 86),
+	OutdoorAmbient = Color3.fromRGB(78, 80, 86),
+	ColorShift_Top = Color3.new(),
+	ExposureCompensation = 0,
+	EnvironmentDiffuseScale = 0.4,
+}
+local AIR = { Density = 0, Haze = 0, Glare = 0 }
+local savedAir: { [string]: number } = {}
+local savedSpec: number? = nil
+local function roomLight()
+	local world = Lighting :: any
+	for key, value in ROOM do
+		if world[key] ~= value then
+			world[key] = value
+		end
+	end
+	savedSpec = savedSpec or world.EnvironmentSpecularScale
+	world.EnvironmentSpecularScale = if LowEnd.on then 0 else 1 -- (a weak phone keeps the town's sky: nothing may mirror it)
+	local tint = Lighting:FindFirstChild("ColorCorrection") :: any
+	if tint then
+		tint.TintColor = Color3.new(1, 1, 1)
+	end
+	local air = Lighting:FindFirstChildOfClass("Atmosphere") :: any
+	if air then
+		for key, value in AIR do
+			savedAir[key] = savedAir[key] or air[key]
+			air[key] = value
+		end
+	end
+end
+local function townLight()
+	if savedSpec then
+		Lighting.EnvironmentSpecularScale = savedSpec
+		savedSpec = nil
+	end
+	local air = Lighting:FindFirstChildOfClass("Atmosphere") :: any
+	for key, value in savedAir do
+		if air then
+			air[key] = value
+		end
+	end
+	table.clear(savedAir)
+end
+local function wake(mine: Instance)
+	local dark = Color3.fromRGB(58, 58, 60)
+	for _, row in tubes do
+		for _, t in row do
+			if t:IsA("Light") then
+				t.Enabled = false
+			else
+				t:SetAttribute("Lit", t.Color)
+				t.Material, t.Color = Enum.Material.SmoothPlastic, dark
+			end
+		end
+	end
+	local function set(row: { any }, on: boolean)
+		for _, t in row do
+			if t:IsA("Light") then
+				t.Enabled = on
+			else
+				t.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+				t.Color = if on then t:GetAttribute("Lit") else dark
+			end
+		end
+	end
+	task.spawn(function()
+		for i, row in tubes do
+			task.wait(if i == 1 then 0.25 else 0.27)
+			if not mine.Parent then
+				return
+			end
+			Audio.play("GarageLamps", 0.5, 0.94 + i * 0.03)
+			set(row, true) -- (a tube blinks once before it stays)
+			task.wait(0.04)
+			set(row, false)
+			task.wait(0.05)
+			set(row, true)
+		end
+	end)
 end
 
 local function sign(p: BasePart, text: string, sub: string)
@@ -308,11 +429,12 @@ local function sign(p: BasePart, text: string, sub: string)
 	Pack.text(sub, 36, 0, { TextColor3 = Pack.RED, Position = UDim2.fromScale(0.03, 0.66), Size = UDim2.fromScale(0.94, 0.24), Parent = g })
 end
 
+local STEEL = { MaterialVariant = "YgnSteelPainted" } -- (31 Dec: plain metal in a grey room was a black block)
 local function toolChest(f: Instance, c: CFrame, color: Color3)
-	part(f, Vector3.new(7, 5.2, 3), c * CFrame.new(0, 3.1, 0), color, Enum.Material.Metal)
-	part(f, Vector3.new(7.3, 0.3, 3.3), c * CFrame.new(0, 5.85, 0), Color3.fromRGB(30, 30, 34), Enum.Material.Metal)
+	part(f, Vector3.new(7, 5.2, 3), c * CFrame.new(0, 3.1, 0), color, Enum.Material.Metal, STEEL)
+	part(f, Vector3.new(7.3, 0.3, 3.3), c * CFrame.new(0, 5.85, 0), Color3.fromRGB(46, 47, 52), Enum.Material.Metal, STEEL)
 	for k = 0, 4 do
-		part(f, Vector3.new(6.5, 0.8, 0.12), c * CFrame.new(0, 1.2 + k * 0.98, 1.54), Color3.fromRGB(38, 38, 44), Enum.Material.Metal)
+		part(f, Vector3.new(6.5, 0.8, 0.12), c * CFrame.new(0, 1.2 + k * 0.98, 1.54), color:Lerp(Color3.fromRGB(70, 72, 80), 0.4), Enum.Material.Metal, STEEL)
 		part(f, Vector3.new(4.6, 0.14, 0.2), c * CFrame.new(0, 1.42 + k * 0.98, 1.64), Color3.fromRGB(196, 198, 204), Enum.Material.Metal)
 	end
 	for _, sx in { -1, 1 } do
@@ -341,27 +463,29 @@ local function buildRoom(): Folder
 	local RW, RD, RH = 56, 46, 26
 	local wall = Color3.fromRGB(128, 131, 138) -- (24 Dec: at 58 the room behind the car was a black hole on a PC)
 	-- polished concrete (it mirrors the lights a little), joints across it
-	part(f, Vector3.new(RW * 2, 1, RD * 2), c * CFrame.new(0, -0.5, 0), Color3.fromRGB(74, 76, 82), Enum.Material.SmoothPlastic, { Reflectance = 0.04 })
+	part(f, Vector3.new(RW * 2, 1, RD * 2), c * CFrame.new(0, -0.5, 0), Color3.fromRGB(70, 72, 78), Enum.Material.Concrete, { MaterialVariant = "StudioConcrete" })
 	for k = -2, 2 do
 		part(f, Vector3.new(RW * 2, 0.02, 0.12), c * CFrame.new(0, 0.01, k * 18), Color3.fromRGB(70, 72, 78))
 		part(f, Vector3.new(0.12, 0.02, RD * 2), c * CFrame.new(k * 22, 0.01, 0), Color3.fromRGB(70, 72, 78))
 	end
+	tubes = { {}, {}, {} }
 	-- walls: concrete, a painted band low down and a red line, two roller doors, the ceiling
 	for _, w in { { 0, -RD, 0 }, { 0, RD, math.pi }, { -RW, 0, math.pi / 2 }, { RW, 0, -math.pi / 2 } } do
 		local wc = c * CFrame.new(w[1], 0, w[2]) * CFrame.Angles(0, w[3], 0)
 		local len = if w[1] == 0 then RW * 2 else RD * 2
-		part(f, Vector3.new(len, RH, 1), wc * CFrame.new(0, RH / 2, -0.5), wall, Enum.Material.Concrete, { CastShadow = true })
+		part(f, Vector3.new(len, RH, 1), wc * CFrame.new(0, RH / 2, -0.5), wall, Enum.Material.Concrete) -- (31 Dec: it casts no shadow, or the paint would not see the garage's sky)
 		part(f, Vector3.new(len, 6, 0.2), wc * CFrame.new(0, 3, 0.1), Color3.fromRGB(132, 137, 150), Enum.Material.SmoothPlastic)
 		part(f, Vector3.new(len, 0.3, 0.24), wc * CFrame.new(0, 6.1, 0.12), Color3.fromRGB(196, 44, 48), Enum.Material.SmoothPlastic)
 		for _, sx in { -22, 22 } do -- (two lamps wash each wall)
 			local wash = Instance.new("PointLight")
-			wash.Color = Color3.fromRGB(255, 236, 210)
+			wash.Color = Color3.fromRGB(255, 246, 234)
 			wash.Brightness = 1.7
 			wash.Range = 30
 			wash.Parent = part(f, Vector3.one, wc * CFrame.new(sx, 17, 9), BLACK, nil, { Transparency = 1 })
+			table.insert(tubes[if w[2] < 0 then 1 elseif w[2] > 0 then 3 else 2], wash)
 		end
 	end
-	part(f, Vector3.new(RW * 2, 1, RD * 2), c * CFrame.new(0, RH + 0.5, 0), Color3.fromRGB(34, 35, 40), Enum.Material.Concrete, { CastShadow = true })
+	part(f, Vector3.new(RW * 2, 1, RD * 2), c * CFrame.new(0, RH + 0.5, 0), Color3.fromRGB(34, 35, 40), Enum.Material.Concrete)
 	for _, sx in { -1, 1 } do
 		local d = c * CFrame.new(RW - 0.3, 0, sx * 20) * CFrame.Angles(0, -math.pi / 2, 0)
 		part(f, Vector3.new(22, 16, 0.4), d * CFrame.new(0, 8, 0.2), Color3.fromRGB(96, 98, 104), Enum.Material.Metal)
@@ -369,11 +493,12 @@ local function buildRoom(): Folder
 			part(f, Vector3.new(22, 0.12, 0.1), d * CFrame.new(0, 1 + k * 2, 0.45), Color3.fromRGB(70, 72, 78), Enum.Material.Metal)
 		end
 	end
-	-- warm strip lights
-	for _, z in { -24, 0, 24 } do
+	-- the tubes (31 Dec: white; the warm ones made the whole room brown)
+	for row, z in { -24, 0, 24 } do
 		for _, x in { -30, 0, 30 } do
-			local strip = part(f, Vector3.new(20, 0.3, 1.1), c * CFrame.new(x, RH - 0.2, z), Color3.fromRGB(255, 232, 196), Enum.Material.Neon)
-			surfaceLight(strip, Enum.NormalId.Bottom, Color3.fromRGB(255, 226, 190), 0.7, 48, 120)
+			local strip = part(f, Vector3.new(20, 0.3, 1.1), c * CFrame.new(x, RH - 0.2, z), Color3.fromRGB(255, 246, 234), Enum.Material.Neon)
+			table.insert(tubes[row], strip)
+			table.insert(tubes[row], surfaceLight(strip, Enum.NormalId.Bottom, Color3.fromRGB(255, 246, 234), 0.7, 48, 120))
 		end
 	end
 	-- spots on the car
@@ -383,12 +508,13 @@ local function buildRoom(): Folder
 		local lamp = part(f, Vector3.new(1.2, 1.2, 2), CFrame.lookAt(p, STAGE + Vector3.new(0, 3, 0)), Color3.fromRGB(20, 20, 24), Enum.Material.Metal)
 		local s = Instance.new("SpotLight")
 		s.Face = Enum.NormalId.Front
-		s.Color = Color3.fromRGB(255, 240, 222)
+		s.Color = Color3.fromRGB(255, 246, 234)
 		s.Brightness = 0.75
 		s.Range = 42
 		s.Angle = 42
 		s.Shadows = k < 2
 		s.Parent = lamp
+		table.insert(tubes[2], s)
 	end
 	local key = part(f, Vector3.one, c * CFrame.new(0, 14, 0), BLACK, nil, { Transparency = 1 })
 	local pl = Instance.new("PointLight")
@@ -402,13 +528,13 @@ local function buildRoom(): Folder
 		local a = k / N * math.pi * 2
 		part(f, Vector3.new(2 * math.pi * R / N + 0.05, 0.05, 0.34), c * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.04, R), Color3.fromRGB(230, 40, 48), Enum.Material.Neon)
 	end
-	part(f, Vector3.new(0.06, R * 2 - 1, R * 2 - 1), c * CFrame.new(0, 0.03, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(54, 52, 54), Enum.Material.SmoothPlastic, { Shape = Enum.PartType.Cylinder, Reflectance = 0.05 })
+	part(f, Vector3.new(0.06, R * 2 - 1, R * 2 - 1), c * CFrame.new(0, 0.03, 0) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(62, 63, 68), Enum.Material.Concrete, { MaterialVariant = "StudioConcrete", Shape = Enum.PartType.Cylinder, Reflectance = 0.05 })
 	local glow = part(f, Vector3.new(14, 0.05, 22), c * CFrame.new(0, 0.05, 0), Color3.fromRGB(255, 226, 190), nil, { Transparency = 1 })
 	surfaceLight(glow, Enum.NormalId.Top, Color3.fromRGB(255, 224, 186), 0.2, 12, 150)
 	-- the props, against the walls
 	sign(part(f, Vector3.new(34, 6.8, 0.4), CFrame.lookAt((c * CFrame.new(0, 15, -RD + 0.3)).Position, (c * CFrame.new(0, 15, 0)).Position), Color3.fromRGB(22, 23, 27)), "OPTIMA WERKZ", "WORKSHOP")
 	for k = -2, 2 do
-		toolChest(f, c * CFrame.new(k * 8.2, 0, -RD + 2), if k % 2 == 0 then Color3.fromRGB(176, 40, 44) else Color3.fromRGB(40, 42, 50))
+		toolChest(f, c * CFrame.new(k * 8.2, 0, -RD + 2), if k % 2 == 0 then Color3.fromRGB(176, 40, 44) else Color3.fromRGB(74, 78, 88))
 	end
 	part(f, Vector3.new(44, 7, 0.2), c * CFrame.new(0, 9.6, -RD + 0.15), Color3.fromRGB(44, 46, 52), Enum.Material.Metal) -- the tool wall
 	for k = -9, 9 do
@@ -419,7 +545,7 @@ local function buildRoom(): Folder
 	-- (25 Dec: the block engines on stands and the plank bench are gone: seen close behind the car they looked unfinished)
 	tyreRack(f, c * CFrame.new(RW - 2, 0, 0) * CFrame.Angles(0, -math.pi / 2, 0))
 	for k = -2, 2 do
-		toolChest(f, c * CFrame.new(k * 8.2, 0, RD - 2) * CFrame.Angles(0, math.pi, 0), if k % 2 == 0 then Color3.fromRGB(40, 42, 50) else Color3.fromRGB(176, 40, 44))
+		toolChest(f, c * CFrame.new(k * 8.2, 0, RD - 2) * CFrame.Angles(0, math.pi, 0), if k % 2 == 0 then Color3.fromRGB(74, 78, 88) else Color3.fromRGB(176, 40, 44))
 	end
 	f.Parent = workspace
 	return f
@@ -499,6 +625,9 @@ local function showCar(id: string)
 		m:PivotTo(m:GetPivot() + Vector3.new(0, STAGE.Y + BED - low, 0))
 	end
 	buildRollers(room :: Folder)
+	-- (31 Dec) the car stands on its rollers, so its own soft shadow ends up there: a second one lies on the floor
+	local foot = part(room :: Folder, Vector3.new(1, 0.02, 1), CFrame.new(STAGE), BLACK, Enum.Material.Concrete, { Transparency = 1 })
+	CarFinish.footShadow(foot, Vector3.new(0, 0.04, 0), Vector3.new(carW * 1.35, 0, carL * 1.12))
 end
 
 ---------------------------------------------------------------------
@@ -1589,6 +1718,8 @@ function Workshop.close()
 	end
 	table.clear(tuneConns)
 	DayCycle.inside = false
+	skyBack()
+	townLight()
 	if gui then
 		gui:Destroy()
 		gui = nil
@@ -1697,6 +1828,8 @@ function Workshop.open(carId: string)
 	savedCamType = camera.CameraType
 	DayCycle.inside = true -- (no sun in the room)
 	room = buildRoom()
+	skyIn()
+	wake(room :: any)
 	showCar(carId)
 	-- (the room is lit by its own lamps: the sky's light would wash it out)
 	local cc = Instance.new("ColorCorrectionEffect")
@@ -1707,7 +1840,7 @@ function Workshop.open(carId: string)
 	grade = cc
 
 	buildGui()
-	yaw, pitch = 2.5, 0.2
+	yaw, pitch = 2.5, 0.15
 	wantYaw, wantPitch = yaw, pitch
 	setTab("UPGRADE")
 	pose("home")
@@ -1724,6 +1857,7 @@ function Workshop.open(carId: string)
 		RunService:UnbindFromRenderStep("WorkshopCamera")
 	end)
 	RunService:BindToRenderStep("WorkshopCamera", Enum.RenderPriority.Last.Value, function(dt)
+		roomLight()
 		idle += dt
 		if not posed and idle > 1.5 and not st.dyno then
 			yaw += dt * 0.12 -- slowly round
