@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 31 Dec 2026: reach-the-reference, colour.md: second Pixar study and what worked in GYM ARC (fewer callers beats dimmer callers).
 - 2026-12-29 roblox-game-sounds: Studio recordings can drop out (check for exact zeros); mix listening files from waveforms.
 - 2026-12-29: verify-gymarc: test budget per job (1 Play, 6 pictures, 15 Studio commands), SHORT once per save round.
 - 29 Dec 2026: roblox-ui-pro: visual hierarchy and shared edges on every screen (owner). Added to both copies; the two copies still differ in older lessons, merge them.
