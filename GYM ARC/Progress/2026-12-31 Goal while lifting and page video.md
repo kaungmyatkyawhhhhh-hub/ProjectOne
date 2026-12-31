@@ -17,3 +17,9 @@
 - The Poses window stays open and blurs the picture: close it before filming.
 - People walk into the lens: let a script pick the spot with nobody near the line.
 - A boss match needs about 5 taps a second even when you are 40 times stronger; 3.5 a second lost a rematch.
+
+## Boss fall + video sound (same evening, v5529)
+- Owner: "the falling animation is so bad" and "the sound sounds so choppy".
+- Fall: the old code tilted the whole body like a board. New Shared/VFX/BossFall moves every joint: arms up, off the stool, lands on the seat, rolls back with the legs up, sits up, stands. The stool tips over. The floor is found with a ray, never read from a sitting body. Same for all 6 bosses; watched on Sam and Zazz in real matches. Backup: ServerStorage.BossFall_Before31Dec.
+- Also fixed: a boss who only misses the TOTAL now says that, not "Hit Growth Spurt 5".
+- Sound: the song was cut from a 22 kHz mono copy, nearly all bass, with an auto volume step. Now the full stereo song, bass -6 dB, one fixed gain, soft limiter (-14 LUFS, peak -1.3 dB).

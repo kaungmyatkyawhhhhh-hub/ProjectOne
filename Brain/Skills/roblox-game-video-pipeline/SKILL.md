@@ -100,6 +100,7 @@ One file per shot, the same settings: crop → lanczos scale → grade → setpt
 A riser into the drop, an explosion/impact on hits, quiet whooshes into cuts, a sparkle/chime on rewards, a sting on the logo. Measure each sound's peak and set start = hit - peak. Use EarShot `rank` per role (it catches fake "whooshes" that are really music or buzz).
 
 ## 9. Master + QA
+- **Song quality (owner, 31 Dec 2026: "the sound sounds so choppy"):** cut from the full stereo song, never from the low-rate copy made for beat finding. Check the final file: stereo, highs above 11 kHz present, bass (20-200 Hz) under about -2 dB of the total, one fixed gain + soft limiter (no one-pass loudnorm, it pumps).
 - `earshot critique` → fix every item (true peak, hit density, sub rumble → HPF 32 Hz + -3 dB at 45 Hz, stereo width, harshness at 6 kHz, stop-downs).
 - Loudnorm: TikTok -14, Roblox page -16; a limiter at TP -1.5. Repeat until "launch-grade".
 - Sample the final frames.
