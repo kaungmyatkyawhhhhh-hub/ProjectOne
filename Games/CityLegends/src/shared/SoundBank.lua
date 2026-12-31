@@ -701,6 +701,17 @@ SoundBank.Events = {
 			{ id = 9114885296, volume = 2.089, speed = 1, from = 1.266, to = 2.2 }, -- Jail Cell Door 7
 		},
 	} },
+	FuelFill = { on = true, level = "Feedback", max = 1, ear = 60, layers = {
+		{ -- nozzle in, then the pump hums
+			{ id = 9114557355, volume = 1.072, speed = 1, from = 0.124, to = 3.37 }, -- Gas Pump Nozzle Movement On Off 3
+		},
+	} },
+	FuelDone = { on = true, level = "Feedback", max = 1, ear = 60, layers = {
+		{ -- nozzle back
+			{ id = 9114557376, volume = 1.334, speed = 1, from = 1.394, to = 2.406 }, -- Gas Pump Nozzle Movement On Off 1
+			{ id = 9114557357, volume = 1.82, speed = 1, from = 1.304, to = 2.316 }, -- Gas Pump Nozzle Movement On Off 2
+		},
+	} },
 	-- bank>>
 
 	-- (28 Dec, owner: "if a sound is from real life, then find the real life audio") the guns, stun gun and handcuffs, by hand:

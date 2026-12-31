@@ -24,6 +24,38 @@ local function share(cf: CFrame, half: number): number -- part of a piece's leng
 	end
 	return hit / (2 * n + 1)
 end
+-- numbers back into the kit's own letters (YangonKitData enc, B64)
+local B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
+local function enc(v: number, n: number): string
+	v = math.floor(v + 0.5)
+	local t = table.create(n)
+	for k = n, 1, -1 do
+		local d = v % 64
+		t[k] = string.sub(B64, d + 1, d + 1)
+		v = (v - d) / 64
+	end
+	return table.concat(t)
+end
+for _, v in { 0, 63, 64, 5000, 7654321 } do assert(num(enc(v, 4), 1, 4) == v, "the kit's letters changed") end
+-- a garden wall's invisible shell that runs over a road: only the pieces beside the road stay (1 Jan 2027; before, the whole shell went)
+local function trim(r: string, cf: CFrame, sx: number, x0: number, z0: number): { string }
+	local n = math.max(2, math.ceil(sx / 1.5))
+	local out, from = {}, nil
+	for k = 0, n do
+		local free = k < n and not onR(cf * Vector3.new(sx * ((k + 0.5) / n - 0.5), 0, 0), 3, 8)
+		if free and not from then from = k end
+		if not free and from then
+			local a, b = sx * (from / n - 0.5), sx * (k / n - 0.5)
+			if b - a >= 3 then
+				local c = cf * Vector3.new((a + b) / 2, 0, 0)
+				table.insert(out, string.sub(r, 1, 1) .. enc((c.X - x0 + 16384) * 500, 4) .. string.sub(r, 6, 8) .. enc((c.Z - z0 + 16384) * 500, 4)
+					.. string.sub(r, 13, 15) .. enc((b - a) * 200, 3) .. string.sub(r, 19))
+			end
+			from = nil
+		end
+	end
+	return out
+end
 local CW = {} -- compound-wall piece ids (YangonKitData propPid: "q" + crc32 of the Python repr)
 for _, k in { 1, 2, 4, 8 } do
 	CW[string.format("q%08x", KD.crc32("('prop', 'cwall" .. k .. "')"))] = true
@@ -52,6 +84,7 @@ local function scan(folder: Instance, apply: boolean)
 					local L = LEN[t]
 					if not L then keep = nil break end -- unknown record: the tile is left alone
 					local drop, tag, pos = false, string.char(t), Vector3.zero
+					local rest = nil
 					if t == 80 or t == 81 then
 						local pid = meta.pids[num(s, p + 1, 2) + 1]
 						pos = xyz(p + 3)
@@ -73,6 +106,7 @@ local function scan(folder: Instance, apply: boolean)
 							local sh = share(cf, sx / 2)
 							drop = if code == "WCOL" then sh > 0 else sh >= 0.25 -- invisible collision: any part on the carriageway
 							tag = code
+							if drop and code == "WCOL" then rest = trim(string.sub(s, p, p + L - 1), cf, sx, x0, z0) end
 						end
 					elseif t == 76 then -- L: a cable span, both poles
 						pos = xyz(p + 1)
@@ -85,6 +119,10 @@ local function scan(folder: Instance, apply: boolean)
 					if drop then
 						cut += 1
 						res.kinds[tag] = (res.kinds[tag] or 0) + 1
+						if rest then
+							res.trimmed = (res.trimmed or 0) + (if #rest > 0 then 1 else 0)
+							for _, w in rest do table.insert(keep, w) end
+						end
 						if #res.sample < 40 then table.insert(res.sample, string.format("%s %s (%.0f, %.1f, %.0f)", v.Name, tag, pos.X, pos.Y, pos.Z)) end
 					else
 						table.insert(keep, string.sub(s, p, p + L - 1))

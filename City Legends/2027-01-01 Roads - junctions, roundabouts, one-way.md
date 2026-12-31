@@ -33,3 +33,12 @@ Tools: `tools/road_surface/RoadSwap29.luau`, `Places29.luau`, `Rings31.luau`. Da
 
 ## Undo
 Place version 3459.
+
+## 1 Jan, night: floor, things on roads, Sule kerb
+- **Floor under the new drawing laid again** (`build/swarm31/floor`, two halves, 412 map squares): road spots without a floor 4,143 to 393 of 27 million; more than 0.3 studs off 29,958 to 4,375. Boxes about the same (217,000).
+- **Pavements still carry about 0.5 studs lower than drawn** in 7 of 10 spots (wheel sinks 17 cm). All of them right would need 290,000 more boxes: too heavy for phones. Those beside main roads come first.
+- **Painted kerb round Sule** stood on the old circle, in the road: `tools/yangon/SuleKerb31.luau` puts the 296 blocks on the new egg shape (points out of the drawing: `sule_kerb31.py`).
+- **Three invisible walls** lay across the redrawn lane under the city end of the Dala bridge (`WallBoxes31` finds them).
+- **Old street kit on roads:** `tools/yangon/KitOnRoad.luau` (whole map now): 9,224 things stood on the new carriageways: 591 trees, 2,031 pieces of garden wall, drains, poles, cables. The invisible shell of a garden wall is cut only where it runs over the road (before, all of it went). **Run it after every change of the roads.** The kit has its own letters: never write them with ordinary base64.
+- Ground that covers road or forecourt right after arriving is Roblox's coarse ground (gone after about 25 s). Judge a place only after 30 s.
+- Petrol stations: all ten seen, filling tried in a Play (46 to 60 litres). New sounds `FuelFill`, `FuelDone` (real pump recordings), not heard by a person yet.

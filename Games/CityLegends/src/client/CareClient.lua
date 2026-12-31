@@ -281,11 +281,18 @@ local function drawFuel(st: any)
 		-- (the tank fills while you wait: all of it, or what the money buys)
 		local to = st.f + (1 - st.f) * (if dollars then math.min(dollars / st.fill, 1) else 1)
 		Pack.fill(level, to, seconds)
+		if not st.electric then
+			Audio.play("FuelFill", 1) -- the nozzle goes in, the pump hums
+		end
 		task.wait(seconds)
 		local res = ask("fill", dollars)
 		busy = false
 		if res and res.ok then
-			Audio.click()
+			if st.electric then
+				Audio.click()
+			else
+				Audio.play("FuelDone", 1)
+			end
 			UI.toast((if st.electric then "Charged" else "Filled up") .. (if res.paid > 0 then ": " .. money(res.paid) else ": free"))
 			close(win.gui)
 		else
