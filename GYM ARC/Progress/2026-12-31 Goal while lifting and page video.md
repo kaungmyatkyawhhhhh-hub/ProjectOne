@@ -45,3 +45,11 @@
 - Measured in one Play, biggest body: Deadlift arm 3.90 / plate 4.03, BarbellRow 3.79 / 3.90, SquatRack 3.61 / 3.69, OverheadPress 3.50 / 3.69. Both benches came out 3.69 / 3.69 (touching), so their share went 0.85 -> 0.87 afterwards (about 0.08 more room; that last number was not measured again). Smallest body: plate still 3.00 from the middle, arm 2.03. 0 script errors. ArchCheck + test flags pass.
 - Not checked: hip thrust (arms cross the bar, not hands), LogPress, a real phone, the SHORT check (due before the publish).
 - Way back: `ServerStorage.WideBar_Before1Jan`, or v5537.
+
+## 1 Jan: new rank titles + two bar follow-ups -> saved, not published
+- Owner picked look 2 (flat block letters). All 20 ranks, low and secret too, are drawn in it; colours in the lists match. Letters shown while a picture loads are now one modern font, no small stars.
+- Found and fixed: the drawn titles could stay hidden (PreloadAsync with id text says Failure; ImageLabels work). `BodyStages` / `LoadedAura` also read that answer for meshes: not checked, follow-up.
+- Found and fixed: the hot rim behind the plates was a big orange disc (up to 1.4x too wide since the plates hang at random turns): `LiftIron` radius.
+- Bench bar measured again on the biggest body: arm 3.69, plate 3.77 on both benches.
+- Checks: SHORT start, reps (18 reps, 5 machines), hud, errors pass; ArchCheck and test flags pass. After the last picture the title over the head was made 30% smaller and less see-through; both looked at again in Play afterwards: title reads well, rim 2.31 for a 2.2 plate, 0 errors. Saved as v5544. Real phone not checked. FULL not run since v5529.
+- `HUD` failed once when 25 growths were given to a tutorial-step player (a tutorial spotlight was open); passes on a clean player.
