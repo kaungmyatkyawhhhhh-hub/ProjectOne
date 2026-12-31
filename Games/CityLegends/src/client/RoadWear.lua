@@ -38,7 +38,7 @@ local PATCH = "rbxassetid://117951525531865" -- imports/sync/roads/road_patch.pn
 local CRACK = "rbxassetid://81091860649944" -- imports/sync/roads/road_crack.png
 local MESH_WEAR = true -- normal mode: the roads' own wear meshes draw the lane bands (false = Beams do it there too)
 
-local COUNT, COUNT_LOW = 60, 30 -- Beams (normal, low-end)
+local COUNT, COUNT_LOW = 76, 30 -- Beams (normal, low-end)
 local REACH, REACH_LOW, REACH_MIN = 280, 170, 90 -- studs from the camera; shrinks to REACH_MIN when there is too much
 local FADE = 80 -- the last studs of the reach
 local BEHIND, BEHIND_LOW = 90, 25 -- marks behind the camera count only this near
@@ -50,7 +50,7 @@ local MEASURES = 3 -- new marks measured in one look (3 to 5 short rays each)
 local CELL, RUN = 256, 8 -- studs; lane pieces (24 studs each) kept together in the index
 
 -- the chance of each mark for one 24-stud piece of one lane: { kind, chance }. A six-lane road has 75 pieces in 100 m
-local KINDS = { { "strip", 0.014 }, { "patch", 0.024 }, { "cut", 0.015 }, { "crack", 0.045 }, { "joint", 0.02 }, { "heavy", 0.045 } }
+local KINDS = { { "strip", 0.018 }, { "patch", 0.032 }, { "cut", 0.015 }, { "crack", 0.045 }, { "joint", 0.02 }, { "heavy", 0.045 } }
 
 type Mark = {
 	kind: string,
@@ -189,9 +189,9 @@ local function make(kind: string, q: Piece, room: number): Mark?
 		if ta:Dot(tb) < 0.985 then
 			return nil
 		end
-		local wide, off, strength, image = 10 * math.clamp(room / 10, 0.75, 1.05), 0, dice(0.35, 0.7), LANE
+		local wide, off, strength, image = 10 * math.clamp(room / 10, 0.75, 1.05), 0, dice(0.5, 0.9), LANE
 		if kind == "strip" then
-			wide, strength, image = math.min(room - 1.8, 7) * dice(0.72, 1), dice(0.6, 0.85), PATCH
+			wide, strength, image = math.min(room - 1.8, 7) * dice(0.72, 1), dice(0.75, 1), PATCH
 			off = side * (room / 2 - 0.8 - wide / 2)
 		elseif kind == "joint" then
 			wide, strength, image = dice(0.3, 0.45), dice(0.75, 1), PATCH
@@ -207,7 +207,7 @@ local function make(kind: string, q: Piece, room: number): Mark?
 		if room < 7 then
 			return nil
 		end
-		half, wide, strength, image = dice(3.5, 9.5), dice(4.2, math.min(room - 1.6, 8.2)), dice(0.65, 1), PATCH
+		half, wide, strength, image = dice(3.5, 9.5), dice(4.2, math.min(room - 1.6, 8.2)), dice(0.8, 1), PATCH
 		off = side * (room / 2 - 0.8 - wide / 2) * dice(0, 1)
 	elseif kind == "cut" then
 		-- across the whole road, never quite square to it
@@ -217,7 +217,7 @@ local function make(kind: string, q: Piece, room: number): Mark?
 	else -- a crack: mostly along the lane, one in five across it
 		local over = dice(0, 1) < 0.2
 		u = CFrame.fromAxisAngle(Vector3.yAxis, (if over then math.pi / 2 else 0) + dice(-0.1, 0.1)):VectorToWorldSpace(u)
-		half, strength = if over then dice(4.5, 6.5) else dice(11, 21), dice(0.6, 0.95)
+		half, strength = if over then dice(4.5, 6.5) else dice(11, 21), dice(0.75, 1)
 		wide = if over then 2.4 else 4
 		off = if over then 0 else side * dice(0.1, 0.36) * room
 	end

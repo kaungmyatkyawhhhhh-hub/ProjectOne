@@ -32,3 +32,14 @@ A: quiet voice, then music from 4.5 s (13 dB louder), the drop just before the t
 
 ## Not for us
 The chain of "close pass" pop-ups in A (owner: annoying). Mirror floors everywhere.
+
+## Used from video A (31 Dec, owner: "use the studies from the first tiktok video first")
+Picture: `2026-12-31 golden light and camera, old and new.jpg`.
+- **Late afternoon light** (`DayCycle.GOLD`, game hour 16.9 to 18.1): brightness 3.7, sun colour 255,204,112, shade 90,106,142, density .10, haze .5, glare .25; the sun stays about 17 degrees up for longer (`SUN_CLOCK` 17.6 = 16.92). The sky with lit clouds stays.
+- **Camera distance counts from the car's own rear bumper** (`rearOf` in Driving/Render.lua). Before: from its middle, so the car filled 40 to 50% of the picture and its bumper was cut off, since the cars got their real size. Now 21 to 28% for five cars (theirs 26%). Immersive 8.8 back and 4 up, Low 6.2, Chase 12.
+- **Flame light:** first moment white, then orange, fades slower (26 instead of 50), range 16 instead of 12. Forced on in a Play it colours the ground; a real flame was not seen in that Play. The offline flame test passes.
+- **Road marks:** a few more patches and strips, a little stronger (`RoadWear`: 76 instead of 60).
+- **A judge who built none of it,** light against A's frames: old 2.5, first try 5, now 6 to 6.5. Left: the sunlit road stays too dark and does not shine towards the sun (smoother wheel tracks: not built); white paint in the shade turns a little pink; shade under trees nearly black.
+- Lessons: a pale sky makes golden light look like noon. A sun of 255,178,96 makes white cars pink. Brightness 6 burns out white walls. Judge light in a Play, towards the sun and with the sun behind you.
+- Not used: the close-pass chain, the huge sun.
+- Next: videos B and C (police light on the road, engine start order).

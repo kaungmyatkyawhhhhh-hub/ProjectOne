@@ -23,14 +23,16 @@ return function(Config)
 		InteriorLight = 0.8, -- by day a camera in a dark cabin opens up: the street gets bright, the roof stays black
 		InteriorFovBoost = 0, -- owner: the same view in every car at every speed
 		MaxFovBoost = 12, -- the far chase camera at top speed (was 32: too fish-eyed)
-		ChaseDistance = 17,
+		-- (31 Dec, owner: "use the studies from the first tiktok video") the distances count from the car's own rear bumper, so a long
+		-- car is not cut off at the bottom: ours filled 40% of the picture's width, the rival's 26%. Was 17 / 11.5 / 10.5 from its middle
+		ChaseDistance = 12,
 		ChaseHeight = 5.2,
 		-- the immersive camera (default): low and close behind the car (studs)
 		Immersive = {
 			Fov = 74,
 			FovBoost = 11, -- added at top speed (was 38: up to 112 degrees, fish-eye)
-			Distance = 11.5,
-			Height = 3.4,
+			Distance = 8.8,
+			Height = 4,
 			SpeedPull = 4.5, -- falls back this much more at top speed
 			Lag = 4.5, -- the car pulls away on a hard launch, comes closer braking (studs per g)...
 			LagResponse = 2.2, -- ...and how fast the camera catches up (per second; lower = more lag)
@@ -46,7 +48,7 @@ return function(Config)
 		Low = {
 			Fov = 78,
 			FovBoost = 8,
-			Distance = 10.5,
+			Distance = 6.2,
 			Height = 2.1,
 			Side = 3.4, -- studs off to the left of the car's centre line
 			SpeedPull = 2,

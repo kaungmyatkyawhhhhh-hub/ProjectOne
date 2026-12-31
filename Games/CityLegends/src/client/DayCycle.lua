@@ -171,7 +171,7 @@ local REAL = table.freeze({ sat = 0.16, con = 0.05, density = 0.08, hazeMin = 0.
 -- last (in Roblox the sun sets at 18:00 and it is dark by 18:40): game hour -> sun clock
 -- (26 Dec: Roblox dyes the sky purple from 18:40 to 21:30, so the sun clock jumps over those hours.
 -- 30 Dec: it is purple from 18:15 already, seen at The Central: the jump comes with the change to the night sky at 19.4)
-local SUN_CLOCK = { { 0, 0 }, { 16.5, 16.5 }, { 18.3, 17.72 }, { 19.39, 18.1 }, { 19.4, 21.7 }, { 20.9, 22.4 }, { 24, 24 } }
+local SUN_CLOCK = { { 0, 0 }, { 16.5, 16.5 }, { 17.6, 16.92 }, { 18.3, 17.5 }, { 19.39, 18.1 }, { 19.4, 21.7 }, { 20.9, 22.4 }, { 24, 24 } }
 local function sunClock(hour: number): number
 	for i = 2, #SUN_CLOCK do
 		local a, b = SUN_CLOCK[i - 1], SUN_CLOCK[i]
@@ -239,6 +239,10 @@ local SHADE_FILL = Color3.fromRGB(128, 126, 128)
 -- The menu's camera (DayCycle.menuAir, set by Main) gets clear air: 0.2 / 0.7
 local CLEAR = table.freeze({ density = 0.2, haze = 0.24 })
 DayCycle.menuAir = -10
+-- The late afternoon, about 16:55 to 18:05 (31 Dec, owner: "use the studies from the first tiktok video"): a golden sun low over the road,
+-- blue shade, blue sky with lit clouds. Tuned live next to its frames: brightness 6 burnt out white walls, a sun redder than this made white cars pink
+local GOLD = table.freeze({ brightness = 3.7, exposure = 0.12, density = 0.1, haze = 0.5, glare = 0.25, ambient = rgb(76, 88, 114), outdoor = rgb(90, 106, 142),
+	shiftTop = rgb(255, 204, 112), atmo = rgb(255, 214, 160), decay = rgb(214, 150, 96) })
 -- (29 Dec, beside real lanes at noon) a real one: pale sky, soft bright shade without blue, ours: deep blue sky, dark blue shade
 local REAL_DAY = table.freeze({ brightness = 3.3, exposure = 0.12, density = 0.3, haze = 1.3, glare = 0.15,
 	ambient = Color3.fromRGB(132, 131, 130), outdoor = Color3.fromRGB(134, 133, 132), atmo = Color3.fromRGB(236, 237, 238), decay = Color3.fromRGB(208, 212, 217) })
@@ -594,6 +598,17 @@ function DayCycle.start()
 					(k :: any)[key] = base + (v - base) * noon
 				else
 					(k :: any)[key] = base:Lerp(v, noon)
+				end
+			end
+		end
+		local gold = math.clamp(math.min((hour - 16.2) / 0.7, (18.7 - hour) / 0.6), 0, 1) * w
+		if gold > 0 then
+			for key, v in GOLD do
+				local base = (k :: any)[key]
+				if type(v) == "number" then
+					(k :: any)[key] = base + (v - base) * gold
+				else
+					(k :: any)[key] = base:Lerp(v, gold)
 				end
 			end
 		end

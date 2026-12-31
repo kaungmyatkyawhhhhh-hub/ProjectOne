@@ -294,6 +294,7 @@ type State = {
 	flames: { ParticleEmitter },
 	flameParts: { Instance },
 	flameLight: PointLight?,
+	flameWhite: number?,
 	flameGlow: number,
 	flameRule: any, -- (28 Dec) shared/FlameRule: when a flame may come
 	flameLeft: number,
@@ -870,7 +871,7 @@ local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({
 	table.insert(parts, glowAtt)
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 140, 50)
-	light.Range = 12
+	light.Range = 16
 	light.Brightness = 0
 	light.Shadows = false
 	light.Enabled = false

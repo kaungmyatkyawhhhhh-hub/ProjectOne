@@ -7,6 +7,29 @@
 
 local CarScreens = require(script.Parent.Parent:WaitForChild("CarScreens")) -- the screens, dash clocks and mirrors of your own car
 
+-- how far the car reaches behind its middle (studs): the outside cameras stand behind that. Measured on the body you see, and once more
+-- 3 s later, when all its parts are there
+local function rearOf(s: any): number
+	local skin = s.model:FindFirstChild("Skin")
+	if not skin then
+		return 7
+	end
+	if s.rearSkin ~= skin or (s.rearAgain and os.clock() > s.rearAgain) then
+		s.rearAgain = if s.rearSkin ~= skin then os.clock() + 3 else nil
+		s.rearSkin = skin
+		local far = 0
+		local root = s.root.CFrame
+		for _, d in skin:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				local cf, h = root:ToObjectSpace(d.CFrame), d.Size / 2
+				far = math.max(far, cf.Z + math.abs(cf.RightVector.Z) * h.X + math.abs(cf.UpVector.Z) * h.Y + math.abs(cf.LookVector.Z) * h.Z)
+			end
+		end
+		s.rear = math.clamp(far, 5.5, 10)
+	end
+	return s.rear
+end
+
 return function(E: any)
 	local Audio = E.Audio
 	local CameraLook = E.CameraLook
@@ -447,14 +470,25 @@ return function(E: any)
 					e:Emit(1)
 				end
 				s.flameGlow = math.max(s.flameGlow, 3 + 2 * s.flameSize)
+				s.flameWhite = 0.034 -- (31 Dec: the first frame of a real flame is white, the orange comes after it)
 				s.engine:flame(s.flameSize)
 				exhaustPop(s, s.flameSize)
 			end
 		end
 		if s.flameLight then
-			-- (2026-11-26) an orange flash at the tips that also lights the road under them, ~0.12 s a pop
-			s.flameGlow = math.max(0, s.flameGlow - dt * 50)
+			-- (2026-11-26) an orange flash at the tips that also lights the road under them; as long as the flame itself (31 Dec: it was
+			-- gone after half of it)
+			s.flameGlow = math.max(0, s.flameGlow - dt * 26)
 			s.flameLight.Brightness = s.flameGlow
+			if s.flameWhite then
+				s.flameLight.Color = Color3.fromRGB(255, 236, 214)
+				s.flameWhite -= dt
+				if s.flameWhite <= 0 then
+					s.flameWhite = nil
+				end
+			elseif not s.boosting then
+				s.flameLight.Color = Color3.fromRGB(255, 140, 50)
+			end
 			s.flameLight.Enabled = s.flameGlow > 0 and not LowEnd.on
 		end
 		if s.roadGlow then
@@ -594,7 +628,7 @@ return function(E: any)
 			local low = mode == "Low"
 			local LC = C.Low
 			targetFov = cfx.fov + (if low then (LC.Fov - IC.Fov) + LC.FovBoost * fx ^ 1.25 * spd else IC.FovBoost * fx ^ 1.25 * spd)
-			local back = if low then LC.Distance + s.camLag * 0.6 + fx * LC.SpeedPull else IC.Distance + s.camLag + fx * IC.SpeedPull
+			local back = if low then rearOf(s) + LC.Distance + s.camLag * 0.6 + fx * LC.SpeedPull else rearOf(s) + IC.Distance + s.camLag + fx * IC.SpeedPull
 			local up = if low then LC.Height else IC.Height - fx * 0.5
 			back += s.towPull * Config.Towing.Camera.Back
 			up += s.towPull * Config.Towing.Camera.Up
@@ -623,7 +657,7 @@ return function(E: any)
 				velDir = fwd
 			end
 			local camDir = (fwd * 0.75 + velDir * 0.25).Unit
-			local dist = C.ChaseDistance + speedFrac * 4 + s.camLag * 0.6 + s.towPull * Config.Towing.Camera.Back
+			local dist = rearOf(s) + C.ChaseDistance + speedFrac * 4 + s.camLag * 0.6 + s.towPull * Config.Towing.Camera.Back
 			local right = camDir:Cross(Vector3.yAxis)
 			local desired = root.Position - camDir * dist + right * s.camSide + Vector3.new(0, C.ChaseHeight - speedFrac * 0.8, 0)
 			local alpha = 1 - math.exp(-dt * 10)
