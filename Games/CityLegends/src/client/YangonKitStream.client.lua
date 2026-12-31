@@ -129,9 +129,12 @@ local function clearKeepOut(f: Instance, key: string)
 	local poles = {} -- (30 Dec) a pole inside the box went, its lamp hung just outside and stayed in the air: both go
 	for _, d in f:GetDescendants() do
 		if d:IsA("BasePart") then
+			-- (1 Jan) washing and awnings stand out from the wall: outside the box while their house was inside it
+			local out = if d.Name:sub(1, 4) == "HNG_" then 5 else 0
 			for _, k in mine do
 				local l = k.cf * d.Position
-				if math.abs(l.X) < k.hx and math.abs(l.Z) < k.hz then
+				local more = if math.min(k.hx, k.hz) > 8 then out else 0
+				if math.abs(l.X) < k.hx + more and math.abs(l.Z) < k.hz + more then
 					if d.Name:sub(1, 9) == "SCO_ppole" then
 						table.insert(poles, { d.Name:sub(5), d.Position })
 					end

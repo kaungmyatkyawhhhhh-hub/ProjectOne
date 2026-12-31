@@ -26,6 +26,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
+local Showrooms = require(Shared:WaitForChild("Showrooms"))
 
 local Dealership = {}
 
@@ -513,12 +514,8 @@ function Dealership.block(kit: any, parent: Instance, bi: number, bj: number, _c
 	return true
 end
 
--- is this player close enough to the showroom to buy?
-function Dealership.near(player: Player, getCar: ((Player) -> Model?)?): boolean
-	local f = frame
-	if not f then
-		return true -- (no dealership built: don't lock buying)
-	end
+-- where the player is, on foot or in the car
+local function placeOf(player: Player, getCar: ((Player) -> Model?)?): Vector3?
 	local pos: Vector3? = nil
 	local character = player.Character
 	local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
@@ -530,13 +527,27 @@ function Dealership.near(player: Player, getCar: ((Player) -> Model?)?): boolean
 			pos = car:GetPivot().Position
 		end
 	end
-	return pos ~= nil and ((pos :: Vector3) - f.Position).Magnitude < D.BuyRange
+	return pos
+end
+
+local SHOWROOM_REACH = 60 -- studs past a showroom's walls: its forecourt and kerb
+
+-- is this player close enough to a showroom to buy and sell? (1 Jan 2027, owner: "u can buy cars from any showrooms")
+function Dealership.near(player: Player, getCar: ((Player) -> Model?)?): boolean
+	local f = frame
+	if not f then
+		return true -- (no dealership built: don't lock buying)
+	end
+	local pos = placeOf(player, getCar)
+	return pos ~= nil and (((pos :: Vector3) - f.Position).Magnitude < D.BuyRange or Showrooms.near(pos :: Vector3, SHOWROOM_REACH) ~= nil)
 end
 
 -- where a car driven out starts (a test drive asks only once it has been allowed: 2026-11-04, a
 -- refused one left the spot set, and the next car anywhere came out here)
-function Dealership.doorSpot(): CFrame?
-	return doorCF
+function Dealership.doorSpot(player: Player, getCar: ((Player) -> Model?)?): CFrame?
+	local pos = placeOf(player, getCar)
+	local room = if pos then Showrooms.near(pos, SHOWROOM_REACH) else nil
+	return if room then room.arrive else doorCF
 end
 
 function Dealership.init(ctx: any)
@@ -551,8 +562,9 @@ function Dealership.init(ctx: any)
 	call.OnServerInvoke = function(player: Player, what: any)
 		if what == "door" then
 			-- the next car this player drives out starts in the drive-out bay
-			if doorCF and Dealership.near(player, ctx.getCar) and ctx.spawnAt then
-				ctx.spawnAt[player] = doorCF
+			local at = Dealership.doorSpot(player, ctx.getCar)
+			if at and Dealership.near(player, ctx.getCar) and ctx.spawnAt then
+				ctx.spawnAt[player] = at
 				return true
 			end
 			return false

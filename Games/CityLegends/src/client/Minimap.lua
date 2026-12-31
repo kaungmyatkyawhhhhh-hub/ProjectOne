@@ -714,6 +714,12 @@ function Minimap.start()
 			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(120, 200, 255), 14, 21, "fuel"), pos = st.pumps[1], edge = false })
 		end
 	end
+	-- (1 Jan 2027) the showrooms: cars to buy in each
+	if Config.activeMap() == "Yangon" then
+		for _, room in require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Showrooms")).List do
+			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(246, 200, 96), 14, 21, "cars"), pos = room.at.Position, edge = false })
+		end
+	end
 	-- chauffeur stands (city corners, as Chauffeur.lua places them; not built in Monaco or Yangon)
 	local CH = (Config :: any).Chauffeur
 	if CH and CH.Stands and not Config.monacoOnly() then

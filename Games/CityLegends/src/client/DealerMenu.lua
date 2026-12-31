@@ -217,6 +217,7 @@ local function showCar(id: string, colour: number?)
 	carLen = (m:GetAttribute("Length") :: number?) or 14
 	m:PivotTo(CFrame.new(STAGE + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, math.rad(20), 0))
 	m.Parent = stage
+	CarStudio.paint(lookFor(id, colour).paint)
 	if colour then
 		pcall(CustomsClient.paintCar, m, lookFor(id, colour))
 	end
@@ -577,6 +578,7 @@ local function build(root: Frame)
 			refreshAll()
 			if car then
 				pcall(CustomsClient.paintCar, car, lookFor(s.id, i))
+				CarStudio.paint(lookFor(s.id, i).paint)
 			end
 		end)
 	end

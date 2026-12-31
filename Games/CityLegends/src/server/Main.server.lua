@@ -832,7 +832,7 @@ TestDrive.OnServerInvoke = function(player: Player, carId: any)
 	end
 	done[carId] = true
 	lastTest[player] = os.clock()
-	local at = if atDealer then Dealership.doorSpot() else testSpot(player)
+	local at = if atDealer then Dealership.doorSpot(player, ctx.getCar) else testSpot(player)
 	local car = getSession(player).car
 	if not atDealer and not (car and car:GetAttribute("TestEnds")) then
 		testHome[player] = at

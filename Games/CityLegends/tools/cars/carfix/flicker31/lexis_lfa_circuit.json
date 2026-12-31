@@ -1,0 +1,39 @@
+{
+ "id": "lexis_lfa_circuit",
+ "cuts": [
+  {
+   "part": "Body_Carbon",
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -0.5,
+     -0.4,
+     -1.2,
+     0.5,
+     0.2,
+     0.45,
+     553
+    ]
+   ],
+   "why": "old carbon console sticks through the new one"
+  },
+  {
+   "part": "Body_Trim_p2",
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -0.45,
+     1.15,
+     -0.5,
+     0.42,
+     1.45,
+     -0.25,
+     32
+    ]
+   ],
+   "why": "shell of the old mirror stands beside the new mirror"
+  }
+ ]
+}

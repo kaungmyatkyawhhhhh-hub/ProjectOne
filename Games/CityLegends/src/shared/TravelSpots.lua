@@ -106,6 +106,12 @@ function TravelSpots.list(): { Spot }
 			table.insert(list, { id = st.id, name = st.name, icon = "fuel", info = INFO.fuel, cf = st.arrive })
 		end
 	end
+	-- (1 Jan 2027) every showroom sells cars
+	if Config.activeMap() == "Yangon" then
+		for _, room in require(Shared:WaitForChild("Showrooms")).List do
+			table.insert(list, { id = room.id, name = room.name, icon = "dealership", info = INFO.dealership, cf = room.arrive })
+		end
+	end
 	-- (26 Dec) the City Police station with the jail
 	local JailData = require(Shared:WaitForChild("JailData"))
 	if JailData.On and Config.activeMap() == "Yangon" then

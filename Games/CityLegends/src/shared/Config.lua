@@ -1217,8 +1217,8 @@ Config.Dealership = {
 	-- the ready-made building (ServerStorage.DealerBody, 2026-10-31): the car on the turntable and
 	-- the four indoor spots. The front car park stays empty for players to park in (owner,
 	-- 2026-10-31: "dont put cars infront the dealership"); Lot = { ids } would fill its bays.
-	Stage = "lambrini_lp750",
-	Indoor = { "ferrara_599", "bentlee_contgt", "porsha_gt3", "bentz_gls" },
+	Stage = "ferrara_458spider", -- (1 Jan 2027: only cars you can buy here; the ZV and the F141 come from crates)
+	Indoor = { "audy_r8_lw", "bentlee_contgt", "nisun_gtr_nismo", "bentz_gls" },
 	-- test drives (owner, 2026-10-30, from the research: Vehicle Legends): any dealer car you don't
 	-- own, for a few minutes, once per car each visit; it pays less while you test it
 	TestSeconds = 300,

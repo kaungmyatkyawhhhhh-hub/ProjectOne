@@ -46,6 +46,17 @@ local function put(o: any, key: string, value: any)
 	o[key] = value
 end
 
+-- (1 Jan) white paint burned out under lamps meant for dark paint: the lighter the paint, the softer they shine
+function CarStudio.paint(rgb: { number })
+	local soft = 1 - 0.55 * math.clamp(((rgb[1] * 0.3 + rgb[2] * 0.59 + rgb[3] * 0.11) / 255 - 0.45) / 0.4, 0, 1)
+	for i, t in LAMPS do
+		local lamp = lamps[i] and lamps[i].part:FindFirstChildWhichIsA("Light") :: any
+		if lamp then
+			lamp.Brightness = t[7] * soft
+		end
+	end
+end
+
 function CarStudio.open(at: Vector3): Folder
 	CarStudio.close()
 	centre = at

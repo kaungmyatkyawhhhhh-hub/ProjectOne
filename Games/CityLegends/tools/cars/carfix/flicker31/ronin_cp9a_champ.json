@@ -1,0 +1,22 @@
+{
+ "id": "ronin_cp9a_champ",
+ "cuts": [
+  {
+   "part": "Body_Carpet",
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -2.1,
+     0.4,
+     -2.6,
+     2.1,
+     1.7,
+     -0.4,
+     529
+    ]
+   ],
+   "why": "old pillar linings stick through the new ones"
+  }
+ ]
+}

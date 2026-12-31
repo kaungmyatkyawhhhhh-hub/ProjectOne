@@ -1,0 +1,22 @@
+{
+ "id": "toyoka_chaser",
+ "cuts": [
+  {
+   "part": "Body_LampDark",
+   "mode": "drop",
+   "about": true,
+   "boxes": [
+    [
+     -2.56,
+     -0.75,
+     -3.45,
+     2.56,
+     2.0,
+     3.7,
+     8874
+    ]
+   ],
+   "why": "old dash, console, armrest box and door bits, all in the lamp part, stick through the new inside"
+  }
+ ]
+}

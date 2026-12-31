@@ -1230,6 +1230,9 @@ local function openDealer(carId: any)
 	}, if type(carId) == "string" then carId else nil)
 end
 DealerOpen.OnClientEvent:Connect(openDealer)
+startStep("Showrooms", function()
+	require(script.Parent:WaitForChild("ShowroomCars")).init(openDealer)
+end)
 -- (19 Nov, owner: easy to find) the HUD's DEALER button: the same screen from anywhere (buying and
 -- test drives are allowed away from the showroom; the server still checks them)
 UI.onDealerButton = function(id: any)

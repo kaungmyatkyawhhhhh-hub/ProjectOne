@@ -6,6 +6,7 @@ local make = Instance.new
 Instance.new = function(c, q) local o = make(c, q) if c == "ProximityPrompt" then o.p._loose = true end return o end
 Instance.remade = true
 C.Robberies = { Risk = true, Streak = true, LightsOut = true }
+workspace.p.GetPartBoundsInRadius = function() return {} end -- (the waiting chairs: none here)
 workspace.p.GetServerTimeNow = function() return 1e6 + R.now end
 Random = { new = function(seed)
 	local s = (seed or 4711) % 2147483647
