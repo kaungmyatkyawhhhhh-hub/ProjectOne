@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+- 31 Dec, newest: v5487 SAVED, clean, not published (v5483 + small shake and chalk after heavy sets; short check 4/4). Never publish v5484, v5485. Way back v5483. Studio free.
 - 31 Dec, newest: IN STUDIO: coordinator session, small plate shake + chalk after heavy sets. Way back v5483 (clean, publishable).
 - 31 Dec, newest: v5483 SAVED, clean, checked for publishing (collapse tab, real plates, bag and phone key repairs). Never publish v5481, v5482. Live stays v5477 = way back. Studio free.
 - 31 Dec, newest: IN STUDIO: coordinator session, publish check of v5480 (plates, phone, FULL). Live stays v5477.
@@ -11,4 +12,3 @@ Who is in Studio now. **Only the top line under the mark counts.** Add yours wit
 - 31 Dec, newest: v5479 SAVED, clean, not published (collapse tab like November, GENES tip words). Live stays v5477 = way back. Plate picture waits for the owner's choice. Studio free.
 - 31 Dec, newest: old server restarted 02:13 PC clock on the owner's yes; no outdated servers left, 3 players in the new version. Compare crash rate 1 Jan. Studio free.
 - 31 Dec, newest: PUBLISHED 02:09 PC clock (Creator Hub shows the publish; v5477 was the last save). Old server still running, 4 players; restart waits for the owner's yes. Way back: v5455. Compare the client crash rate (20% on 30 Dec) on 1 Jan. Studio free.
-- 31 Dec, newest: DONE, v5477 saved (not published) = v5476 + today's boss names on the Gym Race board (was Benny, Coral). First-join intro film is off, only in Settings. Tutorial has no Benny step: 4 machines, growth, Ned, POWER BAR. Studio free.
