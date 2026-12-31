@@ -40,7 +40,7 @@ CODE = {
     "client/PedSounds.lua": [r'speed \* SoundPlay\.pitch\("Step"\)'],
 }
 # played by name, but no hit, step or pickup: buttons, engines, horns, tunes, warnings, tools in the hand, voices of machines
-OTHER = set("""BlackoutCough BlackoutGrille BlackoutKey BlackoutSwitch BlackoutVault FuelDone FuelFill CameraFlash CarLock CarUnlock CuffsClick CuffsDraw CuffsLock CuffsSlip CustomerWhistle CutUp DrainDrip DrainGate EngineStart Escaped FusePull
+OTHER = set("""BaseDoorUp BaseDoorDown BaseSafe BaseTrophy BaseWatch BlackoutCough BlackoutGrille BlackoutKey BlackoutSwitch BlackoutVault FuelDone FuelFill CameraFlash CarLock CarUnlock CuffsClick CuffsDraw CuffsLock CuffsSlip CustomerWhistle CutUp DrainDrip DrainGate EngineStart Escaped FusePull
 GrateOpen GratePull CableZip GunBought GunDraw GunEmpty GunLocker GunRack GunPump HandBeep HandbrakeChime HandbrakeDown HandbrakeUp HornCar LampPop LeverShift Lost LowFuel
 PaddleClick PassBy PowerDown PowerUp RobAway RobCaught RobGreen RobLane RobLaneIn RobMiss RobNote RobNoteOut RobRedOut RobSeen RobSlip RobStare RobStart RobTick RobTooFast RobWatch Scrape
 SearchLamp Engine Living RoundGoal SidePolice SideDrive Siren Shutter Spotted StunReady StunSafe StunSparks SedonaAlarm SedonaClip SedonaStar SedonaSwitch SedonaTake GarageLamps UIClick Wanted WingDown WingUp WiperSweep swoosh tick wind boom""".split())

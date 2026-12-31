@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local BaseData = require(Shared:WaitForChild("BaseData"))
 local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -86,7 +87,7 @@ function BankClient.init()
 	local midY, reach = if UI.isTouch then 0.56 else 0.52, if UI.isTouch then 0.13 else 0.2 -- (24 Dec: under the loot card, not across its words)
 
 	-- (owner, 2026-11-21) the drop-off's ring, beam and DROP-OFF text show only while you carry loot
-	local markers: { [string]: { model: Instance?, shown: boolean?, n: number } } = { Dropoff = { n = 0 }, Dropoff2 = { n = 0 } }
+	local markers: { [string]: { model: Instance?, shown: boolean?, n: number } } = { Dropoff = { n = 0 }, Dropoff2 = { n = 0 }, Dropoff3 = { n = 0 } } -- (3 = the base: no marker of its own)
 	local function showMarker(name: string, on: boolean)
 		local mk = markers[name]
 		if not (mk.model and mk.model.Parent) then
@@ -113,7 +114,12 @@ function BankClient.init()
 	end
 
 	-- (26 Dec) two of them: the nearer one, and it stays that one until the other is a good deal nearer
+	-- (1 Jan 2027) a first bag goes to the base, if that isn't too far: he sees the place once
 	local function nearest(here: Vector3): Vector3?
+		local base = workspace:GetAttribute("Dropoff3")
+		if typeof(base) == "Vector3" and player:GetAttribute("BaseNew") and Vector3.new(base.X - here.X, 0, base.Z - here.Z).Magnitude < BaseData.FirstFar then
+			return base
+		end
 		local best, bestD = nil, math.huge
 		for name in markers do
 			local p = workspace:GetAttribute(name)
@@ -172,7 +178,7 @@ function BankClient.init()
 			return
 		end
 		local dist = Vector3.new(drop.X - here.X, 0, drop.Z - here.Z).Magnitude
-		hint.Text = if shutter then "Out before the shutter is down" else (if player:GetAttribute("CopNear") then "Lose the cops, then " else "") .. "drop-off " .. UI.distText(dist)
+		hint.Text = if shutter then "Out before the shutter is down" else (if player:GetAttribute("CopNear") then "Lose the cops, then " else "") .. (if drop == workspace:GetAttribute("Dropoff3") then "hideout " else "drop-off ") .. UI.distText(dist)
 		-- the arrow: towards the drop-off, around the middle of the screen
 		local look = camera.CFrame.LookVector
 		local flatLook = Vector3.new(look.X, 0, look.Z).Unit

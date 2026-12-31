@@ -25,7 +25,7 @@ local G, CD = require("GunData"), require("CrimeData")
 require("RobData")
 local cf = {} cf.__index = cf cf.__mul = function(a) return a end
 CFrame = { new = function(x, y, z) return setmetatable({ Position = type(x) == "number" and Vector3.new(x, y, z) or x, Rotation = 1 }, cf) end, lookAt = function(p) return setmetatable({ Position = p, Rotation = 1 }, cf) end, Angles = function() return 1 end }
-local kit = { FindFirstChild = function(_, id) return (id == "kite" or id == "monsoon") and { Clone = function() local t = Instance.new("Tool") t.p._loose = true t.p.Name = id return t end } or nil end }
+local kit = { FindFirstChild = function(_, id) return (id == "kite" or id == "monsoon") and { Clone = function() return kitTool(id) end } or nil end }
 R.services.ServerStorage = { FindFirstChild = function(_, n) return n == "GunKit" and kit or nil end, WaitForChild = function() end }
 ctx.playerCars = Instance.new("Folder")
 ctx.goals = { feature = function() end }
@@ -48,23 +48,16 @@ require("Rob").init(ctx, Police)
 Guns.init(ctx, Police)
 require("Crime").init(ctx, Police)
 
+dofile((arg[0]:gsub("[^/\\]*$", "")) .. "hotbar.lua")
 local function walk(p, pos, sps)
-	local ch = p.Character
-	if not ch then
-		local root = setmetatable({ Position = pos }, { __index = function(t, k) if k == "CFrame" then return CFrame.new(rawget(t, "Position")) end end })
-		ch = { root = root, p = { _kids = {} } }
-		ch.hum = { Health = 100, EquipTool = function(_, t) t.Parent = ch end }
-		ch.FindFirstChildOfClass = function() return ch.hum end
-		ch.FindFirstChild = function() return root end
-		ch.PivotTo = function(_, c) root.Position = c.Position ch.back = (ch.back or 0) + 1 end
-		p.p.Character = ch
-	end
-	ch.root.Position = pos
+	local ch = body(p, pos, function(at) return setmetatable({ Position = at }, { __index = function(t, k) if k == "CFrame" then return CFrame.new(rawget(t, "Position")) end end }) end)
 	ch.root.AssemblyLinearVelocity = Vector3.new(sps or 0, 0, 0)
 	return ch
 end
-local function drive(p, pos) p.p.Character = false cars[p] = cars[p] or newCar("kio_ev6") at(cars[p], pos, 0) end
-local function gun(p, what, a) return remotes.GunCall.OnServerInvoke(p, what, a) end
+local function drive(p, pos) noBody(p) cars[p] = cars[p] or newCar("kio_ev6") at(cars[p], pos, 0) end
+local function gun(p, what, a)
+	if what == "out" then return press(p, a, got) elseif what == "away" then p.Character.hum:UnequipTools() return true end
+	return remotes.GunCall.OnServerInvoke(p, what, a) end
 local function person(id, officer, stars, pos)
 	local p = newPlayer(id, "P" .. id)
 	task.spawn(function() PD.load(p) end)
@@ -73,6 +66,7 @@ local function person(id, officer, stars, pos)
 	if officer then p:SetAttribute("Officer", 1) end
 	wanted[p] = stars
 	got[p] = {}
+	R.services.Players.PlayerAdded:Fire(p)
 	walk(p, pos or Vector3.new(0, 0, 0))
 	return p
 end
@@ -80,31 +74,35 @@ local function dir(a, b) local x, y = a.Character.root.Position, b.Character and
 local function fire(a, b) remotes.GunShot.OnServerEvent:Fire(a, type(b) == "table" and b.UserId and dir(a, b) or b) end
 local function gone(p) for i, q in ipairs(players) do if q == p then table.remove(players, i) end end R.services.Players.PlayerRemoving:Fire(p) end
 G.Locker = Vector3.new(36000, 30, 20000) -- (JailData makes it with real CFrames, the stand-in has none)
-local SHOP, LOCKER = G.Yard, G.Locker
+local SHOP, LOCKER = G.Store, G.Locker
 
 ---------------------------------------------------------------------
 -- what everybody has
 ---------------------------------------------------------------------
 local cop, thief = person(1, true), person(2, false, 3, Vector3.new(12, 0, 0))
 R.run(1)
-check("honest", "a police player has handcuffs, stun gun and pistol at once", cop:GetAttribute("GunBag") == "cuffs,stungun,kite", cop:GetAttribute("GunBag"))
-check("honest", "a robber has nothing at first", thief:GetAttribute("GunBag") == nil and gun(thief, "out") == "none")
-check("cheat", "a robber asks for the police's tools", gun(thief, "out", "stungun") == "none" and gun(thief, "out", "cuffs") == "none" and gun(thief, "out", 7) == "none" and gun(thief, "out", {}) == "none")
-check("honest", "each of the three comes out", gun(cop, "out", "cuffs") == true and cop:GetAttribute("Gun") == "cuffs" and (R.run(0.2) or gun(cop, "out", "stungun")) == true and (R.run(0.2) or gun(cop, "out", "kite")) == true)
+check("honest", "a police player has handcuffs and the pistol at once, nothing else, handcuffs first", cop:GetAttribute("GunBag") == "cuffs,kite" and #bagOf(cop) == 2 and bagOf(cop)[1].ToolTip == "Handcuffs" and bagOf(cop)[2].TextureId == G.Icons.kite, cop:GetAttribute("GunBag"))
+check("honest", "a robber has nothing at first", thief:GetAttribute("GunBag") == nil and #bagOf(thief) == 0 and gun(thief, "out") == "none")
+check("honest", "both come out", gun(cop, "out", "cuffs") == true and cop:GetAttribute("Gun") == "cuffs" and gun(cop, "out", "kite") == true and cop:GetAttribute("Gun") == "kite")
+do
+	local t = inBag(cop, "cuffs") -- (a cheat: somebody else's Tool, or one that isn't his)
+	t.Parent = thief.Character R.run(0.1)
+	check("cheat", "a robber with a Tool in his hand that the server never gave him: taken away", thief:GetAttribute("Gun") == nil and #thief.Character.p._kids == 0)
+	thief:FindFirstChild("Backpack"):ClearAllChildren()
+end
 cop:SetAttribute("Officer", nil) R.run(1)
 check("honest", "quits the job: they go back, out of his hand too", cop:GetAttribute("Gun") == nil and cop:GetAttribute("GunBag") == nil and gun(cop, "out") == "none")
 cop:SetAttribute("Officer", 1) R.run(1)
-local full = G.slots({ cuffs = true, stungun = true, kite = true, monsoon = true, cicada = true, padauk = true })
-check("honest", "never more than 4 slots: the police's fourth is the best one, or the one he likes", #full == 4 and full[4] == "padauk" and G.slots({ cuffs = true, stungun = true, kite = true, monsoon = true, padauk = true }, "monsoon")[4] == "monsoon"
-	and #G.slots({ kite = true, monsoon = true, cicada = true, padauk = true }) == 4 and #G.slots({ cuffs = true, stungun = true, kite = true }) == 3 and #G.slots({}) == 0)
 
 ---------------------------------------------------------------------
 -- the two shops
 ---------------------------------------------------------------------
 local pc, pt = PD.get(cop), PD.get(thief)
 pc.Cash, pt.Cash = 100000, 100000
-walk(cop, SHOP) walk(thief, LOCKER)
-check("cheat", "police at the robbers' crate, a robber in the locker room: nothing", gun(cop, "pick", "monsoon").ok == false and gun(thief, "pick", "monsoon").ok == false and pc.Cash == 100000 and pt.Cash == 100000)
+walk(thief, LOCKER)
+check("cheat", "a robber in the locker room: nothing", gun(thief, "pick", "monsoon").ok == false and gun(thief, "all").ok == false and pt.Cash == 100000)
+walk(cop, SHOP) check("honest", "the gun store sells to the police too: the stun gun", gun(cop, "pick", "stungun").ok == true and pc.Cash == 100000 - G.Guns.stungun.price and cop:GetAttribute("GunBag") == "cuffs,kite,stungun" and cop:GetAttribute("Gun") == "stungun", cop:GetAttribute("GunBag"))
+pc.Cash = 100000
 walk(cop, LOCKER) walk(thief, SHOP)
 check("cheat", "asks the shop for the tools, a gun that isn't there, rubbish", gun(thief, "pick", "stungun").ok == false and gun(thief, "pick", "cuffs").ok == false and gun(thief, "pick", "bazooka").ok == false and gun(thief, "pick", {}).ok == false and gun(thief, "pick").ok == false)
 thief:SetAttribute("Lockup", 5) check("cheat", "locked up: no shop", gun(thief, "pick", "kite").ok == false) thief:SetAttribute("Lockup", nil)
@@ -117,18 +115,22 @@ check("cheat", "the Padauk without the cash", r.why == "cash" and pt.Cash == 100
 gun(thief, "pick", "kite")
 r = gun(cop, "pick", "monsoon")
 check("honest", "police buy in the locker room", r.ok == true and pc.Guns.monsoon == true and pc.Cash == 100000 - G.Guns.monsoon.price) R.run(1)
-check("honest", "...and it is in the bar", cop:GetAttribute("GunBag") == "cuffs,stungun,kite,monsoon", cop:GetAttribute("GunBag"))
+check("honest", "...and it is in the bar", cop:GetAttribute("GunBag") == "cuffs,kite,stungun,monsoon", cop:GetAttribute("GunBag"))
 cop:SetAttribute("Officer", nil) R.run(1)
-check("honest", "changes sides: what he bought stays, the tools don't", cop:GetAttribute("GunBag") == "monsoon" and gun(cop, "out") == true and cop:GetAttribute("Gun") == "monsoon", cop:GetAttribute("GunBag"))
+check("honest", "changes sides: empty bag, but he still owns them", cop:GetAttribute("GunBag") == nil and #bagOf(cop) == 0 and pc.Guns.monsoon and pc.Guns.stungun, cop:GetAttribute("GunBag"))
+walk(cop, SHOP) local cash0 = pc.Cash
+check("honest", "TAKE in the store: free, and not the stun gun", gun(cop, "pick", "monsoon").ok == true and pc.Cash == cash0 and gun(cop, "pick", "stungun").ok == false and gun(cop, "all").ok == true and cop:GetAttribute("GunBag") == "monsoon", cop:GetAttribute("GunBag"))
 cop:SetAttribute("Officer", 1) R.run(1)
 PD.save(cop) R.run(3)
 R.services.Players.PlayerRemoving:Fire(cop) if PD.release then PD.release(cop) end R.run(3)
 for i, q in ipairs(players) do if q == cop then table.remove(players, i) end end
 local saved for _, v in pairs(store) do local d = v.Data or v if type(d) == "table" and d.Guns and d.Guns.monsoon then saved = d end end
-check("honest", "saved", saved ~= nil and saved.Guns.monsoon == true and saved.Guns.stungun == nil)
+check("honest", "saved", saved ~= nil and saved.Guns.monsoon == true and saved.Guns.stungun == true and saved.Guns.kite == nil)
 R.run(600)
 cop = person(1, true) R.run(1)
-check("honest", "...and loaded: he comes back with it", PD.get(cop).Guns.monsoon == true and cop:GetAttribute("GunBag") == "cuffs,stungun,kite,monsoon", cop:GetAttribute("GunBag"))
+check("honest", "...and loaded: he comes back with it", PD.get(cop).Guns.monsoon == true and cop:GetAttribute("GunBag") == "cuffs,kite")
+walk(cop, LOCKER) gun(cop, "all")
+check("honest", "...and takes it all again in one go", cop:GetAttribute("GunBag") == "cuffs,kite,stungun,monsoon", cop:GetAttribute("GunBag"))
 
 ---------------------------------------------------------------------
 -- who may hit whom
@@ -137,8 +139,7 @@ local other, mate, driver = person(3, true, nil, Vector3.new(0, 0, 500)), person
 local hitBy = 0
 local crimeHit = Guns.onOfficerHit
 Guns.onOfficerHit = function(...) hitBy = hitBy + 1 crimeHit(...) end
-for _, p in ipairs({ thief, mate, driver }) do PD.get(p).Guns = { kite = true, monsoon = true, cicada = true, padauk = true } end
-PD.get(cop).Guns = { kite = true, monsoon = true, cicada = true, padauk = true }
+for _, p in ipairs({ thief, mate, driver, cop }) do carry(p, PD, { "kite", "monsoon", "cicada", "padauk", "stungun" }) end carry(other, PD, { "stungun" })
 local far = Vector3.new(0, 0, 5000)
 local function alone(a, b, d) for _, p in ipairs(players) do walk(p, far + Vector3.new(p.UserId * 400, 0, 0)) end walk(a, Vector3.new(0, 0, 0)) walk(b, Vector3.new(d or 10, 0, 0)) end
 local function shield(p) return got[p].shield or got[p].dazed end
@@ -227,8 +228,8 @@ local n0 = hits
 gun(thief, "out", "kite") R.run(0.15) gun(thief, "out", "padauk") R.run(0.6) fire(thief, E1)
 check("cheat", "empty, another gun out and back: still loading", n0 == 20 and hits == n0, hits)
 gun(thief, "away")
-local fast = 0 for _ = 1, 40 do if gun(thief, "out", "kite") == true then fast = fast + 1 end if gun(thief, "out", "cicada") == true then fast = fast + 1 end end
-check("cheat", "80 changes of gun in one moment: not 80 new tools", fast <= 2, fast)
+hits = 0 R.run(5) for _ = 1, 40 do gun(thief, "out", "kite") fire(thief, E1) gun(thief, "out", "cicada") fire(thief, E1) end
+check("cheat", "80 changes of gun in 1.6 s, a shot after each: no faster than one gun", hits <= 1.6 / G.Guns.kite.gap + 2, hits)
 gun(thief, "away")
 
 ---------------------------------------------------------------------

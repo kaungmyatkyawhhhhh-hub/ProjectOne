@@ -1,7 +1,7 @@
 --[[
 	GunData (26 Dec 2026, owner: "we need to add guns into this game"; 27 Dec: "police have handcuffs, pistol, electrocuters as
 	default and they can buy ak47 and more better guns later, same for criminals too"): every number of the made-up guns and the
-	police's tools. Used by server/Guns.lua (decides every shot), client/GunsClient, GunBar, GunShop, ToolFx.lua and the tests
+	police's tools. Used by server/Guns.lua (decides every shot), client/GunsClient, GunShop, ToolFx.lua and the tests
 	tools/market/money_holes/t11_robberies.lua and t12_ladder.lua (python tools/market/money_holes/run.py t12_ladder). On / off: Config.Guns.On.
 	Why and how: vault "City Legends/2026-12-26 Guns and robberies - the design.md".
 	Nobody is hurt: a hit fills a bar or shakes cash out of a bag, the stun gun makes slow. No falling, no blood (the age label
@@ -11,12 +11,14 @@
 local JailData = require(script.Parent:WaitForChild("JailData"))
 
 local G = {
-	-- the ladder: sold for game cash (never Robux) at the gun crate (robbers) and in the station's locker room (police). One list
-	-- of owned guns for both sides: you never pay twice, and changing sides takes nothing away
+	-- the ladder: sold for game cash (never Robux) in the gun store (both sides) and in the station's locker room (police). One list
+	-- of owned guns for both sides: you pay once; after an arrest, a rejoin or a change of sides you TAKE it there again for nothing
 	Order = { "kite", "monsoon", "cicada", "padauk" },
-	Police = { "cuffs", "stungun", "kite" }, -- every police player has these from his first second; they go back with the job
+	Police = { "cuffs", "kite" }, -- (1 Jan, owner) every police player has these from his first second and nothing else
+	PoliceShop = { "kite", "stungun", "monsoon", "cicada", "padauk" }, -- (the stun gun: only the police buy, take and carry it)
+	Hand = { "cuffs", "kite", "stungun", "monsoon", "cicada", "padauk" }, -- the order in Roblox's item bar
 
-	-- one picture per tool (weapon bar and shop). "" = not made yet: its name stands there
+	-- one picture per tool (Roblox's item bar and the shop). "" = not made yet: its name stands there
 	Icons = {
 		cuffs = "rbxassetid://116539580650692",
 		stungun = "rbxassetid://131311020153002",
@@ -46,9 +48,9 @@ local G = {
 		padauk = { name = "Padauk", model = "Rifle", stand = "monsoon", line = "FAR: from one end of the street to the other", price = 220000, mag = 20, gap = 0.2, reload = 2.4, range = 300, power = 1.5, stop = 1, spread = 0.7, draw = 0.5, kick = 0.6, volume = 0.65, moves = { "RifleBolt", 0.227, 0.12 }, shot = "GunFar", hit = "GunHitFar", load = "GunReloadFar",
 			away = "GunFarAway", shell = "GunShell", drawn = "GunDrawLong", steps = { { 1, "GunMagInFar" }, { 1.75, "GunBoltFar" } } },
 
-		-- the police's own two. Not sold
+		-- the police's own two (a robber who owns the stun gun from his police days can't take it)
 		-- stun gun: two darts on wires. Only somebody on foot: slow x his speed for hold s, then safe from the next one for safe s
-		stungun = { name = "Stun gun", model = "StunGun", stand = "kite", police = true, stun = true, mag = 1, gap = 0.5, reload = 6, range = 28, power = 0, stop = 0, draw = 0.2, kick = 0.3, volume = 0.6, slow = 0.2, hold = 2, safe = 6, shot = "StunShot", hit = "StunHit", load = "StunLoad" },
+		stungun = { name = "Stun gun", model = "StunGun", stand = "kite", line = "POLICE ONLY: stops a runner", price = 5000, police = true, stun = true, mag = 1, gap = 0.5, reload = 6, range = 28, power = 0, stop = 0, draw = 0.2, kick = 0.3, volume = 0.6, slow = 0.2, hold = 2, safe = 6, shot = "StunShot", hit = "StunHit", load = "StunLoad" },
 		-- handcuffs: close to somebody wanted who is on foot and slower than `under` (or stunned): `time` s, then he is arrested.
 		-- keep = the officer stays this close meanwhile
 		cuffs = { name = "Handcuffs", model = "Handcuffs", police = true, cuffs = true, mag = 1, gap = 0.6, reload = 0, range = 9, power = 0, stop = 0, draw = 0, kick = 0, volume = 0.6, under = 8, time = 0.9, keep = 16 },
@@ -69,8 +71,10 @@ local G = {
 	Late = 10,
 	Walk = 16, -- studs/s (StarterPlayer.CharacterWalkSpeed)
 
-	Yard = Vector3.new(35650, 36.84, 27498), -- the gun crate, beside the drop-off by Myanmar Plaza (server/Guns finds the ground)
-	YardR = 14,
+	-- the gun store's counter, in the yard of the criminal base, door to the street (1 Jan 2027; built by tools/guns/GunStore.luau; server/Guns uses the counter's
+	-- real place, and puts the old crate here while the store isn't built)
+	Store = Vector3.new(38693.5, 37.6, 29693),
+	StoreR = 11,
 	Locker = JailData.at(-43.5, 4, 88.5), -- the police's: between the lockers and the bench, next to the patrol cars' garage
 	LockerR = 9,
 	Scare = 110, -- people on the street this close duck and run
@@ -99,33 +103,9 @@ function G.stats(id: string): (number, number, number)
 	return ten(g.power / 4), ten(0.1 / g.gap), ten(g.range / 300)
 end
 
--- the weapon bar, at most 4 things in this order. Robbers: the guns they own. Police: cuffs, stun gun, pistol, and one of the
--- bought guns: `big`, or the best one
-function G.slots(has: { [string]: boolean }, big: string?): { string }
-	local list: { string } = {}
-	if not has.cuffs then
-		for _, id in G.Order do
-			if has[id] then
-				table.insert(list, id)
-			end
-		end
-		return list
-	end
-	for _, id in G.Police do
-		if has[id] then -- (only the handcuffs while the guns are off: Config.Guns)
-			table.insert(list, id)
-		end
-	end
-	local best: string? = nil
-	for _, id in G.Order do
-		if has[id] and id ~= "kite" and not (big and best == big) then
-			best = id
-		end
-	end
-	if best then
-		table.insert(list, best)
-	end
-	return list
+-- the store's rack: the police see their stun gun too
+function G.shop(police: boolean): { string }
+	return if police then G.PoliceShop else G.Order
 end
 
 return G

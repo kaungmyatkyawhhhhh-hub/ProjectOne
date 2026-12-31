@@ -20,6 +20,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local HourCap = require(Shared:WaitForChild("HourCap"))
 local Who = require(Shared:WaitForChild("Who"))
 local D = require(Shared:WaitForChild("RobData"))
+local BaseData = require(Shared:WaitForChild("BaseData"))
 local H = require(Shared:WaitForChild("HandData"))
 local Luxe = require(script.Parent:WaitForChild("Luxe"))
 
@@ -223,12 +224,12 @@ end
 ---------------------------------------------------------------------
 -- The bag
 ---------------------------------------------------------------------
-type Bag = { full: number, crash: number, late: number, shot: number, lastHit: number, speed: number }
+type Bag = { full: number, crash: number, late: number, shot: number, lastHit: number, speed: number, kinds: { [string]: boolean } }
 local bags: { [Player]: Bag } = {}
 
 function Rob.drops(): { Vector3 }
 	local list = {}
-	for _, name in { "Dropoff", "Dropoff2" } do
+	for _, name in { "Dropoff", "Dropoff2", "Dropoff3" } do -- (3 = the base: server/CriminalBase)
 		local p = workspace:GetAttribute(name)
 		if typeof(p) == "Vector3" then
 			table.insert(list, p)
@@ -251,20 +252,30 @@ function Rob.loud(player: Player)
 	for _, p in Rob.drops() do
 		far = math.min(far, if root then flat(root.Position, p) else 0)
 	end
+	-- (1 Jan 2027) a first bag is shown the way to the base (client/BankClient): the time for that way
+	local base = workspace:GetAttribute("Dropoff3")
+	if root and typeof(base) == "Vector3" and player:GetAttribute("BaseNew") then
+		local d = flat(root.Position, base)
+		far = if d < BaseData.FirstFar then math.max(far, d) else far
+	end
 	local at = now() + D.Grace + (if far < math.huge then far else 0) / D.Sps
 	if at > ((player:GetAttribute("LootMelt") :: number?) or 0) then
 		player:SetAttribute("LootMelt", at)
 	end
 end
 
-function Rob.addLoot(player: Player, amount: number, cap: number, loud: boolean?): (number, number)
+-- kind = which robbery (BaseData.Kinds: the trophies)
+function Rob.addLoot(player: Player, amount: number, cap: number, loud: boolean?, kind: string?): (number, number)
 	local total, added = Luxe.addLoot(player, amount, cap)
 	local b = bags[player]
 	if not b then
-		b = { full = 0, crash = 0, late = 0, shot = 0, lastHit = 0, speed = 0 }
+		b = { full = 0, crash = 0, late = 0, shot = 0, lastHit = 0, speed = 0, kinds = {} }
 		bags[player] = b
 	end
 	b.full += added
+	if kind and added > 0 then
+		b.kinds[kind] = true
+	end
 	if loud then
 		Rob.loud(player)
 	end
@@ -468,6 +479,9 @@ function Rob.breakStreak(player: Player)
 	player:SetAttribute("RobStreak", nil)
 end
 
+-- (1 Jan 2027, server/CriminalBase) handed in at the base: what is put on top (limited), nil anywhere else
+Rob.home = nil :: ((Player, number, { [string]: boolean }) -> number?)?
+
 -- the bag is at the drop-off: what it is worth now, and the card's lines
 function Rob.payout(player: Player, loot: number): (number, any)
 	local b = bags[player]
@@ -479,7 +493,8 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		streaks[player] = { n = n, ends = now() + D.StreakTime }
 		player:SetAttribute("RobStreak", n)
 	end
-	local worth = math.floor(loot * mult)
+	local gift = if Rob.home then Rob.home(player, loot, if b then b.kinds else {}) or 0 else 0
+	local worth = math.floor(loot * mult) + gift
 	local cash = hours:take(player.UserId, worth, os.clock(), true)
 	local lines = {
 		bag = if b then math.max(b.full, loot) else loot,
@@ -488,6 +503,7 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		shot = if b then b.shot else 0,
 		streak = n,
 		extra = math.floor(loot * mult) - loot,
+		home = gift,
 		ends = if Rob.on("Streak") then now() + D.StreakTime else nil,
 		limit = worth - cash,
 	}

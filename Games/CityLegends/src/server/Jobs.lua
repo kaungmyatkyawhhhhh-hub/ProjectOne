@@ -48,6 +48,7 @@ local ctx: any
 local Push: RemoteEvent
 -- (31 Dec) tickets had no limit: two friends could make $54,000 an hour each and more. Before Double Pay and 2x Cash
 local ticketHours = HourCap.new(60000)
+local taskHours = HourCap.new(J.TaskHour) -- (1 Jan 2027) fares and patrol points too
 local earnMult: ((Player, string) -> number)? = nil -- (server/Store.lua's, when it's in the place)
 
 local function flat(a: Vector3, b: Vector3): number
@@ -274,7 +275,9 @@ local function arrive(player: Player): { [string]: any }
 	if t.kind == "pickup" then
 		what = "PASSENGER IN"
 	else
-		cash = pay(player, JobRules.taskPay(J, job, r, dist, double(player)))
+		local worth = JobRules.taskPay(J, job, r, dist) -- (the limit counts it without Double Pay)
+		local share = if worth > 0 then taskHours:take(player.UserId, worth, os.clock()) / worth else 1
+		cash = pay(player, JobRules.taskPay(J, job, r, dist, double(player)) * share)
 		what = if t.kind == "fare" then "FARE PAID" elseif t.kind == "stop" then "BUS STOP" else "PATROL CHECK"
 		ctx.note(player, "jobtasks", 1)
 	end

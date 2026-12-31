@@ -77,7 +77,7 @@ J.ease, J.gateAt = ease, gateAt
 
 -- the two gates inside: one is open while the other is shut. The yard's big gate goes with the truck
 -- piece = its name in the kit, turn = 90: it stands along Z, wall = its solid box, hard = shut for officers too
-export type Gate = { id: string, piece: string, at: Vector3, slide: Vector3, wall: Vector3, turn: number?, every: number?, shift: number?, stay: number?, hard: boolean?, quiet: boolean?, truck: any, dark: boolean?, water: boolean? }
+export type Gate = { id: string, piece: string, at: Vector3, slide: Vector3, wall: Vector3, turn: number?, every: number?, shift: number?, stay: number?, hard: boolean?, quiet: boolean?, truck: any, dark: boolean?, open: number?, card: boolean?, lock: string? }
 J.Gates = {
 	{ id = "Gate1", piece = "Gate", at = v(-26.5, 0.4, 99.4), slide = v(9.3, 0, 0), wall = v(9.2, 9.6, 0.5), every = 8, shift = 0 },
 	{ id = "Gate2", piece = "Gate", at = v(12.5, 0.4, 84.2), slide = v(-9.3, 0, 0), wall = v(9.2, 9.6, 0.5), every = 8, shift = 4 },
@@ -86,41 +86,46 @@ J.Gates = {
 function J.gateOpen(i: number, t: number): number
 	local g = J.Gates[i]
 	if not g.every then
-		local T = J.Truck
-		return gateAt(t % T.Every, T.Leave, T.Drive, T.Home - 1.6, T.Home)
+		return J.truck(t).gate
 	end
 	return gateAt((t - g.shift :: number) % g.every, 0, 0.5, 4.2, 4.8)
 end
 
--- the supply truck: stands in the yard with open doors, drives out to the road, stops there, backs in again
+-- the supply truck (1 Jan 2027, owner: "the truck keeps going outside and going back inside and its annoying"): it stands in the
+-- yard with open doors, still and silent. Somebody hides in its box = the server writes workspace attribute PrisonTruck: it
+-- counts down, drives out ONCE, opens at the road, is gone a little later, and a truck stands in the yard again after Home s
 J.Truck = {
-	Every = 30, X = 74, Yard = 120, Road = -17,
-	Leave = 11, -- s of its round until the back doors shut
-	Drive = 13, Stop = 20, Out = 20.6, -- drives, stands at the road, doors open there: you are out
-	Back = 23, Home = 29,
+	X = 74, Yard = 120, Road = -17,
+	Leave = 3, -- s after somebody got in: the back doors shut
+	Drive = 5, Stop = 12, Out = 12.6, -- drives, stands at the road, doors open there: you are out
+	Gone = 18, Home = 32, -- gone from the road; stands in the yard again
 	Box = { lo = v(-3.3, 1.4, -5.8), hi = v(3.3, 10, 7) }, -- the inside of the box, from the truck's middle
 	now = {} :: any, -- (what J.truck fills)
 }
-export type TruckNow = { z: number, doors: number, gate: number, moving: boolean, riding: boolean, round: number, left: number }
+export type TruckNow = { z: number, doors: number, gate: number, moving: boolean, riding: boolean, idle: boolean, gone: boolean, round: number, left: number }
+local truckAt = -1e9
+local function lookTruck()
+	truckAt = (workspace:GetAttribute("PrisonTruck") :: number?) or -1e9
+end
+workspace:GetAttributeChangedSignal("PrisonTruck"):Connect(lookTruck)
+lookTruck()
+-- s since it was started (-1: it stands in the yard)
+function J.truckRound(T: any, t: number): number
+	local r = t - truckAt
+	return if r < 0 or r >= T.Home then -1 else r
+end
 -- (T = its numbers: the big prison's truck has its own. The answer is the same table every time: it is asked every frame)
 function J.truckOf(T: any, t: number): TruckNow
-	local r = t % T.Every
-	local z = if r < T.Drive then T.Yard
-		elseif r < T.Stop then T.Yard + (T.Road - T.Yard) * ease((r - T.Drive) / (T.Stop - T.Drive))
-		elseif r < T.Back then T.Road
-		elseif r < T.Home then T.Road + (T.Yard - T.Road) * ease((r - T.Back) / (T.Home - T.Back))
-		else T.Yard
-	local doors = if r < T.Leave + 1 then 1 - ease(r - T.Leave)
-		elseif r < T.Stop then 0
-		elseif r < T.Back then gateAt(r, T.Stop, T.Out, T.Back - 0.8, T.Back)
-		elseif r < T.Home then 0
-		else ease(r - T.Home)
+	local r = J.truckRound(T, t)
+	local idle = r < 0
 	local now = T.now
-	now.z, now.doors, now.round = z, doors, r
-	now.gate = gateAt(r, T.Leave, T.Drive, T.Home - 1.6, T.Home)
-	now.moving = (r > T.Drive and r < T.Stop) or (r > T.Back and r < T.Home)
-	now.riding = r > T.Leave + 0.5 and r < T.Out -- (who is in the box now goes with it)
-	now.left = if r < T.Leave then T.Leave - r else T.Every - r + T.Leave
+	now.round, now.idle, now.gone = r, idle, not idle and r >= T.Gone
+	now.z = if idle or r < T.Drive then T.Yard else T.Yard + (T.Road - T.Yard) * ease((r - T.Drive) / (T.Stop - T.Drive))
+	now.doors = if idle then 1 elseif r < T.Stop then 1 - ease(r - T.Leave) else ease((r - T.Stop) / (T.Out - T.Stop))
+	now.gate = if idle then 0 else gateAt(r, T.Leave, T.Drive, T.Stop, T.Stop + 1.6)
+	now.moving = not idle and r > T.Drive and r < T.Stop
+	now.riding = not idle and r > T.Leave + 0.5 and r < T.Out -- (who is in the box now goes with it)
+	now.left = if idle then 0 else math.max(0, T.Leave - r)
 	return now
 end
 function J.truck(t: number): TruckNow
@@ -274,9 +279,9 @@ function J.hint(zone: string, t: number, riding: boolean, left: number): string
 	return if J.gateOpen(3, t) > 0.5 then "The gate is open: run" else "The way out is free"
 end
 
--- how long until the truck goes, or until it is back
+-- the word over the truck: how long until it goes, once somebody hides in it
 function J.truckWord(T: any, truck: TruckNow): string
-	return if truck.moving or truck.round > T.Leave then string.format("BACK IN %d", math.ceil(if truck.round < T.Home then T.Home + 1 - truck.round else 1)) else string.format("TRUCK LEAVES IN %d", math.ceil(truck.left))
+	return if truck.round >= 0 and truck.round < T.Leave then string.format("TRUCK LEAVES IN %d", math.ceil(truck.left)) else "TRUCK"
 end
 
 -- the signs over the ways out: show(id, icon, where, word), where = nil: gone
@@ -286,7 +291,7 @@ function J.signs(zone: string, t: number, show: (string, string, Vector3?, strin
 	local house = zone == "cell" or zone == "corridor" or zone == "yard"
 	show("door", "out", if house then v(-26.5, 8, 99.4) elseif zone == "hall" then v(12.5, 8, 84.2) elseif zone == "desk" or zone == "lockers" then v(-12, 8, 56.5) else nil, "FRONT DOOR")
 	show("roof", "up", if house then v(-13, 12, 142) elseif zone == "roof" then v(-49, 17, 97) elseif zone == "garageroof" then v(-72, 15, 59) else nil, "ROOF")
-	show("truck", "parcel", if house then v(J.Truck.X, 9, (if truck.moving then J.Truck.Yard else truck.z) + 8) else nil, J.truckWord(J.Truck, truck))
+	show("truck", "parcel", if house and not truck.gone and not truck.moving then v(J.Truck.X, 9, truck.z + 8) else nil, J.truckWord(J.Truck, truck))
 end
 
 return J

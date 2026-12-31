@@ -34,4 +34,4 @@ TUNNEL = dict(z=(281.5, 290.5), x=(-131., -40.), floor=-11., top=-3., gates=(-10
 OUTLET = dict(x=(-40., -6.), z=(279., 293.))   # open concrete channel, ramp from Y -11 up to Y -1.5
 LANE = dict(z=(288., 312.), x=(-6., 140.))     # dirt track behind the station to the side road
 # your own car waits outside the way you took: (x, y, z, look x, look z)
-CARS = dict(cable=(-476., 0., 176., 0., -1.), drain=(24., -1., 300., 1., 0.), gate=(-35., 0., -15., 1., 0.), truck=(-35., 0., -15., 1., 0.))
+CARS = dict(cable=(-476., 0., 176., 0., -1.), drain=(24., -1., 300., 1., 0.), gate=(-129.6, 0., 66., 0., -1.), truck=(-129.6, 0., 26., 0., -1.))

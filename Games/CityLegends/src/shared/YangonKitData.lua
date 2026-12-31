@@ -637,7 +637,7 @@ end
 
 -- a compact tile string -> the old fixed-width string (and the number of records it could not write)
 -- pause (optional): called before each record; Job:step passes one that yields its coroutine past the frame's deadline
-function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (string, number)
+local function layOut(s: string, i: number, j: number, meta, pause: (() -> ())?): (string, number)
 	local x0, z0 = i * meta.tile, j * meta.tile
 	local S, FH, STRETCH = meta.S, meta.FH, meta.STRETCH
 	local BAYW, WH, WT, CELLM = 3.5 * S, 2.1 * S, 0.22 * S, 1.0 * S
@@ -1105,6 +1105,55 @@ function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (
 		end
 	end
 	return table.concat(out), bad
+end
+
+-- (1 Jan 2027) what stands on a redrawn road, left out of a compact tile without unpacking it (unpacked = 8 to 10 times the
+-- download). After the tile's own text: "\n" + cuts, one block per run of tools/yangon/KitOnRoad.luau. A cut = the record's own
+-- first letters (KD.CUT_KEY long: kind + place, for a box also turn and size), then how many pieces stay (one letter), then per piece x, z, length
+KD.CUT_KEY = { [66] = 21, [76] = 12, [80] = 14, [81] = 14 } -- B L P Q
+local function cutOut(s: string, cuts: string): string
+	local list, p = {}, 1
+	while p <= #cuts do
+		local len = KD.CUT_KEY[string.byte(cuts, p)]
+		if not len then break end
+		local key, n = string.sub(cuts, p, p + len - 1), num(cuts, p + len, 1)
+		-- P Q: letters 2 and 3 are the piece's number in a list that grows as tiles load: not part of the key
+		list[key] = string.sub(cuts, p + len + 1, p + len + n * 11)
+		p += len + 1 + n * 11
+	end
+	local out = {}
+	p = 1
+	while p <= #s do
+		local t = string.byte(s, p)
+		local L = LEN[t]
+		if not L then return s end -- never lose the rest of a tile
+		local len = KD.CUT_KEY[t]
+		local stay = len and list[KD.cutKey(s, p, t, len)]
+		if not stay then
+			table.insert(out, string.sub(s, p, p + L - 1))
+		else
+			for q = 1, #stay, 11 do
+				table.insert(out, string.sub(s, p, p) .. string.sub(stay, q, q + 3) .. string.sub(s, p + 5, p + 7) .. string.sub(stay, q + 4, q + 7)
+					.. string.sub(s, p + 12, p + 14) .. string.sub(stay, q + 8, q + 10) .. string.sub(s, p + 18, p + L - 1))
+			end
+		end
+		p += L
+	end
+	return table.concat(out)
+end
+function KD.cutKey(s: string, p: number, t: number, len: number): string
+	if t == 80 or t == 81 then
+		return string.sub(s, p, p) .. "00" .. string.sub(s, p + 3, p + len - 1)
+	end
+	return string.sub(s, p, p + len - 1)
+end
+function KD.expand(s: string, i: number, j: number, meta, pause: (() -> ())?): (string, number)
+	local blocks = string.split(s, "\n")
+	local whole, bad = layOut(blocks[1], i, j, meta, pause)
+	for k = 2, #blocks do
+		whole = cutOut(whole, blocks[k])
+	end
+	return whole, bad
 end
 
 local WIRE_COLOR = ColorSequence.new(Color3.fromRGB(22, 22, 24))

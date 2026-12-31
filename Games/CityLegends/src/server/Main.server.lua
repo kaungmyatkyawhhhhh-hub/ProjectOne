@@ -278,6 +278,8 @@ local spawning: { [Player]: { cf: CFrame } } = {}
 
 -- a first car: on the street along the start block's edge, in a lane clear of other players' cars
 -- (in Monaco when it is in the place)
+local baseCar: ((Player) -> CFrame?)? = nil -- (1 Jan 2027, server/CriminalBase) a robber who starts at his base
+local baseFoot: ((Player?) -> CFrame?)? = nil
 local function startSpawnCFrame(player: Player): CFrame?
 	-- (25 Dec) a new player's first drive starts on its own stretch of road (shared/FirstDrive)
 	if Config.activeMap() == "Yangon" and FirstDrive.running(player) then
@@ -292,6 +294,10 @@ local function startSpawnCFrame(player: Player): CFrame?
 				return cf
 			end
 		end
+	end
+	local own = if baseCar then baseCar(player) else nil
+	if own then
+		return own
 	end
 	-- (owner, 2026-11-04: "Make it so that player actually spawn at the garden of the casino") a first
 	-- car waits on the drive in front of the casino's steps
@@ -349,7 +355,11 @@ local function startSpawnCFrame(player: Player): CFrame?
 end
 
 -- the start block's sidewalk, by the streetscape, facing the road (OnFoot: on foot with no car)
-local function startFootCFrame(): CFrame
+local function startFootCFrame(player: Player?): CFrame
+	local own = if baseFoot then baseFoot(player) else nil
+	if own then
+		return own
+	end
 	-- the casino's garden, facing the palace
 	local garden = if Config.activeMap() == "Yangon" then {} else CollectionService:GetTagged("CasinoGardenSpawn")
 	if #garden > 0 then
@@ -527,8 +537,9 @@ end)
 -- opts.stolen: a car taken from a garage (Parking): not theirs, never saved or selected;
 -- opts.test: a dealer test drive (not theirs either, for Config.Dealership.TestSeconds);
 -- opts.at: where it starts (ground level, facing the way out);
+-- opts.wait (1 Jan 2027): out of the prison on foot: it stands there empty, he walks to it and gets in himself (server/Jail.lua)
 -- opts.job / opts.look (19 Nov): a job vehicle (server/Jobs.lua): its job id and its livery (a Customs look)
-local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?, test: boolean?, at: CFrame?, job: string?, look: any? }?)
+local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?, test: boolean?, at: CFrame?, job: string?, look: any?, wait: boolean? }?)
 	local profile = PlayerData.get(player)
 	local stolen = opts and opts.stolen
 	local test = opts and opts.test
@@ -575,6 +586,7 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	end
 	despawn(player)
 	local onFoot = player.Character ~= nil
+	local waits = onFoot and opts ~= nil and opts.wait == true
 
 	local spec = Cars.get(carId)
 	local model = CarBuilder.build(spec, { interior = true, lights = true, anchored = false })
@@ -637,13 +649,18 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	spawnAt[player] = nil
 	local mine = { cf = spawnCF }
 	spawning[player] = mine
-	OnFoot.removeCharacter(player) -- a car from the garage: straight in, off your feet
+	if not waits then -- a car from the garage: straight in, off your feet
+		OnFoot.removeCharacter(player)
+	end
 	-- (streaming: the ground there reaches the player's game before the car does)
 	RoomsNear.ready(spawnCF.Position)
 	pcall(function()
 		player:RequestStreamAroundAsync(spawnCF.Position, 6)
 	end)
-	if spawning[player] ~= mine then
+	if spawning[player] ~= mine or waits and player:GetAttribute("Lockup") then
+		if spawning[player] == mine then
+			spawning[player] = nil
+		end
 		model:Destroy() -- (a newer request took over, or the player left)
 		return
 	end
@@ -658,12 +675,19 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	model:SetAttribute("Pieces", #model:GetDescendants())
 	-- (2026-11-04) when it came out: the client gets straight in (it can't always ask: a test drive
 	-- ends on the server's clock)
-	model:SetAttribute("SpawnedAt", workspace:GetServerTimeNow())
+	-- (a car that waits has no such time: nobody is put in it)
+	if waits then
+		model:SetAttribute("Parked", true)
+	else
+		model:SetAttribute("SpawnedAt", workspace:GetServerTimeNow())
+	end
 	model.Parent = playerCars
 
 	lv.MaxForce = root.AssemblyMass * 400
-	root:SetNetworkOwner(player)
-	player.ReplicationFocus = root
+	if not waits then
+		root:SetNetworkOwner(player)
+		player.ReplicationFocus = root
+	end
 	getSession(player).car = model
 end
 
@@ -876,6 +900,11 @@ guard("Punch", function() require(script.Parent:WaitForChild("Punch")).init(ctx)
 guard("SedonaDrop", function() require(script.Parent:WaitForChild("SedonaDrop")).init(ctx, Police) end) -- (30 Dec 2026) the robbery on the front of the Sedona, Config.Robberies.Sedona
 guard("CashTruck", function() require(script.Parent:WaitForChild("CashTruck")).init(ctx, Police) end) -- (26 Dec 2026) Config.Robberies.Truck
 guard("Round", function() require(script.Parent:WaitForChild("Round")).init(ctx) end) -- (27 Dec 2026) the side picked at the start, Config.SideStart
+guard("CriminalBase", function() -- (1 Jan 2027) the robbers' own warehouse, shared/BaseData.On
+	local Base = require(script.Parent:WaitForChild("CriminalBase"))
+	Base.init(ctx)
+	baseCar, baseFoot = Base.carStart, Base.footStart
+end)
 guard("PlayerDots", function() require(script.Parent:WaitForChild("PlayerDots")).init(ctx) end) -- (27 Dec 2026) every player on both maps, Config.PlayerDots
 guard("NightMarket", function() require(script.Parent:WaitForChild("NightMarket")).init(ctx) end) -- (24 Dec) the dealer's Night Market: 4 things, new every 3 hours
 guard("Crates", function() require(script.Parent:WaitForChild("Crates")).init(ctx) end) -- (24 Dec) import crates for cash, the airport pick-up

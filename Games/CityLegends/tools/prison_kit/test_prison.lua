@@ -21,6 +21,7 @@ if BIG then F.put(F.Shared, "PrisonData", arg[2] .. "/PrisonData.lua") end
 local J = require(F.Shared:FindFirstChild(BIG and "PrisonData" or "JailData"))
 local home = F.inst("Model", J.Model, map)
 F.inst("Folder", "Solid", home) F.inst("Folder", "Clear", home)
+local powerBox = F.inst("Part", "FuseBox", home:FindFirstChild("Solid"))
 F.inst("Folder", J.Room, home):SetAttribute("Pieces", 1)
 F.inst("Part", "Floor", home:FindFirstChild(J.Room))
 -- (a ray down finds the floor, a camera's ray finds nothing in its way)
@@ -46,15 +47,26 @@ F.put(server, "OnFoot", { standUp = function(p, cf)
 	if not p.Character then body(p, cf) end
 	if cf then p.Character:PivotTo(cf) end
 end })
+-- (server/Punch: the same count of Hits, and who may break it)
+local Punch = {}
+F.put(server, "Punch", Punch)
+local function punch(p, thing)
+	local need, hits = thing:GetAttribute("Need"), thing:GetAttribute("Hits") or 0
+	if hits >= need then return false end
+	thing:SetAttribute("Hits", hits + 1)
+	if Punch.onHit(p, thing, need - hits - 1) == false then thing:SetAttribute("Hits", hits) return false end
+	return true
+end
 local function getCar(p) return cars:FindFirstChild(p.Name) end
 local ctx = {
 	playerCars = cars, getCar = getCar,
 	setSpawnAt = function(p, cf) spawnAt[p] = cf end,
-	spawnCar = function(p, id)
+	spawnCar = function(p, id, opts)
 		local car = F.inst("Model", p.Name)
 		F.inst("Part", "HumanoidRootPart", car)
 		car:PivotTo(spawnAt[p] or CFrame.identity)
 		car.Parent = cars
+		if opts and opts.wait then car:SetAttribute("Parked", true) return end
 		if p.Character then p.Character:Destroy() p.Character = nil end
 	end,
 	despawn = function(p) local car = getCar(p) if car then car:Destroy() end end,
@@ -153,7 +165,8 @@ if not CLIENT then
 	want(inCell(a), "a respawn: the cell again")
 	putAt(a, -200, -60, 200) run(0.6)
 	want(inCell(a), "fell out of the world: the cell again")
-	-- seen
+	-- seen (the station: back to the cell; the big prison: the alarm, below)
+	if not BIG then
 	local C = J.Cams[1]
 	local function before(k) -- (a place in the middle of its light at the moment the server looks at)
 		local t2 = F.now - 0.15
@@ -161,12 +174,12 @@ if not CLIENT then
 		return C.at.X + math.cos(ang) * 14, C.floor + 3, C.at.Z + math.sin(ang) * 14
 	end
 	told[a] = nil
-	if BIG then putAt(a, -335, 3.4, 152) run(0.3) end
 	local from = F.now
 	repeat putAt(a, before()) run(1 / 60) until said(a, "spotted") or F.now > from + 3
 	want(near(F.now - from, J.SeenSeconds + 0.1, 0.15), "a camera sees him after SeenSeconds", ("%.2f s"):format(F.now - from))
 	run(1.3)
 	want(inCell(a) and near(a:GetAttribute("CellOpen"), F.now + J.DoorAgain - 0.6, 0.5), "seen: the cell again, its door a little later")
+	end
 	-- leaving in the middle, at every kind of moment
 	for _, when in ipairs({ 0.2, 1.55, 3, 7 }) do
 		local p = newPlayer("Leaver" .. when)
@@ -178,11 +191,8 @@ if not CLIENT then
 	end
 	local p = newPlayer("Leaver")
 	lock(p) run(3)
-	if BIG then p.Character:PivotTo(CFrame.new(J.Frame:PointToWorldSpace(Vector3.new(-335, 3.4, 152)))) run(0.3) end
-	from = F.now
-	repeat p.Character:PivotTo(CFrame.new(J.Frame:PointToWorldSpace(Vector3.new(before())))) run(1 / 60) until said(p, "spotted") or F.now > from + 3
 	leaves(p) run(3)
-	want(said(p, "spotted") ~= nil and #F.errors == 0, "left while the camera catches him: no error")
+	want(#F.errors == 0, "left in his cell: no error")
 	-- everybody gets a cell of his own, more than cells share one
 	Jail.call(a, "bail") run(0.3)
 	local crowd, count, places = {}, {}, {}
@@ -219,14 +229,19 @@ if MODE == "old" then
 	forget(a)
 	lock(a) run(3)
 	local T = J.Truck
-	till(function() return (F.now - 0.15) % T.Every < 1 end, T.Every + 2)
+	run(20)
+	want(J.truck(F.now).idle and J.truck(F.now).z == T.Yard and J.gateOpen(3, F.now) == 0, "old: nobody in the truck: it stands, its gate is shut")
 	local from = F.now
-	while not outs[a] and F.now < from + T.Every do
+	putAt(a, T.X, 5, T.Yard) run(0.6)
+	want(not J.truck(F.now).idle, "old: he hides in it: it goes")
+	while not outs[a] and F.now < from + T.Home do
 		local truck = J.truck(F.now - 0.15)
-		if truck.moving or truck.riding or truck.round < T.Leave then putAt(a, T.X, 5, truck.z) end
+		putAt(a, T.X, 5, truck.z)
 		run(1 / 60)
 	end
 	want(outs[a] == "truck" and stars[a] == 1, "old: out in the truck", tostring(outs[a]))
+	want(a.Character ~= nil and getCar(a):GetAttribute("Parked"), "old: on his feet, his car stands there")
+	run(T.Home) want(J.truck(F.now).idle, "old: a truck stands in the yard again")
 	forget(a)
 	lock(a) run(3)
 	for _, h in ipairs({ "pull", "fuse", "cable", "x", 5 }) do want(Jail.call(a, h, 1).ok == false, "old: no hands") end
@@ -254,7 +269,11 @@ if BIG then
 		PATHS[way] = out
 	end
 	local G, U, CB, T = J.Grate, J.Fuse, J.Cable, J.Truck
-	local function clear() workspace:SetAttribute("PrisonDark", nil) workspace:SetAttribute("PrisonGrate", nil) end
+	local kitchenLock = home:FindFirstChild("KitchenLock")
+	want(kitchenLock ~= nil and powerBox:HasTag("Punchable") and kitchenLock:HasTag("Punchable"), "the box and the lock take punches")
+	local function clear() for _, k in ipairs({ "PrisonDark", "PrisonGrate", "PrisonKitchen", "PrisonTruck" }) do workspace:SetAttribute(k, nil) end powerBox:SetAttribute("Hits", nil) kitchenLock:SetAttribute("Hits", nil) end
+	local function alarmed(p) return (p:GetAttribute("PrisonAlarm") or 0) > F.now end
+	local function calm(p) till(function() return not alarmed(p) end, 20) end
 
 	-- somebody who looks where he goes. hands[what](p, clock) does it, true when it is done
 	-- behind = how far back the judge looks (his line); lag = the same, but 0 when the real client moves him with the truck
@@ -262,16 +281,18 @@ if BIG then
 		local P = PATHS[way]
 		local function clock() return F.now - (behind or lag) end
 		local i, last, seen, back, start = 1, nil, 0, 0, F.now
-		local patience, bold = 0, 0
+		local patience, bold, on = 0, 0, false
 		while p:GetAttribute("Lockup") and p.Parent and F.now < start + 200 do
 			run(0.1)
 			if not p:GetAttribute("Lockup") or not p.Character then break end
 			local t = clock()
 			if p:GetAttribute("PrisonRide") then goto next end
 			if last and (place(p) - last).Magnitude > 1.5 then -- (the server put him somewhere else)
-				if inCell(p) and i > 1 then seen = seen + 1 else back = back + 1 end
+				back = back + 1
 				i, last = 1, nil
 			end
+			if alarmed(p) and not on then seen = seen + 1 end
+			on = alarmed(p)
 			if t < (p:GetAttribute("CellOpen") or 1e9) and i == 1 then last = nil goto next end
 			if P[i].does == "truck" then
 				local truck = J.truck(t)
@@ -293,7 +314,6 @@ if BIG then
 			do
 				local j = math.min(i + 1, #P)
 				local ok = W.free(P[j], t)
-				if way == "truck" and #P - j < 12 and #P - i >= 11 then ok = ok and t % T.Every < T.Leave - 1.5 end
 				bold = bold - 0.1
 				if ok and bold <= 0 then
 					local touch = 0
@@ -340,19 +360,14 @@ if BIG then
 			pull = function(p, clock)
 				local from = F.now
 				while F.now < from + 12 do
-					run(0.05)
-					if J.pullGood(clock(), 0) then
-						local r = Jail.call(p, "pull", clock())
-						if r.open then run(0.5) return true end
-						run(0.5)
-					end
+					run(0.3)
+					local r = Jail.call(p, "pull")
+					if r.open then run(0.5) return true end
 				end
 			end,
-			fuse = function(p)
-				for i = 1, 3 do run(0.3) if not Jail.call(p, "fuse", i).ok then return false end end
-				return true
-			end,
-			ride = function(p) return Jail.call(p, "cable").ok end,
+			fuse = function(p) for _ = 1, 40 do run(0.45) if J.isDark(F.now) then return true end punch(p, powerBox) end end,
+			lock = function(p) for _ = 1, 40 do run(0.45) if J.lockBroken(F.now - 0.7) then return true end punch(p, kitchenLock) end end,
+			ride = function(p) calm(p) return Jail.call(p, "cable").ok end,
 		}
 		print(("  %-6s %4s  %-22s %s"):format("way", "out", "seconds", "seen, taken back"))
 		for _, way in ipairs({ "drain", "cable", "truck", "gate" }) do
@@ -370,7 +385,7 @@ if BIG then
 				a:SetAttribute("Test", nil)
 				local s, seen, back = walk(a, way, HANDS, ping + 0.1)
 				all, eyes, wrong = all + 1, eyes + (seen or 0), wrong + (back or 0)
-				if way == "cable" and k % 2 == 0 then want(outs[a] == way and seen == 0 and s < 45, "the first visit's way: always out, never sent back", tostring(outs[a]), seen, s) end
+				if k % 2 == 0 then want(outs[a] == way and seen == 0 and s < 60, "a first visit: always out, never an alarm", tostring(outs[a]), seen, s) end
 				if outs[a] == way then
 					n, lo, hi = n + 1, math.min(lo, s), math.max(hi, s)
 					run(0.1)
@@ -379,6 +394,7 @@ if BIG then
 					for _, cf in ipairs(J.CarsBy[way]) do spot = spot or cf == spawnAt[a] end
 					want(info.how == "breakout" and info.way == way and stars[a] == (hunted and 1 or nil) and notes[a].breakouts == 1 and clean(a) and (info.hunted == true) == hunted, way .. ": looked for only when police are on, noted once")
 					want(spot and getCar(a) ~= nil and J.zone(J.Frame:PointToObjectSpace(spawnAt[a].Position)) == "out", way .. ": his car waits outside that way")
+					want(a.Character ~= nil and getCar(a):GetAttribute("Parked") == true and zone(a) == "out", way .. ": he stands outside on his own feet, the car is empty")
 					want((news ~= nil) == hunted and not told[bystander], way .. ": only the police hear of it")
 				else
 					print(("    not out: %s, start %d, line %.2f s: %s after %.0f s, seen %d"):format(way, k, ping, tostring(outs[a]), s or -1, seen or -1))
@@ -402,8 +418,8 @@ if BIG then
 			want(false, "back in the cell")
 		end
 
-		-- the lid
-		local function inside(x, y, z) 
+		-- somewhere in there
+		local function inside(x, y, z)
 			clear() forget(a)
 			for _ = 1, 9 do -- (the judge looked in the very moment he stood in the cell: again)
 				begin(a) putAt(a, x, y, z) run(0.12)
@@ -411,28 +427,37 @@ if BIG then
 			end
 			want(false, "put at a place")
 		end
-		local function beat(at) run(0.1) till(function() return near(J.beat(F.now), at, 0.045) end, 2.5) end
+
+		-- nobody does anything: nothing moves but the lamps and the cameras
+		clear() forget(a)
+		local moved = 0
+		for x = 0, 200, 0.5 do
+			for i, g in ipairs(J.Gates) do if J.gateOpen(i, F.now + x) ~= (g.open or 0) then moved = moved + 1 end end
+			local truck = J.truck(F.now + x)
+			if not truck.idle or truck.moving or truck.z ~= T.Yard or truck.doors ~= 1 or J.lidOpen(F.now + x) ~= 0 then moved = moved + 1 end
+		end
+		want(moved == 0, "nobody touches anything: no gate, no lid, no truck moves", moved)
+
+		-- the lid
 		inside(G.At.X - 5, 3.4, G.At.Z - 3)
-		local function pull(t) return Jail.call(a, "pull", t == nil and F.now or t) end
-		beat(0.25) want(not pull().ok, "lid: not on amber")
-		beat(0.75) want(pull().n == 1, "lid: the first pull")
-		run(0.1) want(not pull().ok, "lid: not twice in one beat") run(0.4)
-		beat(0.75)
-		for _, x in ipairs({ F.now + 5, F.now - 9, 0 / 0, math.huge, "now", {}, false }) do want(not pull(x).ok, "lid: a made-up time") end
-		beat(0.75) want(pull().n == 2 and J.lidOpen(F.now) == 0, "lid: the second pull")
-		beat(0.75) want(pull().open == true, "lid: three open it")
+		local function pull() return Jail.call(a, "pull") end
+		want(pull().n == 1, "lid: the first heave")
+		want(not pull().ok, "lid: not faster than hands") run(0.2)
+		for i = 2, G.Pulls - 1 do want(pull().n == i and J.lidOpen(F.now) == 0, "lid: one more") run(0.2) end
+		want(pull().open == true, "lid: the last one opens it")
 		run(0.5) want(J.lidOpen(F.now) == 1 and pull().open, "lid: it is up")
 		run(G.Stay + 1) want(J.lidOpen(F.now) == 0, "lid: it falls back")
-		beat(0.75) pull() run(7) beat(0.75) want(pull().n == 1, "lid: an old pull is forgotten")
-		inside(G.At.X - 30, 3.4, G.At.Z) beat(0.75) want(not pull().ok, "lid: not from far away")
+		pull() run(G.Rest + 0.5) want(pull().n == 1, "lid: an old heave is forgotten")
+		inside(G.At.X - 30, 3.4, G.At.Z) want(not pull().ok, "lid: not from far away")
+		want(not Jail.call(a, "fuse").ok and not Jail.call(a, {}).ok, "no such hands")
 
-		-- the fuses and the dark
+		-- the power box and the dark
 		inside(U.At.X - 4, 3.4, U.At.Z)
-		local function fuse(i) return Jail.call(a, "fuse", i) end
-		want(not fuse(2).ok and not fuse(3).ok and not fuse(0).ok and not fuse("1").ok, "fuses: one after the other")
-		want(fuse(1).ok and not fuse(2).ok, "fuses: not faster than hands")
-		run(0.2) want(fuse(2).n == 2 and not J.isDark(F.now), "fuses: the second")
-		run(0.2) want(fuse(3).dark == true, "fuses: all three, dark")
+		want(not punch(bystander, powerBox) and not punch(cop, powerBox) and (powerBox:GetAttribute("Hits") or 0) == 0, "box: only prisoners break it")
+		local b2 = newPlayer("Second") begin(b2)
+		for i = 1, U.Need - 1 do run(0.1) want(punch(i % 2 == 0 and b2 or a, powerBox) and not J.isDark(F.now), "box: two men's punches count together") end
+		run(0.2) want(punch(a, powerBox) and J.isDark(F.now), "box: the last one, dark")
+		leaves(b2)
 		local dark = F.now
 		run(1)
 		local shut, saw = {}, 0
@@ -443,11 +468,65 @@ if BIG then
 		want(#shut == 0 and saw == 0, "dark: its gates stand open, nothing sees", table.concat(shut, " "), saw)
 		local open = {}
 		for i, g in ipairs(J.Gates) do if g.dark then open[g.id] = true if g.id == "Fence" then want(J.gateOpen(i, dark + J.DARK + 0.1) == 0 and J.gateOpen(i, dark - 1) == 0, "dark: the fence gate is shut before and after") end end end
-		want(open.Fence and open.Kitchen1 and open.Kitchen2 and open.MainIn and open.MainOut, "dark: fence, kitchen and both main gates")
-		want(not fuse(1).ok, "fuses: they are out already")
-		run(U.Again - 2) want(not J.isDark(F.now) and not fuse(1).ok, "fuses: not again before 45 s")
-		run(1.5) want(fuse(1).ok, "fuses: again after 45 s")
-		inside(U.At.X - 14, 3.4, U.At.Z) want(not fuse(1).ok, "fuses: not from far away")
+		want(open.Fence and open.Kitchen2 and open.MainIn and open.MainOut, "dark: fence, kitchen and both main gates")
+		want(not punch(a, powerBox), "box: it is broken already")
+		run(U.Again - 2.5) want(not J.isDark(F.now) and not punch(a, powerBox), "box: not again before 45 s")
+		run(2.5) want(punch(a, powerBox), "box: again after 45 s")
+
+		-- the kitchen's lock and the truck
+		inside(-186, 3.4, 154)
+		want(J.gateOpen(3, F.now) == 0 and J.blocked(v(-184, 3, 154), v(-180, 3, 154), F.now), "lock: shut")
+		for _ = 1, J.Lock.Need do run(0.3) want(punch(a, kitchenLock), "lock: a punch") end
+		run(0.7) want(J.gateOpen(3, F.now) == 1 and not punch(a, kitchenLock), "lock: broken, the gate is open")
+		run(J.Lock.Stay + 1) want(J.gateOpen(3, F.now) == 0 and punch(a, kitchenLock), "lock: later it is shut again")
+		inside(T.X, 5, T.Yard) run(0.7)
+		want(not J.truck(F.now).idle and J.truck(F.now).z == T.Yard, "truck: he hides in it: it counts down")
+		run(T.Leave - 1.2) putAt(a, T.X, 3, T.Yard + 14) run(1.5)
+		want(inCell(a) == false and a:GetAttribute("Lockup") ~= nil, "truck: he gets out again before it goes: still in the yard")
+		run(T.Gone - 3) want(J.truck(F.now).gone and not outs[a], "truck: it is gone without him")
+		run(T.Home - T.Gone + 1) want(J.truck(F.now).idle, "truck: one stands in the yard again")
+
+		-- the alarm
+		local C = J.Cams[1]
+		local function inLight()
+			local ang = J.camAngle(C, F.now - 0.15)
+			local d = J.camReach(C, ang) - 3
+			putAt(a, C.at.X + math.cos(ang) * d, C.floor + 3, C.at.Z + math.sin(ang) * d)
+		end
+		J.StartSeconds = 300
+		clear() forget(a) if a:GetAttribute("Lockup") then Jail.call(a, "bail") end
+		local function arrested() -- (a first visit has no alarm)
+			if a:GetAttribute("Lockup") then leaves(a) a = newPlayer("Aung", 1000) end
+			forget(a) lock(a) till(function() return inCell(a) end, 5)
+		end
+		arrested() inLight() told[cop] = nil
+		local from = F.now
+		repeat inLight() run(1 / 60) until said(a, "alarm") or F.now > from + 4
+		want(near(F.now - from, J.SeenSeconds + 0.1, 0.2) and alarmed(a), "alarm: after SeenSeconds in the light", F.now - from)
+		want(not inCell(a) and said(cop, "prisonalarm") ~= nil and not said(bystander, "prisonalarm"), "alarm: he stays where he is, only the police hear it")
+		want(not punch(a, powerBox) and not Jail.call(a, "pull").ok and not Jail.call(a, "cable").ok, "alarm: his hands do nothing")
+		putAt(a, T.X, 5, T.Yard) run(1) putAt(a, T.X, 5, T.Yard) run(1)
+		want(J.truck(F.now).idle, "alarm: the truck doesn't go")
+		run(J.AlarmSeconds) want(not alarmed(a), "alarm: over when he was out of the light")
+
+		-- a police player opens his gates, a prisoner slips through behind him, and takes his card
+		inside(-181, 3.4, 213)
+		local i4 = 4
+		want(J.Gates[i4].id == "Fence" and J.gateOpen(i4, F.now) == 0, "card: the fence is shut")
+		if not cop.Character then body(cop) end
+		cop.Character:PivotTo(J.Frame * CFrame.lookAt(v(-186, 3, 213), v(-196, 3, 213))) run(0.8)
+		want(J.gateOpen(i4, F.now) == 1, "card: it opens for a police player")
+		want(not Jail.call(a, "pull").ok and Jail.call(a, "card").ok and a:GetAttribute("PrisonCard") == true and said(cop, "cardgone") ~= nil, "card: taken from behind his back")
+		want(not Jail.call(a, "card").ok, "card: one is enough")
+		putAt(cop, 0, 3, -300) run(2.2)
+		want(J.gateOpen(i4, F.now) == 1, "card: the gate opens for the one who took it")
+		putAt(a, -150, 3.4, 213) run(2.5)
+		want(J.gateOpen(i4, F.now) == 0, "card: and shuts when he is away")
+		inside(-181, 3.4, 213)
+		cop.Character:PivotTo(J.Frame * CFrame.lookAt(v(-186, 3, 213), v(-176, 3, 213))) run(21)
+		want(not Jail.call(a, "card").ok, "card: not from the front")
+		cop.Character:PivotTo(CFrame.new(0, 100, 0)) run(2)
+
 		inside(-300, 3.4, 156) want(not Jail.call(a, "cable").ok, "cable: not from the hall")
 
 		-- the cable
@@ -464,13 +543,12 @@ if BIG then
 		want(not outs[r] and not getCar(r), "cable: he leaves the game on it: forgotten")
 
 		-- through a shut gate, over the wall, further than legs go
-		local g = J.Gates[1].at
-		inside(g.X, 3.4, g.Z - 4)
-		local function gate(k) clear() till(function() return near(J.gateOpen(1, F.now - 0.6), k) and near(J.gateOpen(1, F.now + 0.4), k) and near(J.gateOpen(1, F.now), k) end, 9) end
-		gate(0) putAt(a, g.X, 3.4, g.Z - 4) run(0.3) putAt(a, g.X, 3.4, g.Z + 4) run(0.2)
-		want(place(a).Z < g.Z, "a shut gate: taken back", place(a).Z)
-		gate(1) putAt(a, g.X, 3.4, g.Z + 4) run(0.2)
-		want(place(a).Z > g.Z, "an open gate: he is through")
+		local g = J.Gates[3].at
+		inside(g.X - 4, 3.4, g.Z)
+		run(0.3) putAt(a, g.X + 4, 3.4, g.Z) run(0.2)
+		want(place(a).X < g.X, "a shut gate: taken back", place(a).X)
+		workspace:SetAttribute("PrisonKitchen", F.now) run(1.2) putAt(a, g.X + 4, 3.4, g.Z) run(0.2)
+		want(place(a).X > g.X, "an open gate: he is through")
 		inside(-398.5, 3.4, 156) run(0.3) putAt(a, -300, 3, 300) run(0.2)
 		want(place(a).Z < 200, "100 studs in one jump: taken back")
 		inside(-300, 3, 316) run(0.3) for z = 316, 340, 3 do putAt(a, -300, 3, z) run(0.1) end run(0.5)
@@ -487,7 +565,7 @@ if BIG then
 		for _, x in ipairs(J.Gates) do local at = P.gates[x.id] want(at and near(x.at.X, at[1], 0.8) and near(x.at.Y, at[2]) and near(x.at.Z, at[3], 0.1), "plan: gate " .. x.id) end
 		want(T.X == P.truck.x and T.Yard == P.truck.yard and T.Road == P.truck.road, "plan: truck")
 		local function same(p, q) return near(p.X, q[1]) and near(p.Y, q[2]) and near(p.Z, q[3]) end
-		want(same(G.At, P.grate) and same(U.At, P.fuse) and same(CB.From, P.cable.frm) and same(CB.To, P.cable.to) and CB.Hang == P.cable.hang, "plan: lid, fuses, cable")
+		want(same(G.At, P.grate) and same(U.At, P.fuse) and same(CB.From, P.cable.frm) and same(CB.To, P.cable.to) and CB.Hang == P.cable.hang, "plan: lid, box, cable")
 		for i, l in ipairs(J.Lamps) do local ok = false for _, w in ipairs(P.towers) do ok = ok or (near(l.Head.X, w[1], 8) and near(l.Head.Z, w[2], 8)) end want(ok, "plan: lamp " .. i .. " on a tower") end
 		for way, c in pairs(P.cars) do
 			local cf = J.CarsBy[way][1]
@@ -508,7 +586,7 @@ if BIG then
 				local n = 0
 				J.signs(z, x, function(_, _, at, word) if at then n = n + 1 want(#word > 0 and #word < 20, "signs: short words", word) end end)
 				worst = math.max(worst, n)
-				want(#J.hint(z, x, false, 0) < 48, "hint: short", J.hint(z, x, false, 0))
+				for _, al in ipairs({ 0, 4 }) do want(#J.hint(z, x, false, 0, false, al) < 48, "hint: short", J.hint(z, x, false, 0, false, al)) end
 			end
 		end
 		want(worst <= 3, "signs: three at most", worst)
@@ -524,6 +602,7 @@ if BIG then
 		Color3 = setmetatable({}, { __index = function() return function(...) return setmetatable({ ... }, colour) end end })
 		F.service("TweenService")._p.Create = function() return { Play = function() end } end
 		local played, screen = {}, F.inst("ScreenGui", "Screen")
+		if not workspace:FindFirstChild("Terrain") then workspace.Terrain.Parent = workspace end
 		local client = F.inst("Folder", "Client", game)
 		local function nothing() end
 		F.put(client, "UI", setmetatable({ isTouch = true, modalOpen = false, screen = function() return screen end, formatCash = tostring }, { __index = function() return nothing end }))
@@ -583,24 +662,20 @@ if BIG then
 			elseif arrow and arrow.Visible then ptFree = ptFree + 1 end
 		end
 		local function prompt(id) return workspace:FindFirstChild("JailRig"):FindFirstChild("Prison" .. id, true) end
-		local function use(id, gap)
+		local function use(id, times)
 			run(0.3)
 			local o = prompt(id)
 			want(o.Enabled, "client: the prompt " .. id .. " is there")
-			o.Triggered:Fire()
-			if not gap then run(0.3) return true end
-			local from = F.now
-			run(0.4)
-			while HG.isUp() and F.now < from + 12 do
-				if not open.over and (id ~= "Lid" or J.pullGood(F.now, 0)) then open.game.key(open) end
-				run(gap)
-			end
-			return id == "Lid" and J.lidOpen(F.now) > 0.5 or id == "Fuse" and J.isDark(F.now)
+			for _ = 1, times or 1 do o.Triggered:Fire() run(0.35) end
+			return true
 		end
+		local function hit(thing, done) for _ = 1, 40 do run(0.45) if done() then return true end punch(a, thing) end end
+		local crawled = 0
 		local HANDS = {
-			pull = function() return use("Lid", 0.5) end,
-			fuse = function() local ok = use("Fuse", 0.2) run(0.2) want(bulb.Brightness == 0, "client: the lights are out") return ok end,
-			ride = function(p) local ok = use("Cable") run(1.8) want(p.Character and place(p).X < -430 and cam.CameraType == Enum.CameraType.Scriptable, "client: the ride carries him over the wall") run(1.6)
+			pull = function() use("Lid", G.Pulls) run(0.3) return J.lidOpen(F.now) > 0.5 end,
+			fuse = function() local ok = hit(powerBox, function() return J.isDark(F.now) end) run(0.3) want(bulb.Brightness == 0, "client: the lights are out") return ok end,
+			lock = function() return hit(kitchenLock, function() return J.lockBroken(F.now - 0.7) end) end,
+			ride = function(p) local ok = use("Cable") run(1.8) want(p.Character and place(p).X < -430 and cam.CameraType == Enum.CameraType.Scriptable, "client: the ride carries him over the wall") run(1.4)
 				want(p.Character and (place(p) - (CB.To - v(0, CB.Hang, 0))).Magnitude < 4, "client: he hangs at the end of the cable") return ok end,
 		}
 		for _, way in ipairs({ "drain", "cable", "truck", "gate" }) do
@@ -613,8 +688,9 @@ if BIG then
 			want(cam.CameraType ~= Enum.CameraType.Scriptable and not (a:GetAttribute("PrisonRide")), "client: the camera is his again")
 		end
 		print(("  the pointer: on in %d of %d frames inside, %d outside"):format(ptOn, ptAll, ptFree))
-		want(ptOn > 0 and ptOn < ptAll and ptFree < 30, "client: the pointer comes and goes, and is away outside", tostring(ptFree))
+		want(ptOn > 0 and ptOn < ptAll and ptFree > 0, "client: the pointer comes and goes, and outside it shows his car", tostring(ptFree))
 		run(50)
+		local late = ptFree run(5) want(ptFree == late, "client: after a while it is away outside", ptFree - late)
 		want(bulb.Brightness == 3, "client: the lights are on again")
 		-- standing in the cell: what is written every frame
 		clear() forget(a) lock(a, "start") run(5)

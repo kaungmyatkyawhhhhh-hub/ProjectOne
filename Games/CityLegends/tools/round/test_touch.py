@@ -23,8 +23,8 @@ lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.pat
 TOP = 58
 # width, height, the notch left and right, the home bar
 SIZES = {"small": (667, 375, 0, 0, 0), "notch": (844, 390, 47, 47, 21), "iphone11": (896, 414, 48, 48, 21), "a51": (915, 412, 32, 0, 0)}
-MINE = ["client/UI", "client/Sprint", "client/Punch", "client/GunBar", "client/GunsClient"]
-CONTROLS = {"PunchButton", "FireButton", "JumpButton", "ReloadButton", "GetIn", "Slot1", "Slot2", "Slot3", "Slot4", "RunLock"}
+MINE = ["client/UI", "client/Sprint", "client/Punch", "client/GunsClient"]
+CONTROLS = {"PunchButton", "FireButton", "JumpButton", "ReloadButton", "GetIn", "Slot1", "Slot2", "Slot3", "RunLock"}
 # what has to be there in a state (the rest of CONTROLS must not)
 STATES = {
     "foot": {"PunchButton", "JumpButton"},
@@ -32,10 +32,10 @@ STATES = {
     "ride": {"JumpButton", "GetIn"},
     "gun1away": {"PunchButton", "JumpButton", "Slot1"},
     "gun1": {"FireButton", "JumpButton", "Slot1"},
-    "four": {"PunchButton", "JumpButton", "Slot1", "Slot2", "Slot3", "Slot4"},
-    "zap": {"FireButton", "JumpButton", "Slot1", "Slot2", "Slot3", "Slot4"},
-    "cuffs": {"FireButton", "JumpButton", "Slot1", "Slot2", "Slot3", "Slot4"},
-    "full": {"FireButton", "JumpButton", "ReloadButton", "GetIn", "Slot1", "Slot2", "Slot3", "Slot4"},
+    "four": {"PunchButton", "JumpButton", "Slot1", "Slot2", "Slot3"},
+    "zap": {"FireButton", "JumpButton", "Slot1", "Slot2", "Slot3"},
+    "cuffs": {"FireButton", "JumpButton", "Slot1", "Slot2", "Slot3"},
+    "full": {"FireButton", "JumpButton", "ReloadButton", "GetIn", "Slot1", "Slot2", "Slot3"},
     "prison": {"PunchButton", "JumpButton"},
     "lockcard": {"JumpButton"},
     "run": {"PunchButton", "JumpButton", "RunLock"},
@@ -44,7 +44,7 @@ STATES = {
 }
 FAULTS = [  # name, file, old, new, a word of the complaint it has to cause
     ("GET IN stands on the main button", "client/UI", 'spot("GetInSpot", 196, 112, 62)', 'spot("GetInSpot", 172, 100, 62)', "lies on"),
-    ("the weapon slots are too low for a finger", "client/GunBar", "q(66, 47)", "q(66, 44)", "too small"),
+    ("RELOAD stands on Roblox's item bar", "client/UI", 'spot("Reload", 189, 31, 50)', 'spot("Reload", 236, 31, 50)', "lies on"),
     ("JUMP hangs over the safe area", "client/UI", "JUMP = { x = 41,", "JUMP = { x = 26,", "outside the safe area"),
     ("the run lock doesn't let go for the stun gun", "client/Sprint", "not ok or slow ~= nil or", "not ok or", "the lock lets go: stun gun"),
     ("the run lock doesn't let go for the stick", "client/Sprint", "\tunlock()\n\tstick, from", "\tstick, from", "the stick touched again"),

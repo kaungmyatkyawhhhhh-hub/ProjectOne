@@ -126,7 +126,7 @@ local function take(player: Player, r: Run, i: number, pos: Vector3)
 	end
 	r.taken[i] = true
 	r.lastAt, r.lastPos = now(), pos
-	local total, added = Rob.addLoot(player, if thing.star then Luxe.levelBoost(player, D.StarPay) else r.worth, Config.Bank.MaxLoot, r.alarm ~= nil)
+	local total, added = Rob.addLoot(player, if thing.star then Luxe.levelBoost(player, D.StarPay) else r.worth, Config.Bank.MaxLoot, r.alarm ~= nil, "sedona")
 	r.got += added
 	push:FireClient(player, { kind = "took", i = i, amount = added, total = total, full = total >= Config.Bank.MaxLoot })
 	if thing.star then

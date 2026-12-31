@@ -9,12 +9,18 @@
 	      how = nil      arrested: the BUSTED banner first, bail, free after Seconds
 	      how = "start"  his very first visit (server/Round): straight in, no bail, out after StartSeconds at the latest, no
 	                     light sends him back, one way shown (attribute JailFirst)
-	  * out: the time is up, bail, or a breakout = you stand outside the walls (or rode the supply truck to the road, or the
-	    cable down): with police players on, BreakoutStars and they hear where; else free at once. Always your own car, outside the way you took
+	  * out: the time is up, bail (straight into your own car), or a breakout = you stand outside the walls (or rode the supply
+	    truck to the road, or the cable down) ON YOUR FEET, and your car stands empty a few steps away (1 Jan 2027: before, the
+	    screen went black and you sat in it). With police players on, BreakoutStars and they hear where; else free at once
 	  * Jail.onOut(player, way) = somebody is out ("drain" | "cable" | "truck" | "gate" | "breakout" | "time" | "bail"):
 	    for others to put their function in
-	  * Jail.call (remote CrimeCall): "bail", and what hands do: "pull" the drain's lid, a "fuse", the "cable"
-	  * seen by a camera or in a lamp (SeenSeconds): back to the cell, the time runs on
+	  * Jail.call (remote CrimeCall): "bail", and what hands do: "pull" the drain's lid, take the "cable" or the key "card" of a
+	    police player who turns his back
+	  * his fists (server/Punch.onHit): the power box = dark, every gate open; the lock of the kitchen's back gate
+	  * hidden in the truck's box: it leaves once (workspace attribute PrisonTruck). Nothing else in here runs on a clock
+	  * seen by a camera or in a lamp (SeenSeconds): the alarm (attribute PrisonAlarm = server time it ends): a siren, the police
+	    hear it, and nothing opens for him until he was out of the light for AlarmSeconds. Never back to the cell for it (only in
+	    the station's small jail, which has no alarm)
 	The server is the judge: the same clocks as the client, a little back in time (that player's ping), the lights a little
 	smaller than drawn; a jump through a shut gate is taken back.
 ]]
@@ -32,6 +38,9 @@ local Jail = {}
 local ctx: any
 local Police: any
 local OnFoot: any
+local Punch: any
+local box: BasePart?, lock: BasePart? = nil, nil -- the power box and the kitchen gate's lock: what fists can break
+local toldAt = -1e9 -- (the police heard of an alarm)
 local event: RemoteEvent
 
 local DT = 0.1
@@ -39,10 +48,10 @@ local LESS = 0.7 -- studs a light counts smaller than it is drawn
 local RUN, JUMP = 32, 60 -- studs a second he can cover, studs a bad line may jump at once
 
 -- last = where he was (station's frame; nil: anywhere next), room = studs he may still go now, ride = when he took the cable,
--- pulls, fuses = how many so far, handAt = when the last one was
+-- pulls = how many so far, handAt = when the last one was; alarm = until when; hid = s in the truck's box; card = he has a key card
 type Inmate = {
 	free: number, bail: number?, cell: number, place: number, moving: boolean, seen: number, left: boolean, start: boolean,
-	last: Vector3?, room: number, ride: number?, pulls: number, fuses: number, handAt: number,
+	last: Vector3?, room: number, ride: number?, pulls: number, handAt: number, alarm: number, hid: number, card: boolean,
 }
 local inmates: { [Player]: Inmate } = {}
 
@@ -86,7 +95,9 @@ end
 
 -- a new beginning in the cell: nothing half done
 local function fresh(player: Player, m: Inmate)
-	m.seen, m.last, m.room, m.pulls, m.fuses = 0, nil, JUMP, 0, 0
+	m.seen, m.last, m.room, m.pulls, m.hid, m.alarm, m.card = 0, nil, JUMP, 0, 0, 0, false
+	player:SetAttribute("PrisonAlarm", nil)
+	player:SetAttribute("PrisonCard", nil)
 	if m.ride then
 		m.ride = nil
 		player:SetAttribute("PrisonRide", nil)
@@ -125,7 +136,7 @@ function Jail.lock(player: Player, how: string?)
 	local cell = pickCell()
 	local m: Inmate = {
 		free = now + (if start then JD.StartSeconds or 300 else JD.Seconds), bail = bail, cell = cell, place = pickPlace(cell), moving = true, seen = 0, left = false, start = start,
-		last = nil, room = JUMP, ride = nil, pulls = 0, fuses = 0, handAt = 0,
+		last = nil, room = JUMP, ride = nil, pulls = 0, handAt = 0, alarm = 0, hid = 0, card = false,
 	}
 	inmates[player] = m
 	player:SetAttribute("Bail", bail)
@@ -179,7 +190,7 @@ local function policeOn(but: Player): boolean
 	return false
 end
 
--- out on the street in your own car
+-- out: with a breakout on your own feet, your car stands there; else on the street in your own car
 local function release(player: Player, how: string, way: string?)
 	local m = inmates[player]
 	if not m or m.left then
@@ -187,7 +198,7 @@ local function release(player: Player, how: string, way: string?)
 	end
 	m.left = true
 	inmates[player] = nil
-	for _, a in { "Lockup", "Bail", "JailCell", "CellOpen", "PrisonRide", "JailFirst" } do
+	for _, a in { "Lockup", "Bail", "JailCell", "CellOpen", "PrisonRide", "JailFirst", "PrisonAlarm", "PrisonCard" } do
 		player:SetAttribute(a, nil)
 	end
 	-- (27 Dec) out = a civilian again. With police players on they look for him first, else he is free at once: alone a hunt
@@ -197,15 +208,20 @@ local function release(player: Player, how: string, way: string?)
 	local spot = Jail.freeSpot(if way and JD.CarsBy and JD.CarsBy[way] then JD.CarsBy[way] else JD.Exits)
 	local profile = PlayerData.get(player)
 	local id = profile and (if profile.Owned[profile.Selected] then profile.Selected else next(profile.Owned))
+	local walks = how == "breakout" and player.Character ~= nil
 	if id then
 		ctx.setSpawnAt(player, spot)
-		ctx.spawnCar(player, id)
+		if walks then
+			task.spawn(ctx.spawnCar, player, id, { wait = true })
+		else
+			ctx.spawnCar(player, id)
+		end
 	end
-	-- (no car came, a new player picks his first one now: never left standing inside the walls)
+	-- (no car came, a new player picks his first one now; or a slow line: never left standing inside the walls)
 	local character = player.Character
 	local root = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	if character and root and not ctx.getCar(player) and JD.zone(JD.Frame:PointToObjectSpace(root.Position)) ~= "out" then
-		character:PivotTo(spot + Vector3.new(0, 3.1, 0))
+	if character and root and (walks or not ctx.getCar(player)) and JD.zone(JD.Frame:PointToObjectSpace(root.Position)) ~= "out" then
+		character:PivotTo(spot * CFrame.new(if walks then 7 else 0, 3.1, 0)) -- (beside the car, not on it)
 	end
 	if how == "breakout" and player.Parent then
 		ctx.note(player, "breakouts", 1)
@@ -233,24 +249,21 @@ end
 ---------------------------------------------------------------------
 -- What his hands do (only in the big prison). p = where he is, in the station's frame
 ---------------------------------------------------------------------
-type Hand = (Player, Inmate, Vector3, number, any) -> { [string]: any }
+type Hand = (Player, Inmate, Vector3, number) -> { [string]: any }
 local hand: { [string]: Hand } = {}
 
--- a pull at the drain's lid, at the moment t of his own screen: while the lamp was green
-hand.pull = function(_player, m, p, now, t)
+-- a heave at the drain's lid
+hand.pull = function(_player, m, p, now)
 	local G = JD.Grate
 	if JD.lidOpen(now) > 0.5 then
 		return { ok = true, n = G.Pulls, open = true }
-	elseif type(t) ~= "number" or not (t < now + 0.15 and t > now - 1.5) or (p - G.At).Magnitude > G.Reach then
+	elseif (p - G.At).Magnitude > G.Reach or now - m.handAt < G.Quickest then
 		return { ok = false, n = m.pulls }
 	end
-	if t - m.handAt > 6 then
+	if now - m.handAt > G.Rest then
 		m.pulls = 0
 	end
-	if t - m.handAt < G.Quickest or not JD.pullGood(t, 0.12) then
-		return { ok = false, n = m.pulls }
-	end
-	m.pulls, m.handAt = m.pulls + 1, t
+	m.pulls, m.handAt = m.pulls + 1, now
 	local n = m.pulls
 	if n >= G.Pulls then
 		m.pulls = 0
@@ -259,24 +272,29 @@ hand.pull = function(_player, m, p, now, t)
 	return { ok = true, n = n, open = n >= G.Pulls }
 end
 
--- the i-th fuse handle down; the last one: everything is dark
-hand.fuse = function(_player, m, p, now, i)
-	local U = JD.Fuse
-	if JD.fuseLeft(now) > 0 or (p - U.At).Magnitude > U.Reach then
-		return { ok = false, n = 0 }
+-- the key card of a police player on foot, taken from right behind his back
+local lostAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+hand.card = function(player, m, p, now)
+	local C = JD.Card
+	if m.card then
+		return { ok = false }
 	end
-	if i == 1 then -- (he let go and begins again)
-		m.fuses = 0
+	for _, o in Players:GetPlayers() do
+		local character = o.Character
+		local root = if o:GetAttribute("Officer") and character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+		if root and now - (lostAt[o] or -1e9) > C.Again then
+			local d = p - JD.Frame:PointToObjectSpace(root.Position)
+			local look = JD.Frame:VectorToObjectSpace(root.CFrame.LookVector)
+			if d.Magnitude < C.Reach and d.X * look.X + d.Z * look.Z < -C.Behind * d.Magnitude then
+				lostAt[o] = now
+				m.card = true
+				player:SetAttribute("PrisonCard", true)
+				event:FireClient(o, { kind = "cardgone" })
+				return { ok = true }
+			end
+		end
 	end
-	if i ~= m.fuses + 1 or now - m.handAt < U.Quickest then
-		return { ok = false, n = m.fuses }
-	end
-	m.fuses, m.handAt = i, now
-	if i >= U.Handles then
-		m.fuses = 0
-		workspace:SetAttribute("PrisonDark", now)
-	end
-	return { ok = true, n = i, dark = i >= U.Handles }
+	return { ok = false }
 end
 
 -- the cable's handle: from now on the clock carries him (JD.cableAt), and lets him out at its end
@@ -289,20 +307,73 @@ hand.cable = function(player, m, p, now)
 	return { ok = true }
 end
 
-function Jail.call(player: Player, what: any, a: any): any
+function Jail.call(player: Player, what: any): any
 	if what == "bail" then
 		return Jail.bail(player)
 	end
 	local m, does = inmates[player], if type(what) == "string" then hand[what] else nil
 	local character = player.Character
 	local root = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	if not (m and does and root and JD.Grate) or m.moving or m.ride then
+	if not (m and does and root and JD.Grate) or m.moving or m.ride or workspace:GetServerTimeNow() < m.alarm then
 		return { ok = false }
 	end
-	return does(player, m, JD.Frame:PointToObjectSpace(root.Position), workspace:GetServerTimeNow(), a)
+	return does(player, m, JD.Frame:PointToObjectSpace(root.Position), workspace:GetServerTimeNow())
 end
 
--- seen: the picture goes red on their screen, then the cell again
+-- what his fists do (server/Punch): the power box, the kitchen's lock. false = the punch doesn't count
+local function punched(player: Player, thing: Instance, left: number?): boolean?
+	local m = inmates[player]
+	local now = workspace:GetServerTimeNow()
+	if not m or m.moving or m.ride or now < m.alarm then
+		return false
+	end
+	if thing == box then
+		if JD.fuseLeft(now) > 0 then
+			return false
+		elseif left == 0 then
+			workspace:SetAttribute("PrisonDark", now)
+			task.delay(JD.Fuse.Again, thing.SetAttribute, thing, "Hits", nil)
+		end
+	elseif left == 0 then
+		workspace:SetAttribute("PrisonKitchen", now)
+		task.delay(JD.Lock.Stay, thing.SetAttribute, thing, "Hits", nil)
+	end
+	return nil
+end
+
+-- in the light too long: the siren; the police hear it (not more than once in 20 s). He stays where he is
+local function alarm(player: Player, m: Inmate, now: number)
+	if now > m.alarm then
+		event:FireClient(player, { kind = "alarm" })
+		if now - toldAt > 20 then
+			toldAt = now
+			for _, p in Players:GetPlayers() do
+				if p ~= player and p:GetAttribute("Officer") then
+					event:FireClient(p, { kind = "prisonalarm" })
+				end
+			end
+		end
+	elseif m.alarm - now > JD.AlarmSeconds - 0.4 then
+		return -- (he still stands in it: written about twice a second)
+	end
+	m.alarm = now + JD.AlarmSeconds
+	player:SetAttribute("PrisonAlarm", m.alarm)
+end
+
+-- everybody with a key card: the gate he is at opens (PrisonData.cardAt)
+local function cards(now: number)
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("Officer") or p:GetAttribute("PrisonCard") then
+			local character, car = p.Character, ctx.getCar(p)
+			local at = if character then character:FindFirstChild("HumanoidRootPart") else car and car.PrimaryPart
+			if at then
+				JD.cardAt(JD.Frame:PointToObjectSpace(at.Position), now)
+			end
+		end
+	end
+end
+
+-- seen in the station's small jail: the picture goes red on their screen, then the cell again
 local function caught(player: Player, m: Inmate)
 	m.moving = true
 	event:FireClient(player, { kind = "spotted" })
@@ -344,6 +415,9 @@ end
 
 local function step()
 	local now = workspace:GetServerTimeNow()
+	if JD.cardAt then
+		cards(now)
+	end
 	for player, m in inmates do
 		if m.moving then
 			continue
@@ -369,11 +443,17 @@ local function step()
 		local t = now - math.clamp(player:GetNetworkPing(), 0, 0.4) - 0.1
 		local p = JD.Frame:PointToObjectSpace(root.Position)
 		local truck = JD.truck(t)
+		-- (hidden in its box: it goes, once; asked at the real time, or a slow line starts it again and again)
+		m.hid = if truck.idle and JD.truckRound(JD.Truck, now) < 0 and now >= m.alarm and JD.inTruck(p, truck.z, -0.3) then m.hid + DT else 0
+		if m.hid >= 0.4 then
+			m.hid = 0
+			workspace:SetAttribute("PrisonTruck", now)
+		end
 		if truck.riding and JD.inTruck(p, truck.z, 9) then
 			m.seen, m.last = 0, nil
 			continue
 		end
-		if truck.round >= JD.Truck.Out and truck.round < JD.Truck.Back and JD.inTruck(p, truck.z, 6) then
+		if truck.round >= JD.Truck.Out and truck.round < JD.Truck.Gone and JD.inTruck(p, truck.z, 6) then
 			task.spawn(release, player, "breakout", "truck")
 			continue
 		end
@@ -394,14 +474,39 @@ local function step()
 		elseif zone == "far" then
 			task.spawn(putIn, player, m)
 		elseif sees(t, p, root.Position, zone) then
-			m.seen += DT
+			m.seen = math.min(m.seen + DT, JD.SeenSeconds + 0.2)
 			if m.seen >= JD.SeenSeconds and not m.start then
-				task.spawn(caught, player, m)
+				if JD.AlarmSeconds then
+					alarm(player, m, now)
+				else
+					task.spawn(caught, player, m)
+				end
 			end
 		else
 			m.seen = math.max(0, m.seen - DT / 2)
 		end
 	end
+end
+
+-- what fists can break (the map has the power box's solid box already; the lock is a small unseen part at the kitchen's gate)
+local function breakables(home: Instance, solid: Instance)
+	local b = solid:FindFirstChild(JD.Fuse.Box) :: BasePart?
+	if b then
+		b.Material = Enum.Material.Metal -- (unseen: only how it sounds)
+		b:SetAttribute("Need", JD.Fuse.Need)
+		b:AddTag("Punchable")
+		box = b
+	else
+		warn("[CityLegends] Jail: no " .. JD.Fuse.Box .. " in the prison: nobody can put the lights out")
+	end
+	local L = Instance.new("Part")
+	L.Name, L.Size, L.CFrame = "KitchenLock", JD.Lock.Size, JD.Frame * CFrame.new(JD.Lock.At)
+	L.Anchored, L.CanCollide, L.CanTouch, L.CanQuery, L.CastShadow, L.Transparency = true, false, false, false, false, 1
+	L.Material = Enum.Material.Metal
+	L:SetAttribute("Need", JD.Lock.Need)
+	L:AddTag("Punchable")
+	L.Parent = home
+	lock = L
 end
 
 function Jail.init(c: any, police: any, crimeEvent: RemoteEvent)
@@ -410,6 +515,14 @@ function Jail.init(c: any, police: any, crimeEvent: RemoteEvent)
 	Players.PlayerRemoving:Connect(function(player)
 		inmates[player] = nil
 	end)
+	Punch = require(script.Parent:WaitForChild("Punch"))
+	local before = Punch.onHit
+	Punch.onHit = function(player: Player, thing: Instance, left: number?): boolean?
+		if thing == box or thing == lock then
+			return punched(player, thing, left)
+		end
+		return if before then before(player, thing, left) else nil
+	end
 	task.spawn(function()
 		local tries = 0
 		while #walls.FilterDescendantsInstances == 0 do -- (the map's part of it: tools/prison_kit/PrisonPlace.luau, tools/jail_kit/StationPlace.luau)
@@ -418,6 +531,9 @@ function Jail.init(c: any, police: any, crimeEvent: RemoteEvent)
 			local solid = s and s:FindFirstChild("Solid")
 			if solid then
 				walls.FilterDescendantsInstances = { solid }
+				if JD.Lock then
+					breakables(s :: Instance, solid)
+				end
 			else
 				tries += 1
 				if tries == 6 then

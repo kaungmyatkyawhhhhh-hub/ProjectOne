@@ -257,7 +257,7 @@ function W.go(x0: number?, z0: number?, x1: number?, z1: number?, mend: boolean?
 	for _, a in W.also or {} do
 		table.insert(seenBy, a)
 		for _, b in a:GetDescendants() do
-			if b:IsA("Part") and b.CanCollide and b.Transparency > 0.98 and b.Size.Y < 6 and math.min(b.Size.X, b.Size.Z) >= 3 and b.CFrame.UpVector.Y > 0.9 then
+			if b:IsA("Part") and b.CanCollide and (b.Transparency > 0.98 or b.Name == "Floor") and b.Size.Y < 6 and math.min(b.Size.X, b.Size.Z) >= 3 and b.CFrame.UpVector.Y > 0.9 then
 				floors[b] = true
 			end
 		end

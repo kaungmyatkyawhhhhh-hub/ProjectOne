@@ -30,6 +30,7 @@ local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
+local MapPlaces = require(Shared:WaitForChild("MapPlaces"))
 
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Police = require(script.Parent:WaitForChild("Police"))
@@ -514,7 +515,19 @@ local function makeBlip(parent: Instance, glyph: string, color: Color3, size: nu
 		k.CornerRadius = UDim.new(0.5, 0)
 		k.Parent = f
 	end
-	if kind then
+	local cell = if kind then MapPlaces.CELL[kind] else nil
+	if cell then -- (1 Jan 2027: pagoda, bridge, hall, park)
+		local img = Instance.new("ImageLabel")
+		img.BackgroundTransparency = 1
+		img.Image = MapPlaces.SHEET
+		img.ImageRectOffset = Vector2.new(cell * 128, 0)
+		img.ImageRectSize = Vector2.new(128, 128)
+		img.AnchorPoint = Vector2.new(0.5, 0.5)
+		img.Position = UDim2.fromScale(0.5, 0.5)
+		img.Size = UDim2.fromScale(0.9, 0.9)
+		img.ZIndex = z + 1
+		img.Parent = f
+	elseif kind then
 		Pack.icon(kind, size * 0.84, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = z + 1, Parent = f })
 	end
 	local st = Instance.new("UIStroke")
@@ -548,14 +561,10 @@ local LANDMARKS: { [string]: { glyph: string, color: Color3, kind: string? } } =
 	-- the 1:1 Yangon landmarks (2026-11-18): pagodas gold, markets / malls pink, the roundabout white
 	y1_mmplaza = { glyph = "", kind = "bag", color = Color3.fromRGB(255, 130, 200) },
 	y1_bogyoke = { glyph = "", kind = "bag", color = Color3.fromRGB(255, 130, 200) },
-	y1_sule = { glyph = "▲", color = Color3.fromRGB(255, 205, 80) },
-	y1_kabaaye = { glyph = "▲", color = Color3.fromRGB(255, 205, 80) },
-	y1_botataung = { glyph = "▲", color = Color3.fromRGB(255, 205, 80) },
+	y1_sule = { glyph = "", kind = "pagoda", color = Color3.fromRGB(255, 205, 80) },
+	y1_kabaaye = { glyph = "", kind = "pagoda", color = Color3.fromRGB(255, 205, 80) },
+	y1_botataung = { glyph = "", kind = "pagoda", color = Color3.fromRGB(255, 205, 80) },
 	y1_roundabout = { glyph = "○", color = Color3.fromRGB(230, 230, 240) },
-}
--- landmarks with no fast-travel spot (world studs, 1:1 frame: city/landmarks.json through geo.world)
-local MAP_ONLY = {
-	{ glyph = "▲", color = Color3.fromRGB(255, 205, 80), pos = Vector3.new(32989, 0, 37246) }, -- Shwedagon Pagoda
 }
 
 ---------------------------------------------------------------------
@@ -701,8 +710,8 @@ function Minimap.start()
 		end
 	end
 	if YArt and YArt.detail then
-		for _, m in MAP_ONLY do
-			table.insert(fixed, { frame = makeBlip(layer, m.glyph, m.color, 14, 21), pos = m.pos, edge = false })
+		for _, m in MapPlaces.List do -- (landmarks and malls)
+			table.insert(fixed, { frame = makeBlip(layer, "", MapPlaces.COLOR[m.kind], 14, 21, MapPlaces.ICON[m.kind] or m.kind), pos = m.at, edge = false })
 		end
 	end
 	-- Legends Service and the Riviera Fuel stations

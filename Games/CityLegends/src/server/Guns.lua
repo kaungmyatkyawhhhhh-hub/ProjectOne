@@ -1,9 +1,12 @@
 --[[
 	Guns (server, 26 Dec 2026): the made-up guns and the police's tools (numbers: shared/GunData.lua, screen: client/GunsClient.lua).
-	  * the gun crate by the drop-off gives the Kite for nothing and sells the ladder for game cash (never Robux); the police buy
-	    the same guns in the station's locker room. One list of owned guns for both sides
-	  * every police player has handcuffs, a stun gun and the Kite (GunData.Police), as long as he has the job
-	  * out only on foot and only where it may be: not at work, in a race, in the lockup, in the first drive, nor near a
+	  * (1 Jan 2027, owner) they are real Tools in player.Backpack: Roblox's own item bar. The player's game equips them; here is
+	    looked at whether that may be, and if not it goes back into the bag
+	  * owned and carried are two things. Owned = profile.Guns, bought once, for ever. Carried = what is in the bag now: a police
+	    player always has GunData.Police (handcuffs, the Kite); everything else he takes in the gun store (both sides) or the
+	    station's locker room (police), as often as he likes, for nothing. An arrest, a
+	    death, a change of sides and leaving empty the bag; getting into a car doesn't
+	  * in the hand only on foot and only where it may be: not at work, in a race, in the lockup, in the first drive, nor near a
 	    pagoda, monastery, church, mosque or temple (shared/HolyPlaces). In the car it shoots only at the cash truck
 	  * the player's game says "I shot that way"; everything else is decided here: is it out, is a bullet left, was the
 	    last shot long enough ago, how far, is something in the way, what does it hit
@@ -14,9 +17,9 @@
 	  * the handcuffs: close to somebody wanted who stands, is stunned or walks into a corner: 0.9 s, then Crime's arrest. The
 	    catch bar goes on filling as before, with or without them
 	  * Guns.slow(player, share, seconds) makes anybody on foot slow; who doesn't obey is put back (a changed game)
-	Saved: profile.Guns = { [id] = true }. Player attributes: Gun = the one that is out, HasGun = has one, GunBag = the ids he has
-	("kite,monsoon"), Stunned / Cuffed = the server time it ends, Slow = share of his speed (client/Sprint).
-	Remotes: GunCall (state, pick, out, away), GunShot (a shot), GunPush (what it did), GunFx (other players' shots).
+	Saved: profile.Guns = { [id] = true }. Player attributes: Gun = the one in his hand, HasGun = carries one, GunBag = the ids he
+	carries ("kite,monsoon"), Stunned / Cuffed = the server time it ends, Slow = share of his speed (client/Sprint).
+	Remotes: GunCall (state, pick, all, reload), GunShot (a shot), GunPush (what it did), GunFx (other players' shots).
 ]]
 
 local Players = game:GetService("Players")
@@ -44,8 +47,9 @@ local push: RemoteEvent
 local fx: UnreliableRemoteEvent
 local kit: Instance? = nil
 
--- next = no shot before that, whatever is out; ready[id] = that one is loaded again; asked = when he last took one out
-type State = { id: string, tool: Tool?, ammo: { [string]: number }, next: number, ready: { [string]: number }, asked: number }
+-- next = no shot before that, whatever is out; ready[id] = that one is loaded again; taken = what he took in the store since his
+-- bag was last emptied; tools = the Tools in his bag and hand
+type State = { id: string, tool: Tool?, ammo: { [string]: number }, next: number, ready: { [string]: number }, taken: { [string]: boolean }, tools: { [string]: Tool }, officer: boolean }
 local states: { [Player]: State } = {}
 local shields: { [Player]: number } = {}
 local safeAt: { [Player]: number } = {} -- the stun gun does nothing to him before that
@@ -88,40 +92,29 @@ local function owned(player: Player): { [string]: boolean }
 	return profile.Guns
 end
 
+-- may he carry it at all (the stun gun is only for the police)
+local function mayTake(player: Player, id: string): boolean
+	return only(id) and (not G.Guns[id].police or player:GetAttribute("Officer") ~= nil)
+end
+
+-- he carries it
 local function has(player: Player, id: any): boolean
-	local gun = if type(id) == "string" then G.Guns[id] else nil
-	if not gun or not only(id) then
+	if type(id) ~= "string" or not G.Guns[id] or not mayTake(player, id) then
 		return false
 	elseif player:GetAttribute("Officer") ~= nil and table.find(G.Police, id) then
 		return true
 	end
-	return not gun.police and owned(player)[id] == true
-end
-
--- what he has, for the weapon bar on his screen
-local function bag(player: Player)
-	local list: { string } = {}
-	for _, id in { "cuffs", "stungun", table.unpack(G.Order) } do
-		if has(player, id) then
-			table.insert(list, id)
-		end
-	end
-	local yes, words = if #list > 0 then true else nil, if #list > 0 then table.concat(list, ",") else nil
-	if player:GetAttribute("HasGun") ~= yes then
-		player:SetAttribute("HasGun", yes)
-	end
-	if player:GetAttribute("GunBag") ~= words then
-		player:SetAttribute("GunBag", words)
-	end
+	local s = states[player]
+	return s ~= nil and s.taken[id] == true and owned(player)[id] == true
 end
 
 local function stateOf(player: Player): State
 	local s = states[player]
 	if not s then
-		s = { id = "kite", ammo = {}, next = 0, ready = {}, asked = 0 }
+		s = { id = "kite", ammo = {}, next = 0, ready = {}, taken = {}, tools = {}, officer = player:GetAttribute("Officer") ~= nil }
 		states[player] = s
 	end
-	if not has(player, s.id) then -- (the police's tools went back, or the first one he owns isn't the Kite)
+	if not has(player, s.id) then -- (client/GunsClient readBag picks the same)
 		s.id = "kite"
 		for _, id in G.Order do
 			if has(player, id) then
@@ -147,10 +140,31 @@ local function refused(player: Player): string?
 	return if HolyPlaces.at(root.Position) then "holy" else nil
 end
 
-local function away(player: Player)
+---------------------------------------------------------------------
+-- The bag: Roblox's own item bar shows what is in player.Backpack
+---------------------------------------------------------------------
+local function make(id: string): Tool?
+	local gun = G.Guns[id]
+	local from = kit :: Instance
+	local template = from:FindFirstChild(gun.model) or from:FindFirstChild(id) or (gun.stand and from:FindFirstChild(gun.stand))
+	local tool: Tool
+	if template then
+		tool = template:Clone() -- (its name stays the model's: client/ToolFx goes by it)
+	elseif gun.cuffs then -- (no model yet: with bare hands)
+		tool = Instance.new("Tool")
+		tool.Name, tool.RequiresHandle = id, false
+	else
+		return nil
+	end
+	tool.CanBeDropped, tool.ManualActivationOnly = false, true
+	tool.TextureId, tool.ToolTip = G.Icons[id] or "", gun.name
+	return tool
+end
+
+-- nothing in the hand any more (the Tool itself is where it belongs already)
+local function empty(player: Player)
 	local s = states[player]
-	if s and s.tool then
-		s.tool:Destroy()
+	if s then
 		s.tool = nil
 	end
 	if player:GetAttribute("Gun") then
@@ -158,33 +172,201 @@ local function away(player: Player)
 	end
 end
 
-local function out(player: Player, id: string): any
-	local why = refused(player)
-	if why then
+-- back into the bag
+local function away(player: Player)
+	local s = states[player]
+	local character = player.Character
+	local hum = character and character:FindFirstChildOfClass("Humanoid") :: Humanoid?
+	if s and s.tool and hum and s.tool.Parent == character then
+		hum:UnequipTools()
+	end
+	empty(player)
+end
+
+-- what lies in his bag is what he carries: called when that changes, and for every new character (Roblox empties the bag then)
+local function sync(player: Player)
+	local s = stateOf(player)
+	local list: { string } = {}
+	for _, id in G.Hand do
+		if has(player, id) then
+			table.insert(list, id)
+		end
+	end
+	local yes, words = if #list > 0 then true else nil, if #list > 0 then table.concat(list, ",") else nil
+	if player:GetAttribute("HasGun") ~= yes then
+		player:SetAttribute("HasGun", yes)
+	end
+	if player:GetAttribute("GunBag") ~= words then
+		player:SetAttribute("GunBag", words)
+	end
+	local character = player.Character
+	local pack = player:FindFirstChildOfClass("Backpack")
+	for id, tool in s.tools do
+		local kept = table.find(list, id) and tool.Parent ~= nil and (tool.Parent == pack or tool.Parent == character)
+		if not kept then
+			if s.tool == tool then
+				empty(player)
+			end
+			s.tools[id] = nil
+			tool:Destroy()
+		end
+	end
+	if not pack or not character then
+		return -- (in the car: the next character gets them)
+	end
+	for _, id in list do
+		if not s.tools[id] then
+			local tool = make(id)
+			if tool then
+				s.tools[id] = tool
+				tool.Parent = pack
+			end
+		end
+	end
+end
+
+-- while one is out: may it still be? Nothing runs without one
+local function watch(player: Player, tool: Tool)
+	while true do
+		task.wait(0.5)
+		local s = states[player]
+		if not s or s.tool ~= tool then
+			return
+		end
+		local why = if tool.Parent ~= player.Character or not has(player, s.id) then "no" else refused(player)
+		if why then
+			away(player)
+			if why == "holy" then
+				push:FireClient(player, { kind = "holy" })
+			end
+			return
+		end
+	end
+end
+
+-- (1 Jan 2027, seen in a Play) his own game lets go of the hand grip to put a long gun to the shoulder, and that can reach the
+-- server: the gun fell through the world and was lost. This grip is the server's own: nobody else can switch it off here
+local function hold(tool: Tool, character: Model)
+	local handle, hand = tool:FindFirstChild("Handle") :: BasePart?, character:FindFirstChild("RightHand") :: BasePart?
+	if not handle or not hand or not handle:FindFirstChild("OffHand") then
+		return
+	end
+	local mark = hand:FindFirstChild("RightGripAttachment") :: Attachment?
+	local old = handle:FindFirstChild("ServerGrip")
+	if old then
+		old:Destroy()
+	end
+	local weld = Instance.new("Weld")
+	weld.Name = "ServerGrip"
+	weld.Part0, weld.Part1 = hand, handle
+	weld.C0 = (if mark then mark.CFrame else CFrame.new()) * CFrame.Angles(-math.pi / 2, 0, 0) -- (where Roblox puts its RightGrip)
+	weld.C1 = tool.Grip
+	weld.Parent = handle
+end
+
+-- a Tool came into his hand (his own game does that, or take() below). Gives back true, or why it may not
+local function inHand(player: Player, tool: Tool): any
+	local s = stateOf(player)
+	if s.tool == tool then
+		return true
+	end
+	local id: string? = nil
+	for k, t in s.tools do
+		if t == tool then
+			id = k
+		end
+	end
+	local why = if not id or not has(player, id) then "no" else refused(player)
+	if why or not id then
+		task.defer(function() -- (Roblox is still busy putting it there)
+			local character = player.Character
+			local hum = character and character:FindFirstChildOfClass("Humanoid") :: Humanoid?
+			if hum and tool.Parent == character then
+				hum:UnequipTools()
+			end
+		end)
 		return why
 	end
-	away(player)
-	local s = stateOf(player)
 	local gun = G.Guns[id]
-	local from = kit :: Instance
-	local template = from:FindFirstChild(gun.model) or from:FindFirstChild(id) or (gun.stand and from:FindFirstChild(gun.stand))
-	local hum = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
-	local tool: Tool
-	if template then
-		tool = template:Clone()
-	elseif gun.cuffs then -- (no model yet: with bare hands)
-		tool = Instance.new("Tool")
-		tool.Name, tool.RequiresHandle = id, false
-	else
-		return "no"
-	end
-	tool.CanBeDropped, tool.ManualActivationOnly = false, true
 	s.id, s.tool = id, tool
 	s.ammo[id] = s.ammo[id] or gun.mag
 	s.next = math.max(s.next, os.clock() + gun.draw - G.Early) -- (his first shots may be bunched up too)
-	hum:EquipTool(tool)
 	player:SetAttribute("Gun", id)
+	hold(tool, player.Character :: Model)
+	task.spawn(watch, player, tool)
 	return true
+end
+
+-- from the store straight into the hand
+local function take(player: Player, id: string): any
+	local why = refused(player)
+	local tool = states[player] and states[player].tools[id]
+	if why or not tool then
+		return why or "no"
+	end
+	local hum = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+	hum:EquipTool(tool)
+	return inHand(player, tool)
+end
+
+local function follow(player: Player)
+	local function body(character: Model)
+		character.ChildAdded:Connect(function(tool)
+			if tool:IsA("Tool") and player.Character == character and tool.Parent == character then
+				local why = inHand(player, tool)
+				if why ~= true then
+					push:FireClient(player, { kind = if why == "holy" then "holy" else "no" })
+				end
+			end
+		end)
+		character.ChildRemoved:Connect(function(tool)
+			local handle = tool:FindFirstChild("Handle")
+			local mine = handle and handle:FindFirstChild("ServerGrip")
+			if mine then
+				mine:Destroy()
+			end
+			local s = states[player]
+			if s and s.tool == tool then
+				empty(player)
+			end
+		end)
+		sync(player)
+		task.delay(1, function() -- (should Roblox have put a new, empty bag there meanwhile)
+			if player.Character == character then
+				sync(player)
+			end
+		end)
+		local hum = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 5) :: any
+		if hum then
+			hum.Died:Connect(function()
+				if player.Character == character then -- (not when he only gets into his car)
+					stateOf(player).taken = {}
+					sync(player)
+				end
+			end)
+		end
+	end
+	player.CharacterAdded:Connect(body)
+	if player.Character then
+		body(player.Character)
+	end
+	-- a new side, or the lockup: he gives back what he took. What he owns waits in the store
+	player:GetAttributeChangedSignal("Officer"):Connect(function()
+		local s = stateOf(player)
+		local now = player:GetAttribute("Officer") ~= nil
+		if s.officer ~= now then -- (not for a better rank)
+			s.officer, s.taken = now, {}
+		end
+		sync(player)
+	end)
+	player:GetAttributeChangedSignal("Lockup"):Connect(function()
+		if player:GetAttribute("Lockup") then
+			away(player)
+			stateOf(player).taken = {}
+			sync(player)
+		end
+	end)
+	sync(player)
 end
 
 -- everybody sees him load (client/ToolFx)
@@ -387,7 +569,7 @@ local function shoot(player: Player, dirAsked: any)
 	if not dir or not kit then
 		return
 	end
-	local s = stateOf(player) -- (from the car nobody took it out first)
+	local s = stateOf(player) -- (from the car: the last one he had out)
 	local inCar = not player.Character
 	local root: BasePart?
 	if inCar then
@@ -486,29 +668,33 @@ local function shoot(player: Player, dirAsked: any)
 end
 
 ---------------------------------------------------------------------
--- The gun crate (robbers) and the locker room (police)
+-- The gun store (both sides) and the station's locker room (police)
 ---------------------------------------------------------------------
+local shopAt = G.Store -- (the counter's real place: buildStore)
+
 local function list(player: Player): any
-	local mine = {}
-	for _, id in G.Order do
-		mine[id] = has(player, id)
+	local police = player:GetAttribute("Officer") ~= nil
+	local mine, carried = {}, {}
+	for _, id in G.shop(police) do
+		mine[id] = owned(player)[id] == true or has(player, id)
+		carried[id] = has(player, id)
 	end
-	return { own = mine, on = stateOf(player).id }
+	return { own = mine, has = carried, on = stateOf(player).id }
 end
 
--- the police buy in the locker room, everybody else at the crate
 local function atShop(player: Player): boolean
 	local root = footRoot(player)
-	if player:GetAttribute("Officer") ~= nil then
-		return root ~= nil and (root.Position - G.Locker).Magnitude < G.LockerR + 6
+	if not root or player:GetAttribute("Lockup") then
+		return false
+	elseif player:GetAttribute("Officer") ~= nil and (root.Position - G.Locker).Magnitude < G.LockerR + 6 then
+		return true
 	end
-	return root ~= nil and (root.Position - G.Yard).Magnitude < G.YardR + 6
+	return (root.Position - shopAt).Magnitude < G.StoreR + 6
 end
 
+-- his for ever
 local function give(player: Player, id: string)
 	owned(player)[id] = true
-	stateOf(player).id = id
-	bag(player)
 	PlayerData.saveSoon(player)
 	ctx.note(player, "guns", 1)
 end
@@ -519,13 +705,13 @@ calls.state = function(player)
 	return list(player)
 end
 
--- the shop: take one you have, or buy it
+-- the store: take one you own, or buy it
 calls.pick = function(player, id)
-	local gun = type(id) == "string" and table.find(G.Order, id) and G.Guns[id]
-	if not gun or not atShop(player) or player:GetAttribute("Lockup") then
+	local gun = type(id) == "string" and table.find(G.shop(player:GetAttribute("Officer") ~= nil), id) and G.Guns[id]
+	if not gun or Config.Guns.On ~= true or not atShop(player) then
 		return { ok = false }
 	end
-	if not has(player, id) then
+	if not owned(player)[id] then
 		local profile = PlayerData.get(player)
 		if not profile or profile.Cash < gun.price then
 			return { ok = false, why = "cash" }
@@ -535,28 +721,30 @@ calls.pick = function(player, id)
 		end
 		give(player, id)
 	end
-	stateOf(player).id = id
+	local s = stateOf(player)
+	s.taken[id] = true
+	s.id = id
+	sync(player)
 	local res = list(player)
 	res.ok = true
-	res.out = out(player, id)
+	res.out = take(player, id)
 	return res
 end
 
--- id = which one (nil: the last one)
-calls.out = function(player, id)
+-- everything he owns into the bag
+calls.all = function(player)
+	if Config.Guns.On ~= true or not atShop(player) then
+		return { ok = false }
+	end
 	local s = stateOf(player)
-	local want = if id == nil then s.id else id
-	if not has(player, want) then
-		return "none"
+	for _, id in G.shop(player:GetAttribute("Officer") ~= nil) do
+		if owned(player)[id] then
+			s.taken[id] = true
+		end
 	end
-	local before = s.asked
-	if player:GetAttribute("Gun") and os.clock() - before < 0.1 then -- (each one is a new Tool)
-		return "wait"
-	end
-	local res = out(player, want)
-	if res == true then
-		s.asked = os.clock()
-	end
+	sync(player)
+	local res = list(player)
+	res.ok = true
 	return res
 end
 
@@ -574,17 +762,38 @@ calls.reload = function(player, id)
 	return true
 end
 
-calls.away = function(player)
-	away(player)
-	return true
+local function key(name: string, words: string, reach: number, part: Instance): ProximityPrompt
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = name
+	prompt.ActionText = words
+	prompt.ObjectText = ""
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = reach
+	prompt.RequiresLineOfSight = false
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.Parent = part
+	return prompt
 end
 
-local function buildCrate()
-	local template = (kit :: Instance):FindFirstChild("Crate")
-	local hit = workspace:Raycast(G.Yard + Vector3.new(0, 20, 0), Vector3.new(0, -60, 0))
-	local at = if hit then hit.Position else G.Yard
-	local part: BasePart
-	if template then
+local function builtStore(): Instance?
+	local map = Config.mapRoot()
+	local marks = map and map:FindFirstChild("Landmarks")
+	return marks and marks:FindFirstChild("GunStore")
+end
+
+-- the counter of the built store (tools/guns/GunStore.luau: Landmarks.GunStore, part Counter), or while there is none the old crate
+local function buildStore()
+	local shop = builtStore()
+	local part = shop and shop:FindFirstChild("Counter", true) :: BasePart?
+	if part then
+		shopAt = part.Position
+	else
+		local template = (kit :: Instance):FindFirstChild("Crate")
+		if not template then
+			return
+		end
+		local hit = workspace:Raycast(G.Store + Vector3.new(0, 20, 0), Vector3.new(0, -60, 0))
+		local at = if hit then hit.Position else G.Store
 		local m = template:Clone() :: Model
 		m.Name = "GunCrate"
 		local drop = workspace:GetAttribute("Dropoff")
@@ -592,27 +801,18 @@ local function buildCrate()
 		m:PivotTo(CFrame.lookAt(at, face))
 		m.Parent = workspace
 		part = m.PrimaryPart :: BasePart
-	else
-		return
 	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "GunCrate"
-	prompt.ActionText = "Take the gun"
-	prompt.ObjectText = ""
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = G.YardR
-	prompt.RequiresLineOfSight = false
-	prompt.KeyboardKeyCode = Enum.KeyCode.E
-	prompt.Parent = part
-	prompt.Triggered:Connect(function(who: Player)
-		if who:GetAttribute("Officer") or who:GetAttribute("Lockup") then
+	key("GunStore", "Open the gun store", G.StoreR, part :: BasePart).Triggered:Connect(function(who: Player)
+		if who:GetAttribute("Lockup") or not PlayerData.get(who) then
 			return
 		end
-		if not owned(who).kite then
+		if not who:GetAttribute("Officer") and not owned(who).kite then -- (his first: free, at once in his hand)
 			give(who, "kite")
-			push:FireClient(who, { kind = "first", out = out(who, "kite") })
+			stateOf(who).taken.kite = true
+			sync(who)
+			push:FireClient(who, { kind = "first", out = take(who, "kite") })
 		else
-			push:FireClient(who, { kind = "crate", state = list(who) })
+			push:FireClient(who, { kind = "store", state = list(who) })
 		end
 	end)
 end
@@ -625,25 +825,22 @@ local function buildLocker()
 	part.Position = G.Locker
 	part.Transparency = 1
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "GunLocker"
-	prompt.ActionText = "Open your locker"
-	prompt.ObjectText = ""
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = G.LockerR
-	prompt.RequiresLineOfSight = false
-	prompt.KeyboardKeyCode = Enum.KeyCode.E
-	prompt.Parent = part
-	part.Parent = workspace
-	prompt.Triggered:Connect(function(who: Player)
+	key("GunLocker", "Open your locker", G.LockerR, part).Triggered:Connect(function(who: Player)
 		if who:GetAttribute("Officer") then
-			push:FireClient(who, { kind = "crate", state = list(who) })
+			push:FireClient(who, { kind = "store", locker = true, state = list(who) })
 		end
 	end)
+	part.Parent = workspace
 end
 
 ---------------------------------------------------------------------
 function Guns.init(c: any, police: any)
+	if not (Config.Guns and Config.Guns.On) then -- (live before the rating form: no gun store in the street either)
+		local shop = builtStore()
+		if shop then
+			shop:Destroy()
+		end
+	end
 	if not (Config.Guns and (Config.Guns.On or Config.Guns.Cuffs)) or Config.activeMap() ~= "Yangon" then
 		return
 	end
@@ -664,34 +861,18 @@ function Guns.init(c: any, police: any)
 		return if fn then fn(player, arg) else false
 	end
 	if Config.Guns.On then
-		buildCrate()
+		buildStore()
 		buildLocker()
-		workspace:SetAttribute("GunCrate", G.Yard)
+		workspace:SetAttribute("GunCrate", shopAt) -- (its mark on the map: client/Minimap)
 		ctx.goals.feature("guns")
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		states[player], shields[player], slows[player], safeAt[player], cuffing[player] = nil, nil, nil, nil, nil
 	end)
-	task.spawn(function()
-		while true do
-			task.wait(0.5)
-			for _, player in Players:GetPlayers() do
-				local s = states[player]
-				if s and s.tool then
-					local why = if s.tool.Parent ~= player.Character or not has(player, s.id) then "no" else refused(player) -- (the police's Kite goes back with the job)
-					if why then
-						away(player)
-						if why == "holy" then
-							push:FireClient(player, { kind = "holy" })
-						end
-					end
-				end
-				if PlayerData.get(player) then
-					bag(player)
-				end
-			end
-		end
-	end)
+	Players.PlayerAdded:Connect(follow)
+	for _, player in Players:GetPlayers() do
+		follow(player)
+	end
 end
 
 return Guns

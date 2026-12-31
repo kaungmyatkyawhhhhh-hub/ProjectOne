@@ -2,8 +2,12 @@
 	PrisonBits (27 Dec 2026): what you do and what happens in the big prison, beside its doors, gates and lamps
 	(client/JailClient, which builds the rig and calls this every frame). Numbers and clocks: shared/PrisonData.lua; the judge:
 	server/Jail.lua (Jail.call).
-	  * two hand games in the world (camera, arms and field: client/HandGames): the drain's lid, 3 strong pulls while the lamp
-	    is green; the fuse box, three handles knocked down one after the other
+	(1 Jan 2027, owner: "the jail escape is nothing like jailbreak") no hand games with their own camera and no waiting for a green
+	lamp in here any more: you stay on your feet, in the world.
+	  * the drain's lid: four quick heaves, it comes up a bit with each
+	  * under a water gate everybody goes down on hands and knees by himself and crawls (no button)
+	  * the power box takes your fists (client/Punch, server/Jail): sparks, and its handles fall one after the other
+	  * right behind a police player's back: his key card
 	  * the cable over the wall: attribute PrisonRide = the server time somebody took the handle; from then on the clock carries
 	    him (JD.cableAt). You move your own body and camera, everybody near sees the arms up and the handle
 	  * the blackout (workspace attribute PrisonDark): for everybody near, lights with the tag PrisonLight go out, windows and
@@ -25,18 +29,13 @@ local SoundBank = require(Shared:WaitForChild("SoundBank")) :: any
 local Ask = require(script.Parent:WaitForChild("Ask"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
-local Pack = require(script.Parent:WaitForChild("PackKit"))
-local HandGames = require(script.Parent:WaitForChild("HandGames")) :: any
 
 local PrisonBits = {}
 
-local K = HandGames.kit
-local q = K.q
 local player = Players.LocalPlayer
 local v, rgb = Vector3.new, Color3.fromRGB
 local F: CFrame = JD.Frame
 local G, U, C = JD.Grate, JD.Fuse, JD.Cable
-local AMBER, GREEN, RED, OFF = rgb(255, 178, 60), rgb(96, 255, 140), rgb(255, 62, 50), rgb(70, 46, 24)
 
 -- the rig's own tools, from JailClient: { folder, bit, put, wall, call }
 local R: any = nil
@@ -48,25 +47,25 @@ local voice: any = {} -- (small unseen parts that sounds come from)
 local function now(): number
 	return workspace:GetServerTimeNow()
 end
-local function ask(what: string, a: any): any
-	return Ask.table(R.call, what, a)
+local function ask(what: string): any
+	return Ask.table(R.call, what)
 end
 
 ---------------------------------------------------------------------
 -- The drain's lid: it hangs on its far edge, the near one comes up
 ---------------------------------------------------------------------
-local pulled, jerk = 0, 0 -- your own pulls so far, how hard it shakes (1 .. 0)
+local pulled, jerk, pulledAt = 0, 0, 0 -- your own heaves so far, how hard it shakes (1 .. 0), the last one
 local lidShown = -1
 
 -- (the piece: the middle of its hinge at 0, it lies toward its own -Z)
 local HINGE = CFrame.new(G.At + v(G.Size / 2, 0, 0)) * CFrame.Angles(0, math.rad(90), 0)
 local function lidAt(open: number): CFrame
-	return HINGE * CFrame.Angles(math.rad(104 * open + (2.5 * pulled + 8 * jerk * jerk) * (1 - open)), 0, 0)
+	return HINGE * CFrame.Angles(math.rad(104 * open + (7 * pulled + 9 * jerk * jerk) * (1 - open)), 0, 0)
 end
 local function moveLid(t: number, dt: number)
 	local open = JD.lidOpen(t)
 	jerk = math.max(0, jerk - dt * 3.4)
-	if pulled > 0 and not HandGames.isUp() then -- (he left it, or it is open)
+	if pulled > 0 and (open > 0.5 or t - pulledAt > G.Rest) then -- (he left it, or it is open)
 		pulled = 0
 	end
 	local shown = open + pulled * 10 + jerk * 100
@@ -77,88 +76,49 @@ local function moveLid(t: number, dt: number)
 	end
 end
 
-K.places.lid = { tall = 10, over = 50 }
-K.places.fuse = { tall = 6, over = 6 }
-
-local SAY = { "PULL ON GREEN", "AGAIN", "ONE MORE" }
-local function pull(me: any)
-	local t = now()
-	if me.over or t - me.last < G.Quickest then
-		return
-	end
-	me.last = t
-	if not JD.pullGood(t, 0) then
-		K.say("WAIT FOR GREEN", RED)
-		K.flash(RED)
-		K.shake(0.25)
-		Audio.play("RobMiss", 0.5, 0.7)
-		me.soon = 0.12
-		return
-	end
-	pulled += 1
-	jerk = 1
-	me.soon = 0.3
-	Audio.play("GratePull", 1, 0.94 + 0.06 * pulled)
-	K.shake(0.8)
-	K.flash(GREEN)
-	K.buzz("GameplayCollision")
-	K.puff(F:PointToWorldSpace(G.At + v(-G.Size / 2, 0.3, 0)), rgb(150, 138, 120), 10, 0.9)
-	task.spawn(function()
-		local said = ask("pull", t)
-		if HandGames.open() ~= me then
-			return
-		elseif said and said.open then
-			me.done = true
-			K.say("IT'S OPEN", GREEN)
-			HandGames.stop(true)
-			return
-		elseif said then
-			pulled = said.n
-		else -- (lost on the way: it doesn't count)
-			pulled = math.max(0, pulled - 1)
-		end
-		K.say(SAY[math.min(pulled + 1, 3)])
-	end)
+local function puff(at: Vector3, color: Color3, n: number, bright: boolean)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = if bright then "rbxasset://textures/particles/sparkles_main.dds" else "rbxasset://textures/particles/smoke_main.dds"
+	e.Color, e.LightEmission = ColorSequence.new(color), if bright then 1 else 0
+	e.Transparency = NumberSequence.new(0.3, 1)
+	e.Size = if bright then NumberSequence.new(0.5, 0.1) else NumberSequence.new(0.5, 1.8)
+	e.Lifetime = NumberRange.new(0.25, 0.55)
+	e.Speed = NumberRange.new(5, if bright then 15 else 8)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Acceleration = v(0, if bright then -40 else 0, 0)
+	e.Drag, e.Rate = 3, 0
+	local a = Instance.new("Attachment")
+	e.Parent = a
+	a.Parent = workspace.Terrain
+	a.WorldPosition = at
+	e:Emit(n)
+	task.delay(0.8, a.Destroy, a)
 end
-K.games.lid = {
-	build = function(me: any)
-		pulled = 0
-		me.last, me.soon = 0, 0
-		me.lamp = K.make("Lamp", me.tall * 0.28)
-		me.lamp.p.Material = Enum.Material.Neon
-		me.halo = K.glow(q(300, 150), q(300, 150), AMBER, { Position = UDim2.new(0.5, 0, 0.5, -q(262, 112)), ZIndex = 4, Parent = me.field })
-		K.say(SAY[1], nil, 60)
-	end,
-	step = function() end,
-	frame = function(me: any, dt: number, _t: number)
-		local t = now()
-		local green = JD.pullGood(t, 0)
-		me.lamp.p:PivotTo(CFrame.new(K.at(0, -q(262, 112), 0.1)) * me.plane.Rotation)
-		me.lamp.p.Color = if green then GREEN else OFF:Lerp(AMBER, 0.5 * JD.beat(t) / (1 - G.Green))
-		me.halo.ImageColor3 = if green then GREEN else AMBER
-		me.halo.ImageTransparency = if green then 0.15 else 0.95 - 0.4 * JD.beat(t) / (1 - G.Green)
-		if green and not me.wasGreen then
-			Pack.hop(me.halo, 1.5)
-			Audio.play("RobGreen", 0.25, 1.1)
-			K.buzz("UIHover")
-		end
-		me.wasGreen = green
-		-- both hands under its edge; he lets go for a moment after every pull
-		me.soon = math.max(0, me.soon - dt)
-		local edge = F * lidAt(JD.lidOpen(t))
-		for _, side in { 1, -1 } do
-			local back = if me.soon > 0 then me.plane.LookVector * -0.7 * me.soon else Vector3.zero
-			K.reach(side, if me.done then nil else edge * v(side * -1.1, 0.5, 0.2 - G.Size) + back, 26)
-		end
-	end,
-	down = pull,
-	key = pull,
-}
+
+-- one heave: it counts on your screen at once, the server says how many it has
+local asking = false
+local function heave()
+	local t = now()
+	if asking or t - pulledAt < G.Quickest or JD.lidOpen(t) > 0.5 then
+		return
+	end
+	asking, pulledAt, jerk = true, t, 1
+	pulled = math.min(pulled + 1, G.Pulls)
+	Audio.play("GratePull", 1, 0.9 + 0.05 * pulled)
+	puff(F:PointToWorldSpace(G.At + v(-G.Size / 2, 0.3, 0)), rgb(150, 138, 120), 8, false)
+	local said = ask("pull")
+	asking = false
+	if not said or not said.ok then
+		pulled = if said and said.n then said.n else math.max(0, pulled - 1)
+	elseif not said.open then
+		pulled = said.n
+	end
+end
 
 ---------------------------------------------------------------------
--- The fuse box: three handles, up = the power is on
+-- The power box: three handles, up = the power is on. Fists break it; how often it was hit = attribute Hits of its solid box
 ---------------------------------------------------------------------
-local knocked, fallen, drawn = 0, { 0, 0, 0 }, { -1, -1, -1 } -- how many you knocked down; how far each is down, as drawn
+local knocked, hits, fallen, drawn = 0, 0, { 0, 0, 0 }, { -1, -1, -1 } -- how many are down, how often it was hit; how far each is down, as drawn
 
 local BOX = CFrame.lookAt(U.At, U.At + U.Face)
 local function handleAt(i: number, down: number): CFrame
@@ -166,9 +126,6 @@ local function handleAt(i: number, down: number): CFrame
 end
 local function moveFuses(t: number, dt: number)
 	local out = JD.fuseLeft(t) > 0
-	if not HandGames.isUp() then
-		knocked = 0
-	end
 	for i = 1, U.Handles do
 		local to = if out or i <= knocked then 1 else 0
 		fallen[i] += math.clamp(to - fallen[i], -dt * 2.5, dt * 11)
@@ -179,67 +136,111 @@ local function moveFuses(t: number, dt: number)
 	end
 end
 
-local function knock(me: any)
-	local t = now()
-	if me.over or knocked >= U.Handles or t - me.last < U.Quickest + 0.03 then
+local boxPart: BasePart? = nil
+local function boxHits(near: boolean)
+	local b = boxPart
+	if not b or not b.Parent then
+		local map = Config.mapRoot()
+		local home = map and map:FindFirstChild(JD.Model)
+		local solid = home and home:FindFirstChild("Solid")
+		boxPart = solid and solid:FindFirstChild(U.Box) :: BasePart?
 		return
 	end
-	me.last = t
-	knocked += 1
-	local i = knocked
-	local where = F:PointToWorldSpace((handleAt(i, 1) * CFrame.new(0, 1.52, 0)).Position)
-	me.hand, me.soon = i, 0.22
-	Audio.play("FusePull", 1, 0.94 + 0.05 * i)
-	K.shake(0.45 + 0.2 * i)
-	K.flash(AMBER)
-	K.buzz("GameplayCollision")
-	K.puff(where, rgb(255, 214, 120), 8 + 6 * i, 0.5)
-	-- (one after the other: the server counts them)
-	me.line = me.line or {}
-	table.insert(me.line, i)
-	if #me.line > 1 then
+	local n = (b:GetAttribute("Hits") :: number?) or 0
+	if n == hits then
 		return
 	end
-	task.spawn(function()
-		while me.line[1] do
-			local said = ask("fuse", me.line[1])
-			table.remove(me.line, 1)
-			if HandGames.open() ~= me then
-				return
-			elseif said and said.dark then
-				HandGames.stop(false) -- (every second in the dark counts: his legs are his again at once)
-				return
-			elseif not (said and said.ok) then -- (it didn't count: up again)
-				knocked = if said then said.n else 0
-				table.clear(me.line)
-				K.say("ONCE MORE", AMBER)
-			else
-				task.wait(U.Quickest)
+	local more = n > hits
+	hits = n
+	local down = math.min(U.Handles, n * U.Handles // U.Need)
+	if more and near then
+		puff(F:PointToWorldSpace(U.At + U.Face * 1.4), rgb(255, 214, 120), 10 + 3 * n, true)
+		if down > knocked then
+			Audio.play("FusePull", 1, 0.94 + 0.05 * down, b)
+		end
+	end
+	knocked = down
+end
+
+---------------------------------------------------------------------
+-- Hands and knees under a water gate, and both hands on the lid: drawn over whatever the walk does, from where he is (nothing goes
+-- over the network)
+---------------------------------------------------------------------
+type Crawler = { k: number, joints: { { j: any, turn: CFrame } } }
+local crawlers: { [Player]: Crawler } = {}
+local crawling: RBXScriptConnection? = nil
+local LIMB = {
+	Root = "root", RootJoint = "root6", Neck = "neck", LeftShoulder = "armL", RightShoulder = "armR", ["Left Shoulder"] = "armL", ["Right Shoulder"] = "armR",
+	LeftHip = "legL", RightHip = "legR", ["Left Hip"] = "legL", ["Right Hip"] = "legR", LeftKnee = "knee", RightKnee = "knee",
+}
+local function limbs(character: Model): { { j: any, turn: CFrame } }
+	local list = {}
+	for _, d in character:GetDescendants() do
+		if LIMB[d.Name] and d:IsA("Motor6D") then
+			table.insert(list, { j = d, turn = d.C0.Rotation })
+		elseif LIMB[d.Name] and d:IsA("AnimationConstraint") and d.Attachment0 then
+			table.insert(list, { j = d, turn = d.Attachment0.CFrame.Rotation })
+		end
+	end
+	return list
+end
+local function crawlPose()
+	local step = math.sin(now() * 13) * 28
+	for _, c in crawlers do
+		for _, q in c.joints do
+			local what = LIMB[q.j.Name]
+			local to = if what == "root" then CFrame.new(0, -0.95, 0) * CFrame.Angles(math.rad(-78), 0, 0)
+				elseif what == "root6" then CFrame.new(0, -1.85, 0) * CFrame.Angles(math.rad(-78), 0, 0)
+				elseif what == "neck" then CFrame.Angles(math.rad(48), 0, 0)
+				elseif what == "knee" then CFrame.Angles(math.rad(-40), 0, 0)
+				else CFrame.Angles(math.rad(if what == "armL" then 140 + step elseif what == "armR" then 140 - step elseif what == "legL" then 22 - step else 22 + step), 0, 0)
+			q.j.Transform = q.j.Transform:Lerp(q.turn:Inverse() * to * q.turn, c.k)
+		end
+	end
+	local character = player.Character
+	if jerk > 0.05 and character and not crawlers[player] then
+		for _, q in limbs(character) do
+			local what = LIMB[q.j.Name]
+			local a = if what == "root" or what == "root6" then -38 elseif what == "armL" or what == "armR" then 62 elseif what == "neck" then 20 else 0
+			q.j.Transform = q.j.Transform:Lerp(q.turn:Inverse() * CFrame.Angles(math.rad(a), 0, 0) * q.turn, JD.ease(jerk))
+		end
+	end
+end
+local function moveCrawlers(dt: number, near: boolean)
+	if near then
+		for _, p in Players:GetPlayers() do
+			local character = p.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if character and root and JD.crawls(F:PointToObjectSpace(root.Position)) and not crawlers[p] then
+				crawlers[p] = { k = 0, joints = limbs(character) }
+				if p == player then
+					Audio.play("CableLand", 0.35, 1.1) -- (down on his knees)
+				end
 			end
 		end
-	end)
+	end
+	for p, c in crawlers do
+		local character = p.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local down = near and root ~= nil and JD.crawls(F:PointToObjectSpace(root.Position))
+		c.k = math.clamp(c.k + (if down then dt else -dt) * 7, 0, 1)
+		if c.k <= 0 or not root then
+			crawlers[p] = nil
+		end
+	end
+	local want = next(crawlers) ~= nil or jerk > 0.05
+	if want and not crawling then
+		crawling = RunService.PreSimulation:Connect(crawlPose)
+	elseif not want and crawling then
+		crawling:Disconnect()
+		crawling = nil
+	end
 end
-K.games.fuse = {
-	build = function(me: any)
-		knocked = 0
-		me.last, me.soon = 0, 0
-		K.say("KNOCK ALL 3 DOWN", nil, 60)
-	end,
-	step = function() end,
-	frame = function(me: any, dt: number, _t: number)
-		me.soon = math.max(0, me.soon - dt)
-		local i = if me.soon > 0 then me.hand else math.min(knocked + 1, U.Handles)
-		local tip = F * handleAt(i, fallen[i]) * v(0, 1.52, 0)
-		K.reach(1, if knocked >= U.Handles and me.soon <= 0 then nil else tip - (F * BOX).LookVector * (if me.soon > 0 then 0 else -0.55), 30)
-	end,
-	down = knock,
-	key = knock,
-}
 
 ---------------------------------------------------------------------
 -- The cable: whoever rides hangs from his handle, both arms up
 ---------------------------------------------------------------------
-type Rider = { at: number, handle: any, joints: { [any]: CFrame }?, body: { BasePart }?, zip: boolean }
+type Rider = { at: number, handle: any, joints: { [any]: CFrame }?, body: { BasePart }?, was: { boolean }?, zip: boolean }
 local riders: { [Player]: Rider } = {}
 local mine: any = nil -- your own ride: { at, from, cam, fov, landed }
 local posing: RBXScriptConnection? = nil
@@ -265,6 +266,19 @@ local function look(p: Player, r: Rider)
 		end
 	end
 	r.joints, r.body = joints, body
+	local was = {}
+	for i, b in body do
+		was[i] = b.CanCollide
+	end
+	r.was = was
+end
+-- (1 Jan: he keeps this body outside: it can bump into things again)
+local function whole(r: Rider)
+	if r.body and r.was then
+		for i, b in r.body do
+			b.CanCollide = r.was[i]
+		end
+	end
 end
 
 -- (after the walk animation has written its pose, before the physics)
@@ -387,6 +401,9 @@ local function whoRides(t: number)
 			end
 		elseif r then
 			r.handle.part:Destroy()
+			if p == player then
+				whole(r)
+			end
 			riders[p] = nil
 		end
 	end
@@ -410,6 +427,9 @@ player:GetAttributeChangedSignal("PrisonRide"):Connect(function()
 		grab(at)
 	else
 		letGo()
+		if R then
+			whoRides(now())
+		end
 	end
 end)
 
@@ -420,7 +440,7 @@ end
 ---------------------------------------------------------------------
 -- The blackout
 ---------------------------------------------------------------------
-local dark = false
+local dark, wailing = false, false -- (wailing: your own alarm)
 local lights: { [Light]: number } = {} -- what was on: its brightness
 local glows: { [BasePart]: Enum.Material } = {}
 local tint: ColorCorrectionEffect? = nil
@@ -463,6 +483,14 @@ local function lightsOut(on: boolean)
 		table.clear(lights)
 		table.clear(glows)
 	end
+end
+-- the red lamps: in the dark for everybody, in an alarm for the one who set it off
+local red = false
+local function redLamps(on: boolean)
+	if on == red then
+		return
+	end
+	red = on
 	for _, b in beacons do
 		b.light.Enabled = on
 		b.glass.part.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
@@ -498,7 +526,8 @@ local function blackout(t: number, near: boolean)
 		end
 	end
 	redRoom(on and near)
-	if on then
+	redLamps(on or wailing)
+	if red then
 		for i, b in beacons do
 			local a = t * 7 + i
 			b.light.Brightness = 3 + 2.5 * math.sin(a * 2)
@@ -550,11 +579,6 @@ end
 ---------------------------------------------------------------------
 -- What you can put your hands on
 ---------------------------------------------------------------------
-local LETTERS = { InvokeServer = function() return nil end } -- (HandGames tells its caller when he leaves: nobody has to know)
-local function hands(game_: string, at: Vector3, dir: Vector3)
-	HandGames.start({ game = game_, what = game_, at = F:PointToWorldSpace(at), dir = F:VectorToWorldSpace(dir), n = 1, k = 1, p = {}, t0 = 0, quiet = true }, LETTERS)
-end
-
 local function prompt(id: string, words: string, at: Vector3, reach: number, go: () -> ())
 	local part = R.wall("Use" .. id, v(0.4, 0.4, 0.4), R.folder)
 	part.CanCollide = false
@@ -590,6 +614,7 @@ end
 
 function PrisonBits.build(tools: any)
 	R = tools
+	red = false
 	ripples()
 	lid, lidWall = R.bit("Grate", R.folder), R.wall("Grate", v(G.Size, 0.6, G.Size), R.folder)
 	lidWall.CFrame = F * CFrame.new(G.At - v(0, 0.3, 0))
@@ -606,7 +631,7 @@ function PrisonBits.build(tools: any)
 		R.put(glass, CFrame.new(at))
 		glass.part.Color = rgb(120, 22, 18)
 		local l = Instance.new("PointLight")
-		l.Color, l.Range, l.Brightness, l.Shadows, l.Enabled = rgb(255, 50, 36), 34, 4, false, dark
+		l.Color, l.Range, l.Brightness, l.Shadows, l.Enabled = rgb(255, 50, 36), 34, 4, false, false
 		l.Parent = glass.part
 		beacons[i] = { glass = glass, light = l }
 	end
@@ -616,11 +641,13 @@ function PrisonBits.build(tools: any)
 		p.CFrame = F * CFrame.new(JD.Beacons[1])
 		voice[name] = p
 	end
-	prompt("Lid", "Lift", G.At + v(0, 1.2, 0), G.Reach - 2, function()
-		hands("lid", G.At + v(-0.6, 0.5, 0), v(-1, 0, -0.35).Unit)
-	end)
-	prompt("Fuse", "Pull the fuses", U.At + U.Face * 0.6, U.Reach - 2, function()
-		hands("fuse", U.At + U.Face * 0.5, U.Face)
+	prompt("Lid", "Lift", G.At + v(0, 1.2, 0), G.Reach - 2, heave)
+	prompt("Card", "Take the key card", G.At, JD.Card.Reach, function()
+		if ask("card").ok then
+			prompts.Card.Enabled = false
+			Audio.play("Keys", 1)
+			PrisonBits.gotCard()
+		end
 	end)
 	prompt("Cable", "Grab the cable", C.Stand + v(0, 4.5, 0), C.Reach - 2, function()
 		prompts.Cable.Enabled = false
@@ -641,6 +668,11 @@ function PrisonBits.drop()
 		posing:Disconnect()
 		posing = nil
 	end
+	table.clear(crawlers)
+	if crawling then
+		crawling:Disconnect()
+		crawling = nil
+	end
 	table.clear(beacons)
 	table.clear(prompts)
 	table.clear(stream)
@@ -649,12 +681,38 @@ end
 
 -- out, or back to the cell: his hands are empty
 function PrisonBits.stop()
-	pulled, knocked = 0, 0
-	local g = HandGames.open()
-	if g and (g.game == K.games.lid or g.game == K.games.fuse) then
-		HandGames.stop(false)
-	end
+	pulled, wailing = 0, false
 	letGo()
+end
+
+-- (client/JailClient: the words)
+PrisonBits.gotCard = function() end
+
+-- everybody with a key card opens the gate he stands at (the server looks for itself: PrisonData.cardAt)
+local function cards(t: number)
+	local cars = workspace:FindFirstChild("PlayerCars")
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("Officer") or p:GetAttribute("PrisonCard") then
+			local home: Instance? = p.Character or (cars and cars:FindFirstChild(p.Name))
+			if home and home:IsA("Model") then
+				JD.cardAt(F:PointToObjectSpace(home:GetPivot().Position), t)
+			end
+		end
+	end
+end
+-- the back of a police player on foot right in front of you (the server's rule: Jail, hand.card)
+local function backOf(p: Vector3): Vector3?
+	for _, o in Players:GetPlayers() do
+		local root = if o:GetAttribute("Officer") and o.Character then o.Character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+		if root then
+			local d = p - F:PointToObjectSpace(root.Position)
+			local look = F:VectorToObjectSpace(root.CFrame.LookVector)
+			if d.Magnitude < JD.Card.Reach and d.X * look.X + d.Z * look.Z < -JD.Card.Behind * d.Magnitude then
+				return root.Position
+			end
+		end
+	end
+	return nil
 end
 
 -- p, zone = where you are (station's frame); locked = you are a prisoner, on your feet in here
@@ -669,6 +727,7 @@ function PrisonBits.frame(t: number, dt: number, near: boolean, p: Vector3?, zon
 		Audio.play("GrateOpen", 1, if was then 1 else 0.9, lidWall)
 	end
 	moveFuses(t, dt)
+	moveCrawlers(dt, near and zone == "tunnel")
 	blackout(t, near)
 	if next(riders) then
 		moveRiders(t)
@@ -685,14 +744,22 @@ function PrisonBits.frame(t: number, dt: number, near: boolean, p: Vector3?, zon
 	end
 	slowAt = os.clock() + 0.2
 	whoRides(t)
+	boxHits(near)
+	wailing = locked and ((player:GetAttribute("PrisonAlarm") :: number?) or 0) > t
+	cards(t)
 	idle.part.Transparency = if next(riders) then 1 else 0
-	keep("PrisonSiren", dark and near, 1, voice.siren)
+	keep("PrisonSiren", (dark or wailing) and near, 1, voice.siren)
 	beds(if near and p then zone else nil, p)
-	local free = locked and mine == nil
+	local free = locked and mine == nil and not wailing
 	local g = prompts
 	g.Lid.Enabled = free and zone == "laundry" and JD.lidOpen(t) < 0.05
-	g.Fuse.Enabled = free and zone == "power" and JD.fuseLeft(t) <= 0
 	g.Cable.Enabled = free and zone == "roof"
+	local back = if free and p and not player:GetAttribute("PrisonCard") then backOf(p) else nil
+	g.Card.Enabled = back ~= nil
+	if back then
+		local part = g.Card.Parent :: BasePart
+		part.Position = back
+	end
 end
 
 return PrisonBits

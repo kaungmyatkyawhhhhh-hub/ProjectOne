@@ -66,6 +66,9 @@ function Police.setWanted(player: Player, level: number, reason: string?)
 	if old == 0 or level == 0 then
 		t.chased = false
 	end
+	if level > 0 and reason ~= "camera" then
+		player:SetAttribute("Criminal", true) -- (1 Jan 2027) he stays one when the stars are gone: Round
+	end
 	player:SetAttribute("Wanted", level)
 	if level == 0 then
 		player:SetAttribute("WantedLeft", nil)
@@ -325,7 +328,8 @@ function Police.init(c: any)
 					end
 				end
 				if Police.getWanted(player) > 0 and now - t.saw > 1 and not player:GetAttribute("Lockup") then
-					t.left -= 0.1
+					local safe = player:GetAttribute("BaseSafe") -- (server/CriminalBase: hidden = the stars go 4x faster, police at the door = they wait)
+					t.left -= 0.1 * (if safe == "cool" then 4 elseif safe == "wait" then 0 else 1)
 					local shown = math.ceil(t.left)
 					if t.left <= 0 then
 						escaped(player)

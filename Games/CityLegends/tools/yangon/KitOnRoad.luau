@@ -1,6 +1,6 @@
 -- Kit props standing on the new roads (the lost KF / KW helpers, rebuilt). Paste in Studio Edit via execute_luau:
--- _G.KOR(false) counts, _G.KOR(true) removes (old tiles -> ServerStorage.KitTiles_P6); poll _G.KORS.
--- Undo: the old tiles lie in ServerStorage.KitTiles_P6 (name = folder|tile).
+-- _G.KOR(false) counts, _G.KOR(true) removes; poll _G.KORS.
+-- Undo: the saved version before it (no copies kept: 3,000 more texts were too much for the shared editing server). Save first.
 -- KitOnRoad: rebuilt 19 Nov from rebuild_progress.json props_cleanup.how + HANDOVER "MAP BUG FIXES (b)". Not the lost original.
 local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 local KD = require(RS.Shared.YangonKitData:Clone())
@@ -74,6 +74,8 @@ local function scan(folder: Instance, apply: boolean)
 			if x0 + meta.tile > X0 and x0 < X1 and z0 + meta.tile > Z0 and z0 < Z1 then
 				res.tiles += 1
 				local s, badn = v.Value, 0
+				local s0 = s
+				local packed, cuts = string.byte(s, 1) == 33, {} -- a packed tile stays packed: it gets a list of cuts (KD.expand)
 				if string.byte(s, 1) == 33 then s, badn = KD.expand(s, i, j, meta) end -- "!" compact -> plain records
 				local function xyz(a: number): Vector3
 					return Vector3.new(num(s, a, 4) / 500 - 16384 + x0, num(s, a + 4, 3) / 200 - 200, num(s, a + 7, 4) / 500 - 16384 + z0)
@@ -119,6 +121,12 @@ local function scan(folder: Instance, apply: boolean)
 					if drop then
 						cut += 1
 						res.kinds[tag] = (res.kinds[tag] or 0) + 1
+						if packed then
+							local len = KD.CUT_KEY[t]
+							local w = KD.cutKey(s, p, t, len) .. enc(if rest then #rest else 0, 1)
+							for _, r in rest or {} do w ..= string.sub(r, 2, 5) .. string.sub(r, 9, 12) .. string.sub(r, 16, 18) end
+							table.insert(cuts, w)
+						end
 						if rest then
 							res.trimmed = (res.trimmed or 0) + (if #rest > 0 then 1 else 0)
 							for _, w in rest do table.insert(keep, w) end
@@ -135,13 +143,15 @@ local function scan(folder: Instance, apply: boolean)
 					res.removed += cut
 					res.changedTiles += 1
 					if apply then
-						local bk = SS:FindFirstChild("KitTiles_P6") or Instance.new("Folder")
-						bk.Name = "KitTiles_P6"
-						bk.Parent = SS
-						local c = v:Clone()
-						c.Name = folder.Name .. "|" .. v.Name
-						c.Parent = bk
-						v.Value = table.concat(keep) -- a compact tile is stored expanded (as P4 / P7 did)
+						if packed then
+							local new = v.Value .. "\n" .. table.concat(cuts)
+							local back = KD.expand(new, i, j, meta)
+							if back == table.concat(keep) then v.Value = new else res.wrong = (res.wrong or 0) + 1 end -- checked before it is written
+							res.added = (res.added or 0) + #new - #s0
+						else
+							v.Value = table.concat(keep)
+						end
+						task.wait(0.15) -- (1 Jan 2027: 3,000 tiles at once and Studio lost its line to the shared editing server)
 					end
 				end
 			end

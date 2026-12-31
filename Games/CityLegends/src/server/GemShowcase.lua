@@ -707,7 +707,7 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 		c.smash.Enabled, c.grab.Enabled = false, false
 		c.contents.Parent = nil
 		local amount = if c.showpiece then S.ShowpieceLoot else math.random(S.CaseMin, S.CaseMax)
-		local total, added = Rob.addLoot(who, Luxe.levelBoost(who, amount), S.MaxLoot, loud or not locks)
+		local total, added = Rob.addLoot(who, Luxe.levelBoost(who, amount), S.MaxLoot, loud or not locks, "gems")
 		emptied[who] = (emptied[who] or 0) + 1
 		Luxe.fire(who, { kind = "grab", amount = added, total = total, what = if c.showpiece then "THE LEGENDS HEART" else "STONES GRABBED" })
 		return true

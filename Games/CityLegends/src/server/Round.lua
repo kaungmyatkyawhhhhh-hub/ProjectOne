@@ -13,6 +13,9 @@
 	    criminal (a police player loses the job: Police.mayRob), caught = a prisoner (by the police, or by a robbed building's
 	    shutter: Rob), out of the prison = a civilian again: at once, or when police players are on, after a minute of being
 	    looked for (Jail, PrisonData.BreakoutStars)
+	  * (1 Jan 2027, owner: "after i completed a robbery, i became a civilian. when i should still be a criminal") attribute
+	    Criminal: a crime makes you one (Police.setWanted) and you stay one when the stars are gone and after a breakout, until
+	    your time in the prison is served or paid, or you pick a side again. Only the stars let the police arrest you
 	  * Jail calls Jail.onOut(player, way) when somebody is out; without that call a gone "Lockup" says the same
 	  * a new player picks his first car when he needs one, not before the cell: until then spawnFor asks ctx.holdCar and
 	    brings none (attribute PickCar: the client shows the pick; ClaimStarter takes it off)
@@ -72,7 +75,7 @@ local function setTeam(player: Player)
 	player.Neutral = false
 	player.Team = if player:GetAttribute("Officer") then teams.Police
 		elseif player:GetAttribute("Lockup") then teams.Prisoners
-		elseif number(player, "Wanted") > 0 then teams.Criminals
+		elseif number(player, "Wanted") > 0 or player:GetAttribute("Criminal") then teams.Criminals
 		else teams.Civilians
 end
 
@@ -147,6 +150,7 @@ local function choose(player: Player, side: any): { [string]: any }
 	Track.open(player, "Round", "", WORD[side], if new then "New" else "Returning", Track.VERSION)
 	st.side, st.step = side, 1
 	player:SetAttribute("RoundNew", if new and side ~= "drive" then true else nil)
+	player:SetAttribute("Criminal", nil)
 	local r = pick[side](player, start)
 	player:SetAttribute("Side", st.side)
 	return r
@@ -209,6 +213,8 @@ function Round.init(c: any)
 		if toldOut then
 			toldOut(player, way)
 		end
+		-- (a very first cell is no crime: he hasn't robbed anybody yet)
+		player:SetAttribute("Criminal", if way == "time" or way == "bail" or stateOf(player).side == "first" and not player:GetAttribute("Criminal") then nil else true)
 		out(player)
 	end
 	Rob.onOpen = function(player: Player)
@@ -228,7 +234,7 @@ function Round.init(c: any)
 	local function join(player: Player)
 		stateOf(player)
 		setTeam(player)
-		for _, a in { "Officer", "Lockup", "Wanted" } do
+		for _, a in { "Officer", "Lockup", "Wanted", "Criminal" } do
 			player:GetAttributeChangedSignal(a):Connect(function()
 				setTeam(player)
 			end)

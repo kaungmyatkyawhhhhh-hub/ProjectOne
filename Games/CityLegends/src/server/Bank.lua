@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local BaseData = require(Shared:WaitForChild("BaseData"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local EntranceRamp = require(script.Parent:WaitForChild("EntranceRamp"))
@@ -638,7 +639,15 @@ function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: 
 	for k = 0, 5 do
 		local x = ax0 + 0.5 + bayW * (k + 0.5)
 		deco(model, Vector3.new(bayW - 0.1, 8.5, 1.6), at(x, FLOOR + 4.25, az1 - 1.2), Color3.fromRGB(244, 244, 242), Enum.Material.SmoothPlastic)
-		local atm = piece("ATM", at(x, FLOOR, az1 - 2.6), 0.75)
+		local new = piece("StreetATM_K", at(x, FLOOR, az1 - 2.6), 0.9) -- (1 Jan: the kiosk of the street, tools/yangon/Atm33.luau)
+		if new then
+			for _, d in new:GetDescendants() do
+				if d:IsA("Light") or d.Name == "Open" or d.Name == "Ped" then
+					d:Destroy()
+				end
+			end
+		end
+		local atm = not new and piece("ATM", at(x, FLOOR, az1 - 2.6), 0.75)
 		if atm then
 			for _, p in atm:GetDescendants() do
 				if p:IsA("BasePart") and p.Material ~= Enum.Material.Neon then
@@ -1068,7 +1077,7 @@ function Bank.init(ctx: any, Police: any)
 			end
 			local grab = math.random(B.GrabMin, B.GrabMax)
 			grab = Luxe.levelBoost(who, grab)
-			local total = Rob.addLoot(who, grab, B.MaxLoot, loud or not locks)
+			local total = Rob.addLoot(who, grab, B.MaxLoot, loud or not locks, "bank")
 			who:SetAttribute("BankLoot", true) -- (the bank goal counts only the bank's money)
 			cp:SetAttribute("Left", left - 1)
 			if left - 1 <= 0 then
@@ -1234,7 +1243,8 @@ function Bank.init(ctx: any, Police: any)
 						elseif car and car.PrimaryPart then
 							pos = car.PrimaryPart.Position
 						end
-						local there = false
+						-- (the hideout pays as soon as you are in, not only in its middle)
+						local there = pos ~= nil and BaseData.On and workspace:GetAttribute("Dropoff3") ~= nil and BaseData.inside(pos)
 						for _, drop in if pos then Rob.drops() else {} do
 							there = there or Vector3.new((pos :: Vector3).X - drop.X, 0, (pos :: Vector3).Z - drop.Z).Magnitude < B.DropoffRadius
 						end

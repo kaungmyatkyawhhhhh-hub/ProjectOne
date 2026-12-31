@@ -1,4 +1,4 @@
--- test_touch.lua: a phone player on foot on a fake clock: the REAL client/UI, Sprint, OnFoot, Punch, GunsClient, GunBar, RobCards, the goal under
+-- test_touch.lua: a phone player on foot on a fake clock: the REAL client/UI, Sprint, OnFoot, Punch, GunsClient, RobCards, the goal under
 -- the map and the prison card run on tools/ui_pack/roblox.lua. Plays the stick, the lock, the buttons; writes every state's screen as JSON
 -- (test_touch.py measures and draws them). Started by test_touch.py. arg: 1 = converted modules, 2 = roblox.lua, 3 = out folder
 local DIR, OUT = arg[1], arg[3]
@@ -82,7 +82,7 @@ workspace.p._loose = true
 local body = Instance.new("Model") body.p._loose = false body.Name = "Me" body.Parent = workspace me.p.Character = body
 local hum, root = Instance.new("Humanoid"), Instance.new("Part")
 hum.p._loose, root.p._loose = true, true
-for k, v in pairs({ Health = 100, WalkSpeed = 16, MoveDirection = Vector3.new(0, 0, 0), FloorMaterial = Enum.Material.Concrete, CameraOffset = Vector3.new(0, 0, 0) }) do hum.p[k] = v end
+for k, v in pairs({ Health = 100, Sit = false, WalkSpeed = 16, MoveDirection = Vector3.new(0, 0, 0), FloorMaterial = Enum.Material.Concrete, CameraOffset = Vector3.new(0, 0, 0) }) do hum.p[k] = v end
 root.Name, root.p.Position, root.p.Anchored, root.p.CFrame = "HumanoidRootPart", Vector3.new(0, 3, 0), false, R.any
 hum.Parent, root.Parent = body, body
 local cam = R.cam
@@ -152,7 +152,6 @@ C.Guns, C.Punch = { On = true }, true
 local asked = {}
 R.remote("GunCall", function(what, a)
 	asked[#asked + 1] = what .. (a and ":" .. tostring(a) or "")
-	if what == "out" then me:SetAttribute("Gun", a) elseif what == "away" then me:SetAttribute("Gun", nil) end
 	return true
 end)
 local shots, punches = 0, 0
@@ -185,6 +184,25 @@ Punch.init()
 local padGui, padFrame, jump
 if touch then padGui, padFrame = robloxPad() jump = robloxJump(padGui, padFrame) end
 Guns.init()
+-- Roblox's own item bar (its BackpackScript, 1 Jan 2027): squares of 60 with 5 between them, 5 over the bottom edge, in the middle; on a
+-- screen under 1024 only 3, the rest behind the little arrow. It hides with SetCoreGuiEnabled
+local itemsOn = true
+R.services.StarterGui.GetCoreGuiEnabled = function() return itemsOn end
+R.services.StarterGui.SetCoreGuiEnabled = function(_, _, on) itemsOn = on end
+local hot = Instance.new("ScreenGui") hot.Name, hot.DisplayOrder = "RobloxHotbar", 20 hot.Parent = R.gui
+local hotIds = {}
+R.services.RunService.RenderStepped:Connect(function()
+	local ids = {}
+	for id in (itemsOn and me:GetAttribute("GunBag") or ""):gmatch("[^,]+") do if #ids < (touch and 3 or 10) then ids[#ids + 1] = id end end
+	if table.concat(ids, ",") == table.concat(hotIds, ",") then return end
+	hotIds = ids hot:ClearAllChildren()
+	for i, id in ipairs(ids) do
+		local b = Instance.new("ImageButton") b.Name, b.Image = "Slot" .. i, require("GunData").Icons[id]
+		b.BackgroundColor3, b.BackgroundTransparency = Color3.fromRGB(30, 32, 36), 0.4
+		b.Size = UDim2.fromOffset(60, 60) b.Position = UDim2.new(0.5, (i - 1 - #ids / 2) * 65 + 2, 1, -65) b.Parent = hot
+		b.Activated:Connect(function() me:SetAttribute("Gun", me:GetAttribute("Gun") ~= id and id or nil) end)
+	end
+end)
 R.run(3)
 
 local cars = Instance.new("Folder") cars.Name = "PlayerCars" cars.Parent = workspace
@@ -213,8 +231,10 @@ if not touch then -- a keyboard: everything as it was
 	ok("GET IN with its key where it was", shown("ActionPill") and find("ActionPill").Text ~= nil and find("GetIn") == nil)
 	atCar(false)
 	me:SetAttribute("GunBag", "kite,monsoon") R.run(0.6)
-	local g = find("GunBar")
-	ok("the weapon bar stands bottom right", shown("GunBar") and g.AnchorPoint.X == 1 and g.Position.X.Scale == 1 and math.abs(g.Position.X.Offset + 28 * k) < 0.1 and g.Size.X.Offset == 2 * 108 + 8)
+	me:SetAttribute("Gun", "kite") R.run(0.6)
+	ok("the item bar, and the bullets beside the mouse; no FIRE button", shown("Slot1") and shown("Slot2") and shown("Bullets") and find("Bullets").Text == "8" and not shown("FireButton"))
+	me:SetAttribute("Gun", nil) R.run(0.6)
+	ok("put away: no bullets", not shown("Bullets"))
 	start, finger = Vector2.new(0, 0), { Position = Vector2.new(0, -20) } -- (W held)
 	R.run(1) ok("walks", Sprint.k < 0.05)
 	UIS.InputBegan:Fire({ KeyCode = Enum.KeyCode.LeftShift, UserInputType = Enum.UserInputType.Keyboard }, false) R.run(1)
@@ -291,13 +311,13 @@ for _, c in ipairs({
 end
 -- a high thumb: the lock stands beside the money and the level, not on them
 down(L + 0.2 * (W - L - RI), H * 0.62) slide(0, -64) R.run(0.5) page("runhigh") up() R.run(1.5)
--- on a weapon slot in the stick's field: a press, not a step
+-- on Roblox's item bar in the stick's field: a press, not a step
 me:SetAttribute("GunBag", "kite,monsoon,cicada,padauk") R.run(0.6)
 lock()
 local s = find("Slot1")
 local at, size = s.AbsolutePosition, s.AbsoluteSize
 UIS.InputBegan:Fire(newTouch(at.X + size.X / 2, at.Y + size.Y / 2), true) R.run(0.3)
-ok("a weapon slot pressed while locked: he runs on", next(bound) ~= nil and runs())
+ok("an item pressed while locked: he runs on", next(bound) ~= nil and runs())
 down() up() R.run(1.5)
 me:SetAttribute("GunBag", nil) R.run(0.6)
 
@@ -318,7 +338,7 @@ local function drag(name, dx, dy)
 	return got, turned.X == got.X
 end
 page("foot")
-ok("empty hands: PUNCH, JUMP; no GET IN, no RELOAD, no weapon bar, no old tiles", shown("PunchButton") and shown(jump) and not shown("GetIn") and not shown("ReloadButton") and not shown("GunBar") and not shown("ActionPill") and find("SprintButton") == nil)
+ok("empty hands: PUNCH, JUMP; no GET IN, no RELOAD, no items, no old tiles", shown("PunchButton") and shown(jump) and not shown("GetIn") and not shown("ReloadButton") and not shown("Slot1") and not shown("ActionPill") and find("SprintButton") == nil)
 local got, stops = drag("PunchButton", 50, -20)
 ok("PUNCH hits, the same finger turns the camera", punches == 1 and got.X >= 39 and got.Y <= -15 and stops, got.X .. ", " .. got.Y)
 
@@ -346,7 +366,7 @@ page("ride")
 hum.p.SeatPart, hum.p.WalkSpeed = nil, 16 R.run(0.4)
 
 me:SetAttribute("GunBag", "kite") R.run(0.6)
-ok("one gun put away: its tile, and PUNCH", shown("Slot1") and find("Slot2") == nil and shown("PunchButton") and not shown("FireButton"))
+ok("one gun put away: the item bar, and PUNCH", shown("Slot1") and find("Slot2") == nil and shown("PunchButton") and not shown("FireButton"))
 page("gun1away")
 find("Slot1").Activated:Fire() R.run(0.6)
 ok("...one tap: out, FIRE instead of PUNCH", me:GetAttribute("Gun") == "kite" and shown("FireButton") and not shown("PunchButton") and find("FireButton").Word.Text == "FIRE")
@@ -365,28 +385,28 @@ ok("...asks the server, says so", asked[1] == "reload:kite" and heard("UITab") a
 R.run(3) ok("...a full magazine", tonumber(find("Bullets").Text) > left)
 asked = {} find("ReloadButton").Activated:Fire() R.run(0.2) ok("...full: nothing to ask", #asked == 0)
 
-me:SetAttribute("Officer", 1) me:SetAttribute("Gun", nil) me:SetAttribute("GunBag", "cuffs,stungun,kite,monsoon") R.run(0.6)
+me:SetAttribute("Officer", 1) me:SetAttribute("Gun", nil) me:SetAttribute("GunBag", "cuffs,kite,stungun,monsoon") R.run(0.6)
 page("four")
 local function out(i, word, load)
 	find("Slot" .. i).Activated:Fire() R.run(0.6)
 	ok("slot " .. i .. ", one tap: " .. word, shown("FireButton") and find("FireButton").Word.Text == word and shown("ReloadButton") == load and not shown("PunchButton"), find("FireButton").Word.Text)
 end
-out(2, "ZAP", false) page("zap")
+out(3, "ZAP", false) page("zap")
 out(1, "CUFF", false) page("cuffs")
 atCar(true)
-out(4, "FIRE", true) page("full")
+out(2, "FIRE", true) page("full")
 atCar(false)
 -- the prison: no guns; his fists stay (the ways out need them)
 me:SetAttribute("Officer", nil) me:SetAttribute("GunBag", nil) me:SetAttribute("Gun", nil) me:SetAttribute("Lockup", 90)
 local card = require("JailClient").t.card()
 R.run(0.6)
-ok("in prison: PUNCH and JUMP, no gun, no bar", shown("PunchButton") and shown(jump) and not shown("GunBar") and not shown("FireButton"))
+ok("in prison: PUNCH and JUMP, no gun, no bar", shown("PunchButton") and shown(jump) and not shown("Slot1") and not shown("FireButton"))
 page("prison")
 card.Visible = false me:SetAttribute("Lockup", nil)
 -- a job's lock card and a hand game: nothing of ours under them
 me:SetAttribute("GunBag", "kite,monsoon") me:SetAttribute("Gun", "kite") atCar(true)
 Cards.lock({ k = 1, n = 3, t0 = os.clock(), zone = 0.5, half = 0.1, sweep = 2 }, function() end) R.run(0.6)
-ok("the lock card: our buttons are away", not shown("FireButton") and not shown("GunBar") and not shown("GetIn") and not shown("ReloadButton") and not shown("PunchButton"))
+ok("the lock card: our buttons are away", not shown("FireButton") and not shown("Slot1") and not shown("GetIn") and not shown("ReloadButton") and not shown("PunchButton"))
 page("lockcard")
 print(string.format("%s: %d checks, %d wrong", TAG, checks, bad))
 os.exit(bad == 0 and 0 or 1, true)

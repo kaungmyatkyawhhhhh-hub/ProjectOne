@@ -50,7 +50,7 @@ ACTIONS = [
     ("robbery: wheel let go", "client/HandGames", "letGo"),
     ("robbery: glass cut slips", "client/HandGames", "slip"),
     ("shot", "client/GunsClient", "looks"),
-    ("gun out or away", "client/GunsClient", "cycle"),
+    ("gun out or away", "client/GunsClient", "changed"),
     ("seen in jail", "client/JailClient", "watched"),
     ("arrested, into the cell", "client/JailClient", "enter"),
     ("button", "client/UI", "b.Activated:Connect(Audio.click)"),

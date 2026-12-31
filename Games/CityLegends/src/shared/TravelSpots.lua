@@ -17,7 +17,8 @@ local ActivityData = require(Shared:WaitForChild("ActivityData"))
 
 local TravelSpots = {}
 
-export type Spot = { id: string, name: string, icon: string, info: string, cf: CFrame }
+-- at: where its sign lies on the map (nil = at cf); look = a sight: a waypoint, no fast travel; big = its name shows first
+export type Spot = { id: string, name: string, icon: string, info: string, cf: CFrame, at: Vector3?, look: boolean?, big: boolean? }
 
 local INFO = {
 	dealership = "Buy new cars, test drive them",
@@ -25,6 +26,13 @@ local INFO = {
 	bank = "The vault: rob it, if you dare",
 	tower = "Penthouses with garages",
 	hotel = "Suites and the valet",
+	pagoda = "A pagoda: please drive slowly",
+	bridge = "The bridge over the Yangon River",
+	hall = "A landmark of Yangon",
+	park = "Green space in the city",
+	mall = "A shopping mall",
+	base = "Bring your loot here: 10% more, and nobody can catch you inside",
+	guns = "Buy a gun once, take it back for free",
 	rewards = "Daily rewards, gifts and wheel spins",
 	gems = "Rare gems and flex items",
 	realty = "Buy a house, pick a lot",
@@ -55,7 +63,7 @@ local function iconFor(id: string): string
 	if string.sub(id, 1, 6) == "tower_" then
 		return "tower"
 	end
-	local map = { ygn_optima = "race", ygn_novotel = "hotel", ygn_mmplaza = "harbour", ygn_roundabout = "lookout", ygn_newroad = "lookout", ygn_university = "lookout", y1_mmplaza = "harbour", y1_sedona = "hotel", y1_roundabout = "lookout", y1_kabaaye = "lookout", y1_sule = "lookout", y1_bogyoke = "harbour", y1_botataung = "lookout", ggfest = "race", old_rock = "palace", mountain = "lookout", stadium = "stadium", harbour = "harbour", dealership = "dealership", customs = "customs", bank = "bank", hotel = "hotel", rewards = "rewards", gems = "gems", beach = "beach" }
+	local map = { ygn_optima = "race", ygn_novotel = "hotel", ygn_mmplaza = "harbour", ygn_roundabout = "lookout", ygn_newroad = "lookout", ygn_university = "lookout", y1_mmplaza = "mall", y1_sedona = "hotel", y1_roundabout = "lookout", y1_kabaaye = "pagoda", y1_sule = "pagoda", y1_bogyoke = "mall", y1_botataung = "pagoda", ggfest = "race", old_rock = "palace", mountain = "lookout", stadium = "stadium", harbour = "harbour", dealership = "dealership", customs = "customs", bank = "bank", hotel = "hotel", rewards = "rewards", gems = "gems", beach = "beach" }
 	return map[id] or "harbour"
 end
 
@@ -68,7 +76,7 @@ function TravelSpots.list(): { Spot }
 	local list: { Spot } = {}
 	for _, pl in WestLayout.places() do
 		local icon = iconFor(pl.id)
-		table.insert(list, { id = pl.id, name = pl.name, icon = icon, info = INFO[pl.id] or INFO[icon] or "", cf = pl.cf })
+		table.insert(list, { id = pl.id, name = pl.name, icon = icon, info = INFO[pl.id] or INFO[icon] or "", cf = pl.cf, big = icon == "pagoda" or icon == "mall" })
 	end
 	local realty = WestLayout.rivieraSite("realty")
 	if realty then
@@ -112,6 +120,12 @@ function TravelSpots.list(): { Spot }
 			table.insert(list, { id = room.id, name = room.name, icon = "dealership", info = INFO.dealership, cf = room.arrive })
 		end
 	end
+	-- (1 Jan 2027) the landmarks and the malls (shared/MapPlaces)
+	if Config.activeMap() == "Yangon" then
+		for i, m in require(Shared:WaitForChild("MapPlaces")).List do
+			table.insert(list, { id = "sight_" .. i, name = m.name, icon = m.kind, info = if m.kind == "hotel" then "A hotel of Yangon" else INFO[m.kind] or "", cf = CFrame.new(m.road), at = m.at, look = true, big = m.big })
+		end
+	end
 	-- (26 Dec) the City Police station with the jail
 	local JailData = require(Shared:WaitForChild("JailData"))
 	if JailData.On and Config.activeMap() == "Yangon" then
@@ -128,7 +142,7 @@ end
 
 function TravelSpots.get(id: string): Spot?
 	for _, s in TravelSpots.list() do
-		if s.id == id then
+		if s.id == id and not s.look then -- (the server travels to these)
 			return s
 		end
 	end

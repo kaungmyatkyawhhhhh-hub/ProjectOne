@@ -107,10 +107,10 @@ return function(R, page, PHONE)
 	R.run(0.4)
 	page("toast")
 	R.run(4)
-	-- guns and robberies (26 Dec): the crate, the gun's tile with FIRE, the lock's card, the pay card
+	-- guns and robberies (26 Dec): the gun store, FIRE with the bullets (Roblox's own item bar isn't in these pictures), the lock's card, the pay card
 	do
 		local keep, page0, foot = R.stubs.Driving, UI.setOnFoot, nil
-		R.expose.GunsClient = "GunsClient.t = { crate = crate, show = function(bag, out, car) player:SetAttribute('GunBag', bag) player:SetAttribute('Gun', out) build() readBag() barOn = not car paintBar() fireHolder.Visible = out ~= nil or car placeFire() if out and G.Guns[out].cuffs then fireWord.Text = 'CUFF' elseif out and G.Guns[out].stun then fireWord.Text = 'ZAP' end if loadButton then loadButton.Visible = out ~= nil and not car and not G.Guns[out].police end end, load = function(id, s) readyAt[id] = os.clock() + s end, hide = function() GunBar.clear() fireHolder:Destroy() player:SetAttribute('GunBag', nil) player:SetAttribute('Gun', nil) end }"
+		R.expose.GunsClient = "GunsClient.t = { store = store, show = function(bag, out, car) player:SetAttribute('GunBag', bag) player:SetAttribute('Gun', out) build() readBag() fireClear = true paintCount() fireHolder.Visible = out ~= nil or car placeFire() if out and G.Guns[out].cuffs then fireWord.Text = 'CUFF' elseif out and G.Guns[out].stun then fireWord.Text = 'ZAP' end if loadButton then loadButton.Visible = out ~= nil and not car and not G.Guns[out].police end end, load = function(id, s) readyAt[id] = os.clock() + s end, hide = function() count:Destroy() fireHolder:Destroy() player:SetAttribute('GunBag', nil) player:SetAttribute('Gun', nil) end }"
 		R.stubs.OnFoot = R.stubs.OnFoot or R.stubs.Traffic
 		local okC, Cards = pcall(require, "RobCards")
 		local okN, Guns = pcall(require, "GunsClient")
@@ -120,10 +120,10 @@ return function(R, page, PHONE)
 			UI.setAction("GET IN", "F")
 			try("gun_foot", function() Guns.t.show("kite", "kite") end)
 			pcall(Guns.t.hide)
-			-- (27 Dec) the weapon bar: a police player's four, his stun gun loading; a robber's three
-			try("gun_bar", function() Guns.t.load("stungun", 5.6) Guns.t.show("cuffs,stungun,kite,monsoon,padauk", "cuffs") end)
+			-- a police player's stun gun, loading; a robber's Monsoon
+			try("gun_zap", function() Guns.t.load("stungun", 5.6) Guns.t.show("cuffs,kite,stungun", "stungun") end)
 			pcall(Guns.t.hide)
-			try("gun_bar3", function() Guns.t.show("kite,monsoon,cicada", "monsoon") end)
+			try("gun_big", function() Guns.t.show("kite,monsoon,cicada", "monsoon") end)
 			pcall(Guns.t.hide)
 			-- (the robberies' hand games stand in the world: only a Play shows them, tools/guns/play_test.luau)
 			UI.setOnFoot(false)
@@ -134,11 +134,11 @@ return function(R, page, PHONE)
 			local card = UI.screen():FindFirstChild("PayCard")
 			if card then card:Destroy() end
 			UI.setOnFoot(true)
-			try("gun_crate", function() Guns.t.crate({ own = { kite = true } }) end)
+			try("gun_store", function() Guns.t.store({ own = { kite = true }, has = { kite = true } }, false) end)
 			local function shut() for _, c in ipairs(UI.screen():GetChildren()) do if c:FindFirstChild("Take", true) then c:Destroy() end end end
 			shut()
 			R.player:SetAttribute("Officer", 1)
-			try("gun_locker", function() Guns.t.crate({ own = { monsoon = true, cicada = true, padauk = true } }) end)
+			try("gun_locker", function() Guns.t.store({ own = { kite = true, stungun = true, monsoon = true, cicada = true, padauk = true }, has = { kite = true } }, true) end)
 			shut()
 			R.player:SetAttribute("Officer", nil)
 			UI.setOnFoot(false)

@@ -18,11 +18,15 @@ local Who = require(Shared:WaitForChild("Who"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
+local HourCap = require(Shared:WaitForChild("HourCap"))
 local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Store = require(script.Parent:WaitForChild("Store")) -- (2x Cash / Premium on jobs; never on races or duels)
 
 local A = Config.Activities
+
+-- (1 Jan 2027) these three had no limit: a jumping car made $300,000 to $600,000 an hour
+local jobHours, raceHours, potHours = HourCap.new(A.JobHour), HourCap.new(A.RaceHour), HourCap.new(A.PotHour)
 
 local Activities = {}
 
@@ -189,7 +193,7 @@ handlers.raceFinish = function(player, clientTime)
 	if act and newBest then
 		act.races[race.id] = math.floor(t * 100) / 100
 	end
-	local cash = A.RaceRewards[medal]
+	local cash = raceHours:take(player.UserId, A.RaceRewards[medal], os.clock(), true)
 	ctx.grantXp(player, A.RaceXp[medal], "race")
 	ctx.note(player, "races", 1)
 	if medal == "Gold" then
@@ -211,6 +215,7 @@ handlers.raceFinish = function(player, clientTime)
 			classPlace, classRacers = l.done[class], l.of[class] or 1
 			local share = A.PotShares[math.min(classPlace, #A.PotShares)]
 			pot = math.floor(A.PotPerRacer * classRacers * share * (if l.friends[player] then A.FriendBonus else 1))
+			pot = potHours:take(player.UserId, pot, os.clock(), true)
 			ctx.note(player, "pvp", 1)
 			if place == 1 then
 				ctx.note(player, "pvpwins", 1)
@@ -662,7 +667,8 @@ handlers.jobFinish = function(player)
 		return { ok = true, late = true, cash = 0 }
 	end
 	local left = (run.deadline :: number) - now
-	local cash = math.floor(((run.dist :: number) * A.JobPayPerStud + math.max(0, left - (run.extra or 0)) * A.JobTimeBonus) * Store.earnMult(player, "job") * (if player:GetAttribute("DoublePay") == true then 2 else 1))
+	local base = jobHours:take(player.UserId, (run.dist :: number) * A.JobPayPerStud + math.max(0, left - (run.extra or 0)) * A.JobTimeBonus, os.clock())
+	local cash = math.floor(base * Store.earnMult(player, "job") * (if player:GetAttribute("DoublePay") == true then 2 else 1))
 	PlayerData.addCash(player, cash)
 	ctx.grantXp(player, 80, "job")
 	ctx.note(player, "jobs", 1)

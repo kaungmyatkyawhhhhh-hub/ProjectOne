@@ -29,6 +29,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Strings = require(Shared:WaitForChild("Strings"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
+local MapPlaces = require(Shared:WaitForChild("MapPlaces"))
 local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
@@ -405,7 +406,7 @@ local function venueIcon(parent: Instance, kind: string, size: number): ImageBut
 	local k = k2 or table.find(MenuArt.venues, kind) or 1
 	local b: ImageButton = new("ImageButton", {
 		AutoButtonColor = false,
-		BackgroundColor3 = (ICON_COLOR[kind] or Color3.fromRGB(110, 116, 124)):Lerp(Pack.DARK, 0.5), -- (dull: the white sign reads, the map stays calm)
+		BackgroundColor3 = (ICON_COLOR[kind] or MapPlaces.COLOR[kind] or Color3.fromRGB(110, 116, 124)):Lerp(Pack.DARK, 0.5), -- (dull: the white sign reads, the map stays calm)
 		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(size, size),
@@ -419,16 +420,22 @@ local function venueIcon(parent: Instance, kind: string, size: number): ImageBut
 		Image = if k2 then MenuArt.menu_venues2 else MenuArt.menu_venues,
 		ImageRectOffset = Vector2.new((k - 1) * 64, 0),
 		ImageRectSize = Vector2.new(64, 64),
-		ImageColor3 = INK,
+		ImageColor3 = WHITE,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.86, 0.86),
 		Parent = b,
 	})
-	local own = ({ police = "shield", taxi = "cars" } :: any)[kind] -- (26 Dec: signs from the kit, the picture row has none)
+	local own = ({ police = "shield", taxi = "cars" } :: any)[kind] or MapPlaces.ICON[kind] -- (26 Dec: signs from the kit, the picture row has none)
 	if own then
 		b.Sign:Destroy()
 		Pack.icon(own, size * 0.72, { Name = "Sign", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = b })
+	end
+	local cell = MapPlaces.CELL[kind] -- (1 Jan 2027: pagoda, bridge, hall, park)
+	if cell then
+		b.Sign.Image = MapPlaces.SHEET
+		b.Sign.ImageRectOffset = Vector2.new(cell * 128, 0)
+		b.Sign.ImageRectSize = Vector2.new(128, 128)
 	end
 	return b
 end
@@ -499,7 +506,7 @@ local function openWorldMap()
 			end
 		end
 	end
-	local icons: { { b: ImageButton, s: TravelSpots.Spot, f: Focus } } = {}
+	local icons: { { b: ImageButton, s: TravelSpots.Spot, f: Focus, tag: any } } = {}
 	local you = Pack.icon("up", q(38, 22), { Name = "You", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 25, Parent = layer })
 	local youTag = text("You are here", q(20, 11.5), q(6, 3.2), { Name = "YouTag", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(200, 120), q(26, 15)), ZIndex = 25, Parent = layer })
 
@@ -554,6 +561,15 @@ local function openWorldMap()
 			status.Text = "Lose the police first"
 		end
 		local h = q(76, 46)
+		if s.look then -- (a sight: drive there)
+			local way, wayWord = Pack.button("gold", "SET WAYPOINT", q(28, 15), { Name = "Way", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
+			focusable(way, function()
+				Minimap.setWaypoint(s.cf.Position)
+				UI.toast("Waypoint: " .. s.name .. " (on your map)", GOLD)
+				wayWord.Text = "WAYPOINT SET"
+			end)
+			return
+		end
 		local go, goWord = Pack.button("gold", "FAST TRAVEL", q(32, 17), { Name = "Go", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -h - q(12, 7)), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
 		local way, wayWord = Pack.button("dark", "SET WAYPOINT", q(28, 15), { Name = "Way", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
 		focusable(go, function()
@@ -591,7 +607,29 @@ local function openWorldMap()
 			b.Sign.ZIndex = b.ZIndex + 1
 			tween(b, 0.1, { Size = UDim2.fromOffset(iconSize * (if on then 1.3 else 1), iconSize * (if on then 1.3 else 1)) })
 		end)
-		table.insert(icons, { b = b, s = s, f = f })
+		-- (1 Jan 2027) a landmark's or mall's name under its sign, where there is room
+		local tag: any = nil
+		if s.big ~= nil then
+			tag = text(s.name, q(17, 10.5), q(5, 2.8), { Name = "Name", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(230, 130), q(22, 13)), ZIndex = 20, Visible = false, Parent = layer })
+		end
+		table.insert(icons, { b = b, s = s, f = f, tag = tag })
+	end
+	local ranked = {} -- (your house, the landmarks, what you do there, the jobs, the small sights)
+	for rank = 1, 4 do
+		for _, it in icons do
+			local r = if it.s.big or it.s.id == "home" or it.s.icon == "police" then 1 elseif it.s.look then 4 elseif it.s.icon == "delivery" then 3 else 2
+			if r == rank then
+				table.insert(ranked, it)
+			end
+		end
+	end
+	local named = {} -- (the big names first)
+	for _, big in { true, false } do
+		for _, it in icons do
+			if it.tag and it.s.big == big then
+				table.insert(named, it)
+			end
+		end
 	end
 
 	local function redraw()
@@ -607,8 +645,48 @@ local function openWorldMap()
 			return x > -20 and x < paneW + 20 and y > -20 and y < paneH + 20
 		end
 		for _, it in icons do
-			local on = put(it.b, it.s.cf.Position)
+			local on = put(it.b, it.s.at or it.s.cf.Position)
 			it.b.Visible = on and show[groupOf(it.s)] ~= false
+		end
+		-- (1 Jan 2027) signs never lie on each other: the first in `ranked` stays, the next comes when you zoom in
+		for i, it in ranked do
+			local a = it.b.Position
+			for k = 1, if it.b.Visible then i - 1 else 0 do
+				local o = ranked[k].b
+				if o.Visible and math.abs(o.Position.X.Offset - a.X.Offset) < iconSize * 1.08 and math.abs(o.Position.Y.Offset - a.Y.Offset) < iconSize * 1.08 then
+					it.b.Visible = false
+					break
+				end
+			end
+		end
+		-- names: only where no other sign or name lies
+		local laid: { Rect } = {}
+		for _, it in named do
+			local x, y = it.b.Position.X.Offset, it.b.Position.Y.Offset + iconSize / 2 + q(3, 1.5)
+			local w2, h2 = #it.s.name * q(4.9, 2.9) + q(4, 2), q(22, 13)
+			local free = it.b.Visible and x - w2 > 0 and x + w2 < paneW and y + h2 < paneH
+			if free then
+				for _, o in icons do
+					local at = o.b.Position
+					if o ~= it and o.b.Visible and math.abs(at.X.Offset - x) < w2 + iconSize / 2 and at.Y.Offset + iconSize / 2 > y and at.Y.Offset - iconSize / 2 < y + h2 then
+						free = false
+						break
+					end
+				end
+			end
+			if free then
+				for _, r in laid do
+					if x - w2 < r.Max.X and x + w2 > r.Min.X and y < r.Max.Y and y + h2 > r.Min.Y then
+						free = false
+						break
+					end
+				end
+			end
+			it.tag.Visible = free
+			if free then
+				it.tag.Position = UDim2.fromOffset(x, y)
+				table.insert(laid, Rect.new(x - w2, y, x + w2, y + h2))
+			end
 		end
 		local p = here()
 		local onYou = put(you, p)

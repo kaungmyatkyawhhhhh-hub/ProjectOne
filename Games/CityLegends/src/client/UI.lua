@@ -422,7 +422,7 @@ function UI.turnCamera(d: Vector2)
 end
 
 -- on foot, as in PUBG Mobile: the main button under the right thumb, jump right over it, reload left under it, GET IN left over it; the
--- weapon bar at the bottom middle is client/GunBar's. The run lock over the stick: client/Sprint
+-- bottom middle belongs to Roblox's own item bar (client/GunsClient says when). The run lock over the stick: client/Sprint
 local footOk = true -- (he may walk: no menu, no other camera)
 local footVisible = function() end
 local function buildFoot(sg: any, pills: any)
@@ -2031,6 +2031,7 @@ local calmOn, rookie = false, false
 UI.firstDrive = false
 UI.firstCell = false
 UI.newDriver = false
+UI.breakout = false -- (1 Jan, client/JailClient: just out of prison, YOUR CAR and its arrow need the room of the gift card)
 UI.startMenu = false -- (MainMenu: the start screen is up)
 local held: { [GuiObject]: boolean } = {} -- hidden by these lists: what the rest of the game wants it to be
 local watched: { [GuiObject]: boolean } = {}
@@ -2042,7 +2043,7 @@ local function refreshHidden()
 	for n in LISTS do
 		local g = hud:FindFirstChild(n, true) :: any
 		if g and g:IsA("GuiObject") then
-			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n]) or (UI.firstCell and CELL[n]) or (UI.newDriver and NEWDRIVER[n])
+			local hide = (calmOn and CALM[n]) or (UI.firstDrive and FIRST[n]) or (rookie and ROOKIE[n]) or (UI.firstCell and CELL[n]) or (UI.breakout and n == "DailyCard") or (UI.newDriver and NEWDRIVER[n])
 			if hide and held[g] == nil then
 				held[g] = g.Visible
 				if not watched[g] then
@@ -2121,6 +2122,12 @@ function UI.setFirstCell(on: boolean)
 	refreshHidden()
 	if not on then
 		tilesIn()
+	end
+end
+function UI.setBreakout(on: boolean)
+	if on ~= UI.breakout then
+		UI.breakout = on
+		refreshHidden()
 	end
 end
 task.spawn(function()

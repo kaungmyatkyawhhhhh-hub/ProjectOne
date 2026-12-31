@@ -289,7 +289,7 @@ local HOLD: { [string]: { at: Vector3, yaw: number } } = {
 local SHOULDER, ARM = Vector3.new(0.916, 0.603, 0.019), 2.373 -- (that avatar's)
 local BELLY = Vector3.new(0, -0.75, 0.35) -- (where the left hand goes to load)
 type Turn = { j: any, turn: CFrame, base: CFrame?, wrote: CFrame? }
-type Long = { t: number, kick: number, from: number, till: number, turns: { Turn }, right: Attachment, left: Attachment, ik: { IKControl }, chest: CFrame, at: Vector3, hand: CFrame, front: Vector3, root: BasePart, body: BasePart, palm: BasePart, grip: any, weld: Weld }
+type Long = { t: number, kick: number, from: number, till: number, turns: { Turn }, right: Attachment, left: Attachment, ik: { IKControl }, chest: CFrame, at: Vector3, hand: CFrame, front: Vector3, mine: RBXScriptConnection, root: BasePart, body: BasePart, palm: BasePart, grip: any, weld: Weld }
 local longs: { [Tool]: Long } = {}
 local aiming: RBXScriptConnection? = nil
 
@@ -339,6 +339,7 @@ local function lower(tool: Tool)
 	local h = longs[tool]
 	longs[tool] = nil
 	if h then
+		h.mine:Disconnect()
 		for _, q in h.turns do
 			if q.base and q.j.Transform == q.wrote then
 				q.j.Transform = q.base
@@ -399,7 +400,27 @@ local function shoulder(tool: Tool)
 	weld.C0 = part.UpperTorso.CFrame:ToObjectSpace((weld.Part1 :: BasePart).CFrame)
 	grip.Enabled = false
 	weld.Parent = part.UpperTorso
+	-- (his own game equips it first and makes a grip of its own; the server's takes that one's place a moment later)
+	local later
+	later = part.RightHand.ChildAdded:Connect(function(g: any)
+		if tool.Parent ~= character then
+			later:Disconnect()
+		elseif g.Name == "RightGrip" and longs[tool] then
+			g.Enabled = false
+			longs[tool].grip = g
+		end
+	end)
+	-- (the server's own grip: let go of only here)
+	local handle = tool:FindFirstChild("Handle") :: BasePart
+	local function free(g: Instance)
+		if g.Name == "ServerGrip" and longs[tool] then
+			local w = g :: Weld
+			w.Enabled = false
+		end
+	end
+	local mine = handle.ChildAdded:Connect(free)
 	longs[tool] = {
+		mine = mine,
 		t = 0, kick = 0, from = 0, till = 0, turns = turns, right = marks[1], left = marks[2], ik = ik,
 		chest = turn:Inverse(),
 		at = (if mark then mark.Position else SHOULDER * size) + (where.at - SHOULDER) * size,
@@ -413,6 +434,9 @@ local function shoulder(tool: Tool)
 			h.from, h.till = workspace:GetServerTimeNow(), till
 		end
 	end)
+	for _, g in handle:GetChildren() do
+		free(g)
+	end
 	aiming = aiming or RunService.PreSimulation:Connect(aim)
 	for _, k in ik do
 		k.Parent = part.Humanoid

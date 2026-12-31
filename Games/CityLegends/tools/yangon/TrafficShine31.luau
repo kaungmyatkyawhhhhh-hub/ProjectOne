@@ -1,8 +1,8 @@
--- TrafficShine31 (Edit, 31 Dec 2026): the four common street cars (taxi, van, bus, small truck) get the new shared picture with
--- people behind the glass, and its shine maps (tools/traffic_cars/build.py: make_atlas, shine_maps). go(true) = back.
+-- TrafficShine31 (Edit, 31 Dec 2026): the four common street cars (taxi, van, bus, small truck) get the new shared picture without
+-- people painted behind the glass (1 Jan 2027, owner), and its shine maps (tools/traffic_cars/build.py: make_atlas, shine_maps). go(true) = back.
 local W = {}
 local OLD = "rbxassetid://133757648423751"
-local C, R, M = "rbxassetid://80983307280433", "rbxassetid://118650776537236", "rbxassetid://71791607658672"
+local C, R, M = "rbxassetid://81007806930117", "rbxassetid://118650776537236", "rbxassetid://71791607658672"
 function W.go(back)
 	local n = 0
 	for _, name in { "Traffic_A_probox", "Traffic_C_hiace", "Traffic_D_ybs", "Traffic_H_carry" } do

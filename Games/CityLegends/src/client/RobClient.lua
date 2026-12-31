@@ -65,6 +65,8 @@ local function goTo(pos: Vector3, closed: string, ended: ((string) -> ())?)
 	end)
 end
 
+RobClient.goTo = goTo -- (1 Jan 2027: the board in the base, client/BaseClient)
+
 -- the nearest place that is open. big: how much further away the bank and the museum count (math.huge: only ATMs)
 local function nextPlace(big: number?): { name: string, pos: Vector3, id: string }?
 	local here = workspace.CurrentCamera.CFrame.Position
@@ -125,6 +127,9 @@ function RobClient.paid(cash: number, lines: any)
 	end
 	if lines.extra > 0 then
 		table.insert(rows, { "Streak x" .. string.format("%.1f", RD.Streak[math.min(lines.streak, #RD.Streak)]), lines.extra })
+	end
+	if (lines.home or 0) > 0 then
+		table.insert(rows, { "Hideout", lines.home })
 	end
 	if (lines.limit or 0) > 0 then
 		table.insert(rows, { "Enough for this hour", -lines.limit })

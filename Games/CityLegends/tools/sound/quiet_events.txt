@@ -74,7 +74,7 @@ client/JailClient CrimeEvent.free/bail | out of the lockup
 client/JailClient CrimeEvent.free/time | out of the lockup
 client/PhotoMode photo mode | no camera sound anywhere in it
 client/ChauffeurClient ChauffeurPush.openPhone | a window without the opening sound that the others have
-client/GunsClient GunPush.crate | a window without the opening sound that the others have
+client/GunsClient GunPush.store | a window without the opening sound that the others have
 client/HouseClient HouseFx.garage | a window without the opening sound that the others have
 client/HousingClient HouseFx.claim | a window without the opening sound that the others have
 client/HousingClient HouseFx.menu | a window without the opening sound that the others have

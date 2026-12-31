@@ -1,17 +1,19 @@
 --[[
 	GunsClient (26 Dec 2026): the guns and the police's tools on this player's screen (server/Guns.lua decides every shot;
-	numbers: shared/GunData; the bar: GunBar; the shop: GunShop; wires, sparks, handcuffs: ToolFx).
-	  * on foot with something of your own: the weapon bar, bottom right. Q = the last one out / away, 1 to 4 = that slot,
-	    d-pad left = the next one. A slot pressed again = away (a police player's fourth slot: his next big gun)
+	numbers: shared/GunData; the shop: GunShop; wires, sparks, handcuffs: ToolFx).
+	  * (1 Jan 2027, owner) what he carries stands in Roblox's own item bar at the bottom middle (keys 1 to 9, a tap, the pad's
+	    bumpers). Here only: when that bar shows (on foot, no window open, not near a holy place)
 	  * gun out: FIRE over Roblox's jump button on a phone (hold = keeps firing, drag = turns the camera), the mouse or R2
-	    elsewhere. The best target near the middle (phone, pad) or the mouse gets an arrow and a bar with what it has left
+	    elsewhere. The bullets left stand in FIRE under its word, or beside the mouse. The best target near the middle (phone, pad)
+	    or the mouse gets an arrow and a bar with what it has left
 	  * in the car behind the cash truck: one FIRE button, a tap keeps firing while the truck is in reach (the client of the
 	    truck gives the target: GunsClient.extra)
 	  * the handcuffs and the stun gun use the same FIRE (it says CUFF / ZAP) and the same mark
-	Nothing runs while no gun is out.
+	Nothing runs while he carries nothing; with something in the bag a look four times a second (may the item bar show, is the truck near).
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
@@ -31,7 +33,6 @@ local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Frame = require(script.Parent:WaitForChild("Frame"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
 local StreetLife = require(script.Parent:WaitForChild("YangonStreetLife"))
-local GunBar = require(script.Parent:WaitForChild("GunBar"))
 local GunShop = require(script.Parent:WaitForChild("GunShop"))
 local ToolFx = require(script.Parent:WaitForChild("ToolFx"))
 
@@ -60,8 +61,6 @@ local ammo: { [string]: number } = {}
 local nextAt = 0
 local readyAt: { [string]: number } = {}
 local has: { [string]: boolean } = {} -- (attribute GunBag)
-local slots: { string } = {}
-local big: string? = nil -- the bought gun in a police player's fourth slot
 local firing = false -- (FIRE held, or on in the car)
 local aim: Aim? = nil
 local strength: { [any]: { share: number, t: number } } = {}
@@ -422,26 +421,51 @@ end
 local fireHolder: any, fireButton: any, fireWord: any = nil, nil, nil
 local fireFace: any = nil -- (a phone on foot: round, UI.round; in the car the tile it was)
 local loadButton: any, loadFace: any = nil, nil -- (a phone on foot: RELOAD)
-local barOn = false
+local fireClear = false -- (no window over the game)
+local count: any = nil -- the bullets left: in FIRE on a phone, beside the mouse elsewhere
 
 local function bullets(id: string): number
 	return ammo[id] or G.Guns[id].mag
 end
 
--- what stands in a slot: the bullets of the one that is out; the stun gun's seconds, out or not
+-- the bullets of the one that is out ("..." while it loads), or the stun gun's seconds
 local function words(id: string): (string, boolean)
 	local left = (readyAt[id] or 0) - os.clock()
 	if G.Guns[id].stun then
 		return if left > 0 then tostring(math.ceil(left)) else "", false
-	elseif id ~= gunOut() or G.Guns[id].cuffs then
+	elseif G.Guns[id].cuffs then
 		return "", false
 	elseif left > 0 then
 		return "...", false
 	end
 	return tostring(bullets(id)), bullets(id) <= 2
 end
-local function paintBar()
-	GunBar.show(slots, barOn, gunOut(), words)
+local function placeCount()
+	if touch or not count.Visible then
+		return
+	end
+	local screen = UI.screen()
+	local at = if UserInputService:GetLastInputType().Name:sub(1, 7) == "Gamepad"
+		then screen.AbsoluteSize / 2
+		else UserInputService:GetMouseLocation() - GuiService:GetGuiInset() - screen.AbsolutePosition
+	count.Position = UDim2.fromOffset(at.X + 20, at.Y + 16)
+end
+local function paintCount()
+	if not count then
+		return
+	end
+	local id = gunOut()
+	local word, warn = "", false
+	if id and not Driving.isDriving() and fireClear then
+		word, warn = words(id)
+	end
+	count.Visible = word ~= ""
+	count.Text = word
+	count.TextColor3 = if warn then Pack.RED else Pack.WHITE
+	if touch then -- (FIRE's word makes room for it)
+		fireWord.Position = UDim2.fromScale(0, if word ~= "" then -0.1 else 0)
+	end
+	placeCount()
 end
 
 -- the body turns to where it shoots (this player's own character: everybody sees it)
@@ -525,7 +549,7 @@ local function shoot(inCar: boolean): boolean
 			if gun.stun and has[id] then
 				Audio.play("StunReady", 0.4)
 			end
-			paintBar()
+			paintCount()
 		end)
 	end
 	shot:FireServer(d.Unit)
@@ -541,67 +565,31 @@ local function shoot(inCar: boolean): boolean
 		end
 	end
 	kick(gun.kick)
-	paintBar()
+	paintCount()
 	return true
 end
 
 ---------------------------------------------------------------------
 -- out and away
 ---------------------------------------------------------------------
-local busy = false
 local function no(why: any)
 	Audio.ui("Error")
 	UI.toast(if why == "holy" then "No guns near a holy place" else "Not here", Config.Theme.Warning)
 end
 
--- id = that one out, nil = away
-local function cycle(id: string?)
-	if busy or #slots == 0 or not OnFoot.active then
-		return
-	end
-	busy = true
+-- the server let another one into the hand, or it went back into the bag: its sound, and a new trigger
+local function changed()
+	local id = gunOut()
 	firing = false
-	local res = if id then ask("out", id) else ask("away")
-	busy = false
-	if res == "no" or res == "holy" then
-		no(res)
-	elseif id and res == true then
+	if id then
 		nextAt = math.max(nextAt, os.clock() + G.Guns[id].draw)
 		Audio.play(if id == "cuffs" then "CuffsDraw" else G.Guns[id].drawn or "GunDraw", 0.35)
 	else
-		Audio.play("GunDraw", 0.25, 0.85)
-	end
-end
-
--- a slot: out, or away again. A police player's fourth: his next big gun first
-local function press(id: string)
-	if id ~= gunOut() then
-		cycle(id)
-		return
-	end
-	if has.cuffs and id == big then
-		local list: { string } = {}
-		for _, g in G.Order do
-			if g ~= "kite" and has[g] then
-				table.insert(list, g)
+		task.delay(0.05, function() -- (not between two of them, nor when he gets into his car)
+			if not gunOut() and OnFoot.active then
+				Audio.play("GunDraw", 0.25, 0.85)
 			end
-		end
-		local i = table.find(list, id) or #list
-		if #list > 1 then
-			cycle(list[i % #list + 1]) -- (refresh puts it into the slot when it is out; set here, the slot kept the old picture)
-			return
-		end
-	end
-	cycle(nil)
-end
-
--- d-pad left: out, the next one, ..., away
-local function around()
-	local i = table.find(slots, gunOut() or "")
-	if not gunOut() then
-		cycle(current)
-	else
-		cycle(if i then slots[i + 1] else nil)
+		end)
 	end
 end
 
@@ -621,6 +609,7 @@ local function step(dt: number)
 	elseif aim and aim.part then
 		aim.pos = aim.part.Position
 	end
+	placeCount()
 	if firing and not RobCards.covered() and not RobCards.isLock() then
 		shoot(inCar)
 	end
@@ -678,9 +667,9 @@ local function reload()
 		ammo[id] = G.Guns[id].mag
 		readyAt[id] = os.clock() + G.Guns[id].reload
 		steps(id)
-		task.delay(G.Guns[id].reload, paintBar)
+		task.delay(G.Guns[id].reload, paintCount)
 	end
-	paintBar()
+	paintCount()
 end
 local function buildReload()
 	local spot = UI.footPad and UI.footPad:FindFirstChild("Reload")
@@ -713,6 +702,9 @@ local function build()
 		buildReload()
 	end
 	fireWord = Pack.text("FIRE", q(26, 19), q(6, 4.5), { Name = "Word", ZIndex = 2, Parent = fireButton })
+	count = if touch
+		then Pack.text("", 15, 3.6, { Name = "Bullets", Position = UDim2.fromScale(0, 0.2), Visible = false, ZIndex = 2, Parent = fireButton })
+		else Pack.text("", 26, 5, { Name = "Bullets", TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(70, 32), Visible = false, ZIndex = 6, Parent = UI.screen() })
 	local held: InputObject? = nil
 	local last = Vector2.zero
 	local function down()
@@ -765,13 +757,22 @@ local function build()
 	end
 end
 
--- the crate is for robbers, the locker for the police: only the own one offers its key
-local function prompt(name: string, on: boolean)
-	local thing = workspace:FindFirstChild(name)
-	local p = thing and thing:FindFirstChild(name, true)
-	if p and p:IsA("ProximityPrompt") and p.Enabled ~= on then
-		p.Enabled = on
+-- the locker is for the police: only they see its key
+local function locker()
+	local thing = workspace:FindFirstChild("GunLocker")
+	local p = thing and thing:FindFirstChild("GunLocker")
+	if p and p:IsA("ProximityPrompt") and p.Enabled ~= officer(player) then
+		p.Enabled = officer(player)
 	end
+end
+
+-- Roblox's item bar. Other pages switch it too (DealerMenu, Workshop, PhotoMode), so it is looked at again and again
+local function itemBar(on: boolean)
+	pcall(function()
+		if StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack) ~= on then
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, on)
+		end
+	end)
 end
 
 local hadBag = ""
@@ -785,37 +786,25 @@ local function readBag()
 	for id in bag:gmatch("[^,]+") do
 		has[id] = true
 	end
-	if not (big and has[big]) then
-		big = nil
-	end
-	slots = G.slots(has, big)
-	if has.cuffs then
-		big = slots[4]
-	end
-	if not has[current] then
-		current = if has.kite then "kite" else slots[1] or "kite" -- (server/Guns stateOf picks the same)
+	if not has[current] then -- (server/Guns stateOf picks the same)
+		current = if has.cuffs then "cuffs" else "kite"
+		for i = #G.Order, 1, -1 do
+			if has[G.Order[i]] then
+				current = G.Order[i]
+			end
+		end
 	end
 end
 
--- what shows, looked at four times a second
+-- what shows, looked at four times a second while he carries something
 local function refresh()
 	readBag()
-	local any = #slots > 0
+	local any = hadBag ~= ""
 	local inCar = Driving.isDriving()
 	local id = gunOut()
-	prompt("GunCrate", not officer(player))
-	prompt("GunLocker", officer(player))
+	locker()
 	if id then
 		current = id
-		if has.cuffs and not G.Guns[id].police and id ~= "kite" and big ~= id then
-			big = id
-			slots = G.slots(has, big)
-		end
-		pcall(function() -- (a screen that closes switches Roblox's tool bar on again)
-			if StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack) then
-				StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
-			end
-		end)
 	end
 	local clear = not RobCards.covered() and not RobCards.isLock() and not player:GetAttribute("Lockup")
 	local target = if any and inCar then truckAhead() else nil
@@ -827,7 +816,11 @@ local function refresh()
 		build()
 	end
 	local root = if OnFoot.active then myRoot() else nil
-	barOn = any and OnFoot.active and clear and root ~= nil and (id ~= nil or not HolyPlaces.at(root.Position))
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if any then
+		itemBar(clear and root ~= nil and not (humanoid and humanoid.Sit) and (id ~= nil or not HolyPlaces.at(root.Position)))
+	end
+	fireClear = clear
 	fireHolder.Visible = clear and ((inCar and target ~= nil) or (touch and not inCar and id ~= nil))
 	if touch then
 		UI.fireOnFoot = fireHolder.Visible and not inCar -- (the gift rows end under it: Activities)
@@ -847,24 +840,26 @@ local function refresh()
 	if inCar and not target then
 		firing = false
 	end
-	paintBar()
+	paintCount()
 end
 
 ---------------------------------------------------------------------
--- the shop (the gun crate, the police's locker room)
+-- the gun store, and the police's locker room
 ---------------------------------------------------------------------
-local function crate(state: any)
+local function store(state: any, atLocker: boolean)
 	if RobCards.covered() then
 		return
 	end
-	GunShop.open(ask, state, function(id: string, res: any, bought: boolean)
-		current = id
+	GunShop.open(ask, state, atLocker, function(id: string, res: any, bought: boolean)
+		if id ~= "" then -- ("" = TAKE ALL)
+			current = id
+		end
 		if bought then
 			Audio.play("GunBought", 0.8)
 		else
 			Audio.ui("Confirm")
 		end
-		if res.out ~= true then
+		if id ~= "" and res.out ~= true then
 			no(res.out)
 		end
 	end)
@@ -898,10 +893,10 @@ local function onPush(m: any)
 		if m.out ~= true then
 			no(m.out)
 		end
-	elseif m.kind == "crate" then
-		crate(m.state)
-	elseif m.kind == "holy" then
-		no("holy")
+	elseif m.kind == "store" then
+		store(m.state, m.locker == true)
+	elseif m.kind == "holy" or m.kind == "no" then
+		no(m.kind)
 	elseif m.kind == "dazed" then
 		Audio.play("ShieldDown", 0.6)
 		UI.toast("Your shield is down: no arrests for " .. m.seconds .. " s", Config.Theme.Danger)
@@ -949,30 +944,50 @@ function GunsClient.init()
 			end
 		end
 	end)
-	player:GetAttributeChangedSignal("Gun"):Connect(refresh)
-	player:GetAttributeChangedSignal("GunBag"):Connect(refresh)
-	ToolFx.init()
-	GunBar.onPress = function(id: string, alone: boolean)
-		if alone then
-			cycle(if gunOut() then nil else id)
-		else
-			press(id)
+	-- a look four times a second, as long as there is something in the bag
+	local looking = false
+	local function look()
+		refresh()
+		if looking or hadBag == "" then
+			return
 		end
+		looking = true
+		task.spawn(function()
+			while hadBag ~= "" do
+				task.wait(0.25)
+				refresh()
+			end
+			looking = false
+		end)
 	end
-	local KEYS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4 }
+	player:GetAttributeChangedSignal("Gun"):Connect(function()
+		changed()
+		refresh()
+	end)
+	player:GetAttributeChangedSignal("GunBag"):Connect(look)
+	player:GetAttributeChangedSignal("Officer"):Connect(locker)
+	workspace.ChildAdded:Connect(function(thing) -- (it streams in with the station)
+		if thing.Name == "GunLocker" then
+			task.defer(locker)
+		end
+	end)
+	-- arrested: what he carried is gone, what he owns isn't. Said once he is out again
+	local lost = false
+	player:GetAttributeChangedSignal("Lockup"):Connect(function()
+		if player:GetAttribute("Lockup") then
+			lost = lost or G.Guns[current] ~= nil and has[current] == true and not officer(player)
+		elseif lost then
+			lost = false
+			UI.toast("Your guns wait in the gun store", Config.Theme.Money)
+		end
+	end)
+	ToolFx.init()
 	UserInputService.InputBegan:Connect(function(input, processed)
 		local k = input.KeyCode
 		if processed or RobCards.covered() then
 			return
 		end
-		local offer = UI.screen():FindFirstChild("CarJobOffer") ~= nil -- (d-pad left, 1 and 2 answer a car job's offer)
-		if k == Enum.KeyCode.Q and OnFoot.active then
-			cycle(if gunOut() then nil else current)
-		elseif k == Enum.KeyCode.DPadLeft and OnFoot.active and not offer then
-			around()
-		elseif KEYS[k] and #slots > 1 and slots[KEYS[k]] and barOn and not offer then
-			press(slots[KEYS[k]])
-		elseif input.UserInputType == Enum.UserInputType.MouseButton1 and not touch then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and not touch then
 			if gunOut() then
 				squeeze()
 			elseif Driving.isDriving() and running then
@@ -989,12 +1004,7 @@ function GunsClient.init()
 			firing = false
 		end
 	end)
-	task.spawn(function()
-		while true do
-			refresh()
-			task.wait(0.25)
-		end
-	end)
+	look()
 end
 
 return GunsClient

@@ -82,7 +82,7 @@ local function person(m: Man, pos: Vector3): boolean
 end
 
 local function pay(r: Run, player: Player, m: Man, pos: Vector3, worth: { number }, what: any)
-	local total, added = Rob.addLoot(player, rng:NextInteger(worth[1], worth[2]), Config.Bank.MaxLoot, m.loud)
+	local total, added = Rob.addLoot(player, rng:NextInteger(worth[1], worth[2]), Config.Bank.MaxLoot, m.loud, "bank")
 	m.lastAt, m.lastPos, m.got = now(), pos, m.got + added
 	r.any = true
 	player:SetAttribute("BankLoot", true)

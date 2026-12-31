@@ -42,3 +42,18 @@ Place version 3459.
 - **Old street kit on roads:** `tools/yangon/KitOnRoad.luau` (whole map now): 9,224 things stood on the new carriageways: 591 trees, 2,031 pieces of garden wall, drains, poles, cables. The invisible shell of a garden wall is cut only where it runs over the road (before, all of it went). **Run it after every change of the roads.** The kit has its own letters: never write them with ordinary base64.
 - Ground that covers road or forecourt right after arriving is Roblox's coarse ground (gone after about 25 s). Judge a place only after 30 s.
 - Petrol stations: all ten seen, filling tried in a Play (46 to 60 litres). New sounds `FuelFill`, `FuelDone` (real pump recordings), not heard by a person yet.
+
+## After the roads: what stood in the way (1 January, later)
+- **Old street things on the new roads:** 9,224 pieces of the street kit (591 trees) and 143 far trees cut (`tools/yangon/KitOnRoad.luau`, cut lists in `YangonKitData`). Building tiles stay packed.
+- **Traffic lights:** 785 measured, 282 had stood on a road; all moved to a pavement (`shared/SignalSpots`), one gets no pole. Looked at under three flyovers: clear of the deck.
+- **Props hidden inside one big mesh:** two Myanmar Plaza planters stood in the lanes and no search found them, because `GetPartBoundsInBox` skips parts with CanQuery off and merged meshes hide single props. Now parts of their own.
+- **Parked cars:** 710 of 13,786 stood in an entrance and are gone (`tools/yangon/city/parked_entrances.py`, run it again after new lots).
+- **Map:** Dala drawn, landmarks, malls, hotels, the hideout and the gun store have signs (`shared/MapPlaces`); no two signs overlap.
+- **Plaza pavement:** granite edging closes the jagged seam (`PlazaEdge33`).
+## Cars that jerked, dials that flickered
+- Jerk: the picture of the car was placed after the camera; now both in one step. 65 of 65 cars: camera never jumps back. Wheel blur softened, two rally cars' hubs no longer spin.
+- Dials: far from the middle of the map numbers round off, and small meshes changed their detail. Dials are placed close to the camera, small cabin parts are always Precise.
+## Guns that fell through the world
+- The player's own game switched off the hand grip to put a long gun to the shoulder; that reached the server and the gun fell out of the world. `server/Guns` now makes a grip of its own (`ServerGrip`). Proven in the failing case.
+## Versions
+- 3481 clean (roads), 3496 clean (hideout, gun store, ATMs, prison, goals).

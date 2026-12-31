@@ -4,7 +4,8 @@ alone starts, the time counts from the door that opens.
   best      waits at exactly the right moments (how short it can be)
   just runs never looks, walks (16 a second) or sprints (25.6)
   careful   sees a light half a second ahead, stops, waits a little too long: a normal player
-Fails when a careful player needs less than 25 or more than 50 s, or is seen less than 0.3 or more than 0.9 times.
+(1 Jan 2027: nothing waits on a clock any more; seen = the alarm: 6 s in which his hands do nothing, no more way back to the cell)
+Fails when a careful player needs less than 18 or more than 60 s, or sets the alarm off more than 0.9 times.
   python tools/prison_kit/ways_out.py"""
 import glob, json, math, os, sys, time
 from lua_run import run, lua, HERE
@@ -28,7 +29,7 @@ WAYS = {
                      (gx, F, gz), (gx, P.TUNNEL["floor"], gz), "drop", (P.TUNNEL["x"][1] + 3, P.TUNNEL["floor"], gz)],
     "cable": cell + [(sx[0] - 4, F, sz), (sx[1], C["floor2"], sz), (sx[1] + 7, C["floor2"], 152.), (s2, C["floor2"], C["stair2"][3] + 1), (s2, C["roof"], C["stair2"][2] - .5),
                      (C["hut"][0] - 1.5, C["roof"], mid(C["hut_door"]["z"])), (-330., C["roof"], 143.5), (-392., C["roof"], 143.5), (P.CABLE["frm"][0] + 5, C["roof"], P.CABLE["frm"][2]), "ride"],
-    "truck": cell + canteen + [(kit["x"] - 9, F, 156.), (kit["x"] - 6, F, mid(kit["z"]) - 2), (kit["x"] - 2, F, mid(kit["z"])), (kit["x"] + 3, F, mid(kit["z"]) - 1), (out["x"] - 2, F, mid(out["z"])), (out["x"] + 3, 0., mid(out["z"])),
+    "truck": cell + canteen + [(kit["x"] - 9, F, 156.), (kit["x"] - 6, F, mid(kit["z"]) - 2), (kit["x"] - 2, F, mid(kit["z"])), (kit["x"] + 3, F, mid(kit["z"]) - 1), (out["x"] - 2.5, F, mid(out["z"])), "lock", (out["x"] + 3, 0., mid(out["z"])),
                                (P.TRUCK["x"], 0., P.TRUCK["yard"] + 12), (P.TRUCK["x"], 2.1, P.TRUCK["yard"] + 2), "truck"],
     "gate": cell + canteen + [(yard, F, 156.), (yard, F, K["yard_door"]["z"] - 2), (yard, 0., K["yard_door"]["z"] + 11), (W["box"][0] - 3, 0., pz + 3), (px, 0., pz + 3), (px, F, pz - 2), (fx - 4, F, fz), "fuse", (px, F, pz - 2), (px, 0., pz + 3),
                               (P.FENCE["x"] - 2, 0., mid(P.FENCE["gate"])), (P.FENCE["x"] + 4, 0., mid(P.FENCE["gate"])), (P.GATE and mid(P.GATE["x"]), 0., P.GATE["inner_z"] + 11), (mid(P.GATE["x"]), 0., P.GATE["house"][2] - 2)],

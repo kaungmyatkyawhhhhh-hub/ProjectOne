@@ -5,10 +5,16 @@
 	true. The plan: tools/prison_kit/plan.py (tools/prison_kit/test_prison.py compares every number with it), design: vault
 	"City Legends/2026-12-27 The big prison and the start of the round.md".
 	Places are in the station's own frame (JailData.Frame): X along the road (+ = left seen from the road), Y 0 = the forecourt, Z
-	into the plot. Everything that moves runs on the server's clock; no computer guards. Four ways out: drain, cable, truck, gate.
-	Three things a player does are for everybody, each one server time in a workspace attribute:
-	  PrisonDark   the fuses are out: DARK s without lamps and cameras, every gate stands open
-	  PrisonGrate  the drain's lid is up, it falls back after Grate.Stay s
+	into the plot. No computer guards. Four ways out: drain, cable, truck, gate.
+	(1 Jan 2027, owner: "the truck keeps going outside and going back inside ... the jail escape is nothing like jailbreak") NOTHING
+	in here moves on a clock any more but the three search lamps and three cameras: every gate, the lid and the truck wait for a
+	player's hands. Design: vault "City Legends/2027-01-01 Prison escape - study and new design.md".
+	What a player does is for everybody, each one server time in a workspace attribute:
+	  PrisonDark     the power box is broken: DARK s without lamps and cameras, every gate stands open
+	  PrisonGrate    the drain's lid is up, it falls back after Grate.Stay s
+	  PrisonKitchen  the lock of the kitchen's back gate is broken, it is shut again after Lock.Stay s
+	  PrisonTruck    somebody hid in the truck: it leaves once (JailData.truckOf)
+	And a gate with card = true opens for a police player, or for the prisoner who took his key card, while he stands at it.
 	How hard it is: tools/prison_kit/ways_out.py walks all four ways against these clocks. Change a clock, run it again.
 ]]
 
@@ -28,8 +34,9 @@ local J = {
 	BreakoutStars = 1, -- (27 Dec) only when police players are on: they look for him for a minute, then he is a civilian again
 	DoorAfter = 3.5, -- s in the cell until its door slides open
 	StartDoor = 2, -- ...on the first visit
-	DoorAgain = 2, -- ...after you were seen
-	SeenSeconds = 0.35, -- in the light this long: back to the cell
+	DoorAgain = 2, -- ...after a respawn
+	SeenSeconds = 0.9, -- in the light this long (red edges and beeps count it for you): the alarm
+	AlarmSeconds = 6, -- ...the siren, and nothing opens for his hands until he was out of the light this long. Never a way back to the cell
 	DoorSlide = 4.3,
 	Zoom = 16,
 	Model = "Prison", -- the map's part of it (tools/prison_kit/PrisonPlace.luau)
@@ -70,32 +77,37 @@ J.Exits = Old.Exits
 J.CarsBy = {
 	cable = beside(-476, 0, 176, 0, -1),
 	drain = beside(24, -1, 300, 1, 0),
-	gate = Old.Exits,
-	truck = Old.Exits,
+	gate = { J.spot(-129.6, 0, 66, 0, -1), J.spot(-129.6, 0, 46, 0, -1), J.spot(-129.6, 0, 26, 0, -1) }, -- (on the drive, beside the truck's lane)
+	truck = { J.spot(-129.6, 0, 26, 0, -1), J.spot(-129.6, 0, 46, 0, -1), J.spot(-129.6, 0, 66, 0, -1) },
 } :: { [string]: { CFrame } }
 
 ---------------------------------------------------------------------
--- The blackout and the lid: when somebody did it last
+-- The blackout, the lid, the kitchen's lock: when somebody did it last
 ---------------------------------------------------------------------
 J.DARK = 15 -- s (somebody who only walks needs 13.5 from the fuses to the road)
-local darkAt, lidAt = -1e9, -1e9
+local darkAt, lidAt, lockAt = -1e9, -1e9, -1e9
 local function look()
 	darkAt = (workspace:GetAttribute("PrisonDark") :: number?) or -1e9
 	lidAt = (workspace:GetAttribute("PrisonGrate") :: number?) or -1e9
+	lockAt = (workspace:GetAttribute("PrisonKitchen") :: number?) or -1e9
 end
 workspace:GetAttributeChangedSignal("PrisonDark"):Connect(look)
 workspace:GetAttributeChangedSignal("PrisonGrate"):Connect(look)
+workspace:GetAttributeChangedSignal("PrisonKitchen"):Connect(look)
 look()
 
--- the fuse box: three handles beside each other on the power room's wall, knocked down one after the other
-J.Fuse = { At = v(-191.4, 4.6, 195), Face = v(-1, 0, 0), Handles = 3, Apart = 1.15, Quickest = 0.12, Reach = 10, Again = 45 }
+-- the power box on the power room's wall: punched until it breaks, its three handles fall on the way. Everybody's punches count
+-- together (two people: half the time). Box = the solid box of the map that takes the punches (server/Punch, tag Punchable)
+J.Fuse = { At = v(-191.4, 4.6, 195), Face = v(-1, 0, 0), Handles = 3, Apart = 1.15, Box = "FuseBox", Need = 8, Again = 45 }
+-- the lock of the kitchen's back gate: the same fists, and then the gate stands open for a while
+J.Lock = { At = v(-182.6, 4.4, 154), Size = v(0.4, 5, 7), Need = 5, Stay = 25 }
 function J.isDark(t: number): boolean
 	return t >= darkAt and t < darkAt + J.DARK
 end
 function J.darkLeft(t: number): number
 	return if t >= darkAt then math.max(0, darkAt + J.DARK - t) else 0
 end
--- s until the fuses can be pulled again (their handles are up again then)
+-- s until the power box can be broken again (its handles are up again then)
 function J.fuseLeft(t: number): number
 	return math.clamp(darkAt + J.Fuse.Again - t, 0, J.Fuse.Again)
 end
@@ -103,19 +115,14 @@ local function darkOpen(t: number): number
 	return gateAt(t - darkAt, 0.1, 0.7, J.DARK - 0.7, J.DARK)
 end
 
--- the drain's lid: three strong pulls, each while its lamp is green (the last part of every beat of the clock)
-J.Grate = { At = v(-126, 0.4, 286), Size = 6, Pulls = 3, Every = 1, Green = 0.5, Quickest = 0.45, Reach = 11, Stay = 14 }
--- how far the beat is, 0..1 (green from 1 - Green on)
-function J.beat(t: number): number
-	return t % J.Grate.Every / J.Grate.Every
-end
-function J.pullGood(t: number, slack: number): boolean
-	local b = J.beat(t)
-	return b >= 1 - J.Grate.Green - slack or b <= slack
-end
+-- the drain's lid: four quick heaves with both hands, no waiting; it sinks back when he stops for Rest s
+J.Grate = { At = v(-126, 0.4, 286), Size = 6, Pulls = 4, Quickest = 0.15, Rest = 3, Reach = 11, Stay = 14 }
 function J.lidOpen(t: number): number
 	return gateAt(t - lidAt, 0, 0.45, J.Grate.Stay, J.Grate.Stay + 0.7)
 end
+
+-- the key card of a police player on foot: a prisoner right behind his back takes it (server/Jail, hand.card)
+J.Card = { Reach = 7, Behind = 0.3, Again = 20 }
 
 -- the power cable over the west wall: you hang from a handle
 J.Cable = {
@@ -133,14 +140,14 @@ end
 ---------------------------------------------------------------------
 -- The clocks
 ---------------------------------------------------------------------
--- the supply truck: stands in the loading yard with open doors, drives out to the road, stops there, backs in again
+-- the supply truck: stands in the loading yard with open doors until a prisoner hides in it (JailData.truckOf)
 J.Truck = {
-	Every = 22, X = -122, Yard = 168, Road = -17,
-	Leave = 9, Drive = 10, Stop = 15.3, Out = 15.8,
-	Back = 17.2, Home = 21.4,
+	X = -122, Yard = 168, Road = -17,
+	Leave = 3, Drive = 4, Stop = 9.3, Out = 9.8, Gone = 15, Home = 30,
 	Box = Old.Truck.Box,
 	now = {} :: any,
 }
+J.truckRound = Old.truckRound
 function J.truck(t: number): Old.TruckNow
 	return Old.truckOf(J.Truck, t)
 end
@@ -152,30 +159,75 @@ function J.inTruck(p: Vector3, z: number, more: number): boolean
 	return x > B.lo.X - more and x < B.hi.X + more and p.Y > B.lo.Y - 1 and p.Y < B.hi.Y + 1 and zz > B.lo.Z - more and zz < B.hi.Z + more
 end
 
--- every gate: on its own clock (every, shift, stay = s it stands open), with the truck (truck = opens a, b, shuts c, d of its
--- round, on the way out and on the way back), and dark = open in the blackout. The water gates go
--- up into their brick housings over the ground
+-- every gate. open = it always stands this far open (1 = a doorway; the water gates are rusted fast 3 studs over the floor: you crawl
+-- under them), dark = open in the blackout, card = opens for a key card, lock = with the kitchen's broken lock, truck = with the
+-- truck (opens a, b, shuts c, d of its round)
 local GATE, SMALL = v(9.2, 9.6, 0.5), 8.6 -- (its box; how far it slides into the wall beside an 8 wide doorway)
 J.Gates = {
-	{ id = "YardGate", piece = "Gate", at = v(-398.5, 0.4, 171.6), slide = v(-9.3, 0, 0), wall = GATE, every = 7, shift = 0, stay = 3.6, dark = true },
-	{ id = "Kitchen1", piece = "Gate", at = v(-214, 0.4, 175), slide = v(0, 0, -SMALL), wall = GATE, turn = 90, every = 8, shift = 0, stay = 4.2, dark = true },
-	{ id = "Kitchen2", piece = "Gate", at = v(-182, 0.4, 154), slide = v(0, 0, -SMALL), wall = GATE, turn = 90, every = 8, shift = 2, stay = 4.2, dark = true },
-	{ id = "Fence", piece = "FenceGate", at = v(-187.35, 0, 213), slide = v(0, 0, 8.2), wall = v(8, 9, 0.4), turn = 90, dark = true },
-	{ id = "MainIn", piece = "MainGate", at = v(-122, 0, 111), slide = v(-22.4, 0, 0), wall = v(22, 13, 0.6), dark = true, truck = { 9, 10.4, 12.4, 13.4, 18.3, 19.3, 20.4, 21.3 } },
-	{ id = "MainOut", piece = "MainGate", at = v(-122, 0, 93), slide = v(-22.4, 0, 0), wall = v(22, 13, 0.6), dark = true, truck = { 9.6, 11, 12.8, 13.8, 17.9, 18.9, 20.1, 21 } },
-	{ id = "Water1", piece = "WaterGate", at = v(-104, -11, 286), slide = v(0, 7.6, 0), wall = v(9, 8, 0.5), turn = 90, every = 6, shift = 0, stay = 3.2, water = true },
-	{ id = "Water2", piece = "WaterGate", at = v(-72, -11, 286), slide = v(0, 7.6, 0), wall = v(9, 8, 0.5), turn = 90, every = 6, shift = 2, stay = 3.2, water = true },
+	{ id = "YardGate", piece = "Gate", at = v(-398.5, 0.4, 171.6), slide = v(-9.3, 0, 0), wall = GATE, open = 1 },
+	{ id = "Kitchen1", piece = "Gate", at = v(-214, 0.4, 175), slide = v(0, 0, -SMALL), wall = GATE, turn = 90, open = 1 },
+	{ id = "Kitchen2", piece = "Gate", at = v(-182, 0.4, 154), slide = v(0, 0, -SMALL), wall = GATE, turn = 90, dark = true, card = true, lock = true },
+	{ id = "Fence", piece = "FenceGate", at = v(-187.35, 0, 213), slide = v(0, 0, 8.2), wall = v(8, 9, 0.4), turn = 90, dark = true, card = true },
+	{ id = "MainIn", piece = "MainGate", at = v(-122, 0, 111), slide = v(-22.4, 0, 0), wall = v(22, 13, 0.6), dark = true, card = true, truck = { 3, 4.4, 6.4, 7.4 } },
+	{ id = "MainOut", piece = "MainGate", at = v(-122, 0, 93), slide = v(-22.4, 0, 0), wall = v(22, 13, 0.6), dark = true, card = true, truck = { 3.6, 5, 6.8, 7.8 } },
+	{ id = "Water1", piece = "WaterGate", at = v(-104, -11, 286), slide = v(0, 7.6, 0), wall = v(9, 8, 0.5), turn = 90, open = 0.42 },
+	{ id = "Water2", piece = "WaterGate", at = v(-72, -11, 286), slide = v(0, 7.6, 0), wall = v(9, 8, 0.5), turn = 90, open = 0.42 },
 } :: { Old.Gate }
+-- somebody with a key card (a police player, a prisoner who took one) stands at p: the gate he is at opens and stays open while he
+-- is there. The server and every client look for themselves, ten and five times a second: nothing goes over the network. Who is
+-- quick slips through behind him
+local held: { [number]: { from: number, till: number } } = {}
+local NEAR_CARD = 13 -- studs
+local function heldOpen(i: number, t: number): number
+	local h = held[i]
+	return if h then gateAt(t, h.from, h.from + 0.5, h.till, h.till + 0.6) else 0
+end
+function J.cardAt(p: Vector3, t: number)
+	for i, g in J.Gates do
+		if g.card then
+			local dx, dz = p.X - g.at.X, p.Z - g.at.Z
+			if dx * dx + dz * dz < NEAR_CARD * NEAR_CARD and math.abs(p.Y - g.at.Y) < 12 then
+				local h = held[i]
+				if h and t < h.till then
+					h.till = math.max(h.till, t + 1.2)
+				else -- (shut, or just shutting: on from where it is)
+					held[i] = { from = t - 0.5 * heldOpen(i, t), till = t + 1.2 }
+				end
+			end
+		end
+	end
+end
 function J.gateOpen(i: number, t: number): number
 	local g = J.Gates[i]
-	local k = 0
-	if g.every then
-		k = gateAt((t - g.shift :: number) % g.every, 0, 0.5, g.stay :: number, g.stay :: number + 0.6)
-	elseif g.truck then
-		local r, w = t % J.Truck.Every, g.truck
-		k = math.max(gateAt(r, w[1], w[2], w[3], w[4]), gateAt(r, w[5], w[6], w[7], w[8]))
+	if g.open then
+		return g.open
+	end
+	local k = heldOpen(i, t)
+	if g.truck then
+		local r, w = Old.truckRound(J.Truck, t), g.truck
+		if r >= 0 then
+			k = math.max(k, gateAt(r, w[1], w[2], w[3], w[4]))
+		end
+	end
+	if g.lock then
+		k = math.max(k, gateAt(t - lockAt, 0.1, 0.6, J.Lock.Stay, J.Lock.Stay + 0.6))
 	end
 	return if g.dark then math.max(k, darkOpen(t)) else k
+end
+function J.lockBroken(t: number): boolean
+	return t >= lockAt and t < lockAt + J.Lock.Stay
+end
+-- under a water gate everybody goes down on hands and knees by himself, no button (client/PrisonBits)
+function J.crawls(p: Vector3): boolean
+	if p.Y > -4 then
+		return false
+	end
+	for _, g in J.Gates do
+		if g.open and g.open < 1 and math.abs(p.X - g.at.X) < 5 and math.abs(p.Z - g.at.Z) < 6 then
+			return true
+		end
+	end
+	return false
 end
 
 -- did somebody go from a to b through a gate (or the lid) that was shut all that time? (the walls are each player's own, so
@@ -250,18 +302,12 @@ end
 local cam = Old.cam
 J.CamArm, J.Near = Old.CamArm, Old.Near
 J.camAngle, J.camReach, J.camSees = Old.camAngle, Old.camReach, Old.camSees
-local HALL = { -413.4, -289, 141.4, 170.6 }
 J.Cams = {
-	-- (each looks ACROSS the way people walk: its light is a stripe to cross, never a tunnel to walk through)
-	cam(v(-306, 10.8, 141.5), 0.4, 90, 90, 36, 8.7, 0, 30, 0.12, HALL), -- the hall between the stair and the canteen
-	cam(v(-380, 10.8, 170.5), 0.4, -90, -90, 34, 7.3, 0.4, 30, 0.12, HALL), -- the hall before the yard gate
-	cam(v(-289.2, 24.8, 156), 14, 180, 180, 34, 7, 0.2, 32, 0.17, { -331, -289, 141.4, 170.6 }), -- the bridge between the galleries
-	cam(v(-240, 11.6, 127.4), 0.4, 90, 90, 38, 9.1, 0.1, 58, 0.12, { -287, -214.8, 126.8, 185.2 }), -- the canteen
+	-- (1 Jan) only where a prisoner has no business: the cell house, the canteen, the kitchen are his to walk about in.
+	-- Each looks ACROSS the way people walk: its light is a stripe to cross, never a tunnel to walk through
 	cam(v(-150, 12.4, 231.4), 0, -90, -90, 26, 10.3, 0.25, 84, 0.054, { -181.4, -101.8, 112, 231 }), -- the loading yard, from the laundry's wall
 	cam(v(-150, 12.4, 233.4), 0.4, 90, 104, 28, 9.4, 0.6, 62, 0.077, { -185.2, -118.8, 232.8, 295.2 }), -- the laundry (never the corner with the lid)
-	cam(v(-206, 10.2, 187.2), 0.4, 90, 84, 30, 6.1, 0.3, 18, 0.3, { -213.2, -190.8, 187, 203.4 }), -- the power room's door (not the fuses)
-	cam(v(-146.2, 11.4, 102), 0, 0, 0, 4, 9, 0, 45, 0.36, { -146.4, -100.8, 93, 111 }), -- the gatehouse, from both sides: only the dark gets you past them
-	cam(v(-100.8, 11.4, 102), 0, 180, 180, 4, 9, 0.5, 45, 0.36, { -146.4, -100.6, 93, 111 }),
+	cam(v(-206, 10.2, 187.2), 0.4, 90, 84, 30, 6.1, 0.3, 18, 0.3, { -213.2, -190.8, 187, 203.4 }), -- the power room's door (not the box)
 }
 
 -- who sees p at t: "lamp" or "cam" and which one. In the blackout nobody
@@ -349,31 +395,34 @@ J.WayNames = { drain = "the drain", cable = "the cable", truck = "the truck", ga
 -- What helps now, from where you stand
 ---------------------------------------------------------------------
 -- first: the first visit ever, one way is shown (the cable: the shortest, nothing on it but the roof's lamp)
-function J.hint(zone: string, t: number, riding: boolean, left: number, first: boolean?): string
+-- alarm: s his alarm still runs
+function J.hint(zone: string, t: number, riding: boolean, left: number, first: boolean?, alarm: number?): string
 	if riding then
 		return "Stay inside until the doors open"
 	elseif zone == "cell" and left > 0 then
 		return string.format("Your door opens in %d", math.ceil(left))
-	elseif zone == "tunnel" then
-		return "Run when a water gate lifts"
 	elseif J.isDark(t) then
 		return string.format("LIGHTS OUT: every gate is open for %d", math.ceil(J.darkLeft(t)))
+	elseif alarm and alarm > 0 then
+		return string.format("ALARM! Hide from the light: %d", math.ceil(alarm))
+	elseif zone == "tunnel" then
+		return "Run and crawl"
 	elseif first and (zone == "cell" or zone == "hall" or zone == "gallery") then
 		return "Follow the sign, up to the roof"
-	elseif zone == "cell" then
+	elseif zone == "cell" or zone == "hall" or zone == "canteen" or zone == "gallery" or zone == "passage" then
 		return "4 ways out: pick one and run"
 	elseif zone == "yard" then
 		return "Stay out of the lamp's circle"
 	elseif zone == "roof" then
 		return "Run to the cable, not into the lamp"
 	elseif zone == "power" then
-		return if J.fuseLeft(t) > 0 then string.format("The fuses are back in %d", math.ceil(J.fuseLeft(t))) else "Knock the fuses out, then run to the main gate"
+		return if J.fuseLeft(t) > 0 then string.format("The power is back in %d", math.ceil(J.fuseLeft(t))) else "Break the box, then run to the main gate"
+	elseif zone == "kitchen" then
+		return if J.lockBroken(t) then "Hide in the truck" else "Break the lock"
 	elseif zone == "laundry" then
 		return "Lift the lid in the corner"
 	elseif zone == "loading" then
-		return "Hide in the truck before it leaves"
-	elseif zone == "passage" then
-		return "Go when the gate opens"
+		return "Hide in the truck"
 	end
 	return "Stay out of the camera's light"
 end
@@ -383,7 +432,7 @@ J.Signs = { "drain", "cable", "truck", "gate" }
 function J.signs(zone: string, t: number, show: (string, string, Vector3?, string) -> (), first: boolean?)
 	local dark = J.isDark(t)
 	local drain, cable, truck, gate = nil :: Vector3?, nil :: Vector3?, nil :: Vector3?, nil :: Vector3?
-	local truckWord, gateWord = "TRUCK", "FUSES"
+	local truckWord, gateWord, truckIcon = "TRUCK", "POWER BOX", "parcel"
 	if zone == "cell" or zone == "hall" then
 		drain, cable, truck = v(-398.5, 11.5, 171), v(-329, 8, 156), v(-288.6, 11.5, 156)
 	elseif zone == "gallery" then
@@ -397,16 +446,21 @@ function J.signs(zone: string, t: number, show: (string, string, Vector3?, strin
 	elseif zone == "canteen" then
 		truck, gate = v(-214.4, 11, 175), v(-251, 11.5, 185.6)
 	elseif zone == "kitchen" then
-		truck = v(-182.4, 11.5, 154)
+		truck = v(-182.4, 8, 154)
+		if not J.lockBroken(t) then
+			truckWord, truckIcon = "PUNCH THE LOCK", "lock"
+		end
 	elseif zone == "laundry" then
 		drain = v(-126, 4.5, 286)
 	elseif zone == "tunnel" then
 		drain = v(-40, -4.5, 286)
 	elseif zone == "power" then
-		gate = v(-192.4, 8.6, 195)
+		gate, gateWord = v(-192.4, 8.6, 195), "PUNCH THE BOX"
 	elseif zone == "loading" then
 		local now = J.truck(t)
-		truck, truckWord = v(J.Truck.X, 9, (if now.moving then J.Truck.Yard else now.z) + 8), Old.truckWord(J.Truck, now)
+		if not (now.moving or now.gone) then
+			truck, truckWord = v(J.Truck.X, 9, now.z + 8), Old.truckWord(J.Truck, now)
+		end
 	end
 	if dark then
 		gateWord = string.format("GATES OPEN %d", math.ceil(J.darkLeft(t)))
@@ -424,7 +478,7 @@ function J.signs(zone: string, t: number, show: (string, string, Vector3?, strin
 	end
 	show("drain", "down", drain, if zone == "tunnel" then "OUT" else "DRAIN")
 	show("cable", "up", cable, "CABLE")
-	show("truck", "parcel", truck, truckWord)
+	show("truck", truckIcon, truck, truckWord)
 	show("gate", if dark then "out" else "bolt", gate, gateWord)
 end
 

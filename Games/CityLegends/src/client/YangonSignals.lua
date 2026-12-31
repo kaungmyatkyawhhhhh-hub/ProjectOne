@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
 local Config = require(Shared:WaitForChild("Config"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
+local SignalSpots = require(Shared:WaitForChild("SignalSpots"))
 
 local YangonSignals = {}
 
@@ -144,36 +145,49 @@ rayParams.FilterType = Enum.RaycastFilterType.Include
 local function build(a, folder: Instance): Model
 	local m = Instance.new("Model")
 	m.Name = "YangonSignal"
+	local spot = SignalSpots.at(a.outer)
+	if spot == false then -- (no room between the road and the deck above)
+		m.Parent = folder
+		return m
+	end
+	local poleH = if spot then spot.h else POLE_H
+	local over = if spot and spot.side == 2 then a.right else -a.right -- from the pole out over the lanes
 	local base = a.outer + a.right * SIDE + a.dir * 4
 	-- stand on the pavement (the map's collision), else just above the road
 	local root = Config.mapRoot and Config.mapRoot()
 	local y = a.outer.Y + 0.6
-	if root then
+	if root and not spot then
 		rayParams.FilterDescendantsInstances = { root }
 		local hit = workspace:Raycast(base + Vector3.new(0, 12, 0), Vector3.new(0, -24, 0), rayParams)
 		if hit then
 			y = hit.Position.Y
 		end
 	end
-	base = Vector3.new(base.X, y, base.Z)
+	base = if spot then spot.base else Vector3.new(base.X, y, base.Z)
 	-- the pole: slim, pale grey, a small foot
 	part(m, Vector3.new(0.5, 1.5, 1.5), CFrame.new(base + Vector3.new(0, 0.25, 0)) * CFrame.Angles(0, 0, math.pi / 2), POLE, Enum.Material.Metal, Enum.PartType.Cylinder)
-	part(m, Vector3.new(POLE_H, 1.0, 1.0), CFrame.new(base + Vector3.new(0, POLE_H / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2), POLE, Enum.Material.Metal, Enum.PartType.Cylinder)
+	part(m, Vector3.new(poleH, 1.0, 1.0), CFrame.new(base + Vector3.new(0, poleH / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2), POLE, Enum.Material.Metal, Enum.PartType.Cylinder)
 	-- the arm: one long thin tube from the pole's top out over the lanes, to the middle of the approach
-	local armStart = base + Vector3.new(0, POLE_H - 0.5, 0)
-	local reach = math.clamp((base - a.mid):Dot(a.right), 8, 44)
-	local armEnd = armStart - a.right * reach
+	local armStart = base + Vector3.new(0, poleH - 0.5, 0)
+	local reach = if spot then spot.reach else math.clamp((base - a.mid):Dot(a.right), 8, 44)
+	if reach <= 0 then -- low under a deck: the head hangs on the pole itself
+		local at = armStart - Vector3.new(0, 1, 0) - a.dir * 1.1
+		head(m, CFrame.lookAt(at, at - a.dir), a.i, a.axis)
+		m.Parent = folder
+		return m
+	end
+	local armEnd = armStart + over * reach
 	part(m, Vector3.new(reach, 0.62, 0.62), CFrame.lookAt((armStart + armEnd) / 2, armEnd) * CFrame.Angles(0, math.pi / 2, 0), POLE, Enum.Material.Metal, Enum.PartType.Cylinder)
 	part(m, Vector3.new(1.15, 1.15, 1.15), CFrame.new(armStart), POLE, Enum.Material.Metal, Enum.PartType.Ball)
 	-- the head at the arm's end, its middle on the arm
-	local hp = armEnd - a.right * 3.2
+	local hp = armEnd + over * 3.2
 	head(m, CFrame.lookAt(hp, hp - a.dir), a.i, a.axis)
 	-- (2026-11-25, clips 0929 / 0931: "one blue lane-arrow sign on the mast arm") a blue panel hanging under the arm,
 	-- one arrow per approach lane: left on the inner lane, straight, straight + right on the outer lane
 	local lanes = math.clamp(#a.pts, 1, 5)
 	local pw = lanes * 2.3
 	if reach >= 14 and reach * 0.5 + pw / 2 < reach - 1 then
-		local pc = armStart - a.right * (reach * 0.5) - Vector3.new(0, 0.31 + 1.3, 0)
+		local pc = armStart + over * (reach * 0.5) - Vector3.new(0, 0.31 + 1.3, 0)
 		local panel = part(m, Vector3.new(pw, 2.6, 0.15), CFrame.lookAt(pc, pc - a.dir), Color3.fromRGB(150, 153, 156), Enum.Material.Metal) -- (bare metal: from behind every sign was a blank blue box, 27 Dec)
 		panel.Name = "LaneArrows"
 		local sg = Instance.new("SurfaceGui")
@@ -211,6 +225,8 @@ local function build(a, folder: Instance): Model
 	m.Parent = folder
 	return m
 end
+
+YangonSignals.approaches = approaches -- (for tools/yangon/SignalSpots32.luau)
 
 local started = false
 function YangonSignals.start()

@@ -99,8 +99,8 @@ local function tick(dt: number, MainMenu: any)
 	inCar = if Driving.isDriving() and Driving.loadHold ~= true then inCar + dt else 0
 	-- the first car
 	if player:GetAttribute("PickCar") and not player:GetAttribute("Lockup") then
-		pickAt += dt
-		if pickAt >= 1 and not UI.modalOpen and not MainMenu.isOpen() and (OnFoot.active or Driving.isDriving()) then
+		pickAt += dt -- (2.5 s: first he sees that he is out, on his own feet)
+		if pickAt >= 2.5 and not UI.modalOpen and not MainMenu.isOpen() and (OnFoot.active or Driving.isDriving()) then
 			picking = true
 			if newHere and quietFor == 0 then
 				quietFor = QUIET

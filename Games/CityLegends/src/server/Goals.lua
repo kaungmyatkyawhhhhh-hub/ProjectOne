@@ -48,6 +48,18 @@ local NEEDS = { pvp = "pvp", pvpwins = "pvp", jumps = "ramps", traps = "traps", 
 -- stood on the driving screen for good after level 5
 local OTHERS = { pvp = true, pvpwins = true, escapes = true }
 
+-- (1 Jan 2027) may this be the next goal for him now? No robbery for a police player, no delivery either; a goal of the
+-- jobs (way = "job") not for somebody who brings in more bags than parcels
+local ROBS = { heists = true, bank = true, guns = true, escapes = true }
+local function fits(player: Player, g: Data, goal: any): boolean
+	if OTHERS[goal.stat] then
+		return false
+	elseif player:GetAttribute("Officer") then
+		return not ROBS[goal.stat] and goal.stat ~= "jobs"
+	end
+	return goal.way ~= "job" or (g.Stat.heists or 0) <= (g.Stat.jobs or 0)
+end
+
 local TASK_BY_ID: { [string]: any } = {}
 for _, t in G.Tasks do
 	TASK_BY_ID[t.id] = t
@@ -393,7 +405,7 @@ function Goals.state(player: Player): { [string]: any }?
 			local need = needOf(goal)
 			local entry: any = { text = goal.text, need = need, have = math.min(need, value(profile, g, goal.stat)), cash = goal.cash, done = done }
 			table.insert(path, entry)
-			if not done and not nextGoal and not OTHERS[goal.stat] then
+			if not done and not nextGoal and fits(player, g, goal) then
 				nextGoal = entry
 				entry.next = true
 			end

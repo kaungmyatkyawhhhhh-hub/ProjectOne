@@ -1,9 +1,9 @@
 -- walk.lua: a way through the prison as steps of a tenth of a second (ways_out.lua, test_prison.lua).
--- dofile(...)(J) -> { path = f(points of ways_out.py, studs a second), free = f(step, t): its gates are open, boards = f(t): the truck takes him }
+-- dofile(...)(J) -> { path = f(points of ways_out.py, studs a second), free = f(step, t): its gates are open }
 return function(J)
 local DT = 0.1
--- s of standing still: the lid = his hands go there, then a pull every beat; the fuses; taking the handle, and the ride
-local LONG = { pull = 0.7 + J.Grate.Pulls * J.Grate.Every, drop = 0.3, ride = 0.5 + J.Cable.Seconds, fuse = 0.8 + 3 * 0.35 }
+-- s of standing still: the lid's heaves; taking the handle, and the ride; the punches (a fist every 0.45 s) at the box and the lock
+local LONG = { pull = 0.6 + J.Grate.Pulls * 0.35, drop = 0.3, ride = 0.5 + J.Cable.Seconds, fuse = 0.4 + J.Fuse.Need * 0.5, lock = 0.4 + J.Lock.Need * 0.5 }
 -- the way as steps of a tenth of a second: { p = his middle, zone, does = what starts here, safe = nothing sees him }
 local function path(points, speed)
 	local out, last = {}, nil
@@ -43,9 +43,8 @@ local function path(points, speed)
 	return out
 end
 local function free(step, t)
-	for _, g in ipairs(step.gates or {}) do if J.gateOpen(g, t) < 0.75 then return false end end
+	for _, g in ipairs(step.gates or {}) do if not J.Gates[g].open and J.gateOpen(g, t) < 0.75 then return false end end -- (under the rusted water gates he crawls)
 	return true
 end
-local function boards(t) local r = t % J.Truck.Every return r < J.Truck.Leave + 0.3 or r > J.Truck.Home + 0.4 end
-return { path = path, free = free, boards = boards }
+return { path = path, free = free }
 end

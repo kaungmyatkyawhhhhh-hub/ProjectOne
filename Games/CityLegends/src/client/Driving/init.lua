@@ -344,6 +344,8 @@ type State = {
 	headTilt: Vector2, -- ...its pitch (x) and roll (y), on the same kind of spring
 	headTiltVel: Vector2,
 	handRot: number, -- where the hands hold the wheel (they re-grip on big turns)
+	camFx: number,
+	camFrac: number,
 	camLag: number,
 	camSwing: number,
 	camSide: number, -- the outside cameras: slid out of the turn
@@ -2651,6 +2653,8 @@ function Driving.attach(model: Model)
 		rpmShown = 0,
 		camPos = root.Position + Vector3.new(0, 8, 20),
 		camLook = root.Position,
+		camFx = 0,
+		camFrac = 0,
 		camLag = 0, -- immersive camera: pulled back on hard acceleration, pushed in braking
 		towPull = 0,
 		towTurn = 0,

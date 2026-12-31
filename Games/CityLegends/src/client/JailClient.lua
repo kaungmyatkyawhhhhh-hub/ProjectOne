@@ -2,8 +2,9 @@
 	JailClient (26 Dec 2026; the judge is server/Jail.lua, the clocks and places shared/PrisonData.lua, or shared/JailData.lua
 	while Config.BigPrison is false): the prison's moving things and the prison on your screen.
 	  * for everybody near it: cell doors, gates, the supply truck, cameras with their light on the floor, the search lamps.
-	    All from the server's clock, moved here: nothing goes over the network. Their solid boxes are this player's own (an
-	    officer walks through the gates)
+	    All from the server's clock, moved here: nothing goes over the network. Their solid boxes are this player's own. (1 Jan
+	    2027) no gate and no truck moves before a player makes it move
+	  * broke out: you stand outside on your own feet, the words, the bell, a sign over your car a few steps away
 	  * arrested, or a robber by choice (attribute Lockup; no attribute Bail = by choice): the screen fades, you stand in a
 	    cell; a card with the time, a hint and the bail button; a sign over the ways out that lead on from here; red edges
 	    while a light is on you; in the truck's box you ride along
@@ -70,6 +71,7 @@ type Rig = {
 	truck: Bit,
 	leaves: { Bit },
 	truckWalls: { { part: BasePart, at: Vector3 } },
+	truckGone: number, -- how far it is gone, as drawn (0 there .. 1)
 	truckBack: BasePart,
 	eyes: { Eye },
 	lamps: { Lamp },
@@ -148,7 +150,7 @@ local function build()
 	local r: Rig = {
 		folder = folder, doors = {}, doorWalls = {}, gates = {}, nets = {}, gateWalls = {},
 		truck = bit("Truck", folder), leaves = { bit("TruckDoorL", folder), bit("TruckDoorR", folder) },
-		truckWalls = {}, truckBack = wall("TruckBack", v(7.2, 8, 0.4), folder),
+		truckWalls = {}, truckGone = 0, truckBack = wall("TruckBack", v(7.2, 8, 0.4), folder),
 		eyes = {}, lamps = {},
 	}
 	table.clear(doorAt)
@@ -285,7 +287,7 @@ local function move(t: number, dt: number, near: boolean)
 			end
 			w.CFrame = F * at * CFrame.new(0, g.wall.Y / 2, 0)
 		end
-		local solid = g.hard == true or not officer
+		local solid = (g.hard == true or not officer) and not (g.open and g.open > 0 and g.open < 1) -- (under a rusted water gate you crawl)
 		if w.CanCollide ~= solid then
 			w.CanCollide = solid
 		end
@@ -293,19 +295,24 @@ local function move(t: number, dt: number, near: boolean)
 		local a, b = edge("gate" .. i, k > 0.01), edge("gateEnd" .. i, k > 0.98)
 		if (a or b) and near and not g.quiet then
 			local starts = if a then k > 0.01 else k <= 0.98
-			if g.water then
-				if starts then
-					hear("DrainGate", 1, 1, w)
-				end
-			else
-				hear(if starts then JD.GateSound else JD.GateEnd, JD.GateTone[1], JD.GateTone[2], w)
-			end
+			hear(if starts then JD.GateSound else JD.GateEnd, JD.GateTone[1], JD.GateTone[2], w)
 		end
 	end
 	local truck = JD.truck(t)
 	-- the truck; whoever stands in its box goes with it
 	local root = myRoot()
 	local p = if root then F:PointToObjectSpace(root.Position) else nil
+	-- (a water gate hangs between the camera and you while you crawl on: you see through it)
+	local eye = if p and p.Y < -4 and near then F:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position) else nil
+	for i, g in JD.Gates do
+		if g.open and g.open < 1 then
+			local between = eye ~= nil and p ~= nil and (eye.X - g.at.X) * (p.X - g.at.X) < 0
+			local see = if between then 0.75 else 0
+			if r.gates[i].part.Transparency ~= see then
+				r.gates[i].part.Transparency = see
+			end
+		end
+	end
 	riding = root ~= nil and p ~= nil and truck.riding and JD.inTruck(p, truckZ, 0.3)
 	if riding and root and truck.z ~= truckZ then
 		root.CFrame = F * CFrame.new(0, 0, truck.z - truckZ) * F:Inverse() * root.CFrame
@@ -328,7 +335,15 @@ local function move(t: number, dt: number, near: boolean)
 	put(r.truck, at)
 	put(r.leaves[1], at * CFrame.new(3.6, 2.1, 7.06) * CFrame.Angles(0, math.rad(125) * truck.doors, 0))
 	put(r.leaves[2], at * CFrame.new(-3.6, 2.1, 7.06) * CFrame.Angles(0, math.rad(-125) * truck.doors, 0))
-	local hard = riding or not truck.moving
+	-- (it is gone from the road a little later, and one stands in the yard again)
+	local gone = if truck.gone then math.min(1, (truck.round - JD.Truck.Gone) / 0.5) else 0
+	if gone ~= r.truckGone then
+		r.truckGone = gone
+		for _, b in { r.truck, r.leaves[1], r.leaves[2] } do
+			b.part.Transparency = gone
+		end
+	end
+	local hard = riding or not (truck.moving or truck.gone)
 	for _, w in r.truckWalls do
 		w.part.CFrame = F * at * CFrame.new(w.at)
 		w.part.CanCollide = hard
@@ -466,11 +481,12 @@ local function show(id: string, icon: string, at: Vector3?, word: string)
 end
 -- (27 Dec, first real Play: out of his cell the CABLE sign hung 30 studs to the right, outside the picture) no sign to be seen:
 -- its word and an arrow stand near the edge of the screen, on its side. Several: the nearest one
+local outTill = 0 -- (just broke out: the sign over your car stays until then; 0 = no)
 local pointer: any, pointerWord: any, pointerArrow: any, pointerOf = nil, nil, nil, ""
 local function point()
 	local cam, root = workspace.CurrentCamera, myRoot()
 	local best: string?, far = nil, math.huge
-	if cam and root and card and card.Visible then
+	if cam and root and (outTill > 0 or card and card.Visible) then
 		local size = cam.ViewportSize
 		for id, s in signs do
 			if s.gui.Enabled then
@@ -544,6 +560,22 @@ local function redEdges(on: boolean)
 	end
 end
 
+-- outside, on your feet: the way to your own car (its sign goes when you sit in it)
+local function toCar(t: number)
+	if outTill == 0 then
+		return
+	end
+	local cars = workspace:FindFirstChild("PlayerCars")
+	local car = cars and cars:FindFirstChild(player.Name)
+	if t > outTill or player:GetAttribute("Lockup") or player:GetAttribute("PickCar") or Driving.isDriving() then
+		outTill = 0
+		UI.setBreakout(false)
+		show("car", "cars", nil, "")
+	elseif car and car:IsA("Model") then
+		show("car", "cars", F:PointToObjectSpace(car:GetPivot().Position) + v(0, 7, 0), "YOUR CAR")
+	end
+end
+
 local function onCable(): boolean
 	return Bits ~= nil and Bits.riding()
 end
@@ -568,7 +600,7 @@ local function refresh(zone: string, t: number)
 		timeText.Text = "BREAK OUT"
 	end
 	bailButton.Visible = bail ~= nil
-	hintText.Text = JD.hint(zone, t, riding, ((player:GetAttribute("CellOpen") :: number?) or 0) - t, player:GetAttribute("JailFirst") == true)
+	hintText.Text = JD.hint(zone, t, riding, ((player:GetAttribute("CellOpen") :: number?) or 0) - t, player:GetAttribute("JailFirst") == true, ((player:GetAttribute("PrisonAlarm") :: number?) or 0) - t)
 	c.Visible = inside and not (UI.modalOpen or Pack.isUp() or HandGames.isUp() or onCable())
 end
 
@@ -587,8 +619,8 @@ end
 ---------------------------------------------------------------------
 -- Every frame near the station
 ---------------------------------------------------------------------
-local hot, beeped = false, 0
-local function watched(t: number, p: Vector3, zone: string)
+local hot, beeped, hotFor = false, 0, 0
+local function watched(t: number, dt: number, p: Vector3, zone: string)
 	local kind, which = nil :: string?, 0
 	if not onCable() then
 		kind, which = JD.lit(t, p, zone, 0)
@@ -605,9 +637,11 @@ local function watched(t: number, p: Vector3, zone: string)
 		hot = seen
 		redEdges(seen)
 	end
-	if seen and os.clock() - beeped > 0.18 then
+	-- (faster and higher until the alarm goes)
+	hotFor = if seen then hotFor + dt else math.max(0, hotFor - dt / 2)
+	if seen and os.clock() - beeped > (if JD.AlarmSeconds then 0.26 - 0.16 * math.min(1, hotFor / JD.SeenSeconds) else 0.18) then
 		beeped = os.clock()
-		Audio.play("HandBeep", 0.5, 1.5)
+		Audio.play("HandBeep", 0.5, 1.3 + 0.4 * math.min(1, hotFor / JD.SeenSeconds))
 	end
 end
 
@@ -634,6 +668,7 @@ local function frame(dt: number)
 			refresh(zone, t)
 			ways(zone, t)
 		end
+		toCar(t)
 	end
 	if rig then
 		move(t, dt, nearNow)
@@ -642,7 +677,7 @@ local function frame(dt: number)
 		local zone = if p then JD.zone(p) else "out"
 		local locked = inside and player:GetAttribute("Lockup") ~= nil
 		if locked and p then
-			watched(t, p, zone)
+			watched(t, dt, p, zone)
 		elseif hot then
 			hot = false
 			redEdges(false)
@@ -832,6 +867,11 @@ local function onEvent(info: any)
 				UI.popup("YOU ARE FREE", 0, Theme.Money)
 			end
 			Audio.play(JD.OutSound, if JD.Grate then 1 else 0.6)
+			-- (no black screen: you stand outside, your car a few steps away)
+			outTill = now() + 40
+			UI.setBreakout(true)
+			closeCamera(false)
+			return
 		end
 		-- (Main.client's tryAttach puts you in the car and fades back in; this is only for when no car comes)
 		UI.fade(true, 0.3)
@@ -856,6 +896,17 @@ local function onEvent(info: any)
 		UI.fade(true, 0.45)
 		task.wait(0.45)
 		UI.fade(false, 0.35)
+	elseif info.kind == "alarm" then -- (in the light too long)
+		UI.flash(HOT)
+		Audio.play(JD.SeenSound, 0.6)
+	elseif info.kind == "prisonalarm" then -- (for the police)
+		UI.toast("ALARM in the prison", Theme.Danger)
+		if not SoundPlay.play("Spotted", 1) then
+			Audio.play("CameraFlash", 0.4)
+		end
+	elseif info.kind == "cardgone" then -- (for the police player who lost it)
+		UI.toast("A prisoner took your key card", Theme.Danger)
+		Audio.play("Keys", 0.8)
 	elseif info.kind == "breakout" then -- (for the police: somebody got out, and where)
 		local way = JD.WayNames and JD.WayNames[info.way]
 		UI.toast(if way then "BREAKOUT: " .. tostring(info.name) .. " (" .. way .. ")" else "BREAKOUT: " .. tostring(info.name), Theme.Danger)
@@ -896,6 +947,11 @@ function JailClient.init()
 	player:GetAttributeChangedSignal("JailFirst"):Connect(first)
 	first()
 	-- (before the camera moves: in the truck you, the truck and the camera go together)
+	if Bits then
+		Bits.gotCard = function()
+			UI.toast("KEY CARD: the gates open for you", Theme.Money)
+		end
+	end
 	RunService:BindToRenderStep("JailRig", Enum.RenderPriority.Input.Value + 1, frame)
 	RunService:BindToRenderStep("JailCamera", Enum.RenderPriority.Camera.Value + 1, keepIn)
 end

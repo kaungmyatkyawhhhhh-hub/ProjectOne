@@ -76,23 +76,11 @@ def make_atlas():
         d.line([(x * SS, y * SS) for x, y in pts], fill=col, width=max(1, int(w * SS)), joint="curve")
 
     # ---- glass: dark, a paler sky at the top, seats only just visible, a soft slanted reflection
-    def glass(w, h, seats=(), frit=0.0, top=(74, 90, 98), streak=0.35, bars=(), band=None, dash=False, half=False, people=()):
+    def glass(w, h, seats=(), frit=0.0, top=(74, 90, 98), streak=0.35, bars=(), band=None, dash=False, half=False):  # (1 Jan 2027, owner: no painted people behind the glass)
         streak *= 0.3  # (31 Dec 2026: the sky itself shines on the glass now, see shine_maps)
         im = grad(w, h, [(0, top), (0.35, (40, 49, 54)), (0.75, (25, 30, 33)), (1, (19, 22, 24))])
-        for (cx, sw, sh) in seats:  # seat back + head rest, from the bottom edge
-            def seat(d, cx=cx, sw=sw, sh=sh):
-                rr(d, (cx - sw / 2, h - sh, cx + sw / 2, h + 20), sw * 0.18, fill=255)
-                rr(d, (cx - sw * 0.27, h - sh - sw * 0.34, cx + sw * 0.27, h - sh - sw * 0.05), sw * 0.09, fill=255)
-            soft(im, seat, 0.8, (58, 60, 62), 0.85)
-            soft(im, lambda d, cx=cx, sw=sw, sh=sh: rr(d, (cx - sw / 2, h - sh * 0.55, cx + sw / 2, h + 20), 2, fill=255), 5, (16, 17, 18), 0.6)
-        for i in people:  # (31 Dec 2026, judge: "black windows without a driver") who sits on seat i: hair, face, shirt, dim as behind glass
-            cx, sw, sh = seats[i]
-            face, shirt = (((104, 80, 65), (128, 130, 130)), ((96, 73, 59), (62, 74, 94)), ((108, 84, 68), (146, 144, 136)))[(i + int(w)) % 3]
-            hy, hw, hh = h - sh - sw * 0.10, sw * 0.27, sw * 0.33
-            soft(im, lambda d: rr(d, (cx - sw * 0.56, hy + hh * 0.9, cx + sw * 0.56, h + 30), sw * 0.2, fill=255), 0.9, shirt, 0.62)
-            soft(im, lambda d: rr(d, (cx - hw, hy - hh, cx + hw, hy + hh), hw * 0.45, fill=255), 0.7, face, 0.95)
-            soft(im, lambda d: rr(d, (cx - hw * 1.1, hy - hh * 1.2, cx + hw * 1.1, hy - hh * 0.3), hw * 0.4, fill=255), 0.7, (13, 13, 14), 0.95)
-            soft(im, lambda d: d.rectangle([0, h * 0.72 * SS, w * SS, h * SS], fill=255), 9, (12, 13, 14), 0.5)
+        # (1 Jan 2027, owner: "remove the fake human-like stuff on the npc windshields") nothing painted behind the glass: no
+        # people, and no seats either (a seat with a head rest looks like somebody). `seats` stays in the calls, unused
         for (kind, p, t) in bars:  # hand rails: v(ertical) at x, h(orizontal) at y
             soft(im, lambda d, kind=kind, p=p, t=t: d.rectangle([p * SS, 0, (p + t) * SS, h * SS] if kind == "v" else [0, p * SS, w * SS, (p + t) * SS], fill=255), 0.35, (128, 122, 84), 0.7)
         if dash:
@@ -111,16 +99,16 @@ def make_atlas():
         return im
 
     # (half windscreens: the car's middle is the tile's left edge)
-    tiles["ws_probox"] = (224, 150, glass(224, 150, seats=[(118, 62, 66)], frit=5, band=0.13, dash=True, half=True, people=[0]))
-    tiles["ws_hiace"] = (224, 176, glass(224, 176, seats=[(122, 60, 74)], frit=5, band=0.11, dash=True, half=True, people=[0]))
-    tiles["ws_carry"] = (150, 150, glass(150, 150, seats=[(80, 58, 70)], frit=5, dash=True, half=True, people=[0]))
-    tiles["glass_front"] = (184, 96, glass(184, 96, seats=[(136, 40, 44)], frit=3, people=[0]))
+    tiles["ws_probox"] = (224, 150, glass(224, 150, seats=[(118, 62, 66)], frit=5, band=0.13, dash=True, half=True))
+    tiles["ws_hiace"] = (224, 176, glass(224, 176, seats=[(122, 60, 74)], frit=5, band=0.11, dash=True, half=True))
+    tiles["ws_carry"] = (150, 150, glass(150, 150, seats=[(80, 58, 70)], frit=5, dash=True, half=True))
+    tiles["glass_front"] = (184, 96, glass(184, 96, seats=[(136, 40, 44)], frit=3))
     tiles["glass_rear"] = (150, 96, glass(150, 96, seats=[(106, 44, 40)], frit=3, streak=0.25))
     tiles["glass_quarter"] = (112, 88, glass(112, 88, seats=[], frit=4, streak=0.3))
     tiles["glass_tail"] = (150, 100, glass(150, 100, seats=[(70, 44, 34)], frit=6, half=True, streak=0.45))
 
     def van_band(w, h):
-        im = glass(w, h, seats=[(70, 40, 42), (170, 40, 42), (268, 40, 42), (366, 40, 42)], frit=3, streak=0.0, people=[0, 1, 3])
+        im = glass(w, h, seats=[(70, 40, 42), (170, 40, 42), (268, 40, 42), (366, 40, 42)], frit=3, streak=0.0)
         for x0 in (60, 300):
             soft(im, lambda d, x0=x0: d.polygon([((x0 + 60) * SS, 0), ((x0 + 110) * SS, 0), ((x0 + 40) * SS, h * SS), ((x0 - 10) * SS, h * SS)], fill=255), 4, (150, 168, 176), 0.2)
         d = ImageDraw.Draw(im)
@@ -133,13 +121,13 @@ def make_atlas():
 
     # ---- bus
     def bus_ws(w, h):
-        im = glass(w, h, seats=[(150, 52, 84)], bars=[("v", 60, 2.5)], frit=6, dash=True, half=True, streak=0.3, top=(62, 75, 82), people=[0])
+        im = glass(w, h, seats=[(150, 52, 84)], bars=[("v", 60, 2.5)], frit=6, dash=True, half=True, streak=0.3, top=(62, 75, 82))
         ImageDraw.Draw(im).rectangle([0, 0, 3 * SS, h * SS], fill=(13, 13, 14))
         return im
     tiles["ws_bus"] = (224, 200, bus_ws(224, 200))
 
     def bus_bay(w, h):
-        im = glass(w, h, seats=[(34, 34, 48), (84, 34, 48), (134, 34, 48), (176, 30, 48)], bars=[("h", h * 0.30, 2.2), ("v", 60, 1.8), ("v", 152, 1.8)], frit=3, streak=0.0, top=(66, 80, 88), people=[0, 2, 3])
+        im = glass(w, h, seats=[(34, 34, 48), (84, 34, 48), (134, 34, 48), (176, 30, 48)], bars=[("h", h * 0.30, 2.2), ("v", 60, 1.8), ("v", 152, 1.8)], frit=3, streak=0.0, top=(66, 80, 88))
         for x0 in (30, 120):
             soft(im, lambda d, x0=x0: d.polygon([((x0 + 34) * SS, 0), ((x0 + 58) * SS, 0), ((x0 + 14) * SS, h * SS), ((x0 - 10) * SS, h * SS)], fill=255), 3, (150, 168, 176), 0.18)
         d = ImageDraw.Draw(im)
@@ -148,7 +136,7 @@ def make_atlas():
         d.line([(w * 0.51 * SS, h * 0.31 * SS), (w * 0.51 * SS, h * 0.97 * SS)], fill=(92, 96, 98), width=SS)
         return im
     tiles["bus_bay"] = (196, 136, bus_bay(196, 136))
-    tiles["bus_driver"] = (128, 136, glass(128, 136, seats=[(84, 44, 62)], frit=4, streak=0.3, people=[0]))
+    tiles["bus_driver"] = (128, 136, glass(128, 136, seats=[(84, 44, 62)], frit=4, streak=0.3))
 
     def door_leaf(w, h):
         im = new(w, h, (30, 31, 33))

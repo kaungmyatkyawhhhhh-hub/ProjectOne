@@ -1,5 +1,5 @@
 """test_guns.py: the guns without Studio. Compiles every file they touch, plays the player's side on a phone and a PC (test_client.lua),
-then the server's side (tools/market/money_holes: t5 arrests, t11 robberies and guns, t12 the ladder and the police's tools). About 20 s.
+then the server's side (tools/market/money_holes: t5 arrests, t11 robberies and guns, t12 the ladder and the police's tools, t13 the store and the bag, t14 only the handcuffs). About 20 s.
 python tools/guns/test_guns.py   (needs lua 5.4 on the PATH, or LUA=path)"""
 import atexit, shutil, tempfile
 def own_tmp(**k): # (27 Dec: the tests' folders had filled drive C with 30 GB) gone when the script ends
@@ -15,7 +15,7 @@ import luau
 
 t0, bad = time.time(), 0
 lua = os.environ.get("LUA") or shutil.which("lua") or next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), None)
-FILES = "server/Guns server/Crime client/GunsClient client/GunBar client/GunShop client/ToolFx client/Sprint shared/GunData shared/ConfigSounds shared/StringsMore".split()
+FILES = "server/Guns server/Crime client/GunsClient client/GunShop client/ToolFx client/Sprint shared/GunData shared/ConfigSounds shared/StringsMore".split()
 tmp = own_tmp()
 for f in FILES:
     text = open(f"{ROOT}/src/{f}.lua", encoding="utf-8").read()
@@ -45,7 +45,7 @@ for d in ("shared", "client", "client/Driving"):
 for phone in ("1", "0"):
     bad += subprocess.call([lua, f"{HERE}/test_client.lua", tmp, f"{ROOT}/tools/ui_pack/roblox.lua"], env=dict(os.environ, PHONE=phone)) != 0
 shutil.rmtree(tmp, ignore_errors=True)
-for t in ("t5_arrests", "t11_robberies", "t12_ladder") if "client" not in sys.argv else ():
+for t in ("t5_arrests", "t11_robberies", "t12_ladder", "t13_store", "t14_cuffs") if "client" not in sys.argv else ():
     r = subprocess.run([sys.executable, f"{ROOT}/tools/market/money_holes/run.py", t], capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = r.stdout.splitlines()
     print(t, "ok" if r.returncode == 0 else "FAILED", sum(l.startswith("  ok") for l in lines), "checks")

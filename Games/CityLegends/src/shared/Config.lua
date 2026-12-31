@@ -438,10 +438,10 @@ Config.Economy = {
 	ActiveMult = 0.15, -- driving, cut-ups, races, drift, jumps, speed traps, chips, duels, property income
 	JobMult = 0.085, -- delivery jobs (back to back they paid far more than anything else)
 	HeistMult = 0.25, -- the bank (24 Dec: was 0.1; a full bag = $15,000, worth the risk next to a delivery)
-	ShowcaseMult = 0.05, -- the Gems Museum
+	ShowcaseMult = 0.07, -- the Gems Museum (1 Jan 2027: was 0.05, half of what the bank pays a minute)
 	GiftMult = 0.15, -- daily streak, weekly and welcome gifts
-	TaskMult = 0.1, -- daily tasks
-	PlaytimeCash = { 500, 1000, 1500, 3000 }, -- the 5 / 15 / 30 / 60 minute gifts (were 6K, 12K, 24K, 60K)
+	TaskMult = 0.25, -- daily tasks (1 Jan 2027: was 0.1, $600 a task: less than two minutes of a delivery)
+	PlaytimeCash = { 1000, 2000, 3500, 6000 }, -- the 5 / 15 / 30 / 60 minute gifts (1 Jan 2027: were 500, 1,000, 1,500, 3,000)
 	LevelUpMult = 0.1, -- the cash on every level-up
 	LevelGiftMult = 0.02, -- Legends Rewards' level gifts and chests
 	WheelMult = 0.1, -- SPIN's cash prizes and price
@@ -602,7 +602,7 @@ Config.Activities = {
 	GoldMph = 80, -- average speed over the route for each medal
 	SilverMph = 66,
 	BronzeMph = 52,
-	RaceRewards = { Gold = 9000, Silver = 5000, Bronze = 2500, Finish = 1000 },
+	RaceRewards = { Gold = 16000, Silver = 10000, Bronze = 6000, Finish = 3000 }, -- (1 Jan 2027: were 9000, 5000, 2500, 1000; times ActiveMult)
 	RaceXp = { Gold = 300, Silver = 180, Bronze = 100, Finish = 50 },
 	CheckpointRadius = 26,
 	FinishLag = 0.6, -- seconds of driving allowed at a race or duel finish (the server sees a moving car a moment late)
@@ -611,6 +611,10 @@ Config.Activities = {
 	JobGrace = 25,
 	JobPayPerStud = 4, -- (19 Nov: 7 -> 4)
 	JobTimeBonus = 40, -- per second left
+	-- (1 Jan 2027) paid in full up to this in an hour, then a tenth (HourCap), before passes and rank: no honest hour gets there
+	JobHour = 90000, -- deliveries
+	RaceHour = 100000, -- race medals
+	PotHour = 200000, -- race pots
 	ChipCount = 25,
 	ChipCash = 2500,
 	ChipAllBonus = 100000,
@@ -1397,36 +1401,42 @@ Config.Passengers = {
 -- pvp (races finished against players), pvpwins, level, cars (owned), brands (owned brands)
 ---------------------------------------------------------------------
 Config.Goals = {
-	-- Legends Path, in order: { id, text, stat, need, cash, xp }
+	-- Legends Path, in order: { id, text, stat, need, cash (scaled below) or pay (as it is), xp, way = "job": not the next goal of somebody who robs more }. Paid once a save. (1 Jan 2027: pays
+	-- and new steps so that the first car is bought in about half an hour; why: vault "2027-01-01 Game systems ...")
 	Path = {
-		{ id = "mile1", text = "Drive your first mile", stat = "miles", need = 1, cash = 1500, xp = 50 },
-		{ id = "cut10", text = "Cut up 10 cars", stat = "cuts", need = 10, cash = 2000, xp = 60 },
-		{ id = "gun1", text = "Take the gun at the drop-off", stat = "guns", need = 1, cash = 2000, xp = 80 }, -- (26 Dec: a robbery in the first minutes, not after eleven other goals)
-		{ id = "heist1", text = "Rob an ATM and reach the drop-off", stat = "heists", need = 1, cash = 6000, xp = 150 },
-		{ id = "combo5", text = "Hit a x5 combo", stat = "combo", need = 5, cash = 3000, xp = 80 },
-		{ id = "lvl3", text = "Reach level 3", stat = "level", need = 3, cash = 3000, xp = 0 },
+		{ id = "mile1", text = "Drive your first mile", stat = "miles", need = 1, pay = 1500, xp = 50 },
+		{ id = "cut10", text = "Cut up 10 cars", stat = "cuts", need = 10, pay = 2000, xp = 60 },
+		{ id = "gun1", text = "Take your gun at the gun store", stat = "guns", need = 1, pay = 2000, xp = 80 }, -- (26 Dec: a robbery in the first minutes, not after eleven other goals)
+		{ id = "heist1", text = "Rob an ATM and reach the drop-off", stat = "heists", need = 1, pay = 10000, xp = 150 },
+		{ id = "combo5", text = "Hit a x5 combo", stat = "combo", need = 5, pay = 2500, xp = 80 },
+		{ id = "job1", text = "Finish a delivery job", stat = "jobs", need = 1, pay = 5000, xp = 100 },
+		{ id = "lvl3", text = "Reach level 3", stat = "level", need = 3, pay = 4000, xp = 0 },
+		{ id = "bags3", text = "Bring in 3 bags of loot", stat = "heists", need = 3, pay = 8000, xp = 150 },
 		{ id = "trap1", text = "Get a medal at a speed trap", stat = "traps", need = 1, cash = 3000, xp = 80 },
-		{ id = "race1", text = "Finish a race", stat = "races", need = 1, cash = 4000, xp = 100 },
-		{ id = "drift1", text = "Land a drift", stat = "drifts", need = 1, cash = 3000, xp = 80 },
+		{ id = "race1", text = "Finish a race", stat = "races", need = 1, pay = 4000, xp = 100 },
+		{ id = "drift1", text = "Land a drift", stat = "drifts", need = 1, pay = 3000, xp = 80 },
 		{ id = "jump1", text = "Land a jump", stat = "jumps", need = 1, cash = 3000, xp = 80 },
-		{ id = "car2", text = "Buy your second car", stat = "cars", need = 2, cash = 5000, xp = 120 },
-		{ id = "custom1", text = "Restyle a car at Optima Werkz", stat = "customs", need = 1, cash = 4000, xp = 100 },
-		{ id = "job1", text = "Finish a delivery job", stat = "jobs", need = 1, cash = 4000, xp = 100 },
-		{ id = "lvl5", text = "Reach level 5", stat = "level", need = 5, cash = 6000, xp = 0 },
+		{ id = "car2", text = "Buy your second car", stat = "cars", need = 2, pay = 10000, xp = 120 },
+		{ id = "custom1", text = "Restyle a car at Optima Werkz", stat = "customs", need = 1, pay = 4000, xp = 100 },
+		{ id = "lvl5", text = "Reach level 5", stat = "level", need = 5, pay = 8000, xp = 0 },
+		{ id = "jobs10", text = "Finish 10 delivery jobs", stat = "jobs", need = 10, pay = 10000, xp = 200, way = "job" },
+		{ id = "bank1", text = "Rob the bank and get away", stat = "bank", need = 1, pay = 12000, xp = 400 },
+		{ id = "car3", text = "Own 3 cars", stat = "cars", need = 3, pay = 15000, xp = 200 },
 		{ id = "pvp1", text = "Race against another player", stat = "pvp", need = 1, cash = 6000, xp = 150 },
-		{ id = "cut200", text = "Cut up 200 cars", stat = "cuts", need = 200, cash = 8000, xp = 200 },
+		{ id = "cut200", text = "Cut up 200 cars", stat = "cuts", need = 200, pay = 5000, xp = 200 },
 		{ id = "escape1", text = "Get away from the police", stat = "escapes", need = 1, cash = 8000, xp = 200 },
 		{ id = "trapgold", text = "Get gold at a speed trap", stat = "trapgold", need = 1, cash = 8000, xp = 200 },
-		{ id = "gold1", text = "Win gold in a race", stat = "gold", need = 1, cash = 8000, xp = 200 },
-		{ id = "combo12", text = "Hit a x12 combo", stat = "combo", need = 12, cash = 12000, xp = 250 },
-		{ id = "car5", text = "Own 5 cars", stat = "cars", need = 5, cash = 15000, xp = 300 },
-		{ id = "lvl10", text = "Reach level 10", stat = "level", need = 10, cash = 15000, xp = 0 },
+		{ id = "gold1", text = "Win gold in a race", stat = "gold", need = 1, pay = 6000, xp = 200 },
+		{ id = "combo12", text = "Hit a x12 combo", stat = "combo", need = 12, pay = 5000, xp = 250 },
+		{ id = "bags10", text = "Bring in 10 bags of loot", stat = "heists", need = 10, pay = 15000, xp = 300 },
+		{ id = "paid30", text = "Earn 30 job paychecks", stat = "paychecks", need = 30, pay = 10000, xp = 200, way = "job" },
+		{ id = "car5", text = "Own 5 cars", stat = "cars", need = 5, pay = 25000, xp = 300 },
+		{ id = "lvl10", text = "Reach level 10", stat = "level", need = 10, pay = 15000, xp = 0 },
 		{ id = "pvpwin1", text = "Win a race against a player", stat = "pvpwins", need = 1, cash = 15000, xp = 300 },
-		{ id = "mile100", text = "Drive 100 miles", stat = "miles", need = 100, cash = 20000, xp = 400 },
-		{ id = "house1", text = "Buy a house", stat = "house", need = 1, cash = 25000, xp = 400 },
-		{ id = "bank1", text = "Rob the bank and get away", stat = "bank", need = 1, cash = 25000, xp = 400 },
-		{ id = "lvl20", text = "Reach level 20", stat = "level", need = 20, cash = 50000, xp = 0 },
-		{ id = "car10", text = "Own 10 cars", stat = "cars", need = 10, cash = 50000, xp = 600 },
+		{ id = "mile100", text = "Drive 100 miles", stat = "miles", need = 100, pay = 8000, xp = 400 },
+		{ id = "house1", text = "Buy a house", stat = "house", need = 1, pay = 15000, xp = 400 },
+		{ id = "lvl20", text = "Reach level 20", stat = "level", need = 20, pay = 25000, xp = 0 },
+		{ id = "car10", text = "Own 10 cars", stat = "cars", need = 10, pay = 50000, xp = 600 },
 		{ id = "pvpwin10", text = "Win 10 races against players", stat = "pvpwins", need = 10, cash = 60000, xp = 800 },
 		{ id = "brands10", text = "Own cars from 10 brands", stat = "brands", need = 10, cash = 100000, xp = 1000 },
 		{ id = "lvl40", text = "Reach level 40", stat = "level", need = 40, cash = 150000, xp = 0 },
@@ -1435,9 +1445,9 @@ Config.Goals = {
 		{ id = "allcars", text = "King of the City: own every car", stat = "cars", need = -1, cash = 1000000, xp = 5000 }, -- (need -1: every car)
 	},
 	-- the daily streak: day 1..6 cash, day 7 a free Local car you don't own (or StreakCarCash)
-	Streak = { 5000, 8000, 12000, 18000, 25000, 35000 },
+	Streak = { 20000, 30000, 40000, 55000, 75000, 100000 }, -- (1 Jan 2027: were 5000 to 35000; times GiftMult = $3,000 to $15,000)
 	StreakCarMaxPrice = 150000, -- the day-7 car: a Local car at or under this price
-	StreakCarCash = 60000, -- ...or this, when you own them all
+	StreakCarCash = 200000, -- ...or this, when you own them all
 	StreakCooldown = 20 * 60 * 60, -- a claim opens this long after the last one
 	StreakGrace = 48 * 60 * 60, -- more than this since the last claim: back to day 1
 	-- daily tasks: 3 a day from this pool; cash grows with level (x1 at level 1 .. x3 at level 41+)
@@ -1691,7 +1701,7 @@ do
 	end
 	local Go = Config.Goals
 	for _, g in Go.Path do
-		g.cash = cash(g.cash, if g.cash <= E.GoalSmallUpTo then E.GoalSmallMult else E.GoalBigMult)
+		g.cash = g.pay or cash(g.cash, if g.cash <= E.GoalSmallUpTo then E.GoalSmallMult else E.GoalBigMult)
 	end
 	for i, v in Go.Streak do
 		Go.Streak[i] = cash(v, G)
@@ -2022,6 +2032,7 @@ Config.Jobs = (function()
 		IdleSeconds = 150, -- an active job with no task done this long: off duty (no AFK pay)
 		ArriveRadius = 30, -- studs from a stop / fare / patrol point
 		StopSps = 14, -- you must be (nearly) stopped there
+		TaskHour = 150000, -- (1 Jan 2027) taxi fares and patrol points: in full up to this in an hour, then a tenth (before passes)
 		MaxSps = 300, -- no car is faster: a leg done quicker than distance / MaxSps is refused
 		RadarSeconds = 3, -- police: hold still this long at a patrol point (the radar check; client side, feel only)
 		Ticket = { Range = 90, Pay = 250, Xp = 10, Cooldown = 45 }, -- police: a real player speeding past (Police.SpeedLimitKmh)

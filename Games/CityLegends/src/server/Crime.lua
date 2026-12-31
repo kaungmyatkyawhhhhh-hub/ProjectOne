@@ -120,11 +120,12 @@ local function step()
 	for _, r in robbers do
 		local near: { Near } = {}
 		local closest = math.huge
-		for _, o in officers do
+		local hid = r.player:GetAttribute("BaseSafe") -- (1 Jan 2027, server/CriminalBase: behind shut doors nobody catches him through the wall)
+		for _, o in if hid == "cool" then {} else officers do
 			if math.abs(o.root.Position.Y - r.root.Position.Y) < C.Height then
 				local d = flat(o.root.Position, r.root.Position)
 				closest = math.min(closest, d)
-				if d <= (if r.inCar then C.CarRange else C.FootRange) and not o.player:GetAttribute("Dazed") and not o.player:GetAttribute("OffGuard") then -- (Dazed: hit too often, server/Guns; OffGuard: punched, server/Punch)
+				if not hid and d <= (if r.inCar then C.CarRange else C.FootRange) and not o.player:GetAttribute("Dazed") and not o.player:GetAttribute("OffGuard") then -- (Dazed: hit too often, server/Guns; OffGuard: punched, server/Punch)
 					table.insert(near, o)
 					ctx.jobs.officerBusy(o.player)
 				end
@@ -183,6 +184,9 @@ end
 
 -- a police player's shot: the catch bar goes up (by = how much: each gun its own), but the arrest itself needs him close by
 local function shotAt(_officer: Player, robber: Player, by: number?)
+	if robber:GetAttribute("BaseSafe") then
+		return -- (through the wall of the base)
+	end
 	catch[robber] = math.max(catch[robber] or 0, math.min((catch[robber] or 0) + (by or Guns.CatchBy), 0.95))
 end
 
@@ -190,7 +194,7 @@ end
 local function cuffed(officer: Player, robber: Player)
 	local r = rootOf(robber)
 	local o = rootOf(officer)
-	if not r or not o then
+	if not r or not o or robber:GetAttribute("BaseSafe") then
 		return
 	end
 	local near: { Near } = { { player = officer, root = o } }
@@ -207,8 +211,8 @@ end
 
 local function buildAtms()
 	local kit = ServerStorage:FindFirstChild("VenueKit")
-	local template = kit and kit:FindFirstChild("ATM")
-	if not template then
+	local template = kit and (kit:FindFirstChild("ATM") or kit:FindFirstChild("StreetATM_K"))
+	if not kit or not template then
 		warn("[CityLegends] Crime: VenueKit.ATM is missing: no street ATMs")
 		return
 	end
@@ -220,33 +224,44 @@ local function buildAtms()
 	for _, a in CD.Atms do
 		local hit = workspace:Raycast(a.pos + Vector3.new(0, 5, 0), Vector3.new(0, -12, 0), params)
 		local at = if hit then hit.Position else a.pos
-		local m = template:Clone() :: Model
+		-- (1 Jan) the real kinds of Yangon: K = bank kiosk, B = glass booth, C = portal (tools/yangon/Atm33.luau). They bring
+		-- their own Box (the machine, not the whole booth), walls, and a safe door that hangs open after a robbery
+		local m = (kit:FindFirstChild("StreetATM_" .. (a.kind or "")) or template):Clone() :: Model
 		m.Name = a.id
 		m:PivotTo(CFrame.lookAt(at, at + a.face))
 		local glow: { BasePart } = {}
+		local shut: { BasePart }, open: { BasePart }, lamps: { [Light]: number } = {}, {}, {}
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
-				d.CanCollide = false
-				if d.Material == Enum.Material.Neon then
+				d.CanCollide = d:GetAttribute("Wall") == true
+				local show = d:GetAttribute("Show")
+				if show then
+					table.insert(if show == "open" then open else shut, d)
+				elseif d.Material == Enum.Material.Neon then
 					table.insert(glow, d)
 				end
 			elseif d:IsA("Light") then
 				d.Shadows = false
+				lamps[d] = d.Brightness
 				d:AddTag("LODLight")
 				d:AddTag("DayOff") -- (24 Dec: by day it painted the pavement and your legs cyan)
 			end
 		end
 		-- one plain box to bump into; the street people walk round it (PedBlock)
-		local cf, size = m:GetBoundingBox()
-		local box = Instance.new("Part")
-		box.Name = "Box"
-		box.Size = size
-		box.CFrame = cf
-		box.Transparency = 1
-		box.Anchored = true
-		box.CastShadow = false
-		CollectionService:AddTag(box, "PedBlock")
-		box.Parent = m
+		local box = m:FindFirstChild("Box") :: BasePart
+		if not box then
+			local cf, size = m:GetBoundingBox()
+			box = Instance.new("Part")
+			box.Name = "Box"
+			box.Size = size
+			box.CFrame = cf
+			box.Transparency = 1
+			box.Anchored = true
+			box.CastShadow = false
+			box.Parent = m
+		end
+		box.CanCollide = true
+		CollectionService:AddTag(m:FindFirstChild("Ped") or box, "PedBlock")
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "RobAtm"
 		prompt.ActionText = "Break it open"
@@ -268,6 +283,15 @@ local function buildAtms()
 		local function light(on: boolean)
 			for _, g in glow do
 				g.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			end
+			for _, p in shut do
+				p.Transparency = if on then 0 else 1
+			end
+			for _, p in open do
+				p.Transparency = if on then 1 else 0
+			end
+			for l, bright in lamps do
+				l.Brightness = if on then bright else 0
 			end
 		end
 		-- (26 Dec) quiet: three taps, all of the money and no star. A miss or a gun: the alarm, a star, and a part of the
@@ -323,7 +347,7 @@ local function buildAtms()
 			local total, added = (who:GetAttribute("Loot") :: number?) or 0, mine or 0
 			if not mine then
 				local worth = math.random(CD.Atm.Min, CD.Atm.Max) * (if loud and Rob.on("Locks") then RD.LoudPay else 1) * share
-				total, added = Rob.addLoot(who, Luxe.levelBoost(who, worth), Config.Bank.MaxLoot, loud)
+				total, added = Rob.addLoot(who, Luxe.levelBoost(who, worth), Config.Bank.MaxLoot, loud, "atm")
 			end
 			CrimeEvent:FireClient(who, { kind = "atm", amount = added, total = total, quiet = not loud })
 			task.delay(CD.Atm.Closed, function()
@@ -376,7 +400,7 @@ local function buildAtms()
 					if closed or not Police.mayRob(who) then
 						return false
 					end
-					local total, added = Rob.addLoot(who, math.ceil(each * (if loud then RD.LoudPay else 1)), Config.Bank.MaxLoot, loud)
+					local total, added = Rob.addLoot(who, math.ceil(each * (if loud then RD.LoudPay else 1)), Config.Bank.MaxLoot, loud, "atm")
 					mine += added
 					share -= 1 / HandData.Notes
 					return total < Config.Bank.MaxLoot

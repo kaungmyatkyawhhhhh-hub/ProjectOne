@@ -59,11 +59,12 @@ local function server(o)
 	local flat = { PointToObjectSpace = function(_, v) return v end, PointToWorldSpace = function(_, v) return v end }
 	S.at = "cell"
 	mods.PrisonData = { On = true, Cells = { 1, 2 }, standAt = function() return Vector3.new(0, 3, 0) end, Exits = { Vector3.new(0, 0, 900) }, CarsBy = {}, Frame = flat, Seconds = 90, StartSeconds = 120, StartDoor = 2, DoorAfter = 6, DoorAgain = 3,
-		BailFrac = 0.1, BailMost = 5000, BreakoutStars = 1, SeenSeconds = 0.5, Model = "Prison", Truck = { Out = 10, Back = 20 }, Cable = { Seconds = 4, Reach = 9, Stand = Vector3.new(0, 3, 0) }, Grate = {},
+		BailFrac = 0.1, BailMost = 5000, BreakoutStars = 1, SeenSeconds = 0.5, Model = "Prison", Truck = { Out = 10, Gone = 20 }, Cable = { Seconds = 4, Reach = 9, Stand = Vector3.new(0, 3, 0) }, Grate = {},
 		zone = function() return S.at end, wayOut = function() return S.way end, blocked = function() return false end, lit = function() return nil end,
 		truck = function() return { riding = false, round = S.at == "truck" and 15 or 0, z = 0 } end, inTruck = function() return S.at == "truck" end }
 	local names = { [900] = "the street" }
 	for i, w in ipairs({ "drain", "gate", "truck", "cable" }) do mods.PrisonData.CarsBy[w] = { Vector3.new(0, 0, i) } names[i] = "outside: " .. w end
+	mods.Punch = {}
 	mods.OnFoot.standUp = function(p, at)
 		task.wait(1)
 		if not p.Parent then return end
@@ -136,7 +137,7 @@ local function server(o)
 		local at = opts and opts.at or S.spawnAt[p] or "the street"
 		S.spawnAt[p] = nil
 		ctx.despawn(p)
-		p.Character = nil
+		if not (opts and opts.wait) then p.Character = nil end
 		task.wait(0.4)
 		if not p.Parent or p:GetAttribute("Lockup") then return end
 		local attr = { CarId = id, JobCar = opts and opts.job }
@@ -199,7 +200,7 @@ local function rest(p, S) -- arrested, and out again
 	check(p.Character and p:GetAttribute("Lockup") and p.Team.Name == "Prisoners", p.Name .. ": arrested, a prisoner on his feet in the cell")
 	S.out(p, "truck")
 	R.run(2)
-	check(S.car(p) == S.saves[p].Selected and not p:GetAttribute("Wanted") and p.Team.Name == "Civilians", p.Name .. ": out again, a civilian in his own car")
+	check(S.car(p) == S.saves[p].Selected and not p:GetAttribute("Wanted") and p.Team.Name == (p:GetAttribute("Criminal") and "Criminals" or "Civilians"), p.Name .. ": out again, in his own car")
 end
 
 ---------------------------------------------------------------------
@@ -231,7 +232,9 @@ for _, kind in ipairs({ "real", "new", "old" }) do
 		R.run(10)
 		if way == "time" and kind == "real" then R.run(90) else S.out(p, way) end
 		R.run(12)
-		check(p.Team.Name == "Civilians" and not p:GetAttribute("Wanted"), who .. ": out = a civilian again, no stars")
+		-- (owner, 1 Jan 2027) who broke out stays a criminal; time served or bail = a civilian
+		local still = kind ~= "old" and way ~= "time" and way ~= "bail"
+		check(p.Team.Name == (still and "Criminals" or "Civilians") and not p:GetAttribute("Wanted"), who .. ": out = " .. (still and "still a criminal" or "a civilian") .. ", no stars")
 		local id, at = S.car(p)
 		check(id == "toyoka_ae86" and at == (kind == "real" and (way == "time" or way == "bail") and "the street" or "outside: " .. way), who .. ": his car waits outside that way out, got " .. tostring(at))
 		S.ctx.note(p, "heists", 1)

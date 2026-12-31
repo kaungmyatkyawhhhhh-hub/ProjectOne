@@ -24,7 +24,7 @@ require("RobData") require("GunData") -- (they make their places with the stand-
 CFrame = { new = function() return {} end, lookAt = function(p) return { Position = p } end, Angles = function() return {} end }
 local box = { PointToObjectSpace = function(_, p) return p end }
 box = setmetatable(box, { __mul = function(a) return a end })
-local kit = { FindFirstChild = function(_, id) return (id == "kite" or id == "monsoon") and { Clone = function() local t = Instance.new("Tool") t.p._loose = true t.p.Name = id return t end } or nil end }
+local kit = { FindFirstChild = function(_, id) return (id == "kite" or id == "monsoon") and { Clone = function() return kitTool(id) end } or nil end }
 R.services.ServerStorage = { FindFirstChild = function(_, n) return n == "GunKit" and kit or nil end, WaitForChild = function(_, n) return n == "GunKit" and kit or nil end }
 ctx.playerCars = Instance.new("Folder")
 ctx.goals = { feature = function() end }
@@ -45,22 +45,12 @@ Rob.init(ctx, Police) Guns.init(ctx, Police)
 local T0 = R.now
 Truck.init(ctx, Police)
 local function rob(p, what, a) return remotes.RobCall.OnServerInvoke(p, what, a) end
-local function gun(p, what, a) return remotes.GunCall.OnServerInvoke(p, what, a) end
+dofile((arg[0]:gsub("[^/\\]*$", "")) .. "hotbar.lua")
+local function gun(p, what, a) if what == "out" then return press(p, a, got) end return remotes.GunCall.OnServerInvoke(p, what, a) end
 
-local function walk(p, pos)
-	local root = { Position = pos }
-	local ch = p.Character
-	if ch then ch.root.Position = pos return ch end
-	ch = { root = root, p = { _kids = {} } }
-	ch.hum = { Health = 100, EquipTool = function(_, t) t.Parent = ch end }
-	ch.FindFirstChildOfClass = function() return ch.hum end
-	ch.FindFirstChild = function() return root end
-	ch.PivotTo = function(_, cf) root.Position = cf.Position end
-	p.p.Character = ch
-	return ch
-end
-local function drive(p, pos, sps) p.p.Character = false cars[p] = cars[p] or newCar("kio_ev6") at(cars[p], pos, sps) end
-local function person(id) local p = newPlayer(id, "P" .. id) got[p] = {} return p end
+local walk = body
+local function drive(p, pos, sps) noBody(p) cars[p] = cars[p] or newCar("kio_ev6") at(cars[p], pos, sps) end
+local function person(id) local p = newPlayer(id, "P" .. id) got[p] = {} R.services.Players.PlayerAdded:Fire(p) return p end
 local function lock(p, kind, o) o = o or {} o.kind = kind o.at = o.at or p.Character.root.Position o.miss = o.miss or function() end o.done = o.done or function() end return Rob.openLock(p, o) end
 local H = require("HandData")
 local function at_(p, dt) R.run(math.max(0, got[p].lock.t0 + dt - (1e9 + R.now)) + 0.03) end -- waits until dt s after its start
@@ -227,7 +217,7 @@ at_(p, 0.3) check("cheat", "becomes police with it open: no robbery", send(p, { 
 R.run(1) check("honest", "...and the lock is free", off == 2)
 
 ---------------- shots
-local function arm(q, pos) walk(q, pos) PD.get(q).Guns = { kite = true } assert(gun(q, "out") == true, "gun not out") end
+local function arm(q, pos) walk(q, G.Store) assert(gun(q, "pick", "kite").ok) q.Character.hum:UnequipTools() walk(q, pos) assert(gun(q, "out") == true, "gun not out") end
 local EAST = Vector3.new(1, 0, 0)
 local function if_(c, a, b) if c then return a end return b end
 local function fire(q, dir) remotes.GunShot.OnServerEvent:Fire(q, dir or EAST) end
@@ -283,7 +273,7 @@ Guns.onOfficerHit = function() caught = caught + 1 end
 got[cop].hit = nil fire(cop) check("honest", "police can't hit somebody who isn't wanted, nor a driver", got[cop].hit == nil and caught == 0)
 R.run(1) wanted[thief] = 2 Rob.addLoot(thief, 10000, 15000)
 fire(cop) check("honest", "a wanted player: the catch bar and a part of the bag", caught == 1 and thief:GetAttribute("Loot") == 9700, thief:GetAttribute("Loot"))
-PD.get(thief).Guns = { kite = true } assert(gun(thief, "out") == true)
+local was = thief.Character.root.Position arm(thief, was)
 R.run(3)
 walk(driver, Vector3.new(0, 0, z - 20)) drive(driver, Vector3.new(0, 0, z - 20), 0)
 for _ = 1, G.Shield do fire(thief, Vector3.new(-1, 0, 0)) R.run(1) end
@@ -294,7 +284,7 @@ wanted[thief] = 0 R.run(3) got[thief].hit = nil fire(thief, Vector3.new(-1, 0, 0
 cop.p.Character = false thief.p.Character = false cars[cop], cars[thief], cars[driver] = nil, nil, nil
 
 -- buying
-p = person(9) walk(p, G.Yard) PD.get(p).Cash = 1000
+p = person(9) walk(p, G.Store) PD.get(p).Cash = 1000
 check("honest", "the Kite costs nothing", gun(p, "pick", "kite").ok == true and PD.get(p).Cash == 1000)
 check("cheat", "the Monsoon without the cash", gun(p, "pick", "monsoon").why == "cash" and PD.get(p).Guns.monsoon == nil)
 PD.get(p).Cash = 50000 gun(p, "pick", "monsoon") gun(p, "pick", "monsoon")
@@ -321,7 +311,7 @@ local function chase(list, seconds, firing, beside) -- drives behind it in the l
 	end
 end
 local x, y, w = person(10), person(11), person(12)
-PD.get(x).Guns, PD.get(y).Guns = { kite = true }, { kite = true }
+carry(x, PD, { "kite" }) carry(y, PD, { "kite" })
 for _, q in ipairs({ x, y, w }) do drive(q, Vector3.new(0, 30, 0), 0) end
 local still = Path.now(1e9 + R.now)
 drive(x, Vector3.new(still.X, still.Y, still.Z), 0) at(cars[x], still + Vector3.new(0, 0, 30), 0) for _ = 1, 40 do remotes.GunShot.OnServerEvent:Fire(x, Vector3.new(0, 0, -1)) remotes.GunShot.OnServerEvent:Fire(x, Vector3.new(0, 0, 1)) R.run(0.3) end
@@ -345,7 +335,7 @@ check("honest", "stars for both", wanted[x] == D.Truck.Stars and wanted[y] == D.
 for _, q in ipairs({ x, y, w }) do cars[q] = nil q:SetAttribute("Loot", nil) end
 local function alone(id, beside)
 	waitTruck()
-	local q = person(id) PD.get(q).Guns = { kite = true }
+	local q = person(id) carry(q, PD, { "kite" })
 	R.run(math.max(0, workspace:GetAttribute("TruckStart") - (1e9 + R.now)) + 1)
 	local since = R.now
 	while not workspace:GetAttribute("TruckOpen") and R.now < since + 60 do chase({ q }, 0.1, true, beside) end

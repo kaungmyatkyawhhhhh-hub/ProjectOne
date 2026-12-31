@@ -714,6 +714,36 @@ SoundBank.Events = {
 	} },
 	-- bank>>
 
+	-- (1 Jan 2027) the criminal base (client/BaseClient, shared/BaseData), by hand: nobody has listened to them yet
+	BaseDoorUp = { on = true, level = "Feedback", ear = 200, near = 20, layers = {
+		{ -- a roller door is thrown up
+			{ id = 9120273047, volume = 1.3, speed = 1.3, from = 0.774, to = 2.6 }, -- Truck Trailer Door 3
+		},
+	} },
+	BaseDoorDown = { on = true, level = "Feedback", ear = 200, near = 20, layers = {
+		{ -- it comes down and hits the floor
+			{ id = 9120273047, volume = 1.3, speed = 1.2, from = 3.8, to = 5.5 }, -- Truck Trailer Door 3
+		},
+	} },
+	BaseSafe = { on = true, level = "Key", max = 1, layers = {
+		{ -- a bolt goes home: you are hidden
+			{ id = 9116602001, volume = 1.1, speed = 0.95, from = 0.26, to = 0.9 }, -- Metal Door 2
+		},
+	} },
+	BaseWatch = { on = true, level = "Key", max = 1, gap = 3, layers = {
+		{ -- a police radio outside the door
+			{ id = 9118027489, volume = 1.496, speed = 1, from = 0.026, to = 0.42 }, -- Radio Static 11
+		},
+	} },
+	BaseTrophy = { on = true, level = "Key", max = 1, layers = {
+		{ -- hung on the wall, steel on steel
+			{ id = 9116765967, volume = 0.7, speed = 0.9, from = 0.09, to = 0.6 }, -- Metal Pole Impact With Wrench 1
+		},
+		{ -- and it rings
+			{ id = 9114058693, volume = 2.4, speed = 0.8, from = 0.015, to = 1.6 }, -- Desk Bell Rings 2
+		},
+	} },
+
 	-- (28 Dec, owner: "if a sound is from real life, then find the real life audio") the guns, stun gun and handcuffs, by hand:
 	-- tools/guns/real28/sound_rows.lua, vault "City Legends/Guns against the real ones/sounds.md"
 	-- Kite: a 9 mm pistol, close, dry; the street answers a little

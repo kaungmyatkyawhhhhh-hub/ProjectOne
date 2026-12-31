@@ -255,6 +255,7 @@ local function defaultProfile(): Profile
 		Crates = {}, -- (2026-12-24) import crates: pity counters, cars waiting at the airport, results not shown yet (server/Crates.lua cleans it)
 		Plates = {}, -- (2026-11-19) number plates: { Car = { [carId] = plate }, Bag = { [plate] = paid } } (PlateShop)
 		Guns = {}, -- (2026-12-26) { [gun id] = true } (server/Guns.lua)
+		Base = {}, -- (2027-01-01) the criminal base: { Home = true, Kinds = { bank = 3 } } (server/CriminalBase.lua)
 		Goals = {},
 		Brands = {},
 		CarLevels = {},
@@ -472,6 +473,15 @@ function PlayerData.load(player: Player): Profile?
 						(profile :: any).Guns[id] = true
 					end
 				end
+			end
+			if type(saved.Base) == "table" then
+				local kinds = {}
+				for kind, n in if type(saved.Base.Kinds) == "table" then saved.Base.Kinds else {} do
+					if type(kind) == "string" and type(n) == "number" and n == n and n > 0 then
+						kinds[kind] = math.floor(n)
+					end
+				end
+				(profile :: any).Base = { Home = saved.Base.Home == true, Kinds = kinds }
 			end
 			if type(saved.Goals) == "table" then
 				profile.Goals = saved.Goals -- (Goals.lua cleans it when it's read)
@@ -793,6 +803,7 @@ local function payloadOf(profile: Profile, session: { [string]: any }?): { [stri
 		Crates = (profile :: any).Crates,
 		Plates = (profile :: any).Plates,
 		Guns = (profile :: any).Guns,
+		Base = (profile :: any).Base,
 		Goals = profile.Goals,
 		Brands = profile.Brands,
 		CarLevels = profile.CarLevels,

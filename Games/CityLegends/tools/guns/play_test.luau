@@ -4,7 +4,7 @@
 	In the Play, on the client:  local T = game.ReplicatedStorage._T   T:Invoke("foot")  ("look", pos)  ("prompt", name)
 		("hand", mistake first?, seconds?)  ("fire", seconds)  ("follow", studs behind the truck, seconds, fire?)  ("lay")  ("say") = what happened since
 	On the server:  local S = game.ServerStorage._S   S:Invoke("tp", pos, look)  ("state")  ("cash", n)  ("unloot")
-	Names: GunCrate, RobAtm; the vault's and the cases' prompts are called ProximityPrompt (their part: VaultPrompt, CashCart1..4, Glass).
+	Names: GunStore, RobAtm; the vault's and the cases' prompts are called ProximityPrompt (their part: VaultPrompt, CashCart1..4, Glass).
 	A teleport out of a building with a running shutter costs the bag: that is the rule, not a fault. ]]
 local MODE = "on"
 local RS, SPS, SSS = game.ReplicatedStorage, game.StarterPlayer.StarterPlayerScripts, game.ServerScriptService

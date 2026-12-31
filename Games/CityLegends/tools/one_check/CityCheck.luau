@@ -593,18 +593,23 @@ function Check.Full(block, ask, data, player: Player, wait)
 	end)
 	block("guns", 45, function(b)
 		if not (require(RS.Shared.Config) :: any).Guns.On then b.note("switched off") return end
-		local crate = workspace:FindFirstChild("GunCrate") :: Model?
-		if not b.want(crate, "no gun crate by the drop-off") then return end
+		local shop = workspace:FindFirstChild("GunStore", true) -- (the prompt is called that too: the shop's own, or on the old crate)
+		if not b.want(shop, "no gun store by the drop-off") then return end
+		local prompt = if (shop :: any):IsA("ProximityPrompt") then shop else (shop :: any):FindFirstChild("GunStore", true)
+		if not b.want(prompt, "the gun store's counter has no button") then return end
+		local desk = (prompt :: any).Parent :: BasePart
+		local built = desk.Name == "Counter"
 		b.at = "getting out of the car"
 		ask(12, "onFoot")
 		if not b.want(wait(6, function() return player.Character and player.Character:FindFirstChild("HumanoidRootPart") end), "no character on foot") then return end
-		local at = (crate :: Model):GetPivot() * Vector3.new(0, 3, -7)
+		local at = desk.CFrame * Vector3.new(0, if built then 0 else 3, if built then -4 else -7)
 		pcall(function() player:RequestStreamAroundAsync(at, 8) end)
 		player.Character:PivotTo(CFrame.new(at))
 		task.wait(0.6)
-		b.want(ask(15, "hold", "GunCrate", "GunCrate") == true, "the crate has no button")
-		b.want(wait(4, function() return player:GetAttribute("HasGun") == true end), "the crate gave no gun")
+		b.want(ask(15, "hold", if built then "GunStore" else "GunCrate", "GunStore") == true, "the gun store has no button")
+		b.want(wait(4, function() return player:GetAttribute("HasGun") == true end), "the gun store gave no gun")
 		b.want(wait(3, function() return player.Character:FindFirstChildOfClass("Tool") end), "no gun in the hand")
+		b.want(player.Backpack:FindFirstChildOfClass("Tool") or player.Character:FindFirstChildOfClass("Tool"), "nothing in Roblox's item bar")
 		b.note("the free gun is in the hand")
 	end)
 	block("robbery", 95, function(b)
@@ -1075,7 +1080,7 @@ function Check.Client()
 	function do_.hold(model: string, name: string)
 		lock = nil
 		local prompt = waitFor(10, function()
-			local m = workspace:FindFirstChild("StreetAtms") and workspace.StreetAtms:FindFirstChild(model) or workspace:FindFirstChild(model)
+			local m = workspace:FindFirstChild("StreetAtms") and workspace.StreetAtms:FindFirstChild(model) or workspace:FindFirstChild(model, model == "GunStore")
 			return m and m:FindFirstChild(name, true)
 		end)
 		if not prompt then return "it is not there" end

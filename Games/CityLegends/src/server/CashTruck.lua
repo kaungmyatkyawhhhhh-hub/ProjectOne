@@ -123,7 +123,7 @@ local function collect(player: Player)
 				return
 			end
 			b.got[player] = true
-			local total, added = Rob.addLoot(player, Luxe.levelBoost(player, rng:NextInteger(T.Min, T.Max)), Config.Bank.MaxLoot, true)
+			local total, added = Rob.addLoot(player, Luxe.levelBoost(player, rng:NextInteger(T.Min, T.Max)), Config.Bank.MaxLoot, true, "truck")
 			push:FireClient(player, { kind = "got", id = b.id, amount = added, total = total })
 		end
 	end

@@ -127,7 +127,9 @@ return function(E: any)
 			if k then
 				local w = math.abs(v) / math.max(c.radius, 0.3)
 				local f = math.clamp((w - 12) / 18, 0, 1)
-				if math.abs(f - k.shown) > 0.03 or (f == 0 and k.shown ~= 0) or (f == 1 and k.shown ~= 1) then
+				-- (1 Jan 2027) a locked or spinning wheel changes its speed in one frame: the look follows softly, or it flickers
+				f = k.shown + math.clamp(f - k.shown, -dt * 5, dt * 5)
+				if math.abs(f - k.shown) > 0.015 or (f == 0 and k.shown ~= 0) or (f == 1 and k.shown ~= 1) then
 					k.shown = f
 					for _, b in k.blur do
 						b.Transparency = 1 - f
@@ -551,6 +553,11 @@ return function(E: any)
 		-- camera (owner, 2026-10-29: "like the video"). The speed comes from the camera's lag, distance,
 		-- sway, shake and blur; the FOV only moves a little outside and never in the cockpit. Settings:
 		-- Driving.camFx (shake, head movement, motion blur, outside FOV).
+		-- (1 Jan 2027, owner: "jerks backwards for a milisecond") distance, height and FOV follow a softened speed: with the raw
+		-- one, a tap against a traffic car (72 -> 35 in one frame) moved the camera 0.8 studs in that frame
+		s.camFx += (fx - s.camFx) * math.min(1, dt * 5)
+		s.camFrac += (speedFrac - s.camFrac) * math.min(1, dt * 5)
+		local fx, speedFrac = s.camFx, s.camFrac
 		local C = Config.Camera
 		local cfx = Driving.camFx
 		local spd = cfx.speed or 1 -- (26 Nov) Settings > Speed effects: the speed FOV widening and speed lines
