@@ -334,6 +334,7 @@ local KEEP = { -- name, side, middle right, middle out, half sizes (metres)
 	{ "ShwedagonN_pond", "N", 11.9, 10.8, 11.8, 8 },
 	{ "ShwedagonW_up", "W", 0, -96, 7.4, 91 },
 	{ "ShwedagonW_foot", "W", 0, -1.4, 10, 6.6 },
+	{ "ShwedagonW_hall", "W", 0, -11, 8, 9 }, -- (the map data has the gate hall as a building: the kit drew a block of flats on it)
 	{ "ShwedagonW_lion1", "W", 14.6, -2.7, 4.5, 5.2 },
 	{ "ShwedagonW_lion2", "W", -14.6, -2.7, 4.5, 5.2 },
 }
@@ -511,7 +512,7 @@ function M.go(newId, only)
 			if l[1] == k then
 				local d, p = got.LION:Clone(), V(l[2], l[3], l[4])
 				dress(d, "LION")
-				d.Name, d.Size, d.CFrame, d.Parent = "LION", V(LION[4], LION[5], LION[6]) * l[5], CFrame.lookAt(p, p - V(l[6], 0, l[7])), m -- its face looks along its own +Z
+				d.Name, d.Size, d.CFrame, d.Parent = "LION", V(LION[1], LION[2], LION[3]) * l[5], CFrame.lookAt(p, p - V(l[6], 0, l[7])), m -- its face looks along its own +Z
 			end
 		end
 		for _, b in ipairs(BOX[k]) do
@@ -534,6 +535,11 @@ function M.go(newId, only)
 			p.Name, p.Anchored, p.Transparency, p.CanCollide, p.CanQuery, p.CanTouch = q[1], true, 1, false, false, false
 			p.Size, p.CFrame, p.Parent = V(q[5] * 6, 600, q[6] * 6), CFrame.lookAt(c, c - s.out), KO
 		end
+	end
+	if KO and (not only or only == "N") then -- a whole block of flats of the kit stood on the north gate
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.Transparency, p.CanCollide, p.CanQuery, p.CanTouch = "ShwedagonN_hall", true, 1, false, false, false
+		p.Size, p.CFrame, p.Parent = V(166, 600, 126), CFrame.new(32937, 107, 36439), KO
 	end
 	return "in. " .. table.concat(say, "; ")
 end

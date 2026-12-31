@@ -34,3 +34,11 @@ A place is done only when it is seen in a Play beside its photo. And finish the 
 - **White paint burns out:** a painted picture above about 200 turns into a glowing white in the afternoon sun, and a part's Color does not tint a picture. Paint white as 185 to 200.
 - **Close a door in the numbers:** shoot rays across the whole opening. A door that looks shut can leave a gap beside it.
 - A new helper tool does not know what was added meanwhile: `LotteBoxes31.go()` took 346 of Lotte's floor boxes away. Count before and after. **Do not run it.**
+
+## Night of 31 December (version 3425)
+- **Junction City** (outside, `JunctionCity31.luau`): both towers, mall, screen, canopy, footbridge, 19,111 triangles in 17 pieces instead of about 257 plain parts. Seen in a Play by day and night beside the photos: shape and colours fit. Still open: the market sign has no Myanmar line, the back is guessed from satellite, red and white kerb missing.
+- **Shwedagon east, north and west stairs** (`ShwedagonStairs31.luau`): the hanging stairway over a cut bank is gone. A test character walked all three from the street to the platform without stopping.
+- Two kit blocks of flats stood exactly on the west and north gate (the map data counts the gate halls as buildings). Now kept out by `ShwedagonW_hall` and `ShwedagonN_hall`.
+- Lesson: Studio's Edit preview ignores the keep-out boxes, so a wrong tower seen in Edit may not be in the game. Look in a Play before repairing. And a camera inside a house sees no walls, only ledges.
+- After a place is loaded: `GroundSmooth31`, then `GroundPoke31`, over its square. New ground at Junction City was full of lumps before that.
+- Second judge (did not build): Dala 9/7, Sedona 8/6, Central 8/6 by day and 8/5 by night, Plaza 8/5, Melia 8/4, Novotel 8/4, Optima 7/4, Rider 7/3, Diamond Inya 5/3 (recognisable / passes for a photo). **None passes yet.** Repairs running: kerbs, planting, parked cars, flat forecourts at Melia and Novotel, Rider's fence.

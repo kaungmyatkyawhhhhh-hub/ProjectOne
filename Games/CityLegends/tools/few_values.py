@@ -54,13 +54,15 @@ for f,s in src.items():
         if (f,m.group(2)) in local and 'ctx' in s: need.setdefault((side(f),'ctx.'+m.group(1)),(f,local[(f,m.group(2))]))
     for m in re.finditer(r'ctx\.(\w+) = (\w+)\b(?!\.|\()',s):
         if (f,m.group(2)) in local: need.setdefault((side(f),'ctx.'+m.group(1)),(f,local[(f,m.group(2))]))
+byfile={os.path.basename(f)[:-4]:f for f in src}
 bad=0
 for f,s in src.items():
+    mine={a:byfile.get(m) for a,m in re.findall(r'local (\w+)[^=\n]*= require\([^\n]*?["\'.](\w+)["\')]',s)} # (31 Dec: two data files both call their table D)
     for m in re.finditer(r'(?<![\w.:])(\w+(?:\.\w+)?)\(',s):
         name=m.group(1)
         pre=s[max(0,m.start()-9):m.start()]
         if pre.endswith('function '): continue
-        n=(need.get((f,name)) or need.get((side(f),name)) or need.get(('shared',name)) or (0,None))[1] if '.' in name else local.get((f,name))
+        n=(need.get((f,name)) or need.get((mine.get(name.split('.')[0]),name)) or need.get((side(f),name)) or need.get(('shared',name)) or (0,None))[1] if '.' in name else local.get((f,name))
         if not n or ('.' not in name and seen[(f,name)]!=1): continue
         if '.' not in name and re.search(r'\b'+name+r'\s*:\s*\(',s): continue # (also the name of a parameter that is a function)
         a=split(args(s,m.end()-1))

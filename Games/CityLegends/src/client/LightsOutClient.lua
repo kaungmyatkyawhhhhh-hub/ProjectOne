@@ -201,6 +201,7 @@ end
 
 local function told(m: any)
 	if m.kind == "full" then
+		Audio.play("RobFull", 0.7)
 		UI.toast("Your bag is full: get to the drop-off", Config.Theme.Money)
 		return
 	end
