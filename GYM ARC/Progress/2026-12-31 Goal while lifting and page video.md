@@ -38,3 +38,10 @@
 - After the fix: SHORT start/firstmin/hud/errors 4 pass, 0 errors; GO from the "Train" window puts you on the bench. ArchCheck and test flags pass. Buffer `ServerStorage.NewPlayerCard_Before1Jan`.
 - Open: on a phone, walking at that step, the "Tap the gold card" line covers SKIP until the card is tapped. Real phone not checked.
 - Test trap: on the A06 simulator the mouse lands 47 px left of the x given: add 47 before calling a button broken.
+
+## 1 Jan: the bar fits wide bodies -> v5540 (saved, not published)
+- Owner: "my shoulders are wide and it seems like the bar doesnt fit". True on every bar lift: at Growth Spurt 25 the arms reach 3.5 to 3.95 studs along the bar, the plates began at 3.2 (hands through the plates from about Growth Spurt 8).
+- Fix in `PlateClient` (`startOf`, `ARM_REACH`): while somebody lifts, the shaft is as long as (torso / 2 + forearm width) x a share per lift, never under 3.0, max 4.2; the sleeve gets shorter so the bar's outer end stays put (5.7) and never reaches the neighbour. Every player sees it; the bar goes back when the lifter leaves.
+- Measured in one Play, biggest body: Deadlift arm 3.90 / plate 4.03, BarbellRow 3.79 / 3.90, SquatRack 3.61 / 3.69, OverheadPress 3.50 / 3.69. Both benches came out 3.69 / 3.69 (touching), so their share went 0.85 -> 0.87 afterwards (about 0.08 more room; that last number was not measured again). Smallest body: plate still 3.00 from the middle, arm 2.03. 0 script errors. ArchCheck + test flags pass.
+- Not checked: hip thrust (arms cross the bar, not hands), LogPress, a real phone, the SHORT check (due before the publish).
+- Way back: `ServerStorage.WideBar_Before1Jan`, or v5537.
