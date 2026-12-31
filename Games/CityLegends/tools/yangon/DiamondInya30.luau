@@ -1,10 +1,10 @@
 --!strict
---[[ DiamondInya30 (Edit): Diamond Inya Palace beside Parami Road, 31 Dec 2026. Written by tools/yangon/city/tower_luau30.py from place.json.
+--[[ DiamondInya30 (Edit): Diamond Inya Palace beside Parami Road, 31 Dec 2026, end walls after the developer aerial. Written by tools/yangon/city/tower_luau30.py from place.json.
 	W = loadstring(text)()   W.look()  what stands on the lot now, and the ground there (changes nothing)
 	W.go(newModelId, { win =, winR =, winN = (only if there is one), lit =, litE =, wall =, wallN =, pod =, podN = })   W.undo() ]]
 local CS, IS = game:GetService("CollectionService"), game:GetService("InsertService")
 local V, C = Vector3.new, Color3.fromRGB
-local NEW: any = {FAC={{33606.2,260.63,20073.1},{294.177,308.66,385.944}},GRN={{33614,411.62,20054.4},{130.24,12.921,361.78}},GRY={{33602.7,230.873,20066.2},{306.639,370.575,403.807}},LTC={{33607,264.19,20065.9},{286.604,296.54,366.498}},LTW={{33607,260.54,20072.5},{286.604,289.24,379.801}},POD={{33610.3,234.9,20073.2},{291.52,362.8,388.966}},WHT={{33605.5,231.373,20069.2},{301.151,371.575,397.181}}}
+local NEW: any = {FAC={{33606.2,260.63,20073.1},{294.177,308.66,385.944}},GRN={{33614.7,411.586,20054.2},{128.96,12.852,363.161}},GRY={{33602.7,230.873,20066.2},{306.639,370.575,403.863}},LTC={{33607,265.44,20065.9},{286.604,299.04,366.498}},LTW={{33602,247.215,20067.7},{296.619,315.89,389.514}},POD={{33610.3,230.943,20073.2},{291.52,370.715,388.966}},WHT={{33604.5,232.043,20069.2},{303.139,372.915,397.181}}}
 local BOX: any = {{{33686.5,215.04,20076.1},{109,338.91,91.6},{-0.6094,-0.79287}},{{33593.3,225.37,19966.3},{178.7,359.57,105.6},{-0.6094,-0.79287}},{{33572,225.37,20161.6},{217,359.57,119.6},{0.85312,-0.52172}},{{33709.1,215.04,20111.7},{69,338.91,61.6},{0.85312,-0.52172}}}
 local GROUND: any = {{33449.4,20163.6,51.98},{33472,20202.7,50.67},{33494.7,20241.8,49.37},{33542.1,20248.1,48.92},{33639,20188.8,49.52},{33735.9,20129.6,49.22},{33721,20048.4,51.44},{33650.2,19956.3,54.79},{33579.4,19864.2,57.42},{33545,19883.9,57.5},{33510.6,19903.5,57.48},{33502.1,19935.9,56.96},{33545.3,19994,55.36},{33588.5,20052,53.56},{33564.5,20094.4,52.91},{33507,20129,52.56}} -- x, z, ground height in the map's files
 local M = {}
@@ -23,6 +23,46 @@ local function frame(b: any, dy: number): CFrame
 	local x = V(b[3][1], 0, b[3][2])
 	return CFrame.fromMatrix(V(b[1][1], b[1][2] + dy, b[1][3]), x, Vector3.yAxis)
 end
+local function inside(p: BasePart, grow: number): boolean -- does its middle stand in one of the footprints?
+	for _, b in BOX do
+		local q = frame(b, 0):PointToObjectSpace(p.Position)
+		if math.abs(q.X) < b[2][1] / 2 + grow and math.abs(q.Z) < b[2][3] / 2 + grow then return true end
+	end
+	return false
+end
+-- the map's own far shells and far trees on the footprint: { part }, and what is too large to be one house (left alone, named)
+local function kit(): ({ BasePart }, { string })
+	local Y: any, o, big = (workspace :: any).Yangon1to1, {}, {}
+	for _, f in { Y:FindFirstChild("Buildings") and Y.Buildings:FindFirstChild("Shell"), Y:FindFirstChild("Green") and Y.Green:FindFirstChild("Far") } do
+		if f then
+			for _, p in f:GetDescendants() do
+				if p:IsA("BasePart") and inside(p, 3) then
+					if math.max(p.Size.X, p.Size.Z) < 170 then table.insert(o, p) else table.insert(big, p:GetFullName()) end
+				end
+			end
+		end
+	end
+	return o, big
+end
+local function clear(): string
+	local SS, KO = game:GetService("ServerStorage"), (game:GetService("ReplicatedStorage") :: any).YgnKit.KeepOut
+	local box = Instance.new("Folder")
+	box.Name = "DiamondInya30Old"
+	local parts, big = kit()
+	for _, p in parts do
+		local h = Instance.new("ObjectValue")
+		h.Name, h.Value, h.Parent = "Home30", p.Parent, p
+		p.Parent = box
+	end
+	box.Parent = SS
+	for _, b in BOX do -- the near houses and trees are built by the client: nothing is built in these boxes
+		local k = Instance.new("Part")
+		k.Name, k.Anchored, k.Transparency, k.CanCollide, k.CanQuery, k.CanTouch = "DiamondInya30", true, 1, false, false, false
+		k.Size, k.CFrame = V(b[2][1] + 6, 500, b[2][3] + 6), frame(b, 0)
+		k.Parent = KO
+	end
+	return ("%d far houses and trees put away%s"):format(#parts, if #big > 0 then "; too large, left: " .. table.concat(big, ", ") else "")
+end
 function M.look(): string
 	local dy, n = shift()
 	local seen: { [string]: number }, o = {}, {}
@@ -33,6 +73,9 @@ function M.look(): string
 		end
 	end
 	for k, c in seen do table.insert(o, k .. " x" .. c) end
+	local parts, big = kit()
+	for _, p in parts do table.insert(o, "goes away in go(): " .. p:GetFullName() .. " " .. tostring(p.Position)) end
+	for _, k in big do table.insert(o, "LARGE, stays: " .. k) end
 	return ("ground %.2f from the files at %d points; on the lot: %s"):format(dy, n, table.concat(o, "\n"))
 end
 local function look(p: MeshPart, t: any): any
@@ -60,8 +103,8 @@ function M.go(id: number, pic: any, groundShift: number?): string
 			if k == "WHT" then d.Material, d.MaterialVariant, d.Color = Enum.Material.Plaster, "YgnRenderPainted", C(206, 203, 196)
 			elseif k == "GRN" then d.Material, d.Color = Enum.Material.LeafyGrass, C(84, 112, 58)
 			elseif k == "FAC" then look(d, { ColorMap = pic.win, RoughnessMap = pic.winR, NormalMap = pic.winN })
-			elseif k == "GRY" then look(d, { ColorMap = pic.wall, NormalMap = pic.wallN })
-			elseif k == "POD" then look(d, { ColorMap = pic.pod, NormalMap = pic.podN })
+			elseif k == "GRY" then d.Material, d.TextureID = Enum.Material.Fabric, "rbxassetid://" .. pic.wall -- no SurfaceAppearance: it would hide the corner colours (dark joints)
+			elseif k == "POD" then d.Material, d.TextureID = Enum.Material.Fabric, "rbxassetid://" .. pic.pod
 			else -- LTW, LTC: rooms with somebody at home, warm and cool
 				local s = look(d, { ColorMap = pic.lit, RoughnessMap = pic.winR, E = pic.litE })
 				s.EmissiveStrength, s.EmissiveTint = 0, if k == "LTW" then C(255, 214, 160) else C(214, 232, 255)
@@ -81,10 +124,21 @@ function M.go(id: number, pic: any, groundShift: number?): string
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- a tower is seen over the trees from far
 	m.Parent = parent()
 	a:Destroy()
-	return ("%d of 7 meshes in, moved %.2f up"):format(n, dy)
+	return ("%d of 7 meshes in, moved %.2f up; %s"):format(n, dy, clear())
 end
 function M.undo()
 	local old = parent():FindFirstChild("DiamondInya30")
 	if old then old:Destroy() end
+	local box = game:GetService("ServerStorage"):FindFirstChild("DiamondInya30Old")
+	if box then
+		for _, d in box:GetChildren() do
+			local h: any = d:FindFirstChild("Home30")
+			if h then d.Parent = h.Value h:Destroy() end
+		end
+		box:Destroy()
+	end
+	for _, k in (game:GetService("ReplicatedStorage") :: any).YgnKit.KeepOut:GetChildren() do
+		if k.Name == "DiamondInya30" then k:Destroy() end
+	end
 end
 return M

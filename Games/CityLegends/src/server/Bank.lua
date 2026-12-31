@@ -43,6 +43,7 @@ local vault: {
 	cams: { BasePart }, -- (the bank's cameras: server/Guns can shoot them)
 	shell: any, -- (what the shutter closes: server/Rob)
 	cracking: boolean,
+	dark: boolean?, -- (31 Dec) Lights Out runs this bank: server/LightsOut
 } = { door = nil, prompt = nil, carts = {}, alarm = nil, alarmLights = {}, openUntil = 0, lockedUntil = 0, hinge = nil, cams = {}, shell = nil, cracking = false }
 local dropoff: Vector3? = nil
 
@@ -673,7 +674,7 @@ function Bank.buildInside(kit: any, model: Model, base: CFrame, sd: { [string]: 
 	end
 	-- staff desks behind the service desks (Creator Store desk), CCTV in the corners
 	for _, x in { -24, 24 } do
-		piece("OfficeDesk", at(x, FLOOR, vz - 8))
+		piece("OfficeDesk", at(x, FLOOR, vz - 11.5)) -- (31 Dec: room to run behind it, from lock to lock)
 	end
 	for _, c in { { -W / 2 + 3, zFront + 3 }, { W / 2 - 3, zFront + 3 }, { -W / 2 + 3, vz - 4 }, { W / 2 - 3, vz - 4 } } do
 		local y = FLOOR + H - 2
@@ -742,8 +743,14 @@ function Bank.vaultParts(kit: any, model: Model, at: (number, number, number) ->
 	door.Parent = model
 	vault.door = door
 	vault.hinge = at(-R, FLOOR + 10.2, vz - 1.6)
-	-- frame ring around the door
-	deco(model, Vector3.new(3.6, R * 2 + 2.4, R * 2 + 2.4), doorCF * CFrame.new(0.4, 0, 0), Color3.fromRGB(60, 62, 66), Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
+	-- (31 Dec) the opening is 24 wide, the disc 19 and round: you could walk past the shut door. A steel leaf behind the disc
+	-- (it swings with it) and a post on each side, a beam on top (they stay) close it.
+	local LEAF = Color3.fromRGB(92, 96, 102)
+	mk(door, Vector3.new(19.05, 19.5, 1.2), at(0, FLOOR + 9.95, vz + 0.6), LEAF, Enum.Material.DiamondPlate, { name = "Leaf" })
+	for _, x in { -10.85, 10.85 } do
+		mk(model, Vector3.new(2.5, 21, 2.4), at(x, FLOOR + 10.5, vz), LEAF, Enum.Material.Metal, { name = "VaultPost" })
+	end
+	mk(model, Vector3.new(19.2, 1.35, 2.3), at(0, FLOOR + 20.45, vz), LEAF, Enum.Material.Metal, { name = "VaultBeam" })
 
 	local promptPart = deco(model, Vector3.new(2, 2, 2), at(0, FLOOR + 5, vz - 5), Color3.new(), Enum.Material.SmoothPlastic, { transparency = 1 })
 	promptPart.Name = "VaultPrompt"
@@ -904,7 +911,7 @@ local function setVaultOpen(open: boolean, quiet: boolean?)
 		end
 	end
 	for _, cp in vault.carts do
-		cp.Enabled = open
+		cp.Enabled = open and not vault.dark
 		cp:SetAttribute("Left", if open then B.GrabsPerCart else 0)
 		heapOn(cp, true)
 	end
@@ -998,7 +1005,10 @@ function Bank.init(ctx: any, Police: any)
 			wanted(who)
 		end
 	end
-	if prompt and locks then
+	vault.dark = vault.shell ~= nil and Rob.on("LightsOut")
+	if prompt and vault.dark then
+		prompt.Enabled = false
+	elseif prompt and locks then
 		prompt.HoldDuration = 0
 		prompt.Triggered:Connect(function(who: Player)
 			if os.clock() < vault.lockedUntil or vault.cracking or not Police.mayRob(who) then
@@ -1147,6 +1157,34 @@ function Bank.init(ctx: any, Police: any)
 		cam:AddTag("GunTarget")
 	end
 
+	-- (31 Dec) Lights Out: the bank keeps the noise, the stars, the vault's door and the time it stays shut
+	if vault.dark and shell then
+		local side = shell.out * CFrame.new(40, 0, -10) -- (the lift comes up beside the building, clear of its canopy: under it the day looked like night; the ground there is looked up)
+		local hit = workspace:Raycast(side.Position + Vector3.new(0, 12, 0), Vector3.new(0, -40, 0))
+		require(script.Parent:WaitForChild("LightsOut")).init(ctx, Police, {
+			origin = (shell.cf * CFrame.new(0, 3 - shell.size.Y / 2 - 0.8, 0)).Position,
+			look = shell.cf.LookVector,
+			front = shell.out,
+			back = if hit then side + Vector3.new(0, hit.Position.Y + 3.2 - side.Position.Y, 0) else shell.out,
+			noise = noise,
+			wanted = wanted,
+			free = function(): boolean
+				vault.cracking = os.clock() >= vault.lockedUntil
+				return vault.cracking
+			end,
+			vault = function()
+				vault.openUntil = os.clock() + 300 -- (over ends it)
+				setVaultOpen(true, not loud)
+			end,
+			over = function(seconds: number)
+				vault.cracking = false
+				vault.openUntil = math.min(vault.openUntil, os.clock())
+				vault.lockedUntil = os.clock() + seconds
+				workspace:SetAttribute("Rob_bank", workspace:GetServerTimeNow() + seconds)
+			end,
+		})
+	end
+
 	-- vault timers, the alarm lights and cashing in
 	task.spawn(function()
 		local blink = false
@@ -1180,7 +1218,7 @@ function Bank.init(ctx: any, Police: any)
 				if not shut and workspace:GetAttribute("Rob_bank") then
 					workspace:SetAttribute("Rob_bank", nil)
 				end
-				p.Enabled = not shut and not vault.cracking -- (somebody is at its lock)
+				p.Enabled = not shut and not vault.cracking and not vault.dark -- (somebody is at its lock)
 			end
 			-- cashing in at the drop-off: in a car or on foot, no police player close by
 			do

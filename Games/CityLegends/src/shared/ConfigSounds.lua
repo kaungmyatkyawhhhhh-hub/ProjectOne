@@ -99,6 +99,14 @@ return function(Config)
 		SedonaTake = { "rbxassetid://9114596112" }, -- a stone into the bag (higher every time)
 		SedonaStar = "rbxassetid://9119447936", -- the star of the house: Sparkle Bell Tree Wind Chimes 1
 		SedonaAlarm = "rbxassetid://9119717286", -- the first moment of the alarm
+		-- (31 Dec) Lights Out (client/LightsOutClient), all Pro Sound Effects recordings
+		BlackoutSwitch = { "rbxassetid://9113808115", "rbxassetid://9113807715" }, -- the main switch: Circuit Breaker 1, 3
+		BlackoutCough = { "rbxassetid://9125347276", "rbxassetid://9125609314" }, -- the generator tries: a truck's rough start, a scooter's failed one
+		BlackoutEngine = "rbxassetid://9112919271", -- ...it runs (a loop): an old engine idling
+		BlackoutHum = "rbxassetid://9112889082", -- the beams (a loop): Transformer Hum 1
+		BlackoutKey = "rbxassetid://9114144264", -- the first lock: Door Lock Turn Deadbolt 10
+		BlackoutVault = "rbxassetid://9113561143", -- the vault door swings: Boxcar Door 9
+		BlackoutGrille = "rbxassetid://9117908810", -- the grille moves on: Prison Door 4 (slide close)
 		GarageLamps = { "rbxassetid://9119727134" }, -- (31 Dec) the upgrade garage: each row of tubes comes on (Switch Impact On Flip Up Large Metal 2)
 		RobStart = "rbxassetid://9113260699", -- the bag opens: his hands begin
 		RobNoteOut = "rbxassetid://9126143504", -- a note flies out of the ATM's slot

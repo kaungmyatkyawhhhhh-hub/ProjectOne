@@ -538,7 +538,7 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	if player:GetAttribute("Lockup") then
 		return -- (24 Dec) no car in the lockup (server/Crime.lua)
 	end
-	if player:GetAttribute("Rope") then
+	if player:GetAttribute("Rope") or player:GetAttribute("InBlackout") then
 		return -- (30 Dec) on the rope of the Sedona Drop (server/SedonaDrop.lua)
 	end
 	if ctx.holdCar and ctx.holdCar(player, opts) then

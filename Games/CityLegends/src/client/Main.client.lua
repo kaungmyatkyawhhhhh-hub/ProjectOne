@@ -724,6 +724,8 @@ startStep("Rob", function()
 	require(script.Parent:WaitForChild("RobClient")).init() -- (26 Dec) every robbery's lock, losses and pay card
 end)
 startStep("Sedona", function()
+	require(script.Parent:WaitForChild("LightsOutClient")).init() -- (31 Dec) the bank without power, Config.Robberies.LightsOut
+	require(script.Parent:WaitForChild("LedRing")).start() -- The Central's round screen
 	require(script.Parent:WaitForChild("SedonaClient")).init() -- (30 Dec) the robbery on the rope, Config.Robberies.Sedona
 end)
 startStep("Guns", function()

@@ -1018,6 +1018,23 @@ local T: { [string]: { any } } = {
 	["dots.follow"] = { "FOLLOW", "လိုက်မည်", true },
 	-- (27 Dec) the phone's buttons on foot: client/GunsClient
 	["foot.reload"] = { "RELOAD", "ကျည်ဖြည့်", true },
+	-- (31 Dec) Lights Out: client/LightsOutClient, the prompt of server/LightsOut
+	["blackout.name"] = { "Switch off the power", "မီးခလုတ် ပိတ်မည်", true },
+	["blackout.start"] = { "LIGHTS OUT! TAKE THE MONEY", "မီးပျက်ပြီ! ငွေယူပါ", true },
+	["blackout.again"] = { "IT DIED AGAIN! KEEP GOING", "မီးစက် ပြန်ရပ်သွားပြီ! ဆက်လုပ်ပါ", true },
+	["blackout.dark"] = { "DARK: RUN", "မှောင်ပြီ: ပြေးပါ", true },
+	["blackout.cough"] = { "THE GENERATOR! GET CLEAR", "မီးစက် နှိုးနေပြီ! ရှောင်ပါ", true },
+	["blackout.light"] = { "LIGHT: JUMP THE BEAMS, AVOID THE CAMERAS", "မီးလာပြီ: လေဆာကို ခုန်ကျော်ပါ၊ ကင်မရာကို ရှောင်ပါ", true },
+	["blackout.lock"] = { "NOW THE OTHER LOCK, FAST", "နောက်သော့တစ်ခု၊ မြန်မြန်", true },
+	["blackout.slow"] = { "TOO SLOW: BOTH LOCKS AGAIN", "နှေးသွားပြီ: သော့နှစ်ခုလုံး ပြန်ဖွင့်ပါ", true },
+	["blackout.motor"] = { "THE VAULT DOOR NEEDS POWER: TAKE THE REST", "ငွေတိုက်တံခါး မီးလိုတယ်: ကျန်တဲ့ငွေ ယူပါ", true },
+	["blackout.vault"] = { "THE VAULT OPENS", "ငွေတိုက် ပွင့်ပြီ", true },
+	["blackout.lift"] = { "THE DOOR IS SHUT: TAKE THE LIFT, IN THE LIGHT", "တံခါး ပိတ်ပြီ: မီးလာချိန် ဓာတ်လှေကား သုံးပါ", true },
+	["blackout.last"] = { "OUT! %d", "ထွက်ပါ! %d", true },
+	["blackout.full"] = { "BAG FULL: GET OUT", "အိတ် ပြည့်ပြီ: ထွက်ပါ", true },
+	["blackout.beam"] = { "A BEAM! MONEY LOST", "လေဆာ ထိပြီ! ငွေ ကျသွားပြီ", true },
+	["blackout.cam"] = { "A CAMERA! MONEY LOST", "ကင်မရာ မြင်ပြီ! ငွေ ကျသွားပြီ", true },
+	["blackout.lost"] = { "The bag stayed in the bank", "အိတ် ဘဏ်ထဲ ကျန်ခဲ့ပြီ", true },
 	-- (end of the 24 Dec words)
 }
 

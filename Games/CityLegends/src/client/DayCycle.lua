@@ -123,7 +123,8 @@ end
 -- up to the roof, the first thing every judge named: less light from everywhere (was brightness 1.3, ambient 108,108,112,
 -- outdoor 126,126,132), the lamps' light on the road stronger instead (LampPools MAIN, SIDE), so the road stays easy to see
 -- (31 Dec, rival video 3: the night was black; the air's colour paints the sky, the sky's picture hardly shows. Before: atmo 34,35,40, decay 18,19,23)
-local R_NIGHT: Key = { hour = 0, brightness = 0.76, ambient = rgb(82, 84, 92), outdoor = rgb(92, 94, 104), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(158, 162, 196), decay = rgb(112, 104, 112), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
+-- (31 Dec: the night air was light violet, 158,162,196 / 112,104,112, and dyed the whole horizon; now a faint warm city glow)
+local R_NIGHT: Key = { hour = 0, brightness = 0.76, ambient = rgb(82, 84, 92), outdoor = rgb(92, 94, 104), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(76, 68, 60), decay = rgb(44, 39, 35), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),

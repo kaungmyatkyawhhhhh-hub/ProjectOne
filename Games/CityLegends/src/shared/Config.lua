@@ -134,6 +134,7 @@ Config.Robberies = {
 	CrashCost = false, -- (28 Dec, owner: "remove losing money when crashing")
 	Streak = true, -- one bag after the other without being caught pays more
 	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
+	LightsOut = game:GetService("RunService"):IsStudio(), -- (31 Dec, in Studio only until the owner said yes) the CB Bank in the dark: shared/LightsOutData; false = the vault's wheel and the carts as before
 	Sedona = true, -- (30 Dec) the Sedona Drop: on a rope down the front of the hotel (shared/SedonaData)
 	Jump = game:GetService("RunService"):IsStudio(), -- (27 Dec, a test: in Studio only) NEXT on the pay card brings you and your car to the next robbery: you only drive with a full bag
 }

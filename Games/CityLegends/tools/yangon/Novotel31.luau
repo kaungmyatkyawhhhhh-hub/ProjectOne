@@ -155,7 +155,8 @@ local function dress(d, k, e, pic)
 	d.Name, d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery = k, true, false, false, false
 	d.CollisionFidelity, d.RenderFidelity = Enum.CollisionFidelity.Box, t.thin and Enum.RenderFidelity.Precise or Enum.RenderFidelity.Automatic
 	d.DoubleSided, d.TextureID, d.Size, d.CFrame = t.two == true, "", V(unpack(e[2])), CFrame.new(unpack(e[1]))
-	d.Material, d.Color, d.CastShadow = Enum.Material.SmoothPlastic, C(255, 255, 255), t.shadow == true
+	-- (Fabric is matte: SmoothPlastic mirrors the sun and headlights as a white glare on flat walls and floors)
+	d.Material, d.Color, d.CastShadow = t.tex and Enum.Material.Fabric or Enum.Material.SmoothPlastic, C(255, 255, 255), t.shadow == true
 	if t.tex then d.TextureID = "rbxassetid://" .. pic[t.tex] end
 	if t.sa then
 		local s = look(d, t.sa, pic)

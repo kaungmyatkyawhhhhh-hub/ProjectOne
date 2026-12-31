@@ -26,3 +26,11 @@ Each has `go()` and `undo()`; ids in `tools/yangon/Swarm31_ids.luau`. Old parts 
 ## Lesson
 A place is done only when it is seen in a Play beside its photo. And finish the owner's whole list: `build/swarm31/PLACES.md` and the 162 missing places (list below).
 
+
+## Later the same evening (version 3418)
+- **In:** Central (`Central31`, 21 meshes, moving LED ring `client/LedRing`), Sedona front (`SedonaFront31`), Diamond Inya end walls (`DiamondInya30`), second round of Optima, Rider and Lotte, junction under the city end of the Dala bridge (`road31j1`), Plaza island (`PlazaIsland31`).
+- **Lumpy ground:** `GroundSmooth31` takes mounds and spikes out of open ground (count first, then `GroundPoke31`). Done at the Dala junction, Optima and Rider, Novotel, Plaza to Melia, Central. At the junction asphalt had been painted on the grass: back to grass.
+- **Violet night:** the night air itself was light violet (158,162,196), so everything far away turned violet. Now 76,68,60: black night, faint warm city glow.
+- **White paint burns out:** a painted picture above about 200 turns into a glowing white in the afternoon sun, and a part's Color does not tint a picture. Paint white as 185 to 200.
+- **Close a door in the numbers:** shoot rays across the whole opening. A door that looks shut can leave a gap beside it.
+- A new helper tool does not know what was added meanwhile: `LotteBoxes31.go()` took 346 of Lotte's floor boxes away. Count before and after. **Do not run it.**
