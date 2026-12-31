@@ -9,7 +9,7 @@
 	              a lumpy idle that smooths out as revs rise, and a second
 	              throttle-driven "growl" layer adds bite under load.
 	  wind      : rushing air that grows with speed
-	  tyres     : a high, filtered hiss/squeal while sliding
+	  tyres     : client/TyreSound: real skids by grip, wear and road
 	  cut-ups   : swoosh + rising chime with the combo
 	  crashes   : heavy impact + body thud, scaled by severity
 	  backfire  : exhaust pops on high-rpm upshifts
@@ -37,6 +37,8 @@ local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
+local TyreSound = require(script.Parent:WaitForChild("TyreSound"))
+local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 
 local Audio = {}
 
@@ -675,6 +677,7 @@ export type Engine = {
 	setCabin: (self: Engine, inside: boolean) -> (),
 	-- (2026-11-09) another player's car: duller the further away it is (studs)
 	setDistance: (self: Engine, studs: number) -> (),
+	setTyres: (self: Engine, t: any) -> (), -- (31 Dec) rubber, wear and road, for the tyres' sound (TyreSound.Tyre)
 	destroy: (self: Engine) -> (),
 }
 
@@ -764,23 +767,13 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 		carId = nil
 	end
 	local engineId = own or pickCustom("Engine")
-	local squealId = pickCustom("TyreSqueal")
 	local rumble = newSound(engineId or BUILTIN.wind, holder, 0, true)
 	rumble.Name = "EngineRumble"
 	local growl = newSound(BUILTIN.wind, holder, 0, true)
 	growl.Name = "EngineGrowl"
 	local wind = newSound(BUILTIN.wind, holder, 0, true)
 	wind.Name = "SpeedWind"
-	local tyres = newSound(squealId or BUILTIN.wind, holder, 0, true)
-	tyres.Name = "TyreHiss"
-	local squealVol = 0.95
-	if squealId == "rbxassetid://5574755868" then
-		squealVol = 0.36 -- (measured: four times louder than the one before)
-		-- (the owner's screech, 28 Dec, is one skid of 2.7 s: only its loud part goes round, not the silence round it)
-		tyres.PlaybackRegionsEnabled = true
-		tyres.PlaybackRegion = NumberRange.new(0.35, 1.2)
-		tyres.LoopRegion = NumberRange.new(0.35, 1.2)
-	end
+	local tyres = TyreSound.new(holder, positional == true, LowEnd.on) -- (31 Dec: real skids by grip, wear and road)
 
 	local usingCustom = engineId ~= nil
 	local tremolo: TremoloSoundEffect? = nil
@@ -792,11 +785,8 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	effect("DistortionSoundEffect", growl, { Level = 0.72 })
 	effect("EqualizerSoundEffect", growl, { LowGain = -4, MidGain = 7, HighGain = -18 })
 	effect("EqualizerSoundEffect", wind, { LowGain = -2, MidGain = 0, HighGain = -4 })
-	if not squealId then
-		effect("EqualizerSoundEffect", tyres, { LowGain = -30, MidGain = -6, HighGain = 6 })
-	end
 
-	for _, s in { rumble, growl, wind, tyres } do
+	for _, s in { rumble, growl, wind } do
 		if positional then
 			s.RollOffMode = Enum.RollOffMode.InverseTapered
 			s.RollOffMinDistance = 12
@@ -1435,14 +1425,12 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 		wind.PlaybackSpeed = (0.85 + speedFrac * 0.6) * ts
 		-- the driver's own car: wind rushes in from walking pace and roars at speed
 		wind.Volume = if positional then 0.55 * speedFrac ^ 1.8 else (if speedFrac > 0.02 then 0.12 + 1.0 * speedFrac ^ 1.3 else 0)
-		local squeal = math.max(math.clamp((slip - 8) / 40, 0, 1), screech or 0)
-		if squealId then
-			tyres.PlaybackSpeed = (0.95 + squeal * 0.1) * ts
-			tyres.Volume = squealVol * squeal
-		else
-			tyres.PlaybackSpeed = (2.4 + squeal * 0.4) * ts
-			tyres.Volume = 0.55 * squeal
-		end
+		tyres:update(slip, screech or 0, ts)
+	end
+
+	-- the tyres' rubber and the road under them (TyreSound.Tyre)
+	function self.setTyres(_, t: any)
+		tyres:set(t)
 	end
 
 	-- (`rpmAfter`: the revs, 0..1 of the redline, the new gear runs at; Driving calls this the moment the
@@ -1527,7 +1515,8 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	end
 
 	function self.destroy(_)
-		for _, s in { rumble, growl, wind, tyres } do
+		tyres:destroy()
+		for _, s in { rumble, growl, wind } do
 			s:Destroy()
 		end
 		for _, snd in layers do

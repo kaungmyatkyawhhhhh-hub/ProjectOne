@@ -7,6 +7,30 @@
 
 local CarScreens = require(script.Parent.Parent:WaitForChild("CarScreens")) -- the screens, dash clocks and mirrors of your own car
 
+local TyreSound = require(script.Parent.Parent:WaitForChild("TyreSound"))
+
+-- what a tyre rubs on: "asphalt", "concrete", "rough" (bricks, cobbles) or "loose" (grass, gravel). The road's own boxes are all made
+-- of the same stuff; tools/yangon/RoadKind31.luau wrote on them what the drawn road is (Concrete, or the attribute Gravel)
+local CONCRETE = { [Enum.Material.Concrete] = true, [Enum.Material.Pavement] = true, [Enum.Material.Mud] = true, [Enum.Material.Limestone] = true, [Enum.Material.CeramicTiles] = true }
+local ROUGH = { [Enum.Material.Cobblestone] = true, [Enum.Material.Brick] = true, [Enum.Material.Slate] = true, [Enum.Material.Basalt] = true }
+local LOOSE = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true, [Enum.Material.Sand] = true, [Enum.Material.Ground] = true, [Enum.Material.Pebble] = true, [Enum.Material.Snow] = true }
+local underRay = RaycastParams.new()
+underRay.FilterType = Enum.RaycastFilterType.Exclude
+underRay.RespectCanCollide = true
+local function roadUnder(s: any): string
+	underRay.FilterDescendantsInstances = { s.model }
+	local hit = workspace:Raycast(s.root.Position + Vector3.new(0, 1, 0), Vector3.new(0, -14, 0), underRay)
+	if not hit then
+		return s.roadKind or "asphalt"
+	end
+	if hit.Instance:GetAttribute("Gravel") or LOOSE[hit.Material] then
+		return "loose"
+	elseif CONCRETE[hit.Material] or hit.Instance:GetAttribute("RoadBox") == "P" then
+		return "concrete"
+	end
+	return if ROUGH[hit.Material] then "rough" else "asphalt"
+end
+
 -- how far the car reaches behind its middle (studs): the outside cameras stand behind that. Measured on the body you see, and once more
 -- 3 s later, when all its parts are there
 local function rearOf(s: any): number
@@ -352,6 +376,17 @@ return function(E: any)
 			end
 		end
 		s.engine:setCabin(Driving.cameraMode == "Interior")
+		-- (31 Dec, owner: the screech by "ur tire grippiness, tire rubbiness, road conditions") the road under the car, 5 times a second
+		TyreSound.wet = Driving.wet
+		s.roadT = (s.roadT or 0) - dt
+		if s.roadT <= 0 then
+			s.roadT = 0.2
+			s.roadKind = roadUnder(s)
+			s.engine:setTyres({
+				sticky = s.rubber, worn = 1 - ((s.care and (s.care :: any).tread) or 1), press = s.press, kg = s.kg,
+				spin = if s.axleOut then math.max(s.axleOut.spin, s.axleOut.lock) else 0, speed = mphNow, road = s.roadKind,
+			})
+		end
 		s.engine:update(s.rpm, s.throttle, fx, s.slip, if Driving.timeK < 1 then 0.45 + 0.55 * Driving.timeK else nil, s.screech)
 		if s.roar then
 			local k = if s.grounded then math.clamp(mphNow / 180, 0, 1) ^ 1.3 else 0

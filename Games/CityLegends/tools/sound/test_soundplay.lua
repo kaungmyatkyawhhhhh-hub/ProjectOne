@@ -237,7 +237,7 @@ local function part() local p = make("Part") p.Parent = workspace return p end
 local function ids(from) local t = {} for i = from, #born do if born[i].p.Parent then t[born[i].p.SoundId] = true end end return t end
 local at = #born + 1
 New.engine("Coupe", nil, "nisun_350z"):destroy()
-check(born[at + 4] and born[at + 4].p.Name:find("^Exhaust"), "the own car has its real sound at once")
+local after = 0 for i = at, #born do if born[i].p.Name ~= "Tyre" then after = after + 1 if after == 4 then check(born[i].p.Name:find("^Exhaust"), "the own car has its real sound at once") end end end
 at = #born + 1
 local e = New.engine("Supercar", part(), "lambrini_svj")
 e:setRunning(true)
@@ -318,13 +318,16 @@ check(not without and has(at), "a car's file that did not load is asked for agai
 -- one drive, every Sound written down at every step
 local EFFECT = { "Level", "LowGain", "MidGain", "HighGain", "Depth", "Duty", "Frequency", "Enabled", "RollOffMode", "RollOffMinDistance", "RollOffMaxDistance", "Looped", "SoundId", "Volume", "PlaybackSpeed", "TimePosition", "plays", "_dead" }
 local function write(out, o)
-	if o.p.Name == "TyreHiss" then return end -- (28 Dec: the owner's own screech)
+	if o.p.Name == "TyreHiss" or o.p.Name == "TurboSpool" then return end -- (28 Dec: the owner's own screech, 31 Dec client/TyreSound; 29 Dec: he had the turbo part made softer)
 	out[#out + 1] = o.p.ClassName .. tostring(o.p.Name)
 	for _, k in ipairs(EFFECT) do local v = o.p[k] if v ~= nil then out[#out + 1] = k .. (type(v) == "number" and string.format("%.17g", v) or tostring(v)) end end
 	for _, child in ipairs(o.p._kids) do write(out, child) end
 end
-local TUNED = { loud = 2, decat = true, spool = 1, bov = true, boostMod = true, twin = true, downpipe = true, pop = "pop" } -- (28 Dec: burble and crackle are new, on the owner's word)
+local TUNED = { loud = 2, decat = true, twin = true, downpipe = true, pop = "pop" } -- (29 Dec: he had the turbo parts, spool, bov, boostMod, made softer: not compared; 28 Dec: burble and crackle are new, on the owner's word)
 local RENEWED = { nisun_gtr = true, nisun_gtr_nismo = true } -- (28 Dec, his own R35 sounds: checked below)
+-- (31 Dec: the tyres throw dice of their own, tested in tyres_test.py; here they take the one throw the old screech took)
+local tyreNew = require("TyreSound").new
+require("TyreSound").new = function() math.random(1, 1) return { update = function() end, set = function() end, destroy = function() end } end
 local function drive(Audio, spec, parent, layout, mods)
 	math.randomseed(7)
 	R.now = 1000
@@ -359,12 +362,19 @@ for _, spec in ipairs(Cars.List) do
 				local x = drive(Old, spec, where or nil, layout or nil, mods)
 				local y, n = drive(New, spec, where or nil, layout or nil, mods)
 				runs, sounds = runs + 1, sounds + n
-				if x ~= y then differ = differ + 1 end
+				if x ~= y then
+					differ = differ + 1
+					if differ == 1 then -- (say where)
+						local p = 1 while x:sub(p, p) == y:sub(p, p) do p = p + 1 end
+						print("      first difference, " .. spec.Id .. ": before " .. x:sub(p - 90, p + 60):gsub("\n", " ") .. "\n      now " .. y:sub(p - 90, p + 60):gsub("\n", " "))
+					end
+				end
 			end
 		end
 	end
 end
 check(differ == 0, string.format("cars as before: %s drives with %s cars (%s Sounds), %s differ in an id, volume, speed, effect or start", tostring(runs), tostring(#Cars.List), tostring(sounds), tostring(differ)))
+require("TyreSound").new = tyreNew
 -- (28 Dec) the R35's own pull, the burble, the crackle, the flame's bang
 do
 	New.loadCar("nisun_gtr")

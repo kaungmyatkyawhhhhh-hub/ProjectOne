@@ -376,6 +376,7 @@ local function refresh()
 		lastKey = key
 		local fx = CarCare.effects({ e = e, t = t, b = b, h = h } :: any) :: any
 		fx.empty = emptyNow
+		fx.tread = t / 100 -- (the tyres' sound)
 		Driving.setCare(fx)
 	end
 end

@@ -46,6 +46,7 @@ local WaterRescue = require(Shared:WaitForChild("WaterRescue"))
 local Traffic = require(script.Parent:WaitForChild("Traffic"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
+local TyreSound = require(script.Parent:WaitForChild("TyreSound"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local DashGauges = require(script.Parent:WaitForChild("DashGauges"))
@@ -358,6 +359,11 @@ type State = {
 	launchClean: number, -- (2026-11-10) seconds left of a launch-control start with no tyre smoke
 	burnArmed: boolean, -- a launch-control start with the throttle still held: the brake now makes a burnout
 	burnout: boolean, -- brake + throttle after a launch-control start: the driven tyres spin and smoke on the spot
+	rubber: number?, -- (31 Dec) how sticky the tyres are, 0..1, and their pressure setting (TyreSound)
+	press: number?,
+	kg: number?,
+	roadT: number?,
+	roadKind: string?,
 	driftTyres: boolean, -- drift tyres fitted (with traction control off the rear lets go freely only on these)
 	weightK: number, -- the car's kerb weight over Config.DrivingFeel.WeightRef (CarStats)
 	brakeK: number, -- the brake parts' extra braking force (1 = stock; CarStats.tuneOf)
@@ -2928,6 +2934,9 @@ function Driving.attach(model: Model)
 		local DFeel = Config.DrivingFeel
 		-- (owner, 2026-11-10: with traction control off a car slides like that only on drift tyres)
 		s.driftTyres = clean ~= nil and clean.tyres == "ty_drift"
+		-- (31 Dec) what the tyres sound like: the bought ones, else the car's own kind; pressure and weight
+		s.rubber = TyreSound.STICKY[clean and clean.tyres or ""] or TyreSound.STICKY[CarPhysics.dataOf(tuned).tyre or ""] or 0.45
+		s.press = setup.press or 0
 		s.spec = tuned
 		s.topSpeed = Config.mphToSps(tuned.TopSpeed)
 		s.accel = Config.mphToSps(60) / tuned.ZeroToSixty
@@ -2948,6 +2957,7 @@ function Driving.attach(model: Model)
 			s.powerK, s.dragC = powerFor(tuned)
 		end
 		s.weightK = kg / DFeel.WeightRef
+		s.kg = kg
 		-- (brake bias: a little off at either end)
 		s.brakeK = (1 + tune.brake) * (1 - 0.5 * math.abs((setup.bias or 0.6) - 0.6))
 		s.shiftK = 1 - math.min(tune.shift, 0.7)

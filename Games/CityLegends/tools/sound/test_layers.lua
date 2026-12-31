@@ -129,7 +129,7 @@ end
 task.spawn(Audio.preload)
 R.run(30)
 Bank.force("old")
-for _, key in ipairs({ "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit", "RobFull", "Impact", "ShieldHit", "ShieldDown", "GunHitFast", "GunHitFar", "StunHit" }) do
+for _, key in ipairs({ "Crash", "thud", "ThudSoft", "ThudHeavy", "HandThud", "HandClunk", "UICash", "RobRed", "RobCash", "RobStone", "RobBolt", "RobCrack", "RobGlassOut", "RobTruckHit", "RobFull", "Impact", "ShieldHit", "ShieldDown", "SedonaKick", "SedonaLand", "GunHitFast", "GunHitFar", "StunHit" }) do
 	spread("stand-in " .. key, function() Audio.play(key, 0.5, 1.3) return 1.3 end)
 end
 for _, sev in ipairs({ 10, 60, 110 }) do -- ("CrashMedium" is off in the bank: 60 is its stand-in)

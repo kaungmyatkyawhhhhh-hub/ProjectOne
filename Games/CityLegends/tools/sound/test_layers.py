@@ -20,13 +20,13 @@ atexit.register(shutil.rmtree, top, True)
 src = {}
 for f in glob.glob(ROOT + "/src/**/*.lua", recursive=True):
     src[os.path.relpath(f, ROOT + "/src").replace("\\", "/")] = open(f, encoding="utf-8").read()
-TESTED = ("client/Audio.lua", "client/SoundPlay.lua", "client/PedSounds.lua")
+TESTED = ("client/Audio.lua", "client/TyreSound.lua", "client/SoundPlay.lua", "client/PedSounds.lua")
 
 # Files that make a Sound themselves. Each was read on 28 Dec; "how" must stay true. A new one fails until somebody has looked at it
 OWN = {
     "client/Audio.lua": "tested in the .lua", "client/SoundPlay.lua": "tested in the .lua", "client/PedSounds.lua": "tested in the .lua",
     "client/CarDoors.lua": "a car's doors, handpicked", "client/CarJobsClient.lua": "alarm loop", "client/Driving/init.lua": "engine roar", "client/HandGames.lua": "a loop",
-    "client/LivingMap.lua": "city beds and calls", "client/Police.lua": "siren", "client/TrafficSounds.lua": "traffic, horns", "client/TruckClient.lua": "alarm loop",
+    "client/LivingMap.lua": "city beds and calls", "client/Police.lua": "siren", "client/TrafficSounds.lua": "traffic, horns", "client/TyreSound.lua": "skids, their own dice (tyres_test.py)", "client/TruckClient.lua": "alarm loop",
     "client/WorldFx.lua": "a hum", "server/Bank.lua": "alarm loop", "server/Crime.lua": "alarm loop", "server/FlatWindows.server.lua": "a window's switch",
     "server/Gate.lua": "gate motor", "server/GemShowcase.lua": "alarm loop", "server/Houses.lua": "garage motor", "server/Openables.server.lua": "doors and drawers",
     "server/Towers.lua": "music, a loop", "server/Cortion.server.lua": "a kick: CODE below; the rest are loops",
@@ -43,7 +43,7 @@ CODE = {
 OTHER = set("""CameraFlash CarLock CarUnlock CuffsClick CuffsDraw CuffsLock CuffsSlip CustomerWhistle CutUp DrainDrip DrainGate EngineStart Escaped FusePull
 GrateOpen GratePull CableZip GunBought GunDraw GunEmpty GunLocker GunRack GunPump HandBeep HandbrakeChime HandbrakeDown HandbrakeUp HornCar LampPop LeverShift Lost LowFuel
 PaddleClick PassBy PowerDown PowerUp RobAway RobCaught RobGreen RobLane RobLaneIn RobMiss RobNote RobNoteOut RobRedOut RobSeen RobSlip RobStare RobStart RobTick RobTooFast RobWatch Scrape
-SearchLamp Engine Living RoundGoal SidePolice SideDrive Siren Shutter Spotted StunReady StunSafe StunSparks UIClick Wanted WingDown WingUp WiperSweep swoosh tick wind boom""".split())
+SearchLamp Engine Living RoundGoal SidePolice SideDrive Siren Shutter Spotted StunReady StunSafe StunSparks SedonaAlarm SedonaClip SedonaStar SedonaSwitch SedonaTake GarageLamps UIClick Wanted WingDown WingUp WiperSweep swoosh tick wind boom""".split())
 
 
 def files(text):

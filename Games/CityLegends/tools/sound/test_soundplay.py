@@ -37,6 +37,7 @@ new = read("src/client/Audio.lua")
 put("AudioOld", old)
 put("Audio", new)
 put("SoundPlay", read("src/client/SoundPlay.lua"))
+put("TyreSound", read("src/client/TyreSound.lua"))
 
 
 def engine(text, head):

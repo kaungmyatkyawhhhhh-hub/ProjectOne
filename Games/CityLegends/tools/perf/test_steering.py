@@ -33,6 +33,7 @@ def build(old=None):
     for n in "Config ConfigFeel ConfigSounds Credits Cars CarMeta CarStats PartData CarBuilder CarPhysics CarPhysicsData CrimeData ExhaustRB26 FlameRule".split():
         put(n, src("shared/" + n + ".lua"))
     put("Step", src("client/Driving/Step.lua"))
+    put("TyreSound", src("client/TyreSound.lua"))
     init = src("client/Driving/init.lua")
     a = init.index("local function readInput()")
     put("ReadInput", init[a:init.index("\n-- nitro: Left Ctrl", a)].replace("local function readInput", "function readInput", 1))

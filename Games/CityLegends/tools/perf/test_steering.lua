@@ -56,6 +56,7 @@ nitroHud = function() end
 Driving = { inputEnabled = true, assist = 1, tcMode = 2, escMode = 2, abs = true, help = 1, wet = 0, timeK = 1, reset = function() error("the car fell out of the world") end }
 gearsNow = function() return curP.gears end
 assert(load(read("ReadInput"), "@ReadInput"))()
+TyreSound = require("TyreSound")
 assert(load(read("Tune"), "@Tune"))()
 
 local function forwardFromYaw(y) return Vector3.new(-math.sin(y), 0, -math.cos(y)) end
