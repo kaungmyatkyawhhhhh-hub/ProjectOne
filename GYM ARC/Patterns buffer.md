@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 31 Dec: a lift effect at the hands is hidden by the player's own body (camera behind). Put it at the plates; judge from the player's camera on graphics 1.
 - 31 Dec: ScrollingFrame.CanvasPosition is in screen pixels, card positions are not: under a UIScale divide by AbsoluteSize / Size.Offset.
 - 31 Dec: a study's colour numbers from product photos looked like toys in our gym light: always put 3 versions side by side in the real room before choosing.
 - 31 Dec | coordinator | two scripts each set the same text size when it changed: endless loop, 50 GB, PC down 3 times; packed-away maps kept live tags | a script that answers a change it also makes needs a stop; remove live tags from anything moved to storage
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | speed | a test said "0 missing" while phone mode was not even on (the edit before it had hung) | a test prints the mode it ran in, and off = no result
 - 27 Dec | speed | phones lost people's shadows, your own too: the hiding script filed them by their first spot and they walk along with people | whatever hides things by place must skip everything that moves; test it 100 studs from where you started
 - 27 Dec | legends td | called an icon a winner after 3 judges, four times; each fell back to a tie | 3 judges filter, 10 decide, and the old one gets the same number the same day
-- 27 Dec | legends td | new lettering lost the story words (LVL 1, 1 HP!) and the pictures scored worse | list every word and arrow of the old picture first, change only how they look
