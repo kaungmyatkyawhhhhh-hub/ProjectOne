@@ -286,7 +286,7 @@ local function old(T, home, m, pic)
 		local p = T.new(m, "CeilingLamp", 0, 1, 80.6, 81, 0, 1, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false })
 		p.CFrame = YD * CFrame.new(17, 80.6, b)
 		local l = Instance.new("PointLight")
-		l.Range, l.Brightness, l.Color, l.Shadows, l.Parent = 32, 1.4, C(255, 236, 212), false, p
+		l.Range, l.Brightness, l.Color, l.Shadows, l.Parent = 32, 1, C(255, 236, 212), false, p
 		CS:AddTag(l, "DayOff")
 	end
 end

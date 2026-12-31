@@ -59,3 +59,12 @@ A place is done only when it is seen in a Play beside its photo. And finish the 
 - **Pit closed:** between the side street and the Rider hall lay a hole 4 studs deep (`SideStrip31`). Lesson: a picture from the front did not show it, a low picture from the corner did. After every new front, shoot rays along the edge between pavement and wall.
 - **After a jump of 14,000 studs** the road drawing needed more than 24 seconds in Studio (22 GB in use). The car did not fall. Normal driving showed no such gap.
 - Undo: everything of this section = version 3425.
+
+## Night to 1 January 2027 (after version 3440)
+- **Ditches beside pavements are filled** (`PitFill31.luau`): the trench under the roads had been cut into narrow verges too. About 41,000 ground columns filled, the deepest nearly 15 studs. Low edges went from 3,081 to 144 before the second round. After new road pieces run PitFill31 after RoadTrench31, then GroundPoke31.
+- **Ten petrol stations** (`Fuel31.luau`, ten lines in `Config.Fuel.Stations`): SPC follows photos of that exact station. The other nine stand at the real spot, their form is the chain's usual look or a guess. The FUEL button works at the pump. No refuelling sound yet.
+- **Baked shop signs.** Signs of old houses are big merged sheets, so they stay hanging when a new building replaces the houses. 70 pieces in 14 sheets cut out (`tools/yangon/city/signs_in_lots.py`, `ShopSignsCut31.luau`). After every new KeepOut box: export the boxes, run the script, it must say "in lots 0". The sheets are stored turned by 180 degrees: a first count without that turn found the wrong signs.
+- **Colours:** outside judge said the ground of the new places shines too white. Pictures of station, Plaza, both Riders, Secretariat and Optima are darker (ids in `Swarm31_ids.luau`).
+- **Night:** `NightFronts31.luau` lights the station front and the Rider Auto letters.
+- **Judge 3** (did not build it): recognisable 7 to 9 of 10, passes for a photo 4 to 6. None passes yet.
+- **Real drive with the car's own wheels** past 16 new places: no fall, the road itself without a bump. Hits were kerbs, one traffic car and a station wall after the test driver left its lane.
