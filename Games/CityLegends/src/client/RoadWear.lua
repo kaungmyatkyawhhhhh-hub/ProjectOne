@@ -30,6 +30,7 @@ local Config = require(Shared:WaitForChild("Config")) :: any
 local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic")) :: any
 local WorldFx = require(script.Parent:WaitForChild("WorldFx")) :: any
 local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
+local CalmBoxes = require(script.Parent:WaitForChild("CalmBoxes"))
 
 local RoadWear = {}
 
@@ -295,7 +296,7 @@ local function fill(key: number)
 		elseif kind and (not stop or kind == "crack") and not (withLanes and (kind == "heavy" or kind == "joint")) then
 			local room = roomAt(pieces, i)
 			local m = if room > 0 then make(kind, q, room) else nil
-			if m and clear(list, m) then
+			if m and clear(list, m) and not CalmBoxes.has(m.c, "Wear") then
 				table.insert(list, m)
 			end
 		end

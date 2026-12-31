@@ -45,6 +45,7 @@ local RivieraTraffic = require(Shared:WaitForChild("RivieraTraffic"))
 local Config = require(Shared:WaitForChild("Config"))
 local LampPools = require(script.Parent:WaitForChild("LampPools"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
+local CalmBoxes = require(script.Parent:WaitForChild("CalmBoxes"))
 
 local YangonRoadside = {}
 
@@ -954,7 +955,7 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 	local sag = (b - a).Magnitude * sagK
 	local pts = wirePoints(a, b, sag)
 	for _, q in pts do
-		if roadAtWire(q) or blocked(sets, q, width / 2 + 0.15) or nearPalm(q, 2.2) or nearGantry(q, width / 2 + 1.5) or nearStop(q, width / 2 + 1.2) then
+		if CalmBoxes.has(q, "Wires") or roadAtWire(q) or blocked(sets, q, width / 2 + 0.15) or nearPalm(q, 2.2) or nearGantry(q, width / 2 + 1.5) or nearStop(q, width / 2 + 1.2) then
 			return nil
 		end
 		-- (Play, 25 Nov: a top wire ran through the next road's pole) my own poles, away from this wire's two ends

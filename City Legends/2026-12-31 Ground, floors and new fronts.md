@@ -68,3 +68,6 @@ A place is done only when it is seen in a Play beside its photo. And finish the 
 - **Night:** `NightFronts31.luau` lights the station front and the Rider Auto letters.
 - **Judge 3** (did not build it): recognisable 7 to 9 of 10, passes for a photo 4 to 6. None passes yet.
 - **Real drive with the car's own wheels** past 16 new places: no fall, the road itself without a bump. Hits were kerbs, one traffic car and a station wall after the test driver left its lane.
+- **Judge 3's open list is in** (`JudgeFix31.luau`: cones, trees, novotel, rider, lights, night, patch, cables; each with look, go, check, undo): 16 street trees (Strand, Plaza, Optima, Rider) and 12 royal palms at the Secretariat, round palm trunks with small lights at Novotel, warm windows at the Strand, two lamps at Melia, one joined R+A mark at both Rider Autos (our own drawing). Seen in a Play by day and night. Not judged again yet.
+- **Leaving something out in one spot:** `src/client/CalmBoxes.lua` reads boxes in `ReplicatedStorage.YgnKit.Calm`: `Wear` = no road stains, `Wires` = no cables. No code change needed for the next spot.
+- **The save row of the one-button check** failed once by mistake: Goals looks every 5 seconds, the test waited 1.6. Now 5.6. Players' saves were never wrong.
