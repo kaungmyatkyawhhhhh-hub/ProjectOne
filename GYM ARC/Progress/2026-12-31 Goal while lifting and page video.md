@@ -51,5 +51,5 @@
 - Found and fixed: the drawn titles could stay hidden (PreloadAsync with id text says Failure; ImageLabels work). `BodyStages` / `LoadedAura` also read that answer for meshes: not checked, follow-up.
 - Found and fixed: the hot rim behind the plates was a big orange disc (up to 1.4x too wide since the plates hang at random turns): `LiftIron` radius.
 - Bench bar measured again on the biggest body: arm 3.69, plate 3.77 on both benches.
-- Checks: SHORT start, reps (18 reps, 5 machines), hud, errors pass; ArchCheck and test flags pass. After the last picture the title over the head was made 30% smaller and less see-through; that size and the orange rim fix were not looked at again in Play. Real phone not checked. FULL not run since v5529.
+- Checks: SHORT start, reps (18 reps, 5 machines), hud, errors pass; ArchCheck and test flags pass. After the last picture the title over the head was made 30% smaller and less see-through; both looked at again in Play afterwards: title reads well, rim 2.31 for a 2.2 plate, 0 errors. Saved as v5544. Real phone not checked. FULL not run since v5529.
 - `HUD` failed once when 25 growths were given to a tutorial-step player (a tutorial spotlight was open); passes on a clean player.
