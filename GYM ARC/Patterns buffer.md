@@ -2,6 +2,8 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+31 Dec: parts parked thousands of studs away turn every room lamp off; painted shadows go near black in low graphics (look there too); FULL check = start rows in the background, reps and shop before skins.
+- 31 Dec: a place looks taken when somebody big stands beside it. Keep the first machine empty, one light on it, the coach at its head: sure 5,5,4 -> 8,8,8. After a layout fix, take the picture again: the first SKIP fix looked right in code and moved nothing.
 - 31 Dec: when a system is replaced, its old one keeps downloading at join. After every replacement, count what the phone still loads (code MB, meshes, live meshes) and move the dead part to ServerStorage.
 - 31 Dec: the same helper copied into 7-12 scripts, and 16 whole scripts kept as dead second copies. Check: ServerStorage.Tools.ArchCheck; helpers live in Shared.Lib / Server.Lib.
 - 31 Dec: attribute left as "" counted as true (Pose), bosses stood stiff after the first pose; and the sound box kept the old map's walls. Test (x or "") ~= ""; after a map change grep for fixed positions.
@@ -40,5 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | legends td | called a picture the winner after 5 judges; the next 5 put it last | compare versions with 16 judges in one batch, and in two kinds of test
 - 27 Dec | legends td | asked for a boss with only his head as reference, the tool invented ice fists | attach the whole body of every character and let a fresh checker compare
 - 27 Dec | legends td | made every thumbnail surface realistic after one praise of an icon's quality | a picture for a game looks like the game: compare it with the real model sheet before showing
-- 27 Dec | legends td | icon redrawn finer but darker, lost a place at real size | after every redraw measure light at 150 px against the version before and judge both in one batch
-- 27 Dec | speed | Roblox's shared-editing server hung: 5 saves timed out after 4 minutes each, script updates and Download a Copy too | copy Studio's file in RobloxStudio/AutoSaves first, compare it with the open place, then close and reopen: it saved at once
