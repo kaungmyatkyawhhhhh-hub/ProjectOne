@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+- 31 Dec, newest: v5490 SAVED, clean, not published (v5487 + colour changes; hud, reps, prompts, errors pass; FULL not run). Never publish v5488, v5489. Way back v5487. Studio free.
 - 31 Dec, newest: IN STUDIO: coordinator session, colour that guides the eye (map, UI, effects). v5487 SAVED clean = way back, not published.
 - 31 Dec, newest: v5487 SAVED, clean, not published (v5483 + small shake and chalk after heavy sets; short check 4/4). Never publish v5484, v5485. Way back v5483. Studio free.
 - 31 Dec, newest: IN STUDIO: coordinator session, small plate shake + chalk after heavy sets. Way back v5483 (clean, publishable).
@@ -11,4 +12,3 @@ Who is in Studio now. **Only the top line under the mark counts.** Add yours wit
 - 31 Dec, newest: IN STUDIO: coordinator session, publish check of v5480 (plates, phone, FULL). Live stays v5477.
 - 31 Dec, newest: v5480 SAVED, clean, not published (collapse tab + real plates). Live stays v5477. Way back v5479 / v5477. Studio free.
 - 31 Dec, newest: v5479 SAVED, clean, not published (collapse tab like November, GENES tip words). Live stays v5477 = way back. Plate picture waits for the owner's choice. Studio free.
-- 31 Dec, newest: old server restarted 02:13 PC clock on the owner's yes; no outdated servers left, 3 players in the new version. Compare crash rate 1 Jan. Studio free.
