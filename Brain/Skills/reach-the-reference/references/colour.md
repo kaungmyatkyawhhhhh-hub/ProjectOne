@@ -49,3 +49,12 @@
 | Lifting, LIFT! | FAIL | **disagree**: it is plain to see |
 
 It favours big bright shapes (bodies, plates) and under-rates small sharp buttons and text. Use it as a warning light for markers and layouts; for buttons use the "box brightness" line and your eyes. It knows no faces, words or motion, and was not checked against real players.
+
+## Second study, 31 Dec 2026 (page summaries read by a fetch tool, check wording before quoting)
+- **Quiet stage, few strong colours:** Ratatouille's Paris and kitchen stay muted so food, skin and copper stand out. [Harley Jessup](https://animationartconservation.com/ratatouille.html)
+- **Light the subject, let the rest fall back:** [Science Behind Pixar](https://sciencebehindpixar.org/pipeline/lighting)
+- **One colour, one meaning:** green is kept for WALL-E's plant. [Ralph Eggleston](https://www.animationartconservation.com/design-with-a-purpose,-an-interview-with-ralph-eggleston.html)
+- **Pockets of light, the rest near silhouette:** Coco. [CGW](https://www.cgw.com/Press-Center/In-Focus/2018/A-Night-to-Remember-Coco.aspx)
+- Still not read: Calahan's course chapter, Pixar in a Box.
+
+**What worked in GYM ARC (v5490):** mute competitors before adding anything. One NEW tag at a time (was 4) and a room that goes grey before the growth spurt, then gets its colour back. Two blind checkers: both preferred the tip screen, both found the street calmer; dimming a glowing floor line and two boards alone was hardly noticed. So: fix how many things call, before how bright they are.
