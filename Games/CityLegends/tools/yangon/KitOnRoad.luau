@@ -1,6 +1,6 @@
 -- Kit props standing on the new roads (the lost KF / KW helpers, rebuilt). Paste in Studio Edit via execute_luau:
 -- _G.KOR(false) counts, _G.KOR(true) removes (old tiles -> ServerStorage.KitTiles_P6); poll _G.KORS.
--- Set X0..Z1 to the district's swap range.
+-- Undo: the old tiles lie in ServerStorage.KitTiles_P6 (name = folder|tile).
 -- KitOnRoad: rebuilt 19 Nov from rebuild_progress.json props_cleanup.how + HANDOVER "MAP BUG FIXES (b)". Not the lost original.
 local RS, SS = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 local KD = require(RS.Shared.YangonKitData:Clone())
@@ -8,7 +8,7 @@ local kit = RS.YgnKit
 local T = KD.index(kit.Templates)
 local num, TWO_PI = KD.num, 2 * math.pi
 local LEN = { [80] = 21, [81] = 27, [66] = 25, [76] = 31, [75] = 25, [84] = 22 } -- P Q B L K T
-local X0, Z0, X1, Z1 = 21504, 32256, 30720, 46080 -- 1536 cells x14..19 z21..29
+local X0, Z0, X1, Z1 = 0, 0, 70000, 70000 -- the whole map (1 Jan 2027)
 local rp = RaycastParams.new()
 rp.FilterType = Enum.RaycastFilterType.Include
 rp.FilterDescendantsInstances = { workspace.Yangon1to1.Roads.Collide }
@@ -28,6 +28,7 @@ local CW = {} -- compound-wall piece ids (YangonKitData propPid: "q" + crc32 of 
 for _, k in { 1, 2, 4, 8 } do
 	CW[string.format("q%08x", KD.crc32("('prop', 'cwall" .. k .. "')"))] = true
 end
+local last = os.clock()
 local function scan(folder: Instance, apply: boolean)
 	local meta = KD.meta(folder)
 	if not meta then return "no Meta" end
@@ -84,7 +85,7 @@ local function scan(folder: Instance, apply: boolean)
 					if drop then
 						cut += 1
 						res.kinds[tag] = (res.kinds[tag] or 0) + 1
-						if #res.sample < 8 then table.insert(res.sample, string.format("%s %s (%.0f, %.1f, %.0f)", v.Name, tag, pos.X, pos.Y, pos.Z)) end
+						if #res.sample < 40 then table.insert(res.sample, string.format("%s %s (%.0f, %.1f, %.0f)", v.Name, tag, pos.X, pos.Y, pos.Z)) end
 					else
 						table.insert(keep, string.sub(s, p, p + L - 1))
 					end
@@ -107,7 +108,7 @@ local function scan(folder: Instance, apply: boolean)
 				end
 			end
 		end
-		if q % 25 == 0 then task.wait() end
+		if os.clock() - last > 0.06 then task.wait() last = os.clock() end
 	end
 	return res
 end
@@ -126,4 +127,4 @@ function _G.KOR(apply: boolean)
 	end)
 	return "started"
 end
-return _G.KOR(false)
+return _G.KOR
