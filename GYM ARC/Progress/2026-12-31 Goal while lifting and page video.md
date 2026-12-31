@@ -29,3 +29,5 @@
 - 100+ Roblox-library songs measured against Seismic (tone, movement, hits, speed). "110 Percent E" was far away (13.9; best 7.2, 8.3).
 - Two cuts for the owner to pick from, same shots: **1 = 102520218856474 "Electronic, Drift Phonk, Agressive"** (136.02 bpm, first beat 0.053, start beat 157, drop on beat 12) and **2 = 118959016267248 "BASS BOOSTED DRIVE"**, the menu song (130.96 bpm, first beat 0.021, start beat 20, drop on beat 12). Second drop lands on the logo (beat 44) in both. Both public, by DistrokidOfficial; no words found by speech recognition.
 - Not uploaded. 1 upload left until 6 Jan 2027.
+- Owner picked **song 1** and "no need cover" (small "Jay Cutter" tag stays). Old page video (112700578509025) removed; copy in `Marketing/2026-12-06 Game page video/v2/`. "PRO GYM" picture deleted from the page with the owner's yes. New video sent 31 Dec, 23:2x (UTC+6:30).
+- **Trap:** the game page holds 10 media in total, pictures + video. With 10 pictures the Upload Video button is grey after the old video is gone. Check the picture count BEFORE removing a video. Never refresh while it uploads: the upload is lost and still counts.
