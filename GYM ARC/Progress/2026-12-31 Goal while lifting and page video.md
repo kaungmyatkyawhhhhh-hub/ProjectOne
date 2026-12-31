@@ -23,3 +23,9 @@
 - Fall: the old code tilted the whole body like a board. New Shared/VFX/BossFall moves every joint: arms up, off the stool, lands on the seat, rolls back with the legs up, sits up, stands. The stool tips over. The floor is found with a ray, never read from a sitting body. Same for all 6 bosses; watched on Sam and Zazz in real matches. Backup: ServerStorage.BossFall_Before31Dec.
 - Also fixed: a boss who only misses the TOTAL now says that, not "Hit Growth Spurt 5".
 - Sound: the song was cut from a 22 kHz mono copy, nearly all bass, with an auto volume step. Now the full stereo song, bass -6 dB, one fixed gain, soft limiter (-14 LUFS, peak -1.3 dB).
+
+## Page video: other song (31 Dec, night)
+- Owner on "110 Percent E": "the seismic was way better". Seismic (Shane Ivers) is not in Roblox's library (18 songs with "seismic" in the name; none of the 12 I loaded has its length), so it can't go on the game page. It stays in the 30 s trailer.
+- 100+ Roblox-library songs measured against Seismic (tone, movement, hits, speed). "110 Percent E" was far away (13.9; best 7.2, 8.3).
+- Two cuts for the owner to pick from, same shots: **1 = 102520218856474 "Electronic, Drift Phonk, Agressive"** (136.02 bpm, first beat 0.053, start beat 157, drop on beat 12) and **2 = 118959016267248 "BASS BOOSTED DRIVE"**, the menu song (130.96 bpm, first beat 0.021, start beat 20, drop on beat 12). Second drop lands on the logo (beat 44) in both. Both public, by DistrokidOfficial; no words found by speech recognition.
+- Not uploaded. 1 upload left until 6 Jan 2027.
