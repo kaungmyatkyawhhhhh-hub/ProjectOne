@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 31 Dec: hiding things for a calm screen also hid the reason to train. Before hiding anything, ask: does the player still see what they are working for?
 31 Dec: parts parked thousands of studs away turn every room lamp off; painted shadows go near black in low graphics (look there too); FULL check = start rows in the background, reps and shop before skins.
 - 31 Dec: a place looks taken when somebody big stands beside it. Keep the first machine empty, one light on it, the coach at its head: sure 5,5,4 -> 8,8,8. After a layout fix, take the picture again: the first SKIP fix looked right in code and moved nothing.
 - 31 Dec: when a system is replaced, its old one keeps downloading at join. After every replacement, count what the phone still loads (code MB, meshes, live meshes) and move the dead part to ServerStorage.
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | legends td | said 'the bought looks look the same even at the roughest' after looking from far; close up the Mariachi had half a face, and the owner found it | what people pay for is looked at close up, on the setting players get
 - 27 Dec | legends td | called a picture the winner after 5 judges; the next 5 put it last | compare versions with 16 judges in one batch, and in two kinds of test
 - 27 Dec | legends td | asked for a boss with only his head as reference, the tool invented ice fists | attach the whole body of every character and let a fresh checker compare
-- 27 Dec | legends td | made every thumbnail surface realistic after one praise of an icon's quality | a picture for a game looks like the game: compare it with the real model sheet before showing
