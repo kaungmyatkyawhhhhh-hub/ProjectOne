@@ -8,7 +8,7 @@ Measured against 7 photos (build/famous30/cityhall/real 16, 19, 20, 30, 44, 50, 
 (27 Nov the owner called the old shiny red and white kerbs on EVERY road unrealistic: only where photos show them.) ]]
 local AS = game:GetService("AssetService")
 local W = {}
-local ROAD0, ROAD1 = Color3.fromRGB(110, 110, 112), Color3.fromRGB(116, 110, 100)
+local ROAD0, ROAD1 = Color3.fromRGB(110, 110, 112), Color3.fromRGB(113, 110, 106)
 local LINE0, LINE1 = Color3.fromRGB(178, 174, 166), Color3.fromRGB(142, 137, 126)
 function W.look(back: boolean?): string
 	local a, b = 0, 0

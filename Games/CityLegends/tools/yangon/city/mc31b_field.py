@@ -45,12 +45,12 @@ big = lambda p: max(getattr(p, "geoms", [p]), key=lambda s: s.area)
 soft = lambda p, r=2.5: big(p.buffer(-r).buffer(r).simplify(.25))
 STEP = (27773.5, 27808.5)                                                # the lobby's steps stay free
 ISL = {
-    "garden": soft(rows(27819, 27944, lambda z: lane(z)[1] - .1, lambda z: S.west(z) - .9), 5),
-    "strip": soft(rows(27799, 27944, lambda z: max(slip(z) + .1, S.west(z) - 90), lambda z: lane(z)[0] + .1), 1.2),
+    "garden": soft(rows(27819, 27950, lambda z: lane(z)[1] - .1, lambda z: S.west(z) - .9), 5),
+    "strip": soft(rows(27803, 27950, lambda z: max(slip(z) + .1, S.west(z) - 90), lambda z: min(lane(z)[0] + .1, np.interp(z, [27803, 27830, 27832], [34613.2, 34612.6, 34700]))), 1.2),
     "pond": soft(Polygon([(34655.8, 27712), (34660, 27700), (34668, 27695.5), (34676, 27698), (34684.6, 27722), (34685, 27728), (S.west(27766) - 1, 27766), (34650.4, 27766), (34653, 27740)]), 4)}
 INS = np.zeros(K.shape, bool)
 for p in ISL.values(): INS |= shapely.contains_xy(p.buffer(-.4), xx, zz)
-E = B + np.where(hole, .03, .08); src = land & ~hole & ~INS & (zz > 27640)
+E = B + np.where(hole, .03, .13); src = land & ~hole & ~INS & (zz > 27640)
 F_ = np.where(land, E, -1e9); G = np.where(src, E, -1e9)                 # a lump goes, a slope stays: no steeper than 7 in 100 over the old kerbs
 for _ in range(60):
     p = np.pad(G, 1, constant_values=-1e9); s = .035
@@ -65,6 +65,8 @@ F_ = np.where(smooth & (t < 1), np.maximum(edge + (inside - edge) * t, np.where(
 _v = np.where(land, F_, 0.); _w = land.astype(float)
 for _ in range(14): _v, _w = [np.where(land, a, b) for a, b in ((_v, cv2.blur(_v, (5, 5))), (_w, cv2.blur(_w, (5, 5))))]     # heights go on past the edge
 FF = np.where(land, F_, np.where(_w > 1e-6, _v / np.maximum(_w, 1e-6), PL + .07))
+
+land = land | ((K == 0) & ~built & (cv2.dilate(land.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0))       # no hair-wide slot at the road's edge
 
 
 def F(x, z):

@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter as G, gaussian_filter1d as G1
 from station30_maps import ART, CUT
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../build/famous30/station/tex"); os.makedirs(OUT, exist_ok=True); S = 3
-WHITE, WALL, GLASS, GOLD, INK = (190, 188, 178), (194, 190, 177), (40, 48, 52), (184, 156, 82), (26, 26, 27)
+WHITE, WALL, GLASS, GOLD, INK = (190, 188, 178), (199, 194, 178), (40, 48, 52), (184, 156, 82), (26, 26, 27)
 
 
 def noise(sh, sc, seed):
@@ -19,8 +19,8 @@ def save(n, a): Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(f"{OUT
 def wall(n=1024):
     """v 0 = cornice: black rain runs start there and fade; repainted clean strips between them"""
     y = np.arange(n)[:, None] / n; c = np.array(WALL, float) * (1 + .02 * noise((n, n), ((90, 1), (25, .7)), 1) + .012 * noise((n, n), ((1, 1), (3, 1)), 2))[..., None]; r = np.random.RandomState(4)
-    a = G1(r.randn(n), 9, mode="wrap"); b = G1(r.randn(n), 2.2, mode="wrap"); w = a / a.std() + .7 * b / b.std(); big = G1(r.randn(n), 60, mode="wrap"); w = w + 1.0 * big / big.std(); L = np.clip(w * .15 + .13, .015, .7)      # how far each run reaches down
-    k = np.clip(1 - y / L[None], 0, 1) ** .8 * np.clip(.42 + .24 * w, .12, .92)[None]; k *= np.clip(1 + .30 * noise((n, n), (((14, 2), 1),), 6), .2, 1.4); k = G(k, (3, .8), mode="wrap")
+    a = G1(r.randn(n), 9, mode="wrap"); b = G1(r.randn(n), 2.2, mode="wrap"); w = a / a.std() + .7 * b / b.std(); big = G1(r.randn(n), 60, mode="wrap"); w = w + 1.0 * big / big.std(); L = np.clip(w * .13 + .09, .012, .6)      # how far each run reaches down
+    k = np.clip(1 - y / L[None], 0, 1) ** .8 * np.clip(.30 + .24 * w, .05, .85)[None]; k *= np.clip(1 + .30 * noise((n, n), (((14, 2), 1),), 6), .2, 1.4); k = G(k, (3, .8), mode="wrap")
     damp = np.clip(noise((n, n), (((40, 10), 1), ((9, 3), .5)), 8) - 1.1, 0, 1.6) * .16; k = np.clip(k + damp, 0, .9)[..., None]; save("wal", c * (1 - k) + np.array((68, 66, 60.)) * k)
 
 

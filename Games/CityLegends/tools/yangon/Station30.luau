@@ -365,6 +365,9 @@ local KEEP = {
 	{ -392, 211.5, -88, 116 },
 	{ -392, 100, -142, -88 },
 }
+-- lamps: x, y from the floor, z, range, brightness, 1 = off by day
+local LAMPS = {
+}
 local M = {}
 local FR = CFrame.new(36888.8, FLOOR, 42708) * CFrame.Angles(0, math.rad(-3.183), 0)
 local TURN = CFrame.Angles(0, math.rad(-3.183), 0)
@@ -448,6 +451,13 @@ local function dress(m, got, ids)
 		if k == "LIT" then CS:AddTag(d, "FacadeNight") end
 	end
 	for _, b in BOX do solid(m, b[1], V(b[5], b[6], b[7]), CFrame.new(b[2], b[3] + FLOOR, b[4]) * TURN) end
+	for _, b in LAMPS do
+		local p, l = solid(m, "Lamp", V(0.4, 0.4, 0.4), CFrame.new(b[1], b[2] + FLOOR, b[3])), Instance.new("PointLight")
+		p.CanCollide, p.CanQuery = false, false
+		l.Range, l.Brightness, l.Color, l.Shadows, l.Parent = b[4], b[5], C(255, 222, 176), false, p
+		CS:AddTag(l, "LODLight") -- the game switches these: near players only
+		if b[6] == 1 then CS:AddTag(l, "DayOff") end
+	end
 	for i = 1, #TRIS - 8, 9 do
 		local p = {}
 		for j = 0, 6, 3 do table.insert(p, V(TRIS[i + j], TRIS[i + j + 1] + FLOOR, TRIS[i + j + 2])) end

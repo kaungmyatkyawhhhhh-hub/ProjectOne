@@ -106,7 +106,24 @@ local function optima31(model: Instance, base: CFrame, Z0: number, W: number)
 				end
 			elseif skin then
 				d:Destroy()
-			elseif d.Name == "FrontWall" or d.Name == "Lintel" or d.Name == "SideWall" or d.Name == "BackWall" then
+			elseif d.Name == "SideWall" or d.Name == "BackWall" then
+				d.Color, d.Material = Color3.fromRGB(58, 60, 64), Enum.Material.Concrete -- (the mesh has its own skin outside)
+			elseif d.Name == "Roof" then
+				d.Color, d.Reflectance = Color3.fromRGB(52, 54, 58), 0
+			elseif l.Z > Z0 + 0.9 and l.Y < 22 and math.abs(l.X) < W and d.Name ~= "Forecourt" then
+				-- the hall looks black from the street by day, as in the photos (31 Dec 2026)
+				for _, q in d:GetChildren() do
+					if q:IsA("Light") then
+						game:GetService("CollectionService"):AddTag(q, "DayOff")
+					end
+				end
+				local s = d.Size
+				if s.Y < 0.3 and s.X * s.Z > 200 then
+					d.Color, d.Material, d.Reflectance = Color3.fromRGB(50, 52, 56), Enum.Material.Concrete, 0
+				elseif math.min(d.Color.R, d.Color.G, d.Color.B) > 0.6 and math.max(s.X * s.Y, s.Y * s.Z, s.X * s.Z) > 40 then
+					d.Color = Color3.fromRGB(104, 106, 110)
+				end
+			elseif d.Name == "FrontWall" or d.Name == "Lintel" then
 				d.Color, d.Material = Color3.fromRGB(150, 149, 151), Enum.Material.Concrete
 			elseif d.Name == "Forecourt" then
 				d.Color, d.Material = Color3.fromRGB(150, 141, 126), Enum.Material.Concrete

@@ -10,7 +10,8 @@ _d = np.load(os.path.join(S.ROOT, "build/swarm31/plaza_melia/work/hm.npz")); KIN
 def _poly(mask):
     c, h = cv2.findContours(mask.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE); P = [Polygon([(34560 + p[0][0] / 2 + .25, 27020 + p[0][1] / 2 + .25) for p in q]).buffer(0) if len(q) > 2 else Polygon() for q in c]; o = shapely.union_all([p for p, k in zip(P, h[0]) if k[3] < 0]); return o.difference(shapely.union_all([p for p, k in zip(P, h[0]) if k[3] >= 0]))
 FREE = _poly(KIND == 3).buffer(-1.2).simplify(.4)
-GY = lambda x, z: S.PLANE(x, z) + .07                                     # paving that lies there now
+import mc31b_use as U
+GY = lambda x, z: max(S.PLANE(x, z) + .07, float(U.F(x, z)))                                    # paving that lies there now
 COLL = []                                                                 # x, y, z, sx, sy, sz, yaw: invisible boxes
 SPOTS = []                                                                # x0, z0, x1, z1 of every new ground piece
 WC = lambda c: tuple(int(255 * v) for v in c)
@@ -80,23 +81,7 @@ def planter(P, h=1.7, n=14, high=2.4, key="PLS"):
     K.strips("SIT", I, 0, 5., .885, .99, 48., y_of=lambda x, z: GY(x, z) + h - .25); G.shrubs(big(I), 0, high, n, key, lambda x, z: GY(x, z) + h - .4); spot(P); fence(P, h + .6); return P
 
 
-def edge_step():
-    """closes the 2 stud slot between the free pavement and the site's paving, 1.1 studs higher: a sloping granite edge"""
-    L = []
-    for z in range(27240, 27702, 11):
-        j = int((z - 27020) * 2); r = KIND[j]; hit = None
-        for i in range(40, 300):
-            if r[i] == 2 and r[i + 1] == 0:
-                e = next((e for e in range(i + 1, i + 9) if r[e] == 3), None)
-                if e: hit = ((34560 + (i + 1) / 2 - .1, HM[j, i] + .03, z), (34560 + e / 2 + .5, HM[j, e] + .06, z)); break
-        L.append(hit)
-    for a, b in zip(L, L[1:]):
-        if a and b and abs(a[0][0] - b[0][0]) < 4: quad("SIT", a[0], a[1], b[1], b[0], (-.3, 1, 0), [(a[0][2] / 24, .386), (a[0][2] / 24, .377), (b[0][2] / 24, .377), (b[0][2] / 24, .386)], (236, 230, 220))
-    print("edge step rows", sum(h is not None for h in L), "of", len(L))
-
-
 def mall_strip():
-    edge_step()
     line = lambda z, d: S.WM + S.WT * ((z - S.WM[1]) / S.WT[1]) + S.WN * d
     quad4 = lambda z0, z1, d0, d1: Polygon([tuple(line(z0, d0)), tuple(line(z1, d0)), tuple(line(z1, d1)), tuple(line(z0, d1))])
     planter(quad4(27424, 27488, 9, 14.5), 1.6, 16); planter(quad4(27432, 27484, 24.5, 29), 1.5, 12, 2.)
@@ -111,28 +96,6 @@ def mall_strip():
         for i in range(n): u = [2 * math.pi * (i + e) / n for e in (0, 1)]; tri("LET", q(0, 2.3), q(.46 * math.cos(u[0]), 2.3 + .46 * math.sin(u[0])), q(.46 * math.cos(u[1]), 2.3 + .46 * math.sin(u[1])), (-sa * s, 0, ca * s), col=R)
 
 
-def hotel():
-    a, b = np.array((34616.5, 27694.)), np.array((34610., 27746.)); d = (b - a) / np.hypot(*(b - a)); e = np.array((-d[1], d[0]))      # 17 bare flagpoles in a low planter
-    planter(Polygon([tuple(a - d * 2 + e * 1.8), tuple(b + d * 2 + e * 1.8), tuple(b + d * 2 - e * 1.8), tuple(a - d * 2 - e * 1.8)]), 1.4, 14, 1.3)
-    for i in range(17):
-        p = a + (b - a) * i / 16; y = GY(*p) + 1.; beam("LET", (p[0], y, p[1]), (p[0], y + 21, p[1]), .28, .28, "whi", .9); K.M["LET"].C[-36:] = [(206, 208, 208)] * 36
-    c = np.array((34613., 27765.)); y = GY(*c)                            # booth: dark tiled hip roof, yellow and black kerb
-    P = Polygon([tuple(c + d * u + e * v) for u, v in ((-5.2, -3.6), (5.2, -3.6), (5.2, 3.6), (-5.2, 3.6))]); assert FREE.contains(P), "booth"; slab("SIT", P, 0, .55, lambda x, z: (x / 24, .92), (150, 146, 140), row=(.63, .745)); yaw = math.atan2(d[1], d[0]); spot(P); COLL.append([float(c[0]), y + 5, float(c[1]), 6.6, 10, 4.8, -yaw]); COLL.append([float(c[0]), y + .2, float(c[1]), 10.4, .7, 7.2, -yaw])
-    box("HTL", (c[0], y + .5, c[1]), 6.4, 3.1, 4.6, yaw, "whi", "nsew"); box("HTL", (c[0], y + 7.7, c[1]), 6.6, 1.2, 4.8, yaw, "whi", "nsewb"); q = lambda u, v, h: (c[0] + d[0] * u + e[0] * v, y + h, c[1] + d[1] * u + e[1] * v)
-    for (u0, v0, u1, v1) in ((-3.1, -2.2, 3.1, -2.2), (3.1, -2.2, 3.1, 2.2), (3.1, 2.2, -3.1, 2.2), (-3.1, 2.2, -3.1, -2.2)):
-        n = np.subtract(q((u0 + u1) / 2, (v0 + v1) / 2, 0), q(0, 0, 0)); L = math.hypot(u1 - u0, v1 - v0); quad("GLP", q(u0, v0, 7.8), q(u1, v1, 7.8), q(u1, v1, 3.5), q(u0, v0, 3.5), n, [(0, .5), (L / 20, .5), (L / 20, .74), (0, .74)]); beam("HTL", q(u0, v0, 3.5), q(u0, v0, 7.8), .4, .4, "whi", .9, False)
-    E = [(-5.2, -4.2), (5.2, -4.2), (5.2, 4.2), (-5.2, 4.2)]; T = [(-1.6, 0), (1.6, 0)]; H = 11.4
-    for (p0, p1, t0, t1) in ((E[0], E[1], T[0], T[1]), (E[2], E[3], T[1], T[0])): n = np.subtract(q(*((np.add(p0, p1)) / 2), 0), q(0, 0, 0)) + (0, 3, 0); quad("HTL", q(*p0, 8.7), q(*p1, 8.7), q(*t1, H), q(*t0, H), n, [(0, .86), (.26, .86), (.2, .76), (.05, .76)], g(1.))
-    for (p0, p1, t0) in ((E[1], E[2], T[1]), (E[3], E[0], T[0])): n = np.subtract(q(*((np.add(p0, p1)) / 2), 0), q(0, 0, 0)) + (0, 3, 0); tri("HTL", q(*p0, 8.7), q(*p1, 8.7), q(*t0, H), n, [(0, .86), (.2, .86), (.1, .76)])
-    quad("HTL", *[q(*p, 8.7) for p in E], (0, -1, 0), [(0, .52), (.1, .52), (.1, .6), (0, .6)], g(.7))
-    F = np.array((34670., 27748.)); pond = shapely.affinity.rotate(shapely.affinity.scale(Point(F).buffer(1, 7), 6.2, 12.5), 10); bed = big(shapely.affinity.scale(pond, 1.75, 1.5).intersection(FREE).intersection(Polygon(S.S1).buffer(400).difference(Polygon(S.S1).buffer(3.2)))); rim = pond.buffer(.8).difference(pond)      # pond and palms north of the drop-off
-    if bed.contains(pond.buffer(1)):
-        slab("SIT", bed.difference(pond.buffer(.75)), 0, 1.1, lambda x, z: (x / 48, .89 + (z - bed.bounds[1]) / 60 * .1)); slab("SIT", rim, 0, 1.45, lambda x, z: (x / 24, .39), row=(.255, .3)); flat("WAT", pond, 0, True, col=(74, 122, 104), y_of=lambda x, z: GY(x, z) + .6); G.shrubs(bed.difference(pond.buffer(1.6)).buffer(-.6), 0, 1.9, 22, "PLS", lambda x, z: GY(x, z) + 1.); spot(bed); fence(bed, 1.5)
-    else: print("pond does not fit", bed.bounds)
-    w = lambda z, o: S.west(z) - o; bed = planter(Polygon([(w(27826, 6), 27826), (34642, 27829), (34636, 27838), (34633, 27868), (34630, 27900), (34627, 27930), (w(27930, 6), 27930)]), 1.8, 34, 3.4)
-    for x, z in ((34640, 27846), (34636, 27872), (34634, 27898), (34632, 27922), (34656, 27834), (34657, 27751), (34678, 27729)):
-        if (bed and bed.contains(Point(x, z))) or z < 27800: G.palm(x, GY(x, z) + 1., z, 1.05, False, "PLM") if FREE.contains(Point(x, z)) else print("palm off", x, z)
-
-
 def build():
-    platform(); mall_strip(); hotel(); return dict(spots=SPOTS, coll=COLL)
+    import mc31b_site as B
+    platform(); mall_strip(); b = B.build(); return dict(spots=SPOTS, coll=COLL + b["coll"], floor=b["floor"], ramps=b["ramps"], trees=b["trees"])

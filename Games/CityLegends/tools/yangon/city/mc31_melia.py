@@ -24,6 +24,15 @@ def letters(text, mid, right, h, depth, col, y, tilde=None):
     return w
 
 
+def glow(mid, right, h, depth, y, text):
+    """night: a thin warm face just before the letters (own mesh NAM)"""
+    m = K.M["LET"]; i0 = len(m.T); letters(text, mid, right, h, depth, (255, 255, 255), y, TEXT["MELIA"]["w"] - .42); rt = np.array(right, float); f = np.array((-rt[1], rt[0])); new = np.array(m.P[-(len(m.T) - i0):]); N = np.array(m.N[-(len(m.T) - i0):]); c = len(m.T) - i0
+    for lst in (m.P, m.N, m.U, m.C): del lst[-c:]
+    del m.T[i0:]; f = f if np.dot(f, (-1, 0)) > 0 else -f
+    for t in range(0, c, 3):
+        if N[t][0] * f[0] + N[t][2] * f[1] > .9: tri("NAM", *[tuple(v + np.array((f[0], 0, f[1])) * .08) for v in new[t:t + 3]], (f[0], 0, f[1]), col=(255, 255, 255))
+
+
 def rail(pts, y, h=3.1, d=0., step=9.):
     """glass balustrade with posts and a hand rail along an open line of points"""
     for a, b in zip(pts, pts[1:]):
@@ -38,9 +47,16 @@ def idx(rg, p): return min(range(len(rg)), key=lambda i: math.dist(rg[i], p))
 def not_low(rg): return [i for a, b, i in edges(rg) if not S.low(a, b)]
 
 
+def amber(y):
+    """night: one long warm floor over the name, 12 panes (photo 34)"""
+    a, b = np.array(S.H1), np.array(S.B2); L = math.dist(a, b); d = (b - a) / L; n = out(tuple(b), tuple(a)); n = n if n[0] < 0 else -n; u = L / 12
+    for i in range(12):
+        p, q = a + d * (u * i + .45) + n * .1, a + d * (u * (i + 1) - .45) + n * .1; o = (i * 3 % 7) / 10; quad("LIT", (p[0], y + 13.4, p[1]), (q[0], y + 13.4, q[1]), (q[0], y + 6.55, q[1]), (p[0], y + 6.55, p[1]), (n[0], 0, n[1]), [(o, .76), (o + .3, .76), (o + .3, .995), (o, .995)])
+
+
 def podium():
     L = S.L; r1, r2, r3 = S.S1, S.S2, S.S3
-    ribbon(KEY, r1, L[1], True, not_low(r1), .30, ("hall", "room")); ribbon(KEY, r2, L[2], False, not_low(r2), .30, ("hall", "room")); ribbon(KEY, r3, L[3], False, not_low(r3), .22, ("room", "hall"))
+    ribbon(KEY, r1, L[1], True, not_low(r1), .05, ("room",)); ribbon(KEY, r2, L[2], False, not_low(r2), 0, ("hall",)); ribbon(KEY, r3, L[3], False, not_low(r3), .06, ("room",)); amber(L[2])
     # stone edge of the two terraces where the storey above steps back
     def edge(r, rr, y):
         u = LineString(rr + rr[:1]); sk = [i for a, b, i in edges(r) if not S.low(a, b) or u.distance(shapely.Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) < .6]
@@ -66,7 +82,7 @@ def deck(D):
     for a, b, _ in edges(r): n = -out(a, b); quad("SIT", (a[0], y + .1, a[1]), (b[0], y + .1, b[1]), (b[0], y - .5, b[1]), (a[0], y - .5, a[1]), (n[0], 0, n[1]), [(0, .26), (.3, .26), (.3, .28), (0, .28)])
     b1 = ring(max(getattr(edge, "geoms", [edge]), key=lambda s: s.area).simplify(.5).exterior.coords[:-1])
     band(KEY, b1, y + .1, y + 1.6, "gra"); K.strips("SIT", Polygon(b1), y + 1.5, 12, .89, .99); G.shrubs(Polygon(b1).buffer(-.8), y + 1.5, 3.6, 40)
-    for x, z, s in ((34690, 27762, 1), (34682, 27800, .95), (34680, 27826, 1.05), (34700, 27750, .9), (34715, 27741, 1.), (34696, 27862, .92), (34722, 27735, .8)): G.palm(x, y + 1.4, z, s * 1.22)
+    for x, z, s in ((34690, 27762, 1), (34682, 27800, .95), (34680, 27826, 1.05), (34700, 27750, .9), (34715, 27741, 1.), (34696, 27862, .92)): G.palm(x, y + 1.4, z, s * 1.22)
     for x, z in ((34725, 27760), (34722, 27805), (34728, 27826), (34762, 27826), (34765, 27745)): G.parasol(x, y + .1, z)
     return pool
 
@@ -84,7 +100,7 @@ def slab():
         for j in range(n + 1): p = np.array(a) + (np.array(b) - a) * j / n - nn * .9; box(KEY, (p[0], y + .1, p[1]), 2.6, 9.4, 1.6, math.atan2(b[1] - a[1], b[0] - a[0]), "whi", "nsew")
     y += 9.5; band(KEY, c, y, y + 9.2, "whi", .75); band(KEY, c, y + 9.2, y + 18.4, "whi", .75); t = y + 18.4; lid(KEY, c, -.8, .75, t, True, "whi", 1); band(KEY, c, t - 4, t, "pla", -.8, True); flat(KEY, move(c, -.8), t - 4, uv=lambda x, z: (x / 64, .94), col=g(.8)); plant(c, t - 4, 7, 15, KEY)
     a, b = np.array(c[idx(c, (34795.5, 27689.7))]), np.array(c[idx(c, (34772.5, 27841.6))]); n = np.array((-1., -.15)); d = (b - a) / np.hypot(*(b - a)); n = np.array((-d[1], d[0])); n = n if n[0] < 0 else -n
-    letters("MELIA", a + d * 28.5 + n * 1.35, d, 9.2, .55, (62, 48, 38), y + 3.6, TEXT["MELIA"]["w"] - .42); return t
+    letters("MELIA", a + d * 28.5 + n * 1.35, d, 9.2, .55, (62, 48, 38), y + 3.6, TEXT["MELIA"]["w"] - .42); glow(a + d * 28.5 + n * 1.35, d, 9.2, .55, y + 3.6, "MELIA"); return t
 
 
 def fix_glass(rg, y0, y1):
@@ -113,7 +129,7 @@ def front():
     """black square columns at the street line, letters on the stone band"""
     a, b = np.array(S.H1), np.array(S.H2); d = (b - a) / np.hypot(*(b - a)); n = out(tuple(b), tuple(a)); n = n if n[0] < 0 else -n; c = []
     for s in (6, 42, 86, 126, 166, 206): p = a + d * s - n * 2.4; box(KEY, (p[0], S.PLANE(*p) - .5, p[1]), 3.6, S.L[1] - S.PLANE(*p), 3.6, math.atan2(d[1], d[0]), "blk", "nsew"); c.append(p.round(2).tolist())
-    p = a + d * 82 + n * .95; letters("MELIA YANGON", p, d, 2.1, .3, (176, 176, 170), S.L[1] + 1.9, TEXT["MELIA"]["w"] - .42); return c
+    p = a + d * 82 + n * .95; letters("MELIA YANGON", p, d, 2.1, .3, (176, 176, 170), S.L[1] + 1.9, TEXT["MELIA"]["w"] - .42); glow(p, d, 2.1, .3, S.L[1] + 1.9, "MELIA YANGON"); return c
 
 
 def build(): D = podium(); deck(D); t = slab(); w = wing(); return dict(columns=front(), top=t, wing=w)

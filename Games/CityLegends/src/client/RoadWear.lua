@@ -191,7 +191,7 @@ local function make(kind: string, q: Piece, room: number): Mark?
 		end
 		local wide, off, strength, image = 10 * math.clamp(room / 10, 0.75, 1.05), 0, dice(0.5, 0.9), LANE
 		if kind == "strip" then
-			wide, strength, image = math.min(room - 1.8, 7) * dice(0.72, 1), dice(0.75, 1), PATCH
+			wide, strength, image = math.min(room - 1.8, 7) * dice(0.72, 1), dice(0.4, 0.55), PATCH
 			off = side * (room / 2 - 0.8 - wide / 2)
 		elseif kind == "joint" then
 			wide, strength, image = dice(0.3, 0.45), dice(0.75, 1), PATCH
@@ -207,13 +207,14 @@ local function make(kind: string, q: Piece, room: number): Mark?
 		if room < 7 then
 			return nil
 		end
-		half, wide, strength, image = dice(3.5, 9.5), dice(4.2, math.min(room - 1.6, 8.2)), dice(0.8, 1), PATCH
+		-- (31 Dec: softer and smaller, two judges took the big hard ones for a fault)
+		half, wide, strength, image = dice(2.5, 6), dice(3.6, math.min(room - 1.6, 6.5)), dice(0.4, 0.6), PATCH
 		off = side * (room / 2 - 0.8 - wide / 2) * dice(0, 1)
 	elseif kind == "cut" then
 		-- across the whole road, never quite square to it
 		local turn = dice(-0.07, 0.07)
 		u = CFrame.fromAxisAngle(Vector3.yAxis, math.pi / 2 + turn):VectorToWorldSpace(u)
-		half, wide, strength, image = 6, dice(1.5, 2.6), dice(0.7, 0.95), PATCH
+		half, wide, strength, image = 6, dice(1.5, 2.6), dice(0.4, 0.6), PATCH
 	else -- a crack: mostly along the lane, one in five across it
 		local over = dice(0, 1) < 0.2
 		u = CFrame.fromAxisAngle(Vector3.yAxis, (if over then math.pi / 2 else 0) + dice(-0.1, 0.1)):VectorToWorldSpace(u)

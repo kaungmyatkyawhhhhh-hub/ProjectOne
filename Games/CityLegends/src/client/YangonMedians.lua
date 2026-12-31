@@ -120,12 +120,13 @@ local function plan(g): { [string]: { any } }
 		local road = baseRoad(l.road)
 		if l.yangon and ROADS[road] and l.way == 1 and l.lane == 1 and not l.skip and grid[road] then
 			local prev: Vector3? = nil
-			local prevW = 0
+			local prevW, prevHalf = 0, 0
 			for k = 1, #l.pts // 3 do
 				local p = Vector3.new(l.pts[3 * k - 2], l.pts[3 * k - 1], l.pts[3 * k])
 				local q, d = nearest(road, p)
 				local mid: Vector3? = nil
 				local w = 0
+				local half = if q then d / 2 else 0
 				if q and d >= 13 and d <= 40 then
 					mid = (p + q) / 2
 					w = math.clamp(d - 12 - 0.6, 1.8, 9) -- the strip's width: the gap between the lanes, a little in from each
@@ -142,10 +143,10 @@ local function plan(g): { [string]: { any } }
 						local m = (s0 + s1) / 2
 						local key = math.floor(m.X / CHUNK) .. "," .. math.floor(m.Z / CHUNK)
 						chunks[key] = chunks[key] or {}
-						table.insert(chunks[key], { s0, s1, (prevW + w) / 2 })
+						table.insert(chunks[key], { s0, s1, (prevW + w) / 2, (prevHalf + half) / 2 })
 					end
 				end
-				prev, prevW = mid, w
+				prev, prevW, prevHalf = mid, w, half
 			end
 		end
 	end
@@ -155,7 +156,51 @@ end
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 
-local function buildChunk(key: string, pieces: { any }, folder: Instance): Model
+-- (31 Dec, The Central: a red kerb and pots down the middle of the road, now and then) the strip is cut to the gap BETWEEN
+-- the road boxes. Built before those boxes had streamed in, every ray missed and it took the full width, on the asphalt.
+-- half = from the middle to the inner lanes' centre lines. True when the lane on both sides of the piece has its box
+local function roadThere(collide: Instance, a: Vector3, b: Vector3, half: number): boolean
+	rayParams.FilterDescendantsInstances = { collide }
+	local along = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+	if along.Magnitude < 0.01 then
+		return true
+	end
+	local right = along.Unit:Cross(Vector3.yAxis) * half
+	for side = -1, 1, 2 do
+		if not workspace:Raycast((a + b) / 2 + right * side + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), rayParams) then
+			return false
+		end
+	end
+	return true
+end
+
+local firstTry: { [string]: number } = {}
+local WAIT = 20 -- seconds a chunk waits for its last road boxes; then only the pieces without a road are left out
+
+local function buildChunk(key: string, pieces: { any }, folder: Instance): Model?
+	local since = firstTry[key] or os.clock()
+	firstTry[key] = since
+	do
+		local r0 = Config.mapRoot and Config.mapRoot()
+		local r1 = r0 and r0:FindFirstChild("Roads")
+		local c0 = r1 and r1:FindFirstChild("Collide")
+		if not c0 then
+			return nil
+		end
+		local missing = 0
+		for _, pc in pieces do
+			if not roadThere(c0, pc[1], pc[2], pc[4]) then
+				missing += 1
+				if os.clock() - since < WAIT then
+					return nil
+				end
+			end
+		end
+		if missing == #pieces then
+			return nil -- no road at all yet: keep waiting
+		end
+	end
+	firstTry[key] = nil
 	local m = Instance.new("Model")
 	m.Name = "Median_" .. key
 	local root = Config.mapRoot and Config.mapRoot()
@@ -169,6 +214,9 @@ local function buildChunk(key: string, pieces: { any }, folder: Instance): Model
 		local mid = (a + b) / 2
 		-- not on a bridge deck
 		if collide then
+			if not roadThere(collide, a, b, pc[4]) then
+				continue
+			end
 			-- (also the Hledan flyover's added deck, 2026-11-22)
 			rayParams.FilterDescendantsInstances = { collide }
 			local hit = workspace:Raycast(mid + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), rayParams)
@@ -346,8 +394,11 @@ function YangonMedians.start()
 						if chunks[key] and not built[key] and made < 4 then
 							local mx, mz = (cx + dx + 0.5) * CHUNK, (cz + dz + 0.5) * CHUNK
 							if Vector3.new(mx - c.X, 0, mz - c.Z).Magnitude < LOAD then
-								built[key] = buildChunk(key, chunks[key], folder)
-								made += 1
+								local new = buildChunk(key, chunks[key], folder)
+								if new then
+									built[key] = new
+									made += 1
+								end
 							end
 						end
 					end

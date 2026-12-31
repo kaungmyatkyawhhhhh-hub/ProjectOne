@@ -42,3 +42,13 @@ A place is done only when it is seen in a Play beside its photo. And finish the 
 - Lesson: Studio's Edit preview ignores the keep-out boxes, so a wrong tower seen in Edit may not be in the game. Look in a Play before repairing. And a camera inside a house sees no walls, only ledges.
 - After a place is loaded: `GroundSmooth31`, then `GroundPoke31`, over its square. New ground at Junction City was full of lumps before that.
 - Second judge (did not build): Dala 9/7, Sedona 8/6, Central 8/6 by day and 8/5 by night, Plaza 8/5, Melia 8/4, Novotel 8/4, Optima 7/4, Rider 7/3, Diamond Inya 5/3 (recognisable / passes for a photo). **None passes yet.** Repairs running: kerbs, planting, parked cars, flat forecourts at Melia and Novotel, Rider's fence.
+
+## Later that night: floor follows the drawing, fronts second round, painted kerbs
+- **Floor (the wheel in the pavement).** 408 of 417 map squares got new invisible floor boxes cut to the drawn road (`tools/yangon/FloorSwap31.luau`). Same spots before and after: road where a wheel sinks 10.2 % -> 0.8 %. Pavements still sink a little in many places (a third has no box; full cover would need 277,000 more boxes, too many for phones). Nine squares (Dala, Lotte) come with the next road batch.
+- **Order after a floor swap:** `RoadTrench31` cut, then mend (W.go(nil,nil,nil,nil,true)), then `GroundPoke31`.
+- **Coarse ground at Junction City:** for 10 to 20 seconds after you arrive, banks of earth can cover the pavement. The road stays free. Smoothing the inner city took 265,714 bumps away; new option `W.walks` / `W.also` cuts under pavements and forecourts.
+- **Novotel, Optima, Rider second round** (`Novotel31b`, `Optima31b`, `Rider31b`): one paved court with palms, longer garden wall, dark metal hall and grey-white fence.
+- **Rider Auto has more than one showroom** (owner, 31 Dec: "also the rider auto, not the premium exclusive one"). Ours beside Optima IS the "Premium Exclusive" one. The main one was missing; it is being studied and built at its own address.
+- **Red and white kerbs** (`StreetDress31.luau`): worn, only where a photo shows them (Central, Novotel, Sedona, Melia, Junction City, Diamond Inya). On 27 November the owner called clean ones unrealistic, so he must look at these.
+- **The Central's phantom median** came from `YangonMedians.lua`: built before the road boxes had streamed in. It now waits for them.
+- Road patches softer and smaller, asphalt more neutral grey (113, 110, 106).

@@ -54,10 +54,10 @@ for f,s in src.items():
         if (f,m.group(2)) in local and 'ctx' in s: need.setdefault((side(f),'ctx.'+m.group(1)),(f,local[(f,m.group(2))]))
     for m in re.finditer(r'ctx\.(\w+) = (\w+)\b(?!\.|\()',s):
         if (f,m.group(2)) in local: need.setdefault((side(f),'ctx.'+m.group(1)),(f,local[(f,m.group(2))]))
-byfile={os.path.basename(f)[:-4]:f for f in src}
+byfile={(side(f),os.path.basename(f)[:-4]):f for f in src}
 bad=0
 for f,s in src.items():
-    mine={a:byfile.get(m) for a,m in re.findall(r'local (\w+)[^=\n]*= require\([^\n]*?["\'.](\w+)["\')]',s)} # (31 Dec: two data files both call their table D)
+    mine={a:byfile.get((side(f),m)) or byfile.get(('shared',m)) for a,m in re.findall(r'local (\w+)[^=\n]*= require\([^\n]*?["\'.](\w+)["\')]',s)} # (31 Dec: two data files both call their table D)
     for m in re.finditer(r'(?<![\w.:])(\w+(?:\.\w+)?)\(',s):
         name=m.group(1)
         pre=s[max(0,m.start()-9):m.start()]

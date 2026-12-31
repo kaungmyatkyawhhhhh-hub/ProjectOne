@@ -1,6 +1,6 @@
 """mc31_green.py: palms, shrubs, parasols for myanmar_centre31 (one picture: plants.png of the City Hall front)"""
 import math, random
-import numpy as np
+import numpy as np, shapely
 from shapely.geometry import Point
 import mc31_kit as K
 from mc31_kit import quad, tri, g
@@ -31,13 +31,33 @@ def bush(x, y, z, w, h, key="PLT"):
         p = [c - r * s + v * s, c + r * s + v * s, c + r * s - v * s, c - r * s - v * s]; quad(key, *p, o, [uv(q + 2, 634), uv(q + 190, 634), uv(q + 190, 822), uv(q + 2, 822)]); quad(key, *p, -o, [uv(q + 2, 634), uv(q + 190, 634), uv(q + 190, 822), uv(q + 2, 822)])
 
 
-def shrubs(poly, y, h, n, key="PLT", y_of=None):
-    if poly.is_empty: return
-    done, tries = [], 0; a, b, c, d = poly.bounds
-    while len(done) < n and tries < n * 60:
-        tries += 1; x, z = RND.uniform(a, c), RND.uniform(b, d); w = h * RND.uniform(1.1, 1.7)
-        if not poly.buffer(-min(w * .3, .8)).contains(Point(x, z)) or any(math.hypot(x - p, z - q) < w * .75 for p, q in done): continue
-        done.append((x, z)); bush(x, (y_of(x, z) if y_of else y), z, w, h * RND.uniform(.75, 1.15), key)
+def block(P, y, h, key="PLS"):
+    """(round 2) a closed, joined hedge: leafy sides and an uneven top. y = foot, a number or f(x, z)"""
+    f = y if callable(y) else (lambda x, z: y); r0 = lambda x, z: math.sin(x * .9 + z * .43) * .16 + math.sin(z * 1.7 - x * .31) * .10; t = lambda x, z: f(x, z) + h * (1 + r0(x, z)); w = 1 / 14.
+    for p in getattr(P, "geoms", [P]):
+        if p.is_empty or p.geom_type != "Polygon" or p.area < .8: continue
+        p = shapely.segmentize(p.simplify(.25), 5.); q = p.buffer(-.22, join_style=2); q = q if q.geom_type == "Polygon" and not q.is_empty else p
+        for a in shapely.constrained_delaunay_triangles(q if q.area > .5 else p).geoms: c = a.exterior.coords[:3]; tri(key, *[(x, t(x, z), z) for x, z in c], (0, 1, 0), [(x * w, .385 + (z * w * .24) % 1 * 0 + (math.sin(z * .55) * .5 + .5) * .16) for x, z in c])
+        for e in [p.exterior] + list(p.interiors):
+            r = K.ring(e.coords[:-1]); s = 1 if e is p.exterior else -1; u = 0
+            for a, b, _ in K.edges(r):
+                n = K.out(a, b) * s; L = math.dist(a, b) * w; m = lambda v: (v[0] - n[0] * .22, t(*v), v[1] - n[1] * .22); quad(key, m(a), m(b), (b[0], f(*b) - .2, b[1]), (a[0], f(*a) - .2, a[1]), (n[0], .1, n[1]), [(u, .42), (u + L, .42), (u + L, .60), (u, .60)]); u += L
+
+
+def cover(P, y, key="PLS"):
+    """low dark ground cover over the whole bed"""
+    for p in getattr(P, "geoms", [P]):
+        if p.geom_type == "Polygon" and p.area > .5: K.strips(key, shapely.segmentize(p, 8), 0, 6.5, .405, .53, 26., y_of=y if callable(y) else (lambda x, z: y))
+
+
+def shrubs(poly, y, h, n, key="PLS", y_of=None):
+    """beds of the first round: now one joined hedge along the edge, or the whole bed when it is narrow"""
+    f = y_of or y; h = min(h, 2.5) * .9
+    for p in getattr(poly, "geoms", [poly]):
+        if p.is_empty or p.geom_type != "Polygon": continue
+        q = p.buffer(-.25)
+        if q.is_empty: continue
+        wide = not p.buffer(-2.6).is_empty; block(q.difference(q.buffer(-1.9)) if wide else q, f, h)
 
 
 def parasol(x, y, z, r=3.6):

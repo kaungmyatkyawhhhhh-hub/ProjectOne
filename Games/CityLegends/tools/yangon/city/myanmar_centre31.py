@@ -4,7 +4,7 @@ import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import glb, mc31_kit as K, mc31_spec as S
-ROOT = S.ROOT; OUT = os.path.join(ROOT, "imports", "sync", "landmarks", "mc31"); MY = os.path.join(ROOT, "build", "swarm31", "plaza_melia")
+ROOT = S.ROOT; OUT = os.path.join(ROOT, "imports", "sync", "landmarks", "mc31b"); MY = os.path.join(ROOT, "build", "swarm31", "plaza_melia")
 
 
 def mall():

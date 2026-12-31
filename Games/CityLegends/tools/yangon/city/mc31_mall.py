@@ -44,6 +44,9 @@ def tower(rg, y0, n, pitch, crown, lit, kinds, split=.46, key="TWR", rows=(0, 1,
     for f in range(n):
         y = y0 + f * pitch; b = y + pitch * split; big = [i for a, c, i in edges(rg) if math.dist(a, c) > 1.2]
         band(key, rg, y, b, "cre", .75, skip=skip); lid(key, rg, -.02, .75, b, True, "cre", .92, skip); lid(key, rg, -.02, .75, y, False, "cre", .48, skip)
+        if y > 135:                                          # (round 2) night only: dark sheets before the upper bands
+            for a, c, i in edges(move(rg, 1.05)):
+                if i in big and i not in skip and math.dist(a, c) > 3: wall("NIT", a, c, y - .1, b + .1, "blk")
         for a, c, i in edges(rg):
             if i in big and i not in skip: glass("GLT", a, c, b - .02, y + pitch + .02, rows, lit, kinds)
     if crown < 1: return y0 + n * pitch

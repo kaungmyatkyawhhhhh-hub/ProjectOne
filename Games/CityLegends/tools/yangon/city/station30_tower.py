@@ -32,7 +32,7 @@ def roofs(cu, cv):
             quad("WAL", e.P(a, 0, p - .5), e.P(b, 0, q - .5), e.P(b * .73, -3.4, 59.6), e.P(a * .73, -3.4, 59.6), (0, -1, 0), None, SHADE)
             quad("ART", e.P(a, 0, p + .4), e.P(b, 0, q + .4), e.P(t(b), -(h - hi), 65.6), e.P(t(a), -(h - hi), 65.6), (e.N[0] * .5, 1, e.N[2] * .5), cell("ART", "gold"), DG)
         for x in (-h, h): e.face("CUT", *sorted((x, x + (2.6 if x < 0 else -2.6))), .22, y + 1.0, y + 4.2, cell("CUT", "horn", *((1, 0, 0, 1) if x < 0 else (0, 0, 1, 1))), GOLD)
-        e.face("CUT", -1.7, 1.7, .22, y + 5.4, y + 8.8, cell("CUT", "flame"), GOLD); e.face("CUT", -1.9, 1.9, -2.6, 55.6, 60.6, cell("CUT", "flame"), GOLD)
+        e.face("CUT", -1.7, 1.7, .22, y + 5.4, y + 8.8, cell("CUT", "flame"), GOLD); e.face("CUT", -1.9, 1.9, -2.45, 55.6, 60.6, cell("CUT", "flame"), GOLD)
     # five tiers: neck, underside, edge with its spikes, slope
     T = [(6.6, 65.6, 4.7), (5.3, 69.0, 3.8), (4.2, 72.2, 3.0), (3.2, 75.2, 2.2), (2.4, 78.0, 1.6)]
     for i, (w, y0, n) in enumerate(T):

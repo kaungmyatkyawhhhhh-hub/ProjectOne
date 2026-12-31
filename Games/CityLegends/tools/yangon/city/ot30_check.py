@@ -18,12 +18,12 @@ if os.path.exists(f):
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     from shapely import STRtree
-    G = np.load(f); U = unary_union([p for p in (Polygon(t[:, [0, 2]]).buffer(-.02) for t in G) if p.is_valid and not p.is_empty]); W = []
+    G = np.load(f); U = unary_union([p for p in (Polygon(t[:, [0, 2]]).buffer(-.02) for t in G) if p.is_valid and not p.is_empty]); W = []; from scipy.spatial import cKDTree; VY = G.reshape(-1, 3)[:, 1]; KD = cKDTree(G.reshape(-1, 3)[:, [0, 2]])
     for t, (k, _) in it:
         if k == "YRD": continue
         q = Polygon([(p[0], p[2]) for p in t]); q = q if q.is_valid and q.area > 1e-6 else None; g = (q or __import__("shapely").LineString([(p[0], p[2]) for p in t]))
-        if U.intersects(g): W.append((k, np.mean(t, 0).round(1).tolist(), round(g.intersection(U).area, 2)))
+        if U.intersects(g) and min(p[1] for p in t) - VY[KD.query(np.mean(t, 0)[[0, 2]])[1]] + d["floor"] < 12: W.append((k, np.mean(t, 0).round(1).tolist(), round(g.intersection(U).area, 2)))
     print("over road or pavement:", len(W), sorted(W, key=lambda w: -w[2])[:12]); B = [q for q in d["boxes"]]; n = 0
     for q in B:
         x, z = q[1] - O[0], q[3] - O[-1]; u, v = x * math.cos(A) + z * math.sin(A), -x * math.sin(A) + z * math.cos(A); g = __import__("shapely").box(u - q[4] / 2, v - q[6] / 2, u + q[4] / 2, v + q[6] / 2); a = g.intersection(U).area
-        if a > .05: n += 1; print("  solid over it:", q[0], round(u, 1), round(v, 1), "top", round(q[2] + q[5] / 2, 1), "area", round(a, 1))
+        if a > .05 and q[2] - q[5] / 2 + d["floor"] - G[..., 1].max() < 9: n += 1; print("  solid over it:", q[0], round(u, 1), round(v, 1), "top", round(q[2] + q[5] / 2, 1), "area", round(a, 1))

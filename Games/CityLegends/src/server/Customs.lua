@@ -413,6 +413,9 @@ function Customs.dress(kit: any, model: Model, at: (number, number, number) -> C
 	-- glass wall that looks onto the bays
 	local x0, x1 = -W + 1, bays[1] - DOOR_W / 2 - 0.8
 	local lz0, lz1 = Z0 + 1, Z0 + 15
+	if x1 - x0 < 6 then
+		return -- (31 Dec 2026) no room: its armchair and its lamp stood outside the wall
+	end
 	local lx = (x0 + x1) / 2
 	deco(model, Vector3.new(0.3, 12, lz1 - lz0), at(x1, 6, (lz0 + lz1) / 2), GLASS_C:Lerp(WHITE_C, 0.5), Enum.Material.Glass, { transparency = 0.6 })
 	deco(model, Vector3.new(x1 - x0, 12, 0.3), at(lx, 6, lz1), GLASS_C:Lerp(WHITE_C, 0.5), Enum.Material.Glass, { transparency = 0.6 })

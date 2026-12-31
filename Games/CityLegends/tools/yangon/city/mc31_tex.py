@@ -3,7 +3,7 @@ clad.png  rows (v, 1024 high): 0-256 grey granite slabs | 256-512 cream tower sh
 glt.png   8 rows of tower and hotel windows (48 studs wide)      glp.png  4 rows of podium windows with curtains (40 studs wide)
 lit.png   4 rows of lit rooms + lit_e.png the glow       site.png  planks, pool tiles, rough stone, kerbs, setts      pave.png  slabs 24 x 24 studs
 All repeat in u. No letters."""
-import os
+import math, os
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "..", "build", "swarm31", "plaza_melia", "tex"); os.makedirs(OUT, exist_ok=True)
@@ -45,8 +45,8 @@ def slabs(h, c, lo, hi, tone, joint, seed, rows=1, streak=.05, off=True):
 def clad():
     a = np.zeros((W, W, 3), np.float32)
     a[0:256] = slabs(256, (180, 176, 167), 62, 94, .024, .80, 1, streak=.16)
-    a[256:512] = slabs(256, (235, 231, 220), 80, 118, .012, .91, 2, rows=2, streak=.07)
-    a[512:768] = slabs(256, (240, 239, 233), 236, 276, .006, .82, 3, streak=.12)
+    a[256:512] = slabs(256, (196, 186, 168), 80, 118, .012, .91, 2, rows=2, streak=.07)
+    a[512:768] = slabs(256, (196, 194, 187), 236, 276, .006, .82, 3, streak=.12)
     d = flat(128, W, (40, 38, 38)) + (noise(128, W, 12, 5) * 5 + noise(128, W, 5, 6) * 4)[..., None]; x = cuts(W, 120, 170, R); d[:, x[:-1]] = 22; a[768:896] = d + fine(128, W, 3, 7)
     a[896:1024] = flat(128, W, (176, 171, 162)) * (1 + .05 * noise(128, W, 60, 8, 40))[..., None] + fine(128, W, 3, 9)
     return a
@@ -79,11 +79,16 @@ def glp(): return np.concatenate([panes(256, 8, 70 + i, (66, 100, 110), (134, 17
 
 def lit():
     c = np.zeros((W, W, 3), np.float32); r = np.random.default_rng(9)
-    for q, (n, base, kind) in enumerate([(10, (214, 224, 222), 'office'), (10, (232, 206, 150), 'office'), (10, (236, 188, 118), 'room'), (8, (240, 204, 146), 'hall')]):
+    for q, (n, base, kind) in enumerate([(10, (214, 224, 222), 'office'), (10, (232, 206, 150), 'office'), (10, (236, 188, 118), 'room'), (10, (214, 136, 54), 'hall')]):
         h = 256; a = flat(h, W, base) * np.linspace(1.0, .5, h)[:, None, None]
         if kind == 'office':
             for x in range(12, W, 62): cv2.line(a, (x, 14 + q * 4), (x + 34, 14 + q * 4), (255, 255, 250), 5); cv2.line(a, (x + 14, 40), (x + 36, 40), (255, 252, 240), 3)
             a[int(h * .62):] *= .55
+        elif kind == 'hall':                                   # (round 2) the hotel's restaurant floor: amber, hanging lamps, curtains at the sides
+            a = flat(h, W, base) * (np.interp(np.arange(h), [0, 40, 150, 256], [.75, 1.05, .85, .45]))[:, None, None] * (1 + .16 * noise(h, W, 60, 77, 50))[..., None]
+            for k in range(26): x, y = int(r.uniform(8, W - 8)), int(r.uniform(46, 104)); cv2.circle(a, (x, y), int(r.integers(4, 8)), (255, 226, 160), -1, cv2.LINE_AA); cv2.line(a, (x, 4), (x, y - 6), (150, 92, 36), 1)
+            for k in range(18): x = int(r.uniform(0, W - 60)); cv2.rectangle(a, (x, int(r.uniform(176, 204))), (x + int(r.integers(24, 60)), h), (92, 54, 24), -1)
+            for k in range(n): x = int((k + .5) * W / n); a[:, max(0, x - 50):x - 38] *= .72
         else:
             for k in range(n):
                 x0, x1 = int(k * W / n), int((k + 1) * W / n); s = r.uniform(.5, 1.05); a[:, x0:x1] = curtain(x1 - x0, h, base, r, 6) * s * np.linspace(1.1, .72, h)[:, None, None]
@@ -122,16 +127,26 @@ def site():
 
 
 def pave():
-    a = flat(W, W, (146, 137, 128)); r = np.random.default_rng(21); y = 0; hs = cuts(W, 118, 138, r)
+    a = flat(W, W, (140, 131, 122)); r = np.random.default_rng(21); y = 0; hs = cuts(W, 70, 84, r)            # (round 2) slabs of 0.6 m: 13 rows in 24 studs
     for q in range(len(hs) - 1):
-        x = cuts(W, 110, 215, r); sh = r.integers(0, W)
-        for i in range(len(x) - 1): idx = (np.arange(x[i], x[i + 1]) + sh) % W; t = r.normal(1, .055) * (.86 if r.random() < .05 else 1); a[hs[q]:hs[q + 1], idx] *= t; a[hs[q]:hs[q + 1], [idx[0], idx[1]]] *= .66
+        x = cuts(W, 74, 150, r); sh = r.integers(0, W)
+        for i in range(len(x) - 1): idx = (np.arange(x[i], x[i + 1]) + sh) % W; t = r.normal(1, .05) * (.88 if r.random() < .05 else 1); a[hs[q]:hs[q + 1], idx] *= t; a[hs[q]:hs[q + 1], [idx[0], idx[1]]] *= .66
         a[hs[q]:hs[q] + 2] *= .66
     a *= (1 + .07 * noise(W, W, 130, 22) + .04 * noise(W, W, 30, 23))[..., None]; return a + fine(W, W, 4, 24)
 
 
+def dots():
+    """gold string lights, see-through between them: 0-512 loose strings over a hedge, 512-1024 wound round a cone"""
+    r = np.random.default_rng(44); m = np.zeros((W, W), np.float32)
+    for y0, n, amp in ((40, 13, 34), (560, 11, 26)):
+        for k in range(n):
+            y = y0 + k * (430 / n) + r.uniform(-10, 10); f, ph = r.integers(1, 5), r.uniform(0, 6.28); x = r.uniform(0, 20)
+            while x < W: cv2.circle(m, (int(x), int(y + math.sin(x / W * f * 6.2832 + ph) * amp * r.uniform(.8, 1.2) + r.uniform(-7, 7))), int(r.integers(3, 6)), float(r.uniform(.7, 1)), -1, cv2.LINE_AA); x += r.uniform(17, 46)
+    halo = np.clip(cv2.GaussianBlur(m, (0, 0), 7) * 1.5, 0, 1); a = np.clip(np.maximum(m, halo * .6), 0, 1)[..., None]; return np.concatenate([np.array((255, 172, 62)) * np.ones((W, W, 1)) + m[..., None] * (0, 50, 80), a * 255], 2)
+
+
 if __name__ == "__main__":
-    P = dict(clad=clad(), glt=glt(), glp=glp(), lit=lit(), site=site(), pave=pave()); P["lit_e"] = np.repeat(P["lit"].max(2, keepdims=True), 3, 2)
-    for n, a in P.items(): cv2.imwrite(os.path.join(OUT, "mc31_%s.png" % n), np.clip(a, 0, 255).astype(np.uint8)[:, :, ::-1])
-    cv2.imwrite(os.path.join(OUT, "mc31_glass_r.png"), np.full((64, 64, 3), 30, np.uint8))
+    P = dict(clad=clad(), glt=glt(), glp=glp(), lit=lit(), site=site(), pave=pave(), dots=dots()); P["lit_e"] = np.repeat(P["lit"].max(2, keepdims=True), 3, 2)
+    for n, a in P.items(): cv2.imwrite(os.path.join(OUT, "mc31_%s.png" % n), np.clip(a, 0, 255).astype(np.uint8)[:, :, ::-1] if a.shape[2] == 3 else cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_RGBA2BGRA))
+    cv2.imwrite(os.path.join(OUT, "mc31_dots_e.png"), np.clip(P["dots"][:, :, 3:].repeat(3, 2), 0, 255).astype(np.uint8)); cv2.imwrite(os.path.join(OUT, "mc31_glass_r.png"), np.full((64, 64, 3), 150, np.uint8))
     S = np.concatenate([np.concatenate([cv2.resize(np.clip(P[k], 0, 255).astype(np.uint8), (512, 512), interpolation=cv2.INTER_AREA) for k in q], 1) for q in (("clad", "glt", "glp"), ("lit", "site", "pave"))]); cv2.imwrite(os.path.join(OUT, "_sheet.jpg"), S[:, :, ::-1])

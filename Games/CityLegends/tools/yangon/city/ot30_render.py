@@ -30,5 +30,5 @@ for n in views.split(','):
     if n in J['C']:
         X, Y = J['S'][n]; u, y, z, ya, pi_, ro, f = J['C'][n]; ca, sa, cb, sb, cc, s3 = math.cos(ya), math.sin(ya), math.cos(pi_), math.sin(pi_), math.cos(ro), math.sin(ro)
         Mx = Matrix(((ca, 0, sa), (0, 1, 0), (-sa, 0, ca))) @ Matrix(((1, 0, 0), (0, cb, -sb), (0, sb, cb))) @ Matrix(((cc, -s3, 0), (s3, cc, 0), (0, 0, 1))); P = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))); co.matrix_world = Matrix.Translation(P @ Vector((u, y, z))) @ (P @ Mx).to_4x4(); q.lens = f * 36 / X
-    else: X, Y = v['size']; e, t = [Vector((k[0], -k[2], k[1])) for k in (v['eye'], v['at'])]; co.matrix_world = Matrix.Translation(e) @ (t - e).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); q.lens = v['f'] * 36 / X
+    else: X, Y = v['size']; e, t = [Vector((k[0], -k[2], k[1])) for k in (v['eye'], v['at'])]; co.matrix_world = Matrix.Translation(e) @ (t - e).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); q.lens = v['f'] * 36 / X; q.shift_x, q.shift_y = v.get('shift', (0, 0))
     sc.render.resolution_x, sc.render.resolution_y = X, Y; sc.render.resolution_percentage = min(100, int(100000 / X)); sc.render.filepath = f'{W}r_{n}_{rnd}.jpg'; bpy.ops.render.render(write_still=True)

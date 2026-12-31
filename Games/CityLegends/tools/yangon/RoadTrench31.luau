@@ -9,7 +9,9 @@ Only ground that is covered by a carriageway box (RoadBox R, or D = flyover whil
 Before: place version 3316 (no other undo).
 (31 Dec, evening; owner: "in some pllaces i keep falling into the ground") Ground next to a cut slopes down into it: a ditch along road edges that you slip
 into, under the road. So a cut needs RIM covered neighbours all round, and W.go(x0, z0, x1, z1, true) = W.mend() fills the cuts nearer to an edge
-than that, up to LIP under the road (a cut is known by its floor: asphalt, DEPTH under the road). ]]
+than that, up to LIP under the road (a cut is known by its floor: asphalt, DEPTH under the road).
+(31 Dec, night) The coarse ground also buried pavements and forecourts for 10 to 25 seconds. W.walks = true cuts under pavements too;
+W.also = { instances } takes the invisible floor parts (flat, solid) of a place as road boxes: W.also = { Landmarks.JunctionCity31 }. ]]
 local T = workspace.Terrain
 local AIR, WATER, ASPHALT = Enum.Material.Air, Enum.Material.Water, Enum.Material.Asphalt
 local DEPTH, THICK, CELL, TILE = 14, 12, 4, 256
@@ -36,7 +38,10 @@ local function tile(tx: number, tz: number, boxes: { BasePart })
 	local high = {}
 	local tops, pave, cover, deck, lo, hi = {}, {}, {}, {}, 1e9, -1e9 -- deck: the low end of a flyover, cut only where the ground is less than 6 studs under it
 	for _, b in boxes do
-		local kind = b:GetAttribute("RoadBox")
+		local kind = b:GetAttribute("RoadBox") or "R"
+		if W.walks and kind == "P" then
+			kind = "R"
+		end
 		local cf, s = b.CFrame, b.Size
 		local up = cf.UpVector
 		if up.Y > 0.6 then
@@ -248,16 +253,34 @@ local function tile(tx: number, tz: number, boxes: { BasePart })
 end
 function W.go(x0: number?, z0: number?, x1: number?, z1: number?, mend: boolean?)
 	mending = mend == true
-	solid.FilterDescendantsInstances = { workspace.Yangon1to1.Roads.Collide }
+	local seenBy, floors = { workspace.Yangon1to1.Roads.Collide }, {}
+	for _, a in W.also or {} do
+		table.insert(seenBy, a)
+		for _, b in a:GetDescendants() do
+			if b:IsA("Part") and b.CanCollide and b.Transparency > 0.98 and b.Size.Y < 6 and math.min(b.Size.X, b.Size.Z) >= 3 and b.CFrame.UpVector.Y > 0.9 then
+				floors[b] = true
+			end
+		end
+	end
+	solid.FilterDescendantsInstances = seenBy
 	floorRay.FilterDescendantsInstances = { workspace.Yangon1to1.Roads }
 	W.back, W.slits, W.cellar, W.lowered = 0, 0, 0, 0
 	W.fin, W.tiles, W.cut, W.paved, W.water, W.done, W.shallow, W.err = false, 0, 0, 0, 0, 0, {}, {}
 	task.spawn(function()
 		local by = {}
+		local from = {}
 		for _, f in workspace.Yangon1to1.Roads:GetChildren() do
 			if f.Name:find("^Collide") then
+				table.insert(from, f)
+			end
+		end
+		for _, f in W.also or {} do
+			table.insert(from, f)
+		end
+		for _, f in from do
+			if f then
 				for _, b in f:GetDescendants() do
-					if b:IsA("BasePart") and b:GetAttribute("RoadBox") and b:GetAttribute("RoadBox") ~= "W" then
+					if floors[b] or (b:IsA("BasePart") and b:GetAttribute("RoadBox") and b:GetAttribute("RoadBox") ~= "W") then
 						local p, r = b.Position, b.Size.Magnitude / 2 + CELL
 						for tx = math.floor((p.X - r) / TILE), math.floor((p.X + r) / TILE) do
 							for tz = math.floor((p.Z - r) / TILE), math.floor((p.Z + r) / TILE) do
