@@ -323,18 +323,32 @@ check("Skyfreight can't be opened for cash", not crates(p, "open", { crate = "Sk
 prof.Cash = 749999
 check("not enough cash", crates(p, "open", { crate = "Premium", count = 1 }).key == "nm.noCash" and prof.Cash == 749999)
 
--- a duplicate: the only Common car is already owned
+-- a duplicate: he owns every Common car
 studio = true
 local q, qprof = join(90000)
+local commons = 0
+for _, c in ipairs(cars) do if c.Rarity == "Common" then commons = commons + 1 qprof.Owned[c.Id] = true end end
 q.attr.TestCrateRoll = "Common"
 r = crates(q, "open", { crate = "Basic", count = 1 })
-check("a duplicate pays 30%", r.ok and not r.state.unseen.list[1].new and qprof.Cash == 33000 and #r.state.waiting == 0, qprof.Cash)
+check("a duplicate pays 30%", r.ok and not r.state.unseen.list[1].new and qprof.Cash == math.floor(byId[r.state.unseen.list[1].id].Price * 0.3 + 0.5) and #r.state.waiting == 0, qprof.Cash)
 -- waiting counts as had; twice in one 3x too
-local q2, q2prof = join(270000)
-q2prof.Owned = {}
-q2.attr.TestCrateRoll = "Common"
-r = crates(q2, "open", { crate = "Basic", count = 3 })
-check("three the same: one new, two paid back", #r.state.waiting == 1 and q2prof.Cash == 2 * 33000, q2prof.Cash)
+-- (31 Dec: there are two Common cars now, so many players try: each car is new once, every other one is paid back)
+local same, wrong = 0, 0
+for _ = 1, 60 do
+	local q2, q2prof = join(270000)
+	q2prof.Owned = {}
+	q2.attr.TestCrateRoll = "Common"
+	r = crates(q2, "open", { crate = "Basic", count = 3 })
+	local had, kinds, pay = {}, 0, 0
+	for _, x in ipairs(r.state.unseen.list) do
+		if (x.new == true) ~= not had[x.id] then wrong = wrong + 1 end
+		if had[x.id] then pay = pay + math.floor(byId[x.id].Price * 0.3 + 0.5) else had[x.id] = true kinds = kinds + 1 end
+	end
+	if #r.state.unseen.list ~= 3 or #r.state.waiting ~= kinds or q2prof.Cash ~= pay then wrong = wrong + 1 end
+	if kinds == 1 then same = same + 1 end
+end
+check("a double in one 3x: one new, the rest paid back", wrong == 0, wrong .. " wrong")
+check("three the same came up", same > 0 and commons > 1, same .. " times, " .. commons .. " Common cars")
 -- pity through the server, over many opens and a save in between
 studio = false
 local w, wprof = join(0)

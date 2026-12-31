@@ -24,6 +24,7 @@ local function reasons(why: { string }): string
 	end
 	return table.concat(out, ", ")
 end
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
@@ -56,12 +57,7 @@ local function remote(): RemoteFunction?
 end
 
 local function ask(...): any
-	local call = remote()
-	if not call then
-		return nil
-	end
-	local ok, r = pcall(call.InvokeServer, call, ...)
-	return if ok and type(r) == "table" then r else nil
+	return Ask.table(remote(), ...)
 end
 
 function PlateClient.close()

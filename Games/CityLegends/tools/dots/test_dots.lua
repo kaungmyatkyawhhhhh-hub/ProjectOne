@@ -95,7 +95,7 @@ local function server(o)
 		Driving = { getModel = function() return { PrimaryPart = { Position = s.at, CFrame = { LookVector = s.look } } } end, getSpeed = function() return 0 end },
 		Police = { getUnitPositions = function() s.oldCops = true return {} end, getWanted = function() return me:GetAttribute("Wanted") or 0 end },
 		Activities = { getLive = function() return {} end, getTarget = function() return nil end }, GoalLight = { On = true, COLOR = Color3.new(0, 1, 0), set = function() end, clear = function() end },
-		Audio = { click = function() end, ui = function() end }, CrimeData = { Atms = {} }, JailData = { On = false }, ChallengeData = { points = function() return {} end },
+		Audio = { click = function() end, ui = function() end }, JailData = { On = false }, ChallengeData = { points = function() return {} end },
 	}
 	local function creq(name)
 		if mods[name] == nil then

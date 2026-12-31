@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local JobRules = require(Shared:WaitForChild("JobRules"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -50,13 +51,7 @@ local held = 0
 local asking = false
 
 local function invoke(what: string, arg: any?): any
-	if not call then
-		return nil
-	end
-	local ok, res = pcall(function()
-		return (call :: RemoteFunction):InvokeServer(what, arg)
-	end)
-	return if ok then res else nil
+	return Ask.any(call, what, arg)
 end
 
 local function clock(s: number): string

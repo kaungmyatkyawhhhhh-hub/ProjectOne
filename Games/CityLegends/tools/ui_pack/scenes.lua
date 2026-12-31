@@ -173,7 +173,7 @@ return function(R, page, PHONE)
 	local hud = UI.screen()
 	local st = R.stubs
 	st.MainMenu = nil
-	st.LowEnd = { on = false, mode = "Auto", changed = function() end, setMode = function() end, applyWorld = function() end }
+	st.LowEnd = { on = false, mode = "Auto", changed = function() end, setMode = function() end, applyWorld = function() end, level = function() return "Medium" end, levelChanged = function() end, picked = function() return "Auto" end }
 	st.DayCycle = { hour = function() return 17.3 end, holdMenu = function() end }
 	st.Weather = { isRaining = function() return false end }
 	st.WorldFx = { defaultQuality = function() return "Medium" end, setQuality = function() end, qualityScale = function() return 1 end }
@@ -370,7 +370,7 @@ return function(R, page, PHONE)
 	UI.showHud(false)
 	UI.onUpgrade = function() end
 	UI.carInfo = function(id) return { level = id == "nisun_gtr" and 7 or 2, cp = id == "nisun_gtr" and 3 or 0, parts = {} } end
-	local okG, whyG = pcall(UI.openGarage, { Cash = 50011100, Owned = { "kio_ev6", "nisun_gtr", "toyoka_ae86", "lambrini_svj", "nisun_350z", "bnw_m5_e60", "bugotti_chiron_supersport", "bentz_g63" }, Selected = "nisun_gtr", Level = 61 }, { buyCars = function() end, close = function() end })
+	local okG, whyG = pcall(require("CarsPage").show, { Cash = 50011100, Owned = { "kio_ev6", "nisun_gtr", "toyoka_ae86", "lambrini_svj", "nisun_350z", "bnw_m5_e60", "bugotti_chiron_supersport", "bentz_g63" }, Selected = "nisun_gtr", Level = 61 }, { buyCars = function() end, close = function() end })
 	if not okG then print("garage: " .. tostring(whyG)) end
 	R.run(0.6) page("menu_garage")
 	if os.getenv("GAMELANG") == "my" then

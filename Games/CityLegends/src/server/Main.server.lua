@@ -76,10 +76,34 @@ local Knock: RemoteEvent = remote("RemoteEvent", "Knock") -- a prop knocked down
 local TestDrive: RemoteFunction = remote("RemoteFunction", "TestDrive") -- a dealer car for a few minutes
 remotes.Parent = ReplicatedStorage
 
--- the car stock market (its own remotes, MarketCall / MarketPush)
-if Config.Market.Enabled then
-	require(script.Parent:WaitForChild("Market")).start(remotes)
+-- (19 Nov, owner: stuck with no GUI) each system starts in its own guard: one that errors is
+-- reported and the rest still start, so the remotes and handlers made after it (SpawnCar,
+-- ClaimStarter, FastTravel, MenuFocus) always exist and no client waits on them forever
+local guardTimes: { string } = {} -- (21 Nov) each system's start time, printed once the server is up
+local breath = os.clock() -- (27 Dec) the whole start is one long run: on a slow machine Roblox stopped it half way ("Script timeout") and
+-- no save ever loaded. A start that takes long pauses for one frame now and then; a quick one never does.
+local function guard(name: string, fn: () -> ())
+	local t0 = os.clock()
+	if t0 - breath > 2.5 then
+		warn(string.format("[CityLegends] slow server start: %.1f s before %s", t0 - breath, name))
+		task.wait()
+		breath = os.clock()
+		t0 = breath
+	end
+	local ok, err = pcall(fn)
+	if not ok then
+		warn(string.format("[CityLegends] server start: %s failed: %s", name, tostring(err)))
+	end
+	table.insert(guardTimes, string.format("%s %.2f", name, os.clock() - t0))
 end
+
+-- the car stock market (its own remotes, MarketCall / MarketPush)
+-- (31 Dec) the market and the map in the guard too: an error in one of them stopped the script before any save was loaded
+guard("Market", function()
+	if Config.Market.Enabled then
+		require(script.Parent:WaitForChild("Market")).start(remotes)
+	end
+end)
 
 local playerCars = Instance.new("Folder")
 playerCars.Name = "PlayerCars"
@@ -87,7 +111,13 @@ playerCars.Parent = workspace
 
 local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
 local cityStart = os.clock()
-CityBuilder.build()
+guard("City", CityBuilder.build)
+do -- (31 Dec) the map broke half way: say Ready all the same, or every player's game waits a minute for it (Main.client)
+	local city = workspace:FindFirstChild("City")
+	if city and not city:GetAttribute("Ready") then
+		city:SetAttribute("Ready", true)
+	end
+end
 
 -- (owner, 2026-11-06) no two faces of a venue in the same place: one pass when all is built (the drives
 -- come a moment after the venues)
@@ -425,26 +455,7 @@ local ctx = {
 	care = nil :: any, -- (Care, set below)
 	jobs = nil :: any, -- (Jobs, set below)
 }
--- (19 Nov, owner: stuck with no GUI) each system starts in its own guard: one that errors is
--- reported and the rest still start, so the remotes and handlers made after it (SpawnCar,
--- ClaimStarter, FastTravel, MenuFocus) always exist and no client waits on them forever
-local guardTimes: { string } = {} -- (21 Nov) each system's start time, printed once the server is up
-local breath = os.clock() -- (27 Dec) the whole start is one long run: on a slow machine Roblox stopped it half way ("Script timeout") and
--- no save ever loaded. A start that takes long pauses for one frame now and then; a quick one never does.
-local function guard(name: string, fn: () -> ())
-	local t0 = os.clock()
-	if t0 - breath > 2.5 then
-		warn(string.format("[CityLegends] slow server start: %.1f s before %s", t0 - breath, name))
-		task.wait()
-		breath = os.clock()
-		t0 = breath
-	end
-	local ok, err = pcall(fn)
-	if not ok then
-		warn(string.format("[CityLegends] server start: %s failed: %s", name, tostring(err)))
-	end
-	table.insert(guardTimes, string.format("%s %.2f", name, os.clock() - t0))
-end
+breath = os.clock() -- (the map is up: count from here)
 guard("StreamAhead", function() require(script.Parent:WaitForChild("StreamAhead")).init() end) -- (2026-11-26) the road ahead of fast cars streams in first
 guard("Explore", function() require(script.Parent:WaitForChild("Explore")).init() end) -- (2026-11-26) map cells visited (shared/Explore)
 guard("Goals", function() Goals.init(ctx) end)
@@ -1073,23 +1084,7 @@ end
 
 -- fast travel from the world map: to a venue's kerb (or your house), you and your car
 local lastTravel: { [Player]: number } = {}
-FastTravel.OnServerInvoke = function(player: Player, spotId: any)
-	if type(spotId) ~= "string" or #spotId > 40 then
-		return { ok = false, message = "Unknown place" }
-	end
-	-- (27 Dec) NEXT on a robbery's pay card: "rob:bank"; "near:bank" = the card is up, the ground there may start to come
-	local how, robId = string.match(spotId, "^(%l+):(%w+)$")
-	local rob = if how == "rob" or how == "near" then Rob.jump(player, robId :: string, how == "rob") else nil
-	if how and not rob then
-		return { ok = false, message = "Drive there this time" }
-	end
-	if rob and how == "near" then
-		RoomsNear.ready(rob[1])
-		pcall(function()
-			player:RequestStreamAroundAsync(rob[1], 8)
-		end)
-		return { ok = true }
-	end
+local function travel(player: Player, spotId: string, rob: { Vector3 }?): any -- (rob = the place Rob.jump gave)
 	if not rob and ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
 		return { ok = false, message = "Lose the police first" }
 	end
@@ -1154,6 +1149,29 @@ FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	end
 	return { ok = true, cf = cf, inCar = inCar, spawn = spawn }
 end
+FastTravel.OnServerInvoke = function(player: Player, spotId: any)
+	if type(spotId) ~= "string" or #spotId > 40 then
+		return { ok = false, message = "Unknown place" }
+	end
+	-- (27 Dec) NEXT on a robbery's pay card: "rob:bank"; "near:bank" = the card is up, the ground there may start to come
+	local how, robId = string.match(spotId, "^(%l+):(%w+)$")
+	local rob = if how == "rob" or how == "near" then Rob.jump(player, robId :: string, how == "rob") else nil
+	if how and not rob then
+		return { ok = false, message = "Drive there this time" }
+	end
+	if rob and how == "near" then
+		RoomsNear.ready(rob[1])
+		pcall(function()
+			player:RequestStreamAroundAsync(rob[1], 8)
+		end)
+		return { ok = true }
+	end
+	local answer = travel(player, spotId, rob)
+	if rob and not answer.ok then
+		Rob.jumpBack(player) -- (31 Dec: a refused NEXT was used up)
+	end
+	return answer
+end
 Players.PlayerRemoving:Connect(function(player)
 	lastTravel[player] = nil
 	claiming[player] = nil
@@ -1173,7 +1191,7 @@ local CUT_MINUTE = 8000
 -- (24 Dec) and this much an hour in full, then a tenth. A grinder makes about 27,000 an hour from cut-ups and 124,000 from
 -- everything. Before 2x Cash and VIP, so they never bring it closer; by UserId: a rejoin doesn't start the hour again
 local CUT_HOUR = 200000
-local cutHours: { [number]: { at: number, paid: number } } = {}
+local cutHours = require(Shared:WaitForChild("HourCap")).new(CUT_HOUR)
 CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	if type(info) ~= "table" then
 		return
@@ -1248,22 +1266,16 @@ CutUp.OnServerEvent:Connect(function(player: Player, info: any)
 	end
 	amount = math.min(amount, math.max(amount * 0.1, CUT_MINUTE - (s.cutPaid or 0)))
 	s.cutPaid = (s.cutPaid or 0) + amount
-	local hour = cutHours[player.UserId]
-	if not hour or now - hour.at > 3600 then
-		hour = { at = now, paid = 0 }
-		cutHours[player.UserId] = hour
-	end
-	amount = math.min(amount, math.max(amount * 0.1, CUT_HOUR - hour.paid))
-	hour.paid += amount
+	amount = cutHours:take(player.UserId, amount, now)
 	local xpBase = if first then amount / FirstDrive.CUT_PAY else amount -- (XP from the cut itself: the passes multiply cash only)
 	amount = math.floor(amount * Store.earnMult(player, "cut")) -- (2x Cash, VIP, Premium)
 	PlayerData.addCash(player, amount, "Gameplay", "Cut-up")
 
 	local label = if thread then "THREAD THE NEEDLE" elseif oncoming then "ONCOMING CUT" elseif closeness > 0.75 then "INSANE CUT" elseif closeness > 0.4 then "CLOSE CUT" else "CUT UP"
 	Earned:FireClient(player, { amount = amount, combo = s.combo, kind = "cut", label = label })
-	Goals.note(player, "cuts", 1)
+	ctx.note(player, "cuts", 1)
 	CarJobs.pass(player)
-	Goals.note(player, "combo", s.combo)
+	ctx.note(player, "combo", s.combo)
 	Brands.add(player, car:GetAttribute("CarId") :: string, Config.Brands.XpPerCut)
 
 	local P = Config.Progression
@@ -1312,7 +1324,7 @@ RunService.Heartbeat:Connect(function(dt)
 				-- miles driven (Goals), a tenth of a mile at a time
 				s.milesCarry += mph * step / 3600
 				if s.milesCarry >= 0.1 then
-					Goals.note(player, "miles", s.milesCarry)
+					ctx.note(player, "miles", s.milesCarry)
 					Brands.add(player, car:GetAttribute("CarId") :: string, s.milesCarry * Config.Brands.XpPerMile)
 					s.milesCarry = 0
 				end

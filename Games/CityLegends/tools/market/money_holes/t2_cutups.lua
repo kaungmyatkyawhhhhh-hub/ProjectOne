@@ -6,6 +6,7 @@ Store = { earnMult = function(p) return (p:GetAttribute("Cash2x") and 2 or 1) * 
 Goals, Brands = { note = function() end }, { add = function() end }
 FirstDrive, CarJobs = { running = function() return false end }, { pass = function() end } -- (neither is on here)
 grantXp = ctx.grantXp
+Shared = { WaitForChild = function(_, n) return n end } -- (it loads HourCap itself)
 CutUp, Earned = { OnServerEvent = R.signal() }, { FireClient = function() end }
 local sessions = {}
 function getSession(p) sessions[p] = sessions[p] or { car = cars[p], combo = 0, lastCut = 0, cutTimes = {} } return sessions[p] end

@@ -34,6 +34,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Money = require(Shared:WaitForChild("Money"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
@@ -135,14 +136,7 @@ local function send(player: Player, info: { [string]: any })
 	remoteFx():FireClient(player, info)
 end
 
-local function money(n: number): string
-	local s = tostring(math.floor(n))
-	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	if out:sub(1, 1) == "," then
-		out = out:sub(2)
-	end
-	return "$" .. out
-end
+local money = Money.cash
 
 -- the client reads these to word the prompts for this player
 local function publish(player: Player)

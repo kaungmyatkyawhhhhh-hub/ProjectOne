@@ -11,7 +11,7 @@ from ways_out import WAYS
 
 t0 = time.time()
 BIG = {"JailData": "src/shared/JailData.lua", "PrisonData": "src/shared/PrisonData.lua", "Jail": "src/server/Jail.lua"}
-CLIENT = {"JailClient": "src/client/JailClient.lua", "PrisonBits": "src/client/PrisonBits.lua"}
+CLIENT = {"JailClient": "src/client/JailClient.lua", "PrisonBits": "src/client/PrisonBits.lua", "Ask": "src/client/Ask.lua"}
 bad = 0
 
 

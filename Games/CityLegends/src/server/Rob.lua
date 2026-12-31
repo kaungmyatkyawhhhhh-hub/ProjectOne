@@ -17,6 +17,8 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local HourCap = require(Shared:WaitForChild("HourCap"))
+local Who = require(Shared:WaitForChild("Who"))
 local D = require(Shared:WaitForChild("RobData"))
 local H = require(Shared:WaitForChild("HandData"))
 local Luxe = require(script.Parent:WaitForChild("Luxe"))
@@ -41,14 +43,7 @@ function Rob.tell(player: Player, m: any)
 	push:FireClient(player, m)
 end
 
-local function footRoot(player: Player): BasePart?
-	local character = player.Character
-	local hum = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not hum or hum.Health <= 0 then
-		return nil
-	end
-	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
-end
+local footRoot = Who.foot
 
 -- on foot or in the car
 function Rob.rootOf(player: Player): BasePart?
@@ -465,8 +460,8 @@ end
 -- The streak and the pay
 ---------------------------------------------------------------------
 local streaks: { [Player]: { n: number, ends: number } } = {}
-local jumps: { [Player]: { at: number, near: boolean } } = {} -- paid a moment ago: NEXT may bring him on (Rob.jump)
-local hours: { [number]: { at: number, paid: number } } = {} -- (by UserId: coming back doesn't start the hour again)
+local jumps: { [Player]: { at: number, near: boolean, used: boolean? } } = {} -- paid a moment ago: NEXT may bring him on (Rob.jump)
+local hours = HourCap.new(D.Hour)
 
 function Rob.breakStreak(player: Player)
 	streaks[player] = nil
@@ -484,14 +479,8 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		streaks[player] = { n = n, ends = now() + D.StreakTime }
 		player:SetAttribute("RobStreak", n)
 	end
-	local hour = hours[player.UserId]
-	if not hour or os.clock() - hour.at > 3600 then
-		hour = { at = os.clock(), paid = 0 }
-		hours[player.UserId] = hour
-	end
 	local worth = math.floor(loot * mult)
-	local cash = math.floor(math.min(worth, math.max(worth * 0.1, D.Hour - hour.paid)))
-	hour.paid += cash
+	local cash = hours:take(player.UserId, worth, os.clock(), true)
 	local lines = {
 		bag = if b then math.max(b.full, loot) else loot,
 		crash = if b then b.crash else 0,
@@ -514,7 +503,7 @@ local cameOut: { [string]: { at: number, n: number } } = {}
 function Rob.jump(player: Player, id: string, go: boolean): { Vector3 }?
 	local spot = (D.Jump :: any)[id]
 	local j = jumps[player]
-	if not spot or not Rob.on("Jump") or not j or os.clock() - j.at > D.JumpTime or (j.near and not go) then
+	if not spot or not Rob.on("Jump") or not j or j.used or os.clock() - j.at > D.JumpTime or (j.near and not go) then
 		return nil
 	end
 	if player:GetAttribute("CopNear") or workspace:GetAttribute("Rob_" .. id) then
@@ -531,11 +520,19 @@ function Rob.jump(player: Player, id: string, go: boolean): { Vector3 }?
 		j.near = true
 		return spot
 	end
-	jumps[player] = nil
+	j.used = true
 	local c = cameOut[id]
 	c = { at = os.clock(), n = if c and os.clock() - c.at < 20 then (c.n + 1) % 4 else 0 }
 	cameOut[id] = c
 	return { spot[1] - spot[2] * (24 * c.n), spot[2] }
+end
+
+-- (31 Dec) he was refused after all ("Get in your car first"): NEXT is still his
+function Rob.jumpBack(player: Player)
+	local j = jumps[player]
+	if j then
+		j.used = nil
+	end
 end
 
 ---------------------------------------------------------------------

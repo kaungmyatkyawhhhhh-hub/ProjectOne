@@ -38,6 +38,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Money = require(Shared:WaitForChild("Money"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
@@ -107,14 +108,7 @@ local suiteTold: { [Player]: boolean } = {} -- said once a visit
 local fxRemote: RemoteEvent? = nil
 
 
-local function money(n: number): string
-	local s = tostring(math.floor(n))
-	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	if out:sub(1, 1) == "," then
-		out = out:sub(2)
-	end
-	return "$" .. out
-end
+local money = Money.cash
 
 local function titleCase(s: string): string
 	local words = {}

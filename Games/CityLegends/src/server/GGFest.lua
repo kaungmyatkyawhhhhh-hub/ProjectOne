@@ -77,10 +77,10 @@ function GGFest.init(ctx: any)
 			end
 			if live then
 				for _, p in Players:GetPlayers() do
-					-- in a car the player has no character: the car's root counts
+					-- the player himself; in a car he has no body: the car's root counts (31 Dec: a parked car counted before the man)
 					local car = ctx.playerCars:FindFirstChild(p.Name) :: Model?
-					local root = (if car then car.PrimaryPart else nil)
-						or (p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?)
+					local root = (p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?)
+						or (if car then car.PrimaryPart else nil)
 					if root then
 						local at = root.Position
 						if not arrived[p] and flat(at, GG.Hall) < GG.ArriveRadius and math.abs(at.Y - GG.Hall.Y) < 60 then

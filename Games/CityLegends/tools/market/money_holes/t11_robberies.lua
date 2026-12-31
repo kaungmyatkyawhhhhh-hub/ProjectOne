@@ -380,6 +380,8 @@ do
 	local first = Rob.jump(j, "bank", true)
 	check("honest", "the police far away: he goes", first ~= nil)
 	check("cheat", "one pay, one trip", Rob.jump(j, "atm1", true) == nil)
+	Rob.jumpBack(j) -- (31 Dec: Main.server refused him: "Get in your car first")
+	check("honest", "refused after all: NEXT is still his, once", Rob.jump(j, "atm1", true) ~= nil and Rob.jump(j, "atm1", true) == nil)
 	local j2 = person(79) walk(j2, Vector3.new(0, 0, -60000))
 	Rob.addLoot(j2, 1000, 15000) Rob.payout(j2, 1000) j2:SetAttribute("Loot", nil)
 	local second = Rob.jump(j2, "bank", true)

@@ -25,6 +25,8 @@ local TeleportService = game:GetService("TeleportService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local HourCap = require(Shared:WaitForChild("HourCap"))
+local Who = require(Shared:WaitForChild("Who"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local JobRules = require(Shared:WaitForChild("JobRules"))
 local JD = require(Shared:WaitForChild("JobsData"))
@@ -44,6 +46,8 @@ type Live = { duty: number, task: Task?, lastTask: number, lastCall: number, tic
 local live: { [Player]: Live } = {}
 local ctx: any
 local Push: RemoteEvent
+-- (31 Dec) tickets had no limit: two friends could make $54,000 an hour each and more. Before Double Pay and 2x Cash
+local ticketHours = HourCap.new(60000)
 local earnMult: ((Player, string) -> number)? = nil -- (server/Store.lua's, when it's in the place)
 
 local function flat(a: Vector3, b: Vector3): number
@@ -93,13 +97,7 @@ local function saved(player: Player): any
 end
 
 local function where(player: Player): Vector3?
-	local character = player.Character
-	local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	if hrp then
-		return hrp.Position
-	end
-	local car = ctx.getCar(player)
-	return if car and car.PrimaryPart then car.PrimaryPart.Position else nil
+	return Who.at(player, ctx.getCar)
 end
 
 -- in their own car, driving (on foot you have a character; a parked car doesn't count)
@@ -875,7 +873,8 @@ local function tick(player: Player)
 					if kmh > P.SpeedLimitKmh + P.CameraGraceKmh then
 						lv.tickets[other] = os.clock()
 						local r = JobRules.rank(J, s.xp.police or 0)
-						local cash = pay(player, math.floor(J.Ticket.Pay * JobRules.mult(J, r, double(player)) + 0.5))
+						local worth = ticketHours:take(player.UserId, J.Ticket.Pay * JobRules.mult(J, r), os.clock())
+						local cash = pay(player, math.floor(worth * (if double(player) then J.DoublePayMult else 1) + 0.5))
 						lv.lastTask = os.clock()
 						addXp(player, s, job, J.Ticket.Xp)
 						ctx.note(player, "jobtasks", 1)

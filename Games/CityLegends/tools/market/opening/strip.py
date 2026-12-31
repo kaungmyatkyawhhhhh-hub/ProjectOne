@@ -34,7 +34,7 @@ def test(d,size):
     for part,t in L:
         m=re.search(r"(\d+) checks, (\d+) wrong",t)
         if m: n+=int(m[1]); bad+=int(m[2])
-        else: out.append(f"{part}: stopped with an error")
+        else: bad+=1; out.append(f"{part}: stopped with an error")
         out+=[f"{l}" for l in t.splitlines() if l.startswith("FAIL") or (not m and l.strip())]
     return out+[f"{n} checks, {bad} wrong, {len(L)} parts"]
 def lua(d,size,**env):

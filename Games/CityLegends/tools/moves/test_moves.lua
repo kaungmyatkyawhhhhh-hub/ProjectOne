@@ -458,49 +458,6 @@ do
 	mods.SoundPlay.has, mods.Audio.play = has, play
 end
 
------------------------------------------------- 3. the arc on the glass lies where the blade goes
-do
-	CarMoves.IMAGES.Film, CarMoves.IMAGES.Arc = "a", "b"
-	for id, d in pairs(CUT) do
-		local row1 = Data[id] and Data[id].Wiper1
-		if row1 then
-			local model = make("Model", id, cars)
-			model:SetAttribute("CarId", id)
-			local root = make("Part", "Root", model, { CFrame = CFrame.new(5, 5, 5) * CFrame.Angles(0, 1, 0), AssemblyLinearVelocity = V() })
-			model.PrimaryPart = root
-			local skin = make("Model", "Skin", model)
-			local pivs = {}
-			local had = {} -- (a wiper can be cut in two rows: one arc)
-			for _, row in ipairs(d.rows) do if row.what:sub(1, 5) == "Wiper" then local _, v = pieceFor(row, skin, root) if not had[row.what] then had[row.what] = true pivs[#pivs + 1] = { what = row.what, v = v } end end end
-			table.sort(pivs, function(a, b) return a.what < b.what end) -- (the arcs come Wiper1, Wiper2, whichever is cut first)
-			local n = V(row1.axis[1] * 0, row1.axis[2], row1.axis[3]).Unit
-			local c = pivs[1].v + V(-pivs[1].v.X, 0.9, 1.2)
-			local plate = make("Part", "Glass", nil, { Size = V(5, 2.8, 0.05), CFrame = root.CFrame * CFrame.lookAt(c, c + n) })
-			local gui, im = make("SurfaceGui", "Film"), make("ImageLabel", "I", nil, { ImageTransparency = 0.3 })
-			CarMoves.film(model, plate, gui, im)
-			check(#gui.kids == #pivs, id .. " arcs: " .. #gui.kids)
-			for i, k in ipairs(gui.kids) do
-				local e = pivs[i]
-				local row = Data[id][e.what]
-				-- the tip half way, on the plate, against the middle of the drawn arc
-				local tip = V(row.tip[1], row.tip[2], row.tip[3])
-				local half = CFrame.fromAxisAngle(V(row.axis[1], row.axis[2], row.axis[3]), math.rad(row.sweep / 2)) * tip
-				local px = 1024 / 5
-				local on = plate.CFrame:PointToObjectSpace(root.CFrame * (e.v + half))
-				local x, y = 512 + on.X * px, gui.CanvasSize.Y / 2 - on.Y * px
-				local dx, dy = x - k.Position[2], -(y - k.Position[4])
-				local a = math.deg(math.atan(dy, dx)) + (k.Rotation or 0) -- (in the picture)
-				if k.ImageRectSize then a = 180 - a end
-				a = (a + 180) % 360 - 180
-				check(math.abs(a - math.abs(row.sweep) / 2) < 12, id .. " " .. e.what .. " arc is turned wrong: " .. a)
-				local r = math.sqrt(dx * dx + dy * dy) / px
-				check(math.abs(r - k.Size[2] / 2 / px) < 0.3, id .. " " .. e.what .. " arc is not as wide as the blade: " .. r .. " / " .. k.Size[2] / 2 / px)
-			end
-			model.Parent = nil
-		end
-	end
-end
-
 ------------------------------------------------ 4. lamps: a parked car, its owner, bulbs and LEDs
 local function lampCar(id, extra)
 	local model = make("Model", id, cars)

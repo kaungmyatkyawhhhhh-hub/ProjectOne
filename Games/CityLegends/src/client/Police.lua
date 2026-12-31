@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
@@ -50,14 +51,7 @@ local bannerSub: TextLabel
 local flashFrame: Frame
 local glow: { any } = {} -- the light at the left and right edge
 
-local function formatCash(n: number): string
-	local s = tostring(math.floor(n))
-	local f = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	if f:sub(1, 1) == "," then
-		f = f:sub(2)
-	end
-	return "$" .. f
-end
+local formatCash = UI.formatCash
 
 local function buildHud()
 	gui = Instance.new("ScreenGui")
@@ -483,8 +477,10 @@ function Police.getUnitPositions(): { Vector3 }
 end
 
 function Police.init()
-	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	local event = remotes:WaitForChild("PoliceEvent") :: RemoteEvent
+	local event = Ask.remote("PoliceEvent") :: RemoteEvent?
+	if not event then
+		return
+	end
 	buildHud()
 	wanted = (player:GetAttribute("Wanted") :: number?) or 0
 	event.OnClientEvent:Connect(onEvent)

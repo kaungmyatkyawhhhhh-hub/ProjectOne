@@ -27,6 +27,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Money = require(Shared:WaitForChild("Money"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local Flex = require(Shared:WaitForChild("Flex"))
 local RD = require(Shared:WaitForChild("RobData"))
@@ -88,14 +89,7 @@ local function prompt(parent: Instance, action: string, object: string, hold: nu
 	return p
 end
 
-local function money(n: number): string
-	local s = tostring(math.floor(n))
-	local f = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	if f:sub(1, 1) == "," then
-		f = f:sub(2)
-	end
-	return "$" .. f
-end
+local money = Money.cash
 
 -- a cut stone, standing on its point
 local function stone(kit: any, parent: Instance, s: number, cf: CFrame, color: Color3): BasePart

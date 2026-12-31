@@ -22,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -1077,7 +1078,10 @@ end
 
 function Activities.init()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	call = remotes:WaitForChild("ActivityCall") :: RemoteFunction
+	call = Ask.remote("ActivityCall")
+	if not call then
+		return
+	end
 	buildWorld()
 	buildHud()
 	buildDuelPill()

@@ -143,7 +143,7 @@ end
 phase("requires")
 UI.showLoading("Loading sounds...")
 Audio.musicKeyBlocked = Driving.isDriving -- in a car M is the gearbox
-Audio.init() -- test-loads the Creator Store sounds (falls back to built-in ones)
+try("Audio", Audio.init) -- test-loads the Creator Store sounds (falls back to built-in ones)
 phase("sounds")
 UI.showLoading("Building the city...")
 
@@ -302,8 +302,8 @@ task.spawn(function()
 	end
 	loadFirst(if #ids > 1 then "the cars to choose from" else "own car", bodies)
 end)
-Driving.init()
-OnFoot.init()
+try("Driving", Driving.init)
+try("OnFoot", OnFoot.init)
 
 -- wait for the server to finish building the city
 local city = workspace:WaitForChild("City", 60)
@@ -449,9 +449,12 @@ phase("map")
 ---------------------------------------------------------------------
 -- Data
 ---------------------------------------------------------------------
-while not dataIn do
+-- (31 Dec) at most 90 s (the server answers within 60): the loading screen stayed up for ever when it never did
+local dataBy = os.clock() + 90
+while not dataIn and os.clock() < dataBy do
 	task.wait()
 end
+local dataLate = not dataIn
 local data = dataAsked
 phase("data")
 if not data then
@@ -466,6 +469,27 @@ end
 
 -- settings kept with the profile: speed units (HUD + clusters) and the gearbox
 local settings = if type(data.Settings) == "table" then data.Settings else {}
+if dataLate then
+	warn("[CityLegends] startup: no profile after 90 s, going on without it")
+	-- (it may still come: then the real numbers, and the next save of the settings keeps his own)
+	task.spawn(function()
+		while not dataIn do
+			task.wait(0.5)
+		end
+		local got = dataAsked
+		if type(got) ~= "table" then
+			return
+		end
+		data = got
+		UI.setCash(got.Cash, true)
+		UI.setProgress(tonumber(got.Level) or 1, tonumber(got.XP) or 0, tonumber(got.XPNeed) or Config.xpForLevel(tonumber(got.Level) or 1))
+		for k, v in (if type(got.Settings) == "table" then got.Settings else {}) :: any do
+			if settings[k] == nil then
+				settings[k] = v
+			end
+		end
+	end)
+end
 -- (2026-11-19) low-end mode, decided before traffic / pedestrians start so their counts follow it
 try("LowEnd", function() mod("LowEnd").init(settings) end)
 try("Strings", function() (require(Shared:WaitForChild("Strings")) :: any).setLang(settings.Lang or "auto") end) -- (19 Nov) Settings > Language
@@ -1076,7 +1100,7 @@ end)
 
 -- island houses: a bay car's "Drive" spawns it on the driveway (the server picks the spot)
 task.spawn(HouseClient.init, function(id: string)
-	UI.closeGarage()
+	mod("CarsPage").close()
 	requestDrive(id)
 end)
 
@@ -1090,9 +1114,8 @@ local function openGarage(fromMenu: boolean)
 	if fresh then
 		data = fresh
 	end
-	UI.openGarage(data, {
+	mod("CarsPage").show(data, {
 		drive = function(id: string)
-			UI.hideMainMenu()
 			requestDrive(id)
 		end,
 		close = function()
@@ -1196,7 +1219,6 @@ local function openDealer(carId: any)
 			return { ok = false, message = "Server did not respond" }
 		end,
 		drive = function(id: string)
-			UI.hideMainMenu()
 			-- out of the dealership's drive-out bay
 			pcall(function()
 				DealerCall:InvokeServer("door")
@@ -1482,7 +1504,7 @@ end
 
 local function toggleGarage()
 	if UI.isGarageOpen() then
-		UI.closeGarage()
+		mod("CarsPage").close()
 	else
 		openGarage(false)
 	end

@@ -26,6 +26,7 @@ local Items = require(script.Parent:WaitForChild("ShopItems"))
 local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 
 local ShortCash = {}
 local player = Players.LocalPlayer
@@ -123,10 +124,10 @@ local function close()
 		s.gui:Destroy()
 		Pack.ACCENT, Pack.last = s.accent, s.last -- (the window under it)
 		-- (a moment later: the key that closed this must not close the screen under it too)
+		s.uncover(0.15)
 		task.delay(0.15, function()
 			if not shown then
 				MarketKit.covered = false
-				UI.overlayOpen = s.over
 			end
 		end)
 	end
@@ -153,11 +154,10 @@ local function show(o: Wish, offer: any, gives: number?)
 		Audio.click()
 		no()
 	end, { w = q(1178, 620), h = q(555, 292) }, { Accent = "orange", Icon = "coin" })
-	local s = { win = win, gui = gui, conns = {} :: { RBXScriptConnection }, accent = accent, last = lastWin, over = UI.overlayOpen == true }
+	local s = { win = win, gui = gui, conns = {} :: { RBXScriptConnection }, accent = accent, last = lastWin, uncover = Windows.cover("shortcash") }
 	shown = s
 	-- (the screen under it leaves the keys alone meanwhile)
 	MarketKit.covered = true
-	UI.overlayOpen = true
 	table.insert(s.conns, UserInputService.InputBegan:Connect(function(input)
 		local key = input.KeyCode
 		if key == Enum.KeyCode.Escape or key == Enum.KeyCode.Backspace or key == Enum.KeyCode.ButtonB then

@@ -209,7 +209,7 @@ local function isA(c, want)
 	return c == want or want == "Instance" or (want == "GuiObject" or want == "GuiBase2d") and GUI[c] ~= nil or want == "GuiButton" and BUTTON[c] ~= nil or want == "LayerCollector" and (c == "ScreenGui" or c == "SurfaceGui") or want == "UIComponent" and c:sub(1, 2) == "UI"
 end
 local EVENTS = { PromptTriggered = true, PromptShown = true, PromptHidden = true,}
-for k in ("Activated MouseEnter MouseLeave MouseButton1Down MouseButton1Up MouseButton1Click InputBegan InputEnded InputChanged ChildAdded ChildRemoved DescendantAdded DescendantRemoving AncestryChanged Destroying FocusLost Event OnClientEvent Changed SelectionGained SelectionLost CharacterAdded AttributeChanged Stopped Ended OnTeleport Idled TouchPinch"):gmatch("%S+") do EVENTS[k] = true end
+for k in ("Activated MouseEnter MouseLeave MouseButton1Down MouseButton1Up MouseButton1Click InputBegan InputEnded InputChanged ChildAdded ChildRemoved DescendantAdded DescendantRemoving AncestryChanged Destroying FocusLost Event OnClientEvent Changed SelectionGained SelectionLost CharacterAdded AttributeChanged Stopped Ended OnTeleport Idled TouchPinch WindowFocusReleased WindowFocused"):gmatch("%S+") do EVENTS[k] = true end
 EVENTS.CharacterRemoving = true
 local DEF = {
 	BackgroundTransparency = function() return 0 end, Visible = function() return true end, Enabled = function() return true end, ZIndex = function() return 1 end, Rotation = function() return 0 end,

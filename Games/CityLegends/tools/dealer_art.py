@@ -2,9 +2,9 @@
 emoji or letters)"). One sheet of white line icons, 64 px each, 8 across, tinted in the game with
 ImageColor3. Drawn at 4x and shrunk (smooth edges).
 
-    python tools/dealer_art.py build/dealer [asset id]
+    python tools/dealer_art.py build/dealer
 
-Writes dealer_icons.png; with the uploaded asset id it also writes src/client/DealerArt.lua.
+Writes dealer_icons.png. (31 Dec: no screen uses the sheet any more, the kit's own icons took over; DealerArt.lua is gone.)
 """
 
 import math
@@ -238,19 +238,6 @@ def main():
     path = os.path.join(out, "dealer_icons.png")
     im.save(path)
     print("wrote", path)
-    if len(sys.argv) > 2:
-        asset = sys.argv[2]
-        lua = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "client", "DealerArt.lua")
-        names = ", ".join('"%s"' % n for n in ICONS)
-        with open(lua, "w", encoding="utf-8", newline="\n") as f:
-            f.write("-- made by tools/dealer_art.py (do not edit by hand): the dealer menu's icon sheet\n")
-            f.write("return {\n")
-            f.write('\tsheet = "%s",\n' % asset)
-            f.write("\tcell = %d,\n\tcols = %d,\n" % (CELL, COLS))
-            f.write("\t-- the icons' order in the sheet (left to right, then down)\n")
-            f.write("\ticons = { %s },\n" % names)
-            f.write("}\n")
-        print("wrote", lua)
 
 
 if __name__ == "__main__":

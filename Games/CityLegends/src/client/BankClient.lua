@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
@@ -23,18 +24,13 @@ local camera = workspace.CurrentCamera
 
 local BankClient = {}
 
-local function formatCash(n: number): string
-	local s = tostring(math.floor(n))
-	local f = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	if f:sub(1, 1) == "," then
-		f = f:sub(2)
-	end
-	return "$" .. f
-end
+local formatCash = UI.formatCash
 
 function BankClient.init()
-	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	local event = remotes:WaitForChild("BankEvent") :: RemoteEvent
+	local event = Ask.remote("BankEvent")
+	if not event then
+		return
+	end
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BankHUD"

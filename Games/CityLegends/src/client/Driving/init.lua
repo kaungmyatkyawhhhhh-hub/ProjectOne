@@ -54,7 +54,6 @@ local R34Mfd = require(script.Parent:WaitForChild("R34Mfd"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local RoadFx = require(script.Parent:WaitForChild("RoadFx"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
-local GlassFilm = require(script.Parent:WaitForChild("GlassFilm"))
 local LampLife = require(script.Parent:WaitForChild("LampLife"))
 local CarFinish = require(script.Parent:WaitForChild("CarFinish"))
 local CameraLook = require(script.Parent:WaitForChild("CameraLook"))
@@ -288,7 +287,6 @@ type State = {
 	gear: string,
 	rpm: number,
 	cabinLight: PointLight?,
-	film: SurfaceGui?,
 	engine: Audio.Engine,
 	throttle: number,
 	slip: number,
@@ -1072,17 +1070,6 @@ function Driving.isDriving(): boolean
 	return state ~= nil
 end
 
--- the body's slip angle (radians, + sliding to the right), whether it's drifting, the nitro (0..1)
-function Driving.getSlipAngle(): number
-	return if state then state.driftAngle else 0
-end
-function Driving.isDrifting(): boolean
-	return state ~= nil and state.drifting
-end
-function Driving.getNitro(): number
-	return if state then state.nitro else 0
-end
-
 function Driving.getRoot(): BasePart?
 	return if state then state.root else nil
 end
@@ -1297,9 +1284,6 @@ function Driving.park()
 	if s.cabinLight then
 		s.cabinLight.Enabled = false
 	end
-	if s.film then
-		s.film.Enabled = false
-	end
 	player:SetAttribute("DriverView", nil)
 	Driving.detach()
 end
@@ -1343,17 +1327,11 @@ applyCamera = function()
 			p.LocalTransparencyModifier = if interior then 1 else 0
 		end
 		for _, g in s.glass do
-			g.LocalTransparencyModifier = if interior then (g:GetAttribute("InsideClear") or 0.65) else 0
+			g.LocalTransparencyModifier = if interior then (g:GetAttribute("InsideClear") or 0.97) else 0
 		end
 		if s.cabinLight then
 			s.cabinLight.Enabled = interior
 			s.cabinLight.Brightness = 0.3 * CarLamps.night() -- (27 Dec) by day it lit the whole cabin evenly, like no real one
-		end
-		if interior and not s.film then
-			s.film = GlassFilm.new(s.model) -- (the windscreen seen from inside: reflection, dust, wiper arcs)
-		end
-		if s.film then
-			s.film.Enabled = interior
 		end
 		player:SetAttribute("DriverView", interior or nil) -- (DayCycle opens the camera up inside)
 	end
@@ -3215,7 +3193,7 @@ function Driving.init()
 
 	-- a driving key, from the keyboard or the phone's buttons (UI.onCarKey: the touch layout's car menu)
 	local function driveKey(key: Enum.KeyCode)
-		if not state or UI.modalOpen then
+		if not state or UI.isGarageOpen() then
 			return
 		end
 		if key == Enum.KeyCode.V then
@@ -3230,8 +3208,13 @@ function Driving.init()
 			-- the radio's next station (Driving Empire's R)
 			UI.toast("Radio: " .. Audio.nextStation())
 		elseif key == Enum.KeyCode.Backspace or key == Enum.KeyCode.ButtonSelect then
-			Driving.reset()
-		elseif Driving.inputEnabled and not UI.isGarageOpen() then
+			-- (31 Dec) not behind a window that has no key of its own (GOALS, REWARDS ...): there it means "back"
+			-- and not the press that just closed one (the pump, the market)
+			local freedAt = (require(script.Parent:WaitForChild("Windows")) :: any).freedAt
+			if not (require(script.Parent:WaitForChild("PackKit")) :: any).isUp() and os.clock() - freedAt > 0.1 then
+				Driving.reset()
+			end
+		elseif Driving.inputEnabled then
 			carKey(state, key)
 		end
 	end

@@ -214,10 +214,6 @@ function HudSpeedo.setStyle(s: string)
 	end
 end
 
-function HudSpeedo.getStyle(): string
-	return style
-end
-
 function HudSpeedo.setCar(redlineK: number, isElectric: boolean)
 	electric = isElectric
 	redline = math.clamp(redlineK, 3, 20)

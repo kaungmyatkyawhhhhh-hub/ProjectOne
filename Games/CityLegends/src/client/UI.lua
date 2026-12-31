@@ -1,8 +1,6 @@
 --[[
 	UI (client) - dark themed interface
-	  * loading screen, fades, cinematic letterbox, title card
-	  * main menu
-	  * garage with live 3D car preview, class tabs, stats and buy/drive
+	  * loading screen, fades
 	  * HUD: level + XP bar, analog rev-counter speedometer with gear, cash tab,
 	    settings / shop / gifts buttons, daily gift card, controls tab, combo
 	    meter, cut-up popups, level-up banner
@@ -17,6 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Money = require(Shared:WaitForChild("Money"))
 local Shop = require(Shared:WaitForChild("Shop"))
 local Frame = require(script.Parent:WaitForChild("Frame")) -- (2026-11-20) per-frame logic also runs with no render frames
 local Cars = require(Shared:WaitForChild("Cars"))
@@ -26,6 +25,7 @@ local GuiService = game:GetService("GuiService")
 local HudSpeedo = require(script.Parent:WaitForChild("HudSpeedo"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) -- (24 Dec) the Myanmar City look: outlines, tiles, slants
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 local RewardFx = require(script.Parent:WaitForChild("RewardFx")) -- (24 Dec) money jumps up at your car when it is paid
 
 local Theme = Config.Theme
@@ -157,14 +157,7 @@ function UI.classBadgeFor(id: string, parts: { [string]: string }?, props: { [st
 	return f
 end
 
-local function formatCash(n: number): string
-	local s = tostring(math.floor(n))
-	local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	if formatted:sub(1, 1) == "," then
-		formatted = formatted:sub(2)
-	end
-	return "$" .. formatted
-end
+local formatCash = Money.cash
 UI.formatCash = formatCash
 
 local function button(text: string, color: Color3, props: { [string]: any }?): TextButton
@@ -192,7 +185,6 @@ end
 ---------------------------------------------------------------------
 local gui: ScreenGui
 local hud: Frame
-local overlay: Frame
 local cashLabel: TextLabel
 local comboLabel: TextLabel
 local popupHolder: Frame
@@ -1738,9 +1730,6 @@ function UI.init()
 	toastPlate = Pack.piece("panel", nil, { Name = "Plate", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 74, Parent = toast })
 	toast:GetPropertyChangedSignal("TextBounds"):Connect(plateSize)
 
-	-- Overlay (fades, letterbox, title) --------------------------------
-	overlay = new("Frame", { Name = "Overlay", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = gui })
-
 	-- (24 Dec) Roblox's chat window opens over the four tiles and the money, on phones and PC: it starts closed. Its own
 	-- button (or "/") opens it. Asked again only until Roblox's chat answers and is closed, all behind the loading
 	-- screen: from then on it is the player's
@@ -1812,42 +1801,6 @@ local loadingHold = false
 local loadingSkipAsked = false
 local LOADING_SKIP_AFTER = 5
 local LOADING_MAX = 45
--- the loading screen shows the whole map behind the title (owner, 2026-10-30, in place of the intro
--- film); Minimap draws it: returns the middle and size of the part to fit on screen
-local loadingMap: ((Frame) -> (Vector2, Vector2))? = nil
-local LOADING_WATER = Color3.fromRGB(14, 34, 58)
-
-local function addLoadingMap(f: Frame)
-	local draw = loadingMap
-	if not draw then
-		return
-	end
-	local holder = new("Frame", { Name = "Map", BackgroundColor3 = LOADING_WATER, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ClipsDescendants = true, ZIndex = 100, Parent = f })
-	local pivot = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(0, 0), Parent = holder })
-	local zoom = new("UIScale", { Parent = pivot })
-	local map = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = pivot })
-	local ok, middle, size = pcall(draw, map)
-	if not ok or typeof(middle) ~= "Vector2" or typeof(size) ~= "Vector2" then
-		holder:Destroy()
-		return
-	end
-	map.Position = UDim2.fromOffset(-middle.X, -middle.Y)
-	local screen = holder.AbsoluteSize
-	if screen.X < 10 then
-		screen = Vector2.new(1280, 720)
-	end
-	local fit = math.min(screen.X / size.X, screen.Y / size.Y) * 1.05
-	zoom.Scale = fit
-	-- a slow push in while it loads, and a shade along the bottom so the title reads
-	tween(zoom, 24, { Scale = fit * 1.2 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-	local shade = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.15, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = holder })
-	new("UIGradient", {
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.85), NumberSequenceKeypoint.new(0.55, 0.8), NumberSequenceKeypoint.new(1, 0) }),
-		Rotation = 90,
-		Parent = shade,
-	})
-end
-
 -- (owner, 2026-11-02: "switch the loading screen to those city cinematic photos like the start
 -- menu"): with this on, the loading screen is see-through over the city, which Main.client films
 -- in slow cinematic shots; only a shade, the title and the status stay on top
@@ -1856,16 +1809,6 @@ function UI.setLoadingCinematic(on: boolean)
 	loadingCinematic = on
 end
 
--- what draws the map behind the loading screen (Main.client gives Minimap.drawWhole)
-function UI.setLoadingMap(draw: (Frame) -> (Vector2, Vector2))
-	if loadingCinematic then
-		return
-	end
-	loadingMap = draw
-	if loadingFrame and not loadingFrame:FindFirstChild("Map") then
-		addLoadingMap(loadingFrame)
-	end
-end
 -- the game's logo (24 Dec: Myanmar City; vault "City Legends/Pack tricks GUI 24 Dec/Logo"): with the car, and words only
 UI.LOGO = "rbxassetid://101645256596285"
 UI.LOGO_WORDS = "rbxassetid://99124446834448"
@@ -1894,10 +1837,7 @@ function UI.showLoading(text: string)
 			Rotation = 90,
 			Parent = shade,
 		})
-	else
-		addLoadingMap(f)
 	end
-	-- (the title sits low, under the map)
 	-- (the approved logo, 24 Dec: 40% of the screen's height, at most 300 px)
 	local logo = new("ImageLabel", { Name = "Logo", Image = UI.LOGO, ScaleType = Enum.ScaleType.Fit, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -84), Size = UDim2.fromScale(0.6, 0.4), ZIndex = 101, Parent = f })
 	new("UISizeConstraint", { MaxSize = Vector2.new(600, 300), Parent = logo })
@@ -1992,110 +1932,6 @@ function UI.fade(toBlack: boolean, duration: number)
 	end
 end
 
-local barTop: Frame? = nil
-local barBottom: Frame? = nil
-function UI.letterbox(visible: boolean)
-	if not barTop then
-		barTop = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 0), ZIndex = 30, Parent = overlay })
-		barBottom = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 0), ZIndex = 30, Parent = overlay })
-	end
-	local h = if visible then UDim2.fromScale(1, 0.12) else UDim2.fromScale(1, 0)
-	tween(barTop :: Frame, 0.6, { Size = h })
-	tween(barBottom :: Frame, 0.6, { Size = h })
-end
-
-local titleFrame: Frame? = nil
-function UI.showTitle(text: string, subtitle: string)
-	if titleFrame then
-		titleFrame:Destroy()
-	end
-	local f = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = overlay })
-	titleFrame = f
-	local title = label({
-		Text = text,
-		Font = Enum.Font.GothamBlack,
-		TextSize = 96,
-		TextTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.46),
-		Size = UDim2.fromScale(1, 0.18),
-		TextScaled = true,
-		ZIndex = 41,
-		Parent = f,
-	})
-	new("UITextSizeConstraint", { MaxTextSize = 120, Parent = title })
-	new("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Theme.Accent),
-			ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
-			ColorSequenceKeypoint.new(1, Theme.Accent2),
-		}),
-		Parent = title,
-	})
-	local glow = new("UIStroke", { Color = Theme.Accent2, Thickness = 3, Transparency = 1, Parent = title })
-	local line = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.56), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, ZIndex = 41, Parent = f })
-	local sub = label({
-		Text = subtitle,
-		Font = Enum.Font.GothamBold,
-		TextSize = 18,
-		TextColor3 = Theme.SubText,
-		TextTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.6),
-		Size = UDim2.fromScale(1, 0.05),
-		ZIndex = 41,
-		Parent = f,
-	})
-	title.Size = UDim2.fromScale(1.6, 0.24)
-	tween(title, 1.2, { TextTransparency = 0, Size = UDim2.fromScale(1, 0.18) }, Enum.EasingStyle.Quint)
-	tween(glow, 1.6, { Transparency = 0.55 })
-	task.delay(0.5, function()
-		tween(line, 0.8, { Size = UDim2.new(0.34, 0, 0, 2) }, Enum.EasingStyle.Quint)
-		tween(sub, 0.8, { TextTransparency = 0 })
-	end)
-end
-
-function UI.hideTitle()
-	if titleFrame then
-		local f = titleFrame
-		titleFrame = nil
-		for _, d in f:GetDescendants() do
-			if d:IsA("TextLabel") then
-				tween(d, 0.5, { TextTransparency = 1 })
-			elseif d:IsA("Frame") then
-				tween(d, 0.5, { BackgroundTransparency = 1 })
-			elseif d:IsA("UIStroke") then
-				tween(d, 0.5, { Transparency = 1 })
-			end
-		end
-		task.delay(0.6, function()
-			f:Destroy()
-		end)
-	end
-end
-
----------------------------------------------------------------------
--- Cinematic extras (used by the intro)
----------------------------------------------------------------------
-local vignetteFrame: Frame? = nil
-function UI.vignette(visible: boolean)
-	if not vignetteFrame then
-		local f = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 25, Parent = overlay })
-		-- four soft edges built from gradients (no image assets needed)
-		for _, spec in { { 0, UDim2.fromScale(1, 0.35), UDim2.fromScale(0, 0), 90 }, { 1, UDim2.fromScale(1, 0.35), UDim2.fromScale(0, 0.65), -90 }, { 2, UDim2.fromScale(0.3, 1), UDim2.fromScale(0, 0), 0 }, { 3, UDim2.fromScale(0.3, 1), UDim2.fromScale(0.7, 0), 180 } } do
-			local edge = new("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = spec[2], Position = spec[3], ZIndex = 25, Parent = f })
-			new("UIGradient", {
-				Rotation = spec[4],
-				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) }),
-				Parent = edge,
-			})
-		end
-		vignetteFrame = f
-	end
-	local vf = vignetteFrame :: Frame
-	vf.Visible = visible
-end
-
 local whiteFrame: Frame? = nil
 function UI.whiteFlash(strength: number, duration: number?)
 	if not whiteFrame then
@@ -2106,215 +1942,18 @@ function UI.whiteFlash(strength: number, duration: number?)
 	tween(f, duration or 0.45, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
 end
 
-local captionFrame: Frame? = nil
--- Lower-left location card that types itself out
-function UI.caption(title: string, sub: string)
-	UI.hideCaption()
-	local f = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 60, 0.86, -10), Size = UDim2.fromOffset(600, 80), ZIndex = 42, Parent = overlay })
-	captionFrame = f
-	local bar = new("Frame", { BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, Size = UDim2.new(0, 3, 0, 0), ZIndex = 42, Parent = f })
-	local t1 = label({ Text = title, Font = Enum.Font.GothamBlack, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(16, 4), Size = UDim2.new(1, -16, 0, 34), MaxVisibleGraphemes = 0, ZIndex = 42, Parent = f })
-	local t2 = label({ Text = sub, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = Theme.SubText, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(16, 42), Size = UDim2.new(1, -16, 0, 20), MaxVisibleGraphemes = 0, ZIndex = 42, Parent = f })
-	tween(bar, 0.35, { Size = UDim2.new(0, 3, 0, 64) }, Enum.EasingStyle.Quint)
-	task.spawn(function()
-		for i = 1, #title do
-			if not t1.Parent then
-				return
-			end
-			t1.MaxVisibleGraphemes = i
-			task.wait(0.045)
-		end
-		for i = 1, #sub do
-			if not t2.Parent then
-				return
-			end
-			t2.MaxVisibleGraphemes = i
-			task.wait(0.022)
-		end
-	end)
-end
-
-function UI.hideCaption()
-	if captionFrame then
-		local f = captionFrame
-		captionFrame = nil
-		for _, d in f:GetDescendants() do
-			if d:IsA("TextLabel") then
-				tween(d, 0.35, { TextTransparency = 1 })
-			elseif d:IsA("Frame") then
-				tween(d, 0.35, { BackgroundTransparency = 1 })
-			end
-		end
-		task.delay(0.4, function()
-			f:Destroy()
-		end)
-	end
-end
-
--- Big title: chromatic split layers converge, letters reveal one by one,
--- then a glow pulse and the subtitle slides in.
-function UI.cinematicTitle(text: string, subtitle: string)
-	if titleFrame then
-		titleFrame:Destroy()
-	end
-	local f = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = overlay })
-	titleFrame = f
-	local function layer(color: Color3, z: number, offset: number): TextLabel
-		local l = label({
-			Text = text,
-			Font = Enum.Font.GothamBlack,
-			TextScaled = true,
-			TextColor3 = color,
-			TextTransparency = if z == 43 then 0 else 0.35,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, offset, 0.46, 0),
-			Size = UDim2.fromScale(0.9, 0.17),
-			MaxVisibleGraphemes = 0,
-			ZIndex = z,
-			Parent = f,
-		})
-		new("UITextSizeConstraint", { MaxTextSize = 130, Parent = l })
-		return l
-	end
-	local cyan = layer(Theme.Accent, 41, -14)
-	local pink = layer(Theme.Accent2, 42, 14)
-	local main = layer(Color3.new(1, 1, 1), 43, 0)
-	new("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 250, 255)),
-			ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 200, 230)),
-		}),
-		Parent = main,
-	})
-	local glow = new("UIStroke", { Color = Theme.Accent2, Thickness = 4, Transparency = 1, Parent = main })
-	local line = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.565), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 41, Parent = f })
-	new("UIGradient", { Color = ColorSequence.new(Theme.Accent, Theme.Accent2), Parent = line })
-	local sub = label({ Text = subtitle, Font = Enum.Font.GothamBold, TextSize = 18, TextColor3 = Color3.fromRGB(200, 204, 220), TextTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.62), Size = UDim2.fromScale(1, 0.05), ZIndex = 41, Parent = f })
-
-	task.spawn(function()
-		local n = utf8.len(text) or #text
-		for i = 1, n do
-			if not f.Parent then
-				return
-			end
-			cyan.MaxVisibleGraphemes = i
-			pink.MaxVisibleGraphemes = i
-			main.MaxVisibleGraphemes = i
-			task.wait(0.055)
-		end
-		-- converge the colour split into the white title
-		tween(cyan, 0.7, { Position = UDim2.fromScale(0.5, 0.46), TextTransparency = 0.75 }, Enum.EasingStyle.Quint)
-		tween(pink, 0.7, { Position = UDim2.fromScale(0.5, 0.46), TextTransparency = 0.75 }, Enum.EasingStyle.Quint)
-		tween(glow, 0.25, { Transparency = 0.2 })
-		task.wait(0.25)
-		tween(glow, 1.2, { Transparency = 0.65 })
-		tween(line, 0.9, { Size = UDim2.new(0.36, 0, 0, 2) }, Enum.EasingStyle.Quint)
-		sub.Position = UDim2.fromScale(0.5, 0.65)
-		tween(sub, 0.9, { TextTransparency = 0, Position = UDim2.fromScale(0.5, 0.62) }, Enum.EasingStyle.Quint)
-	end)
-end
-
-local skipBtn: TextButton? = nil
-function UI.showSkip(onSkip: () -> ())
-	local b = button("SKIP  ▶", Theme.Accent, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -24, 1, -24),
-		Size = UDim2.fromOffset(120, 46),
-		TextSize = 15,
-		ZIndex = 45,
-		BackgroundTransparency = 0.2,
-		Parent = overlay,
-	})
-	b.Activated:Connect(onSkip)
-	skipBtn = b
-end
-
-function UI.hideSkip()
-	if skipBtn then
-		skipBtn:Destroy()
-		skipBtn = nil
-	end
-end
-
 ---------------------------------------------------------------------
--- Main menu
+-- Is a big window open? client/Windows owns it: hold and cover there, never write these two
 ---------------------------------------------------------------------
-local menuFrame: Frame? = nil
-function UI.showMainMenu(cash: number, onPlay: () -> ())
-	UI.hideMainMenu()
-	local f = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = gui })
-	menuFrame = f
-	local shade = new("Frame", { BackgroundColor3 = Theme.Background, Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, ZIndex = 5, Parent = f })
-	new("UIGradient", {
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.05),
-			NumberSequenceKeypoint.new(0.55, 0.55),
-			NumberSequenceKeypoint.new(1, 1),
-		}),
-		Rotation = 0,
-		Parent = shade,
-	})
-	local panel = new("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 70, 0.5, -170), Size = UDim2.fromOffset(520, 360), ZIndex = 6, Parent = f })
-	label({ Text = "NIGHT  ·  CITY  ·  TRAFFIC", TextColor3 = Theme.Accent, TextSize = 14, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20), ZIndex = 6, Parent = panel })
-	local title = label({ Text = "CITY\nLEGENDS", TextSize = 84, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 170), LineHeight = 0.9, ZIndex = 6, Parent = panel })
-	new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Theme.Accent2), Rotation = 90, Parent = title })
-	label({ Text = "Cut up through traffic. Get paid. Become a legend.", TextColor3 = Theme.SubText, TextSize = 16, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(0, 200), Size = UDim2.new(1, 0, 0, 22), ZIndex = 6, Parent = panel })
-	local play = button("PLAY", Theme.Accent, { Position = UDim2.fromOffset(0, 246), Size = UDim2.fromOffset(240, 54), TextSize = 22, ZIndex = 6, Parent = panel })
-	play.BackgroundColor3 = Theme.Accent:Lerp(Theme.PanelLight, 0.7)
-	label({ Text = "LEVEL " .. progress.level .. "   ·   CASH  " .. formatCash(cash), TextColor3 = Theme.Money, TextSize = 16, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(0, 314), Size = UDim2.new(1, 0, 0, 22), ZIndex = 6, Parent = panel })
-	play.Activated:Connect(function()
-		onPlay()
-	end)
-	panel.Position = UDim2.new(0, 40, 0.5, -170)
-	for _, d in panel:GetDescendants() do
-		if d:IsA("TextLabel") or d:IsA("TextButton") then
-			local tt = d.TextTransparency
-			d.TextTransparency = 1
-			tween(d, 0.8, { TextTransparency = tt })
-		end
-	end
-	tween(panel, 0.8, { Position = UDim2.new(0, 70, 0.5, -170) }, Enum.EasingStyle.Quint)
-end
-
-function UI.hideMainMenu()
-	if menuFrame then
-		menuFrame:Destroy()
-		menuFrame = nil
-	end
-end
-
----------------------------------------------------------------------
--- Garage
----------------------------------------------------------------------
-export type GarageData = { Cash: number, Owned: { string }, Selected: string, Level: number? }
-export type GarageCallbacks = {
-	drive: (string) -> (),
-	close: (() -> ())?,
-	buyCars: (() -> ())?, -- the BUY CARS button (the dealer menu)
-}
-
-local garageFrame: Frame? = nil
-
 -- (also true while the dealer menu is open: driving and walking keys stay off behind it)
-UI.modalOpen = false
-UI.overlayOpen = false -- (24 Dec) a MarketKit window lies over a menu: the menu under it leaves the keys alone
+UI.modalOpen = Windows.isOpen()
+UI.overlayOpen = Windows.isCovered() -- (24 Dec) a MarketKit window lies over a menu: the menu under it leaves the keys alone
+Windows.changed = function(open: boolean, covered: boolean)
+	UI.modalOpen, UI.overlayOpen = open, covered
+end
+UI.garageFrame = nil :: Frame? -- MY CARS, while it is open (client/CarsPage puts it here)
 function UI.isGarageOpen(): boolean
-	return garageFrame ~= nil or UI.modalOpen == true
-end
-
-function UI.closeGarage()
-	if garageFrame then
-		garageFrame:Destroy()
-		garageFrame = nil
-	end
-end
-
--- MY CARS: the cars you own (buying is at the dealer). The page itself is CarsPage
-function UI.openGarage(data: GarageData, callbacks: GarageCallbacks)
-	Audio.ui("Open")
-	UI.closeGarage()
-	garageFrame = (require(script.Parent:WaitForChild("CarsPage")) :: any).open(data, callbacks, gui)
+	return UI.garageFrame ~= nil or UI.modalOpen == true
 end
 
 ---------------------------------------------------------------------
@@ -3044,10 +2683,6 @@ function UI.setProgress(level: number, xp: number, need: number, gained: number?
 			end
 		end)
 	end
-end
-
-function UI.getLevel(): number
-	return progress.level
 end
 
 -- the daily streak: the day you'd claim next, its reward ("$12,000" / "FREE CAR"), seconds until then

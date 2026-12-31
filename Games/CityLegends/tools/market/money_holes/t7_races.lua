@@ -141,6 +141,36 @@ for _, race in ipairs(AD.races) do
 	if call("raceFinish", 16.2).ok then paid = paid + 1 end
 end
 info("left: three hops along the route in 16 s: " .. paid .. " of 5 paid, " .. money((PD.get(p).Cash - cash) / (R.now - from) * 3600) .. " an hour through raceStart (no lobby)")
+-- (31 Dec) a race is no way out for a robber: the ring sends him away, and who gets stars or a bag while he waits stays here
+do
+	local race = AD.races[1]
+	local fx, go = {}, {}
+	remotes.HouseFx = { FireClient = function(_, q, m) fx[q] = m.text end }
+	remotes.RacePush.FireClient = function(_, q, m) if m.kind == "go" then go[q] = true end end
+	local clean = newPlayer(801, "Clean")
+	cars[clean] = newCar("kio_ev6")
+	local function join(q) at(cars[q], race.ring) return remotes.ActivityCall.OnServerInvoke(q, "raceJoin", race.id) end
+	p:SetAttribute("Loot", 5000)
+	local r = join(p)
+	check("cheat", "with the loot into a race: refused", not r.ok and r.message == "Not while you carry the loot", r.message)
+	p:SetAttribute("Loot", nil) p:SetAttribute("Wanted", 2)
+	r = join(p)
+	check("cheat", "with stars into a race: refused", not r.ok and r.message == "Lose the police first", r.message)
+	p:SetAttribute("Wanted", nil)
+	assert(join(p).ok and join(clean).ok)
+	p:SetAttribute("Loot", 5000)
+	R.run(A.LobbySeconds + 0.5)
+	check("cheat", "the bag comes while he waits in the ring: he stays, and is told", not go[p] and fx[p] == "Not while you carry the loot", fx[p])
+	check("honest", "the other one races, and nobody tells him anything", go[clean] and fx[clean] == nil)
+	p:SetAttribute("Loot", nil)
+	remotes.ActivityCall.OnServerInvoke(clean, "raceFinish", 1)
+	go = {}
+	check("honest", "the police lost, the bag delivered: he may race again", join(p).ok)
+	R.run(A.LobbySeconds + 0.5)
+	check("honest", "and is taken to the start", go[p] == true)
+	remotes.ActivityCall.OnServerInvoke(p, "raceFinish", 1)
+	remotes.RacePush.FireClient = function() end
+end
 -- the pot (24 Dec): shared inside each car class
 local function against(ids)
 	local race = AD.races[1]

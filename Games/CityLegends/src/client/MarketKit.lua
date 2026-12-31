@@ -24,6 +24,7 @@ local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local PartArt = require(script.Parent:WaitForChild("PartArt"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 
 local new = UI.kit.new
 local MarketKit = {}
@@ -476,9 +477,7 @@ function MarketKit.window(o)
 	else
 		under = nil
 	end
-	local modalBefore = UI.modalOpen == true
-	UI.modalOpen = true
-	UI.overlayOpen = true
+	local letGo, uncover = Windows.hold("market"), Windows.cover("market")
 	function win.close()
 		if not win.alive then
 			return
@@ -492,18 +491,13 @@ function MarketKit.window(o)
 		end
 		gui:Destroy()
 		Pack.ACCENT, Pack.last = accentBefore, lastBefore -- (the menu under it: its picked tabs, its money)
-		-- (the menu under it may be closed by now: then it stays away and no screen is open any more)
+		-- (the menu under it may be closed by now: then it stays away)
 		local there = not (o.under and not o.under.Parent) and not (o.still and not o.still())
 		if under and there then
 			under.Enabled = true
 		end
-		UI.modalOpen = modalBefore and there
-		-- (a moment later: the key that closed this must not close the menu under it too)
-		task.delay(0.15, function()
-			if not openWindow then
-				UI.overlayOpen = false
-			end
-		end)
+		letGo()
+		uncover(0.15) -- (a moment later: the key that closed this must not close the menu under it too)
 		if o.onClose then
 			o.onClose()
 		end

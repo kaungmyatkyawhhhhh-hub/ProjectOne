@@ -2510,15 +2510,6 @@ function CarSkin.preload(fullIds: { string }?)
 	end
 end
 
--- The knuckle joint for a wheel joint (steer only), if the car is skinned
-function CarSkin.knuckleFor(wheelMotor: Motor6D): Motor6D?
-	local root = wheelMotor.Part0
-	if not root then
-		return nil
-	end
-	return root:FindFirstChild("Knuckle_" .. wheelMotor.Name:sub(7)) :: Motor6D?
-end
-
 local function place(t: Template, name: string, look: Look, color: Color3, cf: CFrame, weldTo: BasePart, parent: Instance, scale: number?): MeshPart
 	local p = t.part:Clone()
 	local k = scale or 1

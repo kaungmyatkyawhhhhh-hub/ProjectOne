@@ -31,6 +31,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local Strings = require(Shared:WaitForChild("Strings"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
@@ -516,11 +517,7 @@ local function same(a: any, b: any): boolean
 	return a == b
 end
 
-local function money(n: number): string
-	local s = tostring(math.floor(n))
-	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	return "$" .. out:gsub("^,", "")
-end
+local money = UI.formatCash
 
 local function new(className: string, props: { [string]: any }, parent: Instance?): any
 	local o = Instance.new(className)
@@ -601,7 +598,7 @@ local function open()
 	end
 	Driving.inputEnabled = false
 	Driving.cameraHold = true
-	UI.modalOpen = true -- (2026-11-06: Y and F got you out of the car behind this screen)
+	local letGo = Windows.hold("customs") -- (2026-11-06: Y and F got you out of the car behind this screen)
 	local camera = workspace.CurrentCamera
 	local angle = 0.6
 	local away = 17
@@ -627,12 +624,14 @@ local function open()
 	end
 	rig.Parent = workspace
 	local camConn = RunService.RenderStepped:Connect(function(dt)
+		if Driving.workshopOpen then
+			-- (PERFORMANCE PARTS: the workshop has the camera. 31 Dec: before the car check, or this screen ended under the
+			-- workshop, which then put the held camera back for ever)
+			return
+		end
 		if not car.Parent or not root.Parent then
 			finish()
 			return
-		end
-		if Driving.workshopOpen then
-			return -- (PERFORMANCE PARTS: the workshop has the camera)
 		end
 		rig.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, angle, 0)
 		if not dragging then
@@ -1104,7 +1103,7 @@ local function open()
 		refresh(car)
 		Driving.inputEnabled = true
 		Driving.cameraHold = false
-		UI.modalOpen = false
+		letGo()
 		bringBack()
 		close()
 	end

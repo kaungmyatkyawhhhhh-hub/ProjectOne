@@ -16,6 +16,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local CarCare = require(Shared:WaitForChild("CarCare"))
 local Strings = require(Shared:WaitForChild("Strings"))
 
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local DashGauges = require(script.Parent:WaitForChild("DashGauges"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
@@ -23,6 +24,7 @@ local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 
 local Theme = Config.Theme
@@ -38,15 +40,10 @@ local CareClient = {}
 
 local call: RemoteFunction? = nil
 local sg: ScreenGui? = nil
+local letGo: Windows.LetGo? = nil
 
 local function ask(what: string, arg: any?): any
-	if not call then
-		return nil
-	end
-	local ok, res = pcall(function()
-		return (call :: RemoteFunction):InvokeServer(what, arg)
-	end)
-	return if ok and type(res) == "table" then res else nil
+	return Ask.table(call, what, arg)
 end
 
 function CareClient.sell(id: string, cb: (any) -> ())
@@ -75,12 +72,19 @@ end
 ---------------------------------------------------------------------
 -- The screens
 ---------------------------------------------------------------------
-local function close()
+-- only: this window and no other (31 Dec: a late answer closed whatever was open by then)
+local function close(only: ScreenGui?)
+	if only and only ~= sg then
+		return
+	end
 	if sg then
 		sg:Destroy()
 		sg = nil
 	end
-	UI.modalOpen = false
+	if letGo then
+		letGo()
+		letGo = nil
+	end
 	Driving.inputEnabled = true
 end
 
@@ -112,12 +116,13 @@ local function window(titleText: string, icon: string, cash: number, w: number?,
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
 	sg = gui
-	UI.modalOpen = true
+	letGo = Windows.hold("care")
 	Driving.inputEnabled = false
-	local win = Pack.open(gui, titleText, function()
+	local win: any = Pack.open(gui, titleText, function()
 		Audio.click()
 		close()
 	end, if w and h then { w = q(w), h = q(h) } else nil, { Accent = "grey", Icon = icon })
+	win.gui = gui
 	local barH = win.bar.Size.Y.Offset
 	local right = math.floor(barH * 1.24)
 	win.cash = line(win.frame, money(cash), q(18), 0, 0, math.clamp(win.frame.Size.X.Offset - win.free - right, q(122), q(180)), barH - q(2), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, 0) })
@@ -185,7 +190,7 @@ local function showService(win: any, st: any)
 			end
 		else
 			UI.toast((res and res.message) or "Try again", Theme.Warning)
-			if sg then
+			if win.frame.Parent and sg then
 				openService()
 			end
 		end
@@ -282,10 +287,10 @@ local function drawFuel(st: any)
 		if res and res.ok then
 			Audio.click()
 			UI.toast((if st.electric then "Charged" else "Filled up") .. (if res.paid > 0 then ": " .. money(res.paid) else ": free"))
-			close()
+			close(win.gui)
 		else
 			UI.toast((res and res.message) or "Try again", Theme.Warning)
-			close()
+			close(win.gui)
 		end
 	end
 	local gap = q(8)
@@ -319,7 +324,7 @@ local function drawFuel(st: any)
 		local res = ask("wash")
 		busy = false
 		UI.toast(if res and res.ok then "Clean" else (res and res.message) or "Try again", if res and res.ok then nil else Theme.Warning)
-		close()
+		close(win.gui)
 	end)
 end
 
@@ -330,12 +335,12 @@ local function drawRoadside(st: any)
 	local h = q(56)
 	payButton(page, 0, q(30), W, h, q(18), if F.CanPrice <= st.cash then "gold" else "off", if st.electric then "care.quickCharge" else "care.fuelCan", money(F.CanPrice), function()
 		local res = ask("roadside", "can")
-		close()
+		close(win.gui)
 		UI.toast(if res and res.ok then "Enough to reach a station" else (res and res.message) or "Try again")
 	end)
 	payButton(page, 0, q(30) + h + q(8), W, h, q(15), if F.TowPrice <= st.cash then "dark" else "off", "care.towP", money(F.TowPrice), function()
 		local res = ask("roadside", "tow")
-		close()
+		close(win.gui)
 		UI.toast(if res and res.ok then "Towed to the station" else (res and res.message) or "Try again")
 	end)
 end

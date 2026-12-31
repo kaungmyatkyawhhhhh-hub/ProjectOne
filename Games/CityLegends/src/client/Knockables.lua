@@ -362,21 +362,6 @@ local function carsNear(p: Vector3, r: number): boolean
 	return false
 end
 
--- knocks the prop nearest `p` (within 6 studs) over towards `dir`; true if there was one
-function Knockables.knockNear(p: Vector3, dir: Vector3, speed: number): boolean
-	local best, bestD = nil, 6
-	for _, g in near(p) do
-		local d = (g.base - p).Magnitude
-		if not g.down and d < bestD then
-			best, bestD = g, d
-		end
-	end
-	if best then
-		knock(best, dir, speed)
-	end
-	return best ~= nil
-end
-
 function Knockables.init()
 	if not K.Enabled then
 		return

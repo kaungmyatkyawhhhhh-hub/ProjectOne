@@ -25,6 +25,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Who = require(Shared:WaitForChild("Who"))
 local G = require(Shared:WaitForChild("GunData"))
 local HolyPlaces = require(Shared:WaitForChild("HolyPlaces"))
 local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
@@ -135,14 +136,7 @@ local function stateOf(player: Player): State
 	return s
 end
 
-local function footRoot(player: Player): BasePart?
-	local character = player.Character
-	local hum = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not hum or hum.Health <= 0 or hum.SeatPart then
-		return nil
-	end
-	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
-end
+local footRoot = Who.walking
 
 -- why the gun stays put away (nil: it may come out)
 local function refused(player: Player): string?

@@ -32,6 +32,7 @@ local PartData = require(Shared:WaitForChild("PartData"))
 local Strings = require(Shared:WaitForChild("Strings"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local ShortCash = require(script.Parent:WaitForChild("ShortCash")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
@@ -98,7 +99,7 @@ local savedWalk: { number }? = nil
 local savedBlur: { [Instance]: boolean } = {}
 local savedFov = 70
 local savedCamType = Enum.CameraType.Custom
-local modalBefore = false
+local letGo: Windows.LetGo? = nil
 
 type St = {
 	carId: string,
@@ -1770,10 +1771,11 @@ function Workshop.close()
 	closing = true
 	task.delay(0.1, function()
 		closing = false
-		if not open then
-			UI.modalOpen = modalBefore
-		end
 	end)
+	if letGo then
+		letGo(0.1)
+		letGo = nil
+	end
 end
 
 function Workshop.open(carId: string)
@@ -1785,10 +1787,7 @@ function Workshop.open(carId: string)
 		return
 	end
 	open = true
-	if not closing then
-		modalBefore = UI.modalOpen == true
-	end
-	UI.modalOpen = true
+	letGo = Windows.hold("workshop")
 	st = {
 		carId = carId,
 		spec = Cars.get(carId),

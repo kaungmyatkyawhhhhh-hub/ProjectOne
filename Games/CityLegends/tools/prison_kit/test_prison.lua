@@ -547,6 +547,7 @@ if BIG then
 		function HG.stop(done) local me = open if me and done then me.over = true task.delay(0.65, function() if open == me then open = nil end end) else open = nil end end
 		F.put(client, "HandGames", HG)
 		F.put(client, "GoalLight", { On = true, COLOR = 1 })
+		F.put(client, "Ask", arg[2] .. "/Ask.lua")
 		F.put(client, "PrisonBits", arg[2] .. "/PrisonBits.lua")
 		local kit = F.inst("Folder", "PrisonKit", F.service("ReplicatedStorage"))
 		for _, n in ipairs({ "CellDoor", "Gate", "MainGate", "FenceGate", "FenceGateNet", "Truck", "TruckDoorL", "TruckDoorR", "CamArm", "CamHead", "CamEye", "LampHead", "LampGlass", "Grate", "WaterGate", "FuseHandle", "CableHandle", "Beacon", "BeaconGlass" }) do

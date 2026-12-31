@@ -15,8 +15,6 @@ local LampLife = require(script.Parent:WaitForChild("LampLife")) :: any
 local MoveState = require(script.Parent:WaitForChild("MoveState")) :: any
 
 local CarMoves = {}
--- the glass picture without wiper arcs, and one wiper's arc (tools/moves/arc_art.py). 0 = not there yet: the old picture stays
-CarMoves.IMAGES = { Film = "rbxassetid://109247390303017", Arc = "rbxassetid://107530853454775" }
 local NEAR = 80 -- studs: other cars' wings
 local POP = 400 -- pop-up lamps: a car with its lamps on under a shut lid would be dark at night (two models have them)
 
@@ -339,56 +337,5 @@ local function others(dt: number)
 	end
 end
 Frame.Connect(others)
-
----------------------------------------------------------------------
--- the wiper arcs on the glass picture (GlassFilm): where this car's own wipers turn, as wide as its own blades
----------------------------------------------------------------------
-function CarMoves.film(car: Model, plate: BasePart, gui: SurfaceGui, picture: ImageLabel)
-	if CarMoves.IMAGES.Film == "rbxassetid://0" or CarMoves.IMAGES.Arc == "rbxassetid://0" then
-		return
-	end
-	local r = rigOf(car)
-	if not r or not r.groups.Wiper1 then
-		return
-	end
-	local px = 1024 / plate.Size.X
-	gui.CanvasSize = Vector2.new(1024, math.floor(plate.Size.Y * px + 0.5))
-	picture.Image = CarMoves.IMAGES.Film
-	local at = r.root.CFrame:ToObjectSpace(plate.CFrame)
-	for _, name in { "Wiper1", "Wiper2" } do
-		local g = r.groups[name]
-		local e = g and g.list[1]
-		if not e then
-			continue
-		end
-		local row = g.row
-		local h = r.root.CFrame:ToObjectSpace(e.part.CFrame) * e.h -- the hinge from the car's root, in the car's directions
-		if e.motor then
-			h = e.motor.C0
-		end
-		local tip = Vector3.new(row.tip[1], row.tip[2], row.tip[3]) -- (the end of the blade, from its hinge)
-		local a = at:PointToObjectSpace(h.Position)
-		local b = at:PointToObjectSpace(h:PointToWorldSpace(tip))
-		local deg = math.deg(math.atan2(b.Y - a.Y, b.X - a.X))
-		local reach = math.sqrt((b.X - a.X) ^ 2 + (b.Y - a.Y) ^ 2)
-		local i = Instance.new("ImageLabel")
-		i.Name = "WiperArc"
-		i.BackgroundTransparency = 1
-		i.AnchorPoint = Vector2.new(0.5, 0.5)
-		i.Position = UDim2.fromOffset(512 + a.X * px, gui.CanvasSize.Y / 2 - a.Y * px)
-		i.Size = UDim2.fromOffset(2 * reach * px, 2 * reach * px)
-		i.Image = CarMoves.IMAGES.Arc
-		i.ImageTransparency = picture.ImageTransparency
-		-- (drawn for a blade that lies to the right and turns up to the left; the other way round it is mirrored)
-		if row.sweep < 0 then
-			i.Rotation = -deg
-		else
-			i.ImageRectSize, i.ImageRectOffset = Vector2.new(-512, 512), Vector2.new(512, 0) -- (the picture is 512 wide)
-			i.Rotation = 180 - deg
-		end
-		i:AddTag("GlassFilm")
-		i.Parent = gui
-	end
-end
 
 return CarMoves

@@ -97,6 +97,7 @@ local paths = {
 	WestLayout = "src/shared/WestLayout.lua",
 	IsleLayout = "src/shared/IsleLayout.lua",
 	Flex = "src/shared/Flex.lua",
+	Money = "src/shared/Money.lua",
 	Rewards = "src/server/Rewards.lua",
 	Garden = "src/server/Garden.lua",
 	RewardsPalace = "src/server/RewardsPalace.lua",

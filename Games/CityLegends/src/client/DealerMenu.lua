@@ -34,6 +34,7 @@ local CarCare = require(Shared:WaitForChild("CarCare"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 local K = require(script.Parent:WaitForChild("MarketKit")) :: any
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
@@ -83,6 +84,7 @@ local stage: Folder? = nil
 local conns: { RBXScriptConnection } = {}
 local hiddenGuis: { [ScreenGui]: boolean } = {}
 local savedWalk: { number }? = nil
+local letGo: Windows.LetGo? = nil
 local savedHold: { boolean }? = nil -- Driving's camera / car holds before the screen opened
 
 local function q(pc: number, ph: number): number
@@ -1284,7 +1286,10 @@ function DealerMenu.close()
 		return
 	end
 	open = false
-	UI.modalOpen = false
+	if letGo then
+		letGo()
+		letGo = nil
+	end
 	pcall(function()
 		RunService:UnbindFromRenderStep("DealerCamera")
 	end)
@@ -1339,7 +1344,7 @@ function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 	end
 	Audio.ui("Open")
 	open = true
-	UI.modalOpen = true
+	letGo = Windows.hold("dealer")
 	local owned: { [string]: boolean } = {}
 	for _, id in data.Owned or {} do
 		owned[id] = true

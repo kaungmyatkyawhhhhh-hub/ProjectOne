@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
@@ -56,13 +57,7 @@ local function count(have: number, need: number): string
 end
 
 local function invoke(what: string): any
-	if not call then
-		return nil
-	end
-	local ok, result = pcall(function()
-		return (call :: RemoteFunction):InvokeServer(what)
-	end)
-	return if ok then result else nil
+	return Ask.any(call, what)
 end
 
 ---------------------------------------------------------------------

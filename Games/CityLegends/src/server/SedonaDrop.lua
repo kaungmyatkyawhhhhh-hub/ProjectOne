@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Who = require(Shared:WaitForChild("Who"))
 local D = require(Shared:WaitForChild("SedonaData"))
 local Luxe = require(script.Parent:WaitForChild("Luxe"))
 local Rob = require(script.Parent:WaitForChild("Rob"))
@@ -48,14 +49,7 @@ local function now(): number
 	return workspace:GetServerTimeNow()
 end
 
-local function rootOf(player: Player): BasePart?
-	local character = player.Character
-	local hum = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not hum or hum.Health <= 0 then
-		return nil
-	end
-	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
-end
+local rootOf = Who.foot
 
 local function plain(name: string, at: Vector3): BasePart
 	local p = Instance.new("Part")

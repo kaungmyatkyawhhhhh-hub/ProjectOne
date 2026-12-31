@@ -51,7 +51,7 @@ As important as the look (owner, 26 Dec: "sound is a crucial part of games too")
 - Studio refuses a script over 200,000 characters: split earlier. Never start a line with `(` after another statement.
 - Outside parts of cars, leaf cards and palms: `RenderFidelity` Precise.
 - **Before every picture upload:** `python tools/upload_check.py <files>` (FAIL = never upload), then look at it at full size. Roblox takes QR-like squares down, even fake ones.
-- Heavy jobs (Blender, big Python): `sh tools/swarm/slot.sh <command>`, four at a time.
+- Heavy jobs (Blender, big Python): `sh tools/swarm/slot.sh <command>`, two at a time.
 - Free models: keep only parts, meshes, pictures, welds and lights. They often hide scripts.
 - Ordinary buildings come from the reused kit, never a unique mesh each. The place is at Roblox's size limit: no backups or data left in it, car model parts get `CollisionFidelity` Box.
 

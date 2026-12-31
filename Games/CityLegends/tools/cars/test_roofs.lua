@@ -90,8 +90,16 @@ local function look(d)
 end
 local function same(a, b) for k, v in pairs(a) do if v ~= b[k] then return false end end for k in pairs(b) do if a[k] == nil then return false end end return true end
 local BLUE, GOLD = { 30, 90, 200 }, { 235, 190, 20 }
-local function wears(d, c) return d.Color == Color3.fromRGB(c[1], c[2], c[3]) and d.TextureID == "" and not d:FindFirstChildOfClass("SurfaceAppearance") end
+-- (a part keeps its colour in whole 255ths, as Roblox does: CarFinish.tone may move a bright colour by less than half of one)
+local function near(a, b) return math.abs(a.R - b.R) < 0.5 / 255 and math.abs(a.G - b.G) < 0.5 / 255 and math.abs(a.B - b.B) < 0.5 / 255 end
+local function wears(d, c) return near(d.Color, Color3.fromRGB(c[1], c[2], c[3])) and d.TextureID == "" and not d:FindFirstChildOfClass("SurfaceAppearance") end
 
+-- (31 Dec) gloss paint: black is lifted to a dark grey, anything bright stays what the player picked
+do
+	local black = Finish.tone(Color3.new(0, 0, 0))
+	check(black.R > 0.05 and black.R < 0.15 and black.R == black.G and black.G == black.B, "black gloss paint is not a dark even grey: " .. black.R)
+	for _, c in ipairs({ BLUE, GOLD, { 255, 255, 255 }, { 200, 20, 20 } }) do local x = Color3.fromRGB(c[1], c[2], c[3]) check(near(Finish.tone(x), x), "the tone changes a bright colour") end
+end
 local ids = {}
 local CARS = assert(loadfile(DIR .. "/list.lua"))()
 for id in pairs(CARS) do ids[#ids + 1] = id end

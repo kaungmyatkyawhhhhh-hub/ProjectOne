@@ -19,6 +19,8 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local HourCap = require(Shared:WaitForChild("HourCap"))
+local Who = require(Shared:WaitForChild("Who"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local D = require(Shared:WaitForChild("CarJobData"))
@@ -59,7 +61,7 @@ type Job = {
 local jobs: { [Player]: Job } = {}
 local nextAt: { [Player]: number } = {}
 local lastIds: { [Player]: { string } } = {}
-local hours: { [number]: { at: number, paid: number } } = {} -- (by UserId: coming back doesn't start the hour again)
+local hours = HourCap.new(D.Hour)
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -69,14 +71,7 @@ local function flat(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
 
-local function footRoot(player: Player): BasePart?
-	local character = player.Character
-	local hum = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not hum or hum.Health <= 0 then
-		return nil
-	end
-	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
-end
+local footRoot = Who.foot
 
 -- free for a message: in your car or beside it (one you took too late is fine too), and nothing else going on
 local function free(player: Player): boolean
@@ -345,13 +340,7 @@ local function finish(player: Player, job: Job)
 	jobs[player] = nil
 	nextAt[player] = math.max(os.clock() + D.Rest, job.taken + D.Gap)
 	local pay = D.pay(job.kind, job.loud, job.hits, job.passes)
-	local hour = hours[player.UserId]
-	if not hour or os.clock() - hour.at > 3600 then
-		hour = { at = os.clock(), paid = 0 }
-		hours[player.UserId] = hour
-	end
-	pay = math.floor(math.min(pay, math.max(pay * 0.1, D.Hour - hour.paid)))
-	hour.paid += pay
+	pay = hours:take(player.UserId, pay, os.clock(), true)
 	local mult = Store.earnMult(player, "job") * (if player:GetAttribute("DoublePay") == true then 2 else 1)
 	local cash = math.floor(pay * mult)
 	PlayerData.addCash(player, cash)

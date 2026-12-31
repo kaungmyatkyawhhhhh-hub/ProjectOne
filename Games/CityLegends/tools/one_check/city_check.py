@@ -47,8 +47,9 @@ def offline(name, cmd, good, faults=None):
     except subprocess.TimeoutExpired:
         code, out = 1, "not done after 240 s"
     lines = [l.strip() for l in out.splitlines() if l.strip()]
-    ok = code == 0 and re.search(good, out) is not None
-    fails = [] if ok else ((faults and [l for l in lines if re.search(faults, l)]) or lines[-3:] or ["no output"])
+    empty = re.search(r"(?<![\d.,])0 (?:checks|parts|passed)\b", out)  # (31 Dec: the crate rows said PASS for three days while every part crashed)
+    ok = code == 0 and re.search(good, out) is not None and not empty
+    fails = [] if ok else (["it tested nothing: " + empty[0]] if empty else []) + ((faults and [l for l in lines if re.search(faults, l)]) or lines[-3:] or ["no output"])
     return {"name": name, "status": "PASS" if ok else "FAIL", "note": lines[-1][:90] if ok and lines else "", "fails": fails, "secs": round(time.time() - t0)}
 
 
@@ -93,19 +94,21 @@ TESTS = {
     "names": names,
     "upgrades": lambda: offline("upgrades", ["tools/stages/run.py"], r"\b0 FAILED", r"FAIL"),
     "sounds": lambda: offline("sounds", ["tools/sound/sound_list.py"], r"\d+ events, \d+ silent, \d+ shared, \d+ missing ids", r"^NEW "),
+    "modules": lambda: offline("modules", ["tools/arch_check.py"], r"(?m)^PASS, [1-9]\d* scripts", r"^FAIL"),
     # (from here on: `offline` and FULL, not SHORT)
     "money": lambda: offline("money", ["tools/market/money_holes/run.py"], r"ALL PASS", r"FAIL|lua:"),
-    "crate phone": lambda: offline("crate phone", ["tools/market/opening/runtest.py", "phone"], r"checks, 0 wrong", r"FAIL|error"),
-    "crate pc": lambda: offline("crate pc", ["tools/market/opening/runtest.py", "pc"], r"checks, 0 wrong", r"FAIL|error"),
+    "crate phone": lambda: offline("crate phone", ["tools/market/opening/runtest.py", "phone"], r"[1-9]\d* checks, 0 wrong", r"FAIL|error"),
+    "crate pc": lambda: offline("crate pc", ["tools/market/opening/runtest.py", "pc"], r"[1-9]\d* checks, 0 wrong", r"FAIL|error"),
+    "server start": lambda: offline("server start", ["tools/server_start_test.py"], r"ALL GOOD", r"FAIL|lua"),
 }
-SHORT = ("words", "names", "upgrades", "sounds")
+SHORT = ("words", "names", "upgrades", "sounds", "modules")
 
 
 def checksum():
     """over src/ and everything the offline tests are made of. The day too: a line of unfinished.txt counts on its own day only"""
     h = hashlib.md5(time.strftime("%Y-%m-%d").encode())
     for g in ("src/**/*.lua", "tools/one_check/city_check.py", "tools/one_check/*.txt", "tools/strings_check.py", "tools/undeclared.py", "tools/few_values.py",
-              "tools/stages/*.*", "tools/market/money_holes/*.*", "tools/market/opening/*.*", "tools/ui_pack/luau.py", "tools/ui_pack/roblox.lua"):
+              "tools/stages/*.*", "tools/market/money_holes/*.*", "tools/market/opening/*.*", "tools/ui_pack/luau.py", "tools/ui_pack/roblox.lua", "tools/arch_check.py", "tools/server_start_test.py"):
         for f in sorted(glob.glob(g, recursive=True)):
             h.update(f.encode() + open(f, "rb").read())
     return h.hexdigest()

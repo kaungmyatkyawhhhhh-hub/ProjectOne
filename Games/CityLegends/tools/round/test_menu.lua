@@ -10,7 +10,7 @@ local function scenes(R)
 	for _, n in ipairs({ "GoalsCall", "RewardsCall", "RewardCall", "JobCall", "OfferCall", "GiftCall", "ChallengeBoard" }) do R.remote(n, function() return {} end) end
 	local Config = require("Config")
 	Config.activeMap = function() return "Yangon" end
-	st.LowEnd = { on = false, mode = "Auto", changed = function() end, setMode = function() end, applyWorld = function() end }
+	st.LowEnd = { on = false, mode = "Auto", changed = function() end, setMode = function() end, applyWorld = function() end, level = function() return "Medium" end, levelChanged = function() end }
 	st.DayCycle = { hour = function() return 17.3 end, holdMenu = function() end }
 	st.Weather = { isRaining = function() return false end }
 	st.CarUpgrades = { isOpen = function() return false end }

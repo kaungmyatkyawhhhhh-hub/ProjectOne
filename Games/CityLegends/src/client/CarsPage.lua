@@ -2,7 +2,8 @@
 	CarsPage (client): MY CARS, the HUD's CARS button and the menu's CARS (24 Dec 2026, in the look the owner approved for
 	the shop: PackKit's window, cards and buttons). Your cars on the left, strongest first; the picked one big on the right
 	with its numbers, UPGRADE (the parts screen) and DRIVE. Buying is not here: BUY CARS leads to the dealer.
-	Opened and closed through UI.openGarage / UI.closeGarage (they also keep the driving keys off).
+	Opened with CarsPage.show, closed with CarsPage.close. The page stands in UI.garageFrame meanwhile: UI.isGarageOpen reads
+	it there, and that keeps the driving keys off.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -74,11 +75,32 @@ local function nextCar(data: any): any
 	return can or save
 end
 
--- data = { Cash, Owned, Selected }. Returns the page; destroying it is closing it
-function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
+-- it is gone at once. keysAfter: the driving keys come back that much later
+function CarsPage.close(keysAfter: number?)
+	local page = UI.garageFrame
+	if not page then
+		return
+	end
+	page:Destroy()
+	if keysAfter then
+		task.delay(keysAfter, function()
+			if UI.garageFrame == page then
+				UI.garageFrame = nil
+			end
+		end)
+	else
+		UI.garageFrame = nil
+	end
+end
+
+-- data = { Cash, Owned, Selected }
+function CarsPage.show(data: any, callbacks: Callbacks)
+	Audio.ui("Open")
+	CarsPage.close()
+	local screen = UI.screen()
 	local page: any = nil
-	local function leave(after: (() -> ())?)
-		UI.closeGarage()
+	local function leave(after: (() -> ())?, keysAfter: number?)
+		CarsPage.close(keysAfter)
 		if after then
 			after()
 		end
@@ -89,9 +111,10 @@ function CarsPage.open(data: any, callbacks: Callbacks, screen: Instance): any
 	end)
 	page = win.back
 	page.Name = "MyCars"
+	UI.garageFrame = page
 	local keys = UserInputService.InputBegan:Connect(function(input: InputObject)
 		if input.KeyCode == Enum.KeyCode.Backspace or input.KeyCode == Enum.KeyCode.ButtonB then
-			leave(callbacks.close)
+			leave(callbacks.close, 0.1) -- (31 Dec: the same press went on to put the car back on the road)
 		end
 	end)
 	page.Destroying:Connect(function()

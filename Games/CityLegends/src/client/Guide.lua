@@ -25,6 +25,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -57,13 +58,7 @@ local SHOW = {
 
 local call: RemoteFunction? = nil
 local function ask(what: string, arg: any?): any
-	if not call then
-		return nil
-	end
-	local ok, res = pcall(function()
-		return (call :: RemoteFunction):InvokeServer(what, arg)
-	end)
-	return if ok then res else nil
+	return Ask.any(call, what, arg)
 end
 
 local function step(): number

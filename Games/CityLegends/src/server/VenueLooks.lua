@@ -83,6 +83,38 @@ local function novotelCrown(hotel: Instance)
 	crown.Parent = hotel
 end
 
+-- (31 Dec 2026) a front made after real photos stands in the map as one mesh model (build/swarm31/hotels): with it in the
+-- place the drawn front below is left out, and what the venue's own code put in front of its wall goes
+local function front31(name: string): boolean
+	local map = workspace:FindFirstChild("Yangon1to1")
+	local lms = map and map:FindFirstChild("Landmarks")
+	return lms ~= nil and lms:FindFirstChild(name) ~= nil
+end
+
+local function optima31(model: Instance, base: CFrame, Z0: number, W: number)
+	local tag = Instance.new("Folder")
+	tag.Name = "RealLookOptima"
+	tag.Parent = model
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			local l = base:PointToObjectSpace(d.Position)
+			local skin = l.Z < Z0 - 0.82 and l.Z > Z0 - 12 and math.abs(l.X) < W + 6 and l.Y > 0.6 and d.Size.Z < 12
+			if skin and d:FindFirstChildWhichIsA("Light") then
+				d.Transparency = 1 -- the lamps keep shining: under the canopy, and over the red band
+				if l.Y > 18 then
+					d.CFrame = base * CFrame.new(l.X, 26.4, Z0 - 6) * CFrame.Angles(math.rad(-24), 0, 0)
+				end
+			elseif skin then
+				d:Destroy()
+			elseif d.Name == "FrontWall" or d.Name == "Lintel" or d.Name == "SideWall" or d.Name == "BackWall" then
+				d.Color, d.Material = Color3.fromRGB(150, 149, 151), Enum.Material.Concrete
+			elseif d.Name == "Forecourt" then
+				d.Color, d.Material = Color3.fromRGB(150, 141, 126), Enum.Material.Concrete
+			end
+		end
+	end
+end
+
 -- (owner, 2026-11-22, a photo of the real workshop: "build optima werkz to look exactly like this") the compact
 -- Optima Werkz front: a red fascia with gold OPTIMA WERKZ YANGON and a chequered flag, a grey band under it, a yellow
 -- canopy over the bays, grey concrete pillars and walls, a tan paved forecourt. Numbers follow Customs.block's compact
@@ -96,6 +128,10 @@ local function optima(model: Instance)
 	local base = CFrame.lookAt(c, c + Vector3.new(site.fx, 0, site.fz).Unit)
 	local half, wide = site.size / 2, site.w or site.size
 	local W, Z0, H = math.min(wide / 2 - 8, 86), -half + 26, 26
+	if front31("OptimaFront31") then
+		optima31(model, base, Z0, W)
+		return
+	end
 	local look = Instance.new("Model")
 	look.Name = "RealLookOptima"
 	local function box(name: string, size: Vector3, x: number, y: number, z: number, color: Color3, material: Enum.Material?): Part
@@ -224,6 +260,8 @@ local function rider(model: Instance)
 	local FRONT, BACK = -43, 47
 	local look = Instance.new("Model")
 	look.Name = "RealLookRider"
+	local mesh31 = front31("RiderFront31") -- the mesh draws columns, sheet, eave, roof, sign, cables and fence; glass and side walls stay
+	local DRAWN = { Column = true, Ribbed = true, Eave = true, Roof = true, Header = true, SideWall = false, BackWall = false, Mullion = true, Sill = true, ShutterBox = true, Letters = true, Cable = true, FenceWall = true, FenceRail = true, FencePost = true, FenceBoard = true }
 	local function box(name: string, size: Vector3, x: number, y: number, z: number, color: Color3, material: Enum.Material?, variant: string?, solid: boolean?): Part
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.Size, p.CFrame, p.Color = name, true, size, base * CFrame.new(x, y, z), color
@@ -255,6 +293,13 @@ local function rider(model: Instance)
 		end
 	end
 	local pitch = 2 * W / 5
+	if mesh31 then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d.Name == "Forecourt" then
+				d.Color, d.Material = Color3.fromRGB(138, 137, 131), Enum.Material.Concrete
+			end
+		end
+	end
 	for k = 0, 5 do
 		local high = if k == 3 then 14.2 else 20.4 -- (the sign's sheet runs over this one, as in the photo)
 		box("Column", Vector3.new(1.9, high, 1.9), math.clamp(-W + k * pitch, -W + 0.95, W - 0.95), high / 2, FRONT, WHITE, Enum.Material.Plaster, "YgnRenderPainted", k ~= 2 and k ~= 3)
@@ -309,6 +354,13 @@ local function rider(model: Instance)
 		end
 		for x = x0 + 1.5, x1 - 1.4, 1.35 do
 			box("FenceBoard", Vector3.new(0.7, 2.7, 0.15), x, 3.3, line, FENCE).CastShadow = false
+		end
+	end
+	if mesh31 then
+		for _, d in look:GetChildren() do
+			if DRAWN[d.Name] then
+				d:Destroy()
+			end
 		end
 	end
 	look.Parent = model

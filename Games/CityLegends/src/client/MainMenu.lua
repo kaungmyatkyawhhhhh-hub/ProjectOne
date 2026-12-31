@@ -32,6 +32,7 @@ local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
 local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
+local Windows = require(script.Parent:WaitForChild("Windows"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
@@ -1538,6 +1539,7 @@ local function showOthers()
 	end
 end
 
+local letGo: Windows.LetGo? = nil
 local keys: RBXScriptConnection? = nil
 local function onKey(input: InputObject, processed: boolean)
 	-- (2026-11-04) not behind the parts screen: Backspace shut both at once
@@ -1622,11 +1624,10 @@ closeMenu = function()
 	Driving.menuHold = false
 	-- (2026-11-04) the driving keys come back a beat later: Backspace closes this, and the same press
 	-- went on to put the car back on the road
-	task.delay(0.1, function()
-		if not isOpen then
-			UI.modalOpen = false
-		end
-	end)
+	if letGo then
+		letGo(0.1)
+		letGo = nil
+	end
 	if api and api.onClosed then
 		api.onClosed()
 	end
@@ -1682,7 +1683,7 @@ function MainMenu.open(start: boolean?)
 	direct = false
 	isOpen = true
 	UI.startMenu = startMode
-	UI.modalOpen = true
+	letGo = letGo or Windows.hold("menu") -- (it can be opened while it is open: one hold)
 	if Driving.isDriving() then
 		Driving.menuHold = true
 	end

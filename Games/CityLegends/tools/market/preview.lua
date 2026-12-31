@@ -384,6 +384,8 @@ local function S(k, ...) return mods.Strings.get(k, ...) end
 require("NightMarket").init(ctx)
 require("Crates").init(ctx)
 run(5)
+local Windows = require("Windows")
+Windows.changed = function(open, covered) UI.modalOpen, UI.overlayOpen = open, covered end
 local Night, Shop = require("NightMarketUI"), require("CrateShopUI")
 run(1)
 CrateArtOn = require("CrateArt")
@@ -464,13 +466,14 @@ assert(not Shop.isOpen(), "Escape does not leave")
 local menu = Instance.new("ScreenGui")
 menu.Parent = playerGui
 local menuOpen = true
-UI.modalOpen = true
+local menuLetGo = Windows.hold("menu")
 Shop.open(menu, function() return menuOpen end)
 assert(menu.Enabled == false and Shop.isOpen(), "the menu under it still shows")
 inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
 assert(menu.Enabled == true and UI.modalOpen == true, "back to the menu")
 Shop.open(menu, function() return menuOpen end)
 menuOpen = false
+menuLetGo()
 inputBegan:Fire({ KeyCode = Enum.KeyCode.Escape })
 assert(menu.Enabled == false and UI.modalOpen == false, "a closed menu came back")
 menu.Enabled = true

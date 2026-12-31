@@ -21,6 +21,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local G = require(Shared:WaitForChild("GunData"))
 local HolyPlaces = require(Shared:WaitForChild("HolyPlaces"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -51,10 +52,7 @@ local function q(pc: number, ph: number): number
 end
 
 local function ask(what: string, arg: any?): any
-	local ok, res = pcall(function()
-		return call:InvokeServer(what, arg)
-	end)
-	return if ok then res else nil
+	return Ask.any(call, what, arg)
 end
 
 local current = "kite" -- the gun last out

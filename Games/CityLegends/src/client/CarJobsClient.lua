@@ -22,6 +22,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local Plates = require(Shared:WaitForChild("Plates"))
 local D = require(Shared:WaitForChild("CarJobData"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -51,10 +52,7 @@ local function q(pc: number, ph: number): number
 end
 
 local function ask(what: string, arg: any?): any
-	local ok, res = pcall(function()
-		return call:InvokeServer(what, arg)
-	end)
-	return if ok then res else nil
+	return Ask.any(call, what, arg)
 end
 
 local covered = RobCards.covered

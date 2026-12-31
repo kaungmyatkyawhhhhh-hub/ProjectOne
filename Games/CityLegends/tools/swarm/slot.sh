@@ -1,11 +1,11 @@
 #!/bin/sh
-# One queue for heavy jobs (Blender, big Python): at most 4 run at the same time on this PC (32 GB, Studio open next to it).
+# One queue for heavy jobs (Blender, big Python): at most 2 run at the same time on this PC (32 GB, Studio open next to it).
 #   sh tools/swarm/slot.sh <command and its arguments>      waits for its turn, runs, gives the place back. First come, first served
 #   QUICK=1 sh tools/swarm/slot.sh <command>              under about a minute: own lane. Picture checks (upload_check.py) take it by themselves
 #   sh tools/swarm/slot.sh show                             who holds a place, who waits
 # A holder or waiter that is gone is passed over. SLOTS=2 sh tools/swarm/slot.sh ... for fewer places.
 home="${SLOT_HOME:-$(cd "$(dirname "$0")/../.." && pwd)/build/swarm/slots}"
-n="${SLOTS:-4}"
+n="${SLOTS:-2}" # (31 Dec: 4 beside a 21 GB Studio took the PC down)
 # (28 Dec) short jobs do not stand behind hour-long renders: a picture check, or QUICK=1 for anything under about a minute, has a lane of its own with one place
 # It also takes a normal place that stands empty while nobody waits for one (28 Dec: 22 short jobs waited next to a free place)
 main=""

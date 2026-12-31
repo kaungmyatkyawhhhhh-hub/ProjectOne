@@ -470,11 +470,15 @@ function Customs.block(kit: any, parent: Instance, bi: number, bj: number, _cx: 
 	local half = lot / 2
 	local W = math.min(if compact then wide / 2 - 8 else half - 20, 86) -- the workshop's half width
 	local Z0, Z1 = -half + (if compact then 26 else 72), half - (if compact then 4 else 30) -- front wall, back wall
-	local H = 26
+	-- (31 Dec 2026) the real doors are 3 m high, not 6: with the mesh front in the map the shed is as low as the photos show
+	local map31 = workspace:FindFirstChild("Yangon1to1")
+	local lms31 = map31 and map31:FindFirstChild("Landmarks")
+	local low = compact and lms31 ~= nil and lms31:FindFirstChild("OptimaFront31") ~= nil
+	local H = if low then 20 else 26
 	-- (owner, 2026-11-22: "make optima werkz bigger with 4 slots to go in") the compact front has FOUR bays like the
 	-- real workshop: pitch = a door + a 2.4 pillar; the tuning bay is the second one
 	local pitch = (2 * W - 2.4) / 4
-	local DOOR_W, DOOR_H = if compact then pitch - 2.4 else 30, 18
+	local DOOR_W, DOOR_H = if compact then pitch - 2.4 else 30, if low then 12.5 else 18
 	local bays = if compact then { -1.5 * pitch, -0.5 * pitch, 0.5 * pitch, 1.5 * pitch } else { -W * 0.62, 0, W * 0.62 } -- door middles
 	local liftHalf = if compact then pitch / 2 else 13.5 -- the tuning lift's posts stand on the pillar lines
 	local bayZ = (Z0 + Z1) / 2 - 4

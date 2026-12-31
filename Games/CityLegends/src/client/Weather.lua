@@ -544,7 +544,7 @@ function Weather.init()
 	local lifeNear, lifeRing = -1, -1
 	local function probe(pos: Vector3)
 		local ignore: { Instance } = { folder }
-		for _, name in { "Traffic", "PlayerCars", "MonorailTrain", "Cutscene" } do
+		for _, name in { "Traffic", "PlayerCars", "MonorailTrain" } do
 			local f = workspace:FindFirstChild(name)
 			if f then
 				table.insert(ignore, f)

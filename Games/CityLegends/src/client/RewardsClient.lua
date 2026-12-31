@@ -28,6 +28,7 @@ local Cars = require(Shared:WaitForChild("Cars"))
 local Config = require(Shared:WaitForChild("Config"))
 local Shop = require(Shared:WaitForChild("Shop"))
 local Strings = require(Shared:WaitForChild("Strings"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -120,13 +121,7 @@ local function waiting(st: any): { [string]: number }
 end
 
 local function invoke(what: string, arg: any?): any
-	if not call then
-		return nil
-	end
-	local ok, result = pcall(function()
-		return (call :: RemoteFunction):InvokeServer(what, arg)
-	end)
-	return if ok then result else nil
+	return Ask.any(call, what, arg)
 end
 
 local setState: (any) -> ()

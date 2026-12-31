@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Flex = require(Shared:WaitForChild("Flex"))
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -499,9 +500,11 @@ end
 
 ---------------------------------------------------------------------
 function LuxeClient.init()
-	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	call = remotes:WaitForChild("LuxeCall") :: RemoteFunction
-	local event = remotes:WaitForChild("LuxeEvent") :: RemoteEvent
+	call = Ask.remote("LuxeCall")
+	local event = Ask.remote("LuxeEvent")
+	if not (call and event) then
+		return
+	end
 
 	gui = Instance.new("ScreenGui")
 	gui.Name = "LuxeUI"

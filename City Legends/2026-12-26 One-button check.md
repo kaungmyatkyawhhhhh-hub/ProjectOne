@@ -31,6 +31,8 @@ The Play starts, ends and puts everything back by itself. Then read the table: `
 | errors | any script error, or a part of the game that says it failed, on the player's or the server's side |
 | put back | a script is not letter by letter what it was |
 | words, names, upgrades | the offline tests: `strings_check.py`, `undeclared.py` and `few_values.py` (a call that gives a function too few values, made after the jail fault), `stages/run.py` |
+| modules (31 Dec) | a script requires a module that is not there, uses a name nobody has, closes a new circle, or waits for a map part without a limit (`tools/arch_check.py`) |
+| server start (offline and FULL, 31 Dec) | a broken map or market stops the saves from loading, a refused NEXT is lost (`tools/server_start_test.py`) |
 | money (offline and FULL) | a known way to get money for free works again (`tools/market/money_holes/run.py`) |
 | FULL: save 2, drive | the same with a real second join |
 | FULL: crates | price, car waiting at the airport, SKIP and OK |

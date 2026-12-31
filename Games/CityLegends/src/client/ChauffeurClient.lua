@@ -29,6 +29,7 @@ local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local ChauffeurRoute = require(Shared:WaitForChild("ChauffeurRoute"))
 
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
@@ -1296,8 +1297,11 @@ end
 ---------------------------------------------------------------------
 function ChauffeurClient.init()
 	remotes = ReplicatedStorage:WaitForChild("Remotes") :: Folder
-	callRemote = remotes:WaitForChild("ChauffeurCall") :: RemoteFunction
-	local pushRemote = remotes:WaitForChild("ChauffeurPush") :: RemoteEvent
+	callRemote = Ask.remote("ChauffeurCall")
+	local pushRemote = Ask.remote("ChauffeurPush")
+	if not (callRemote and pushRemote) then
+		return
+	end
 	lookHolder = Instance.new("Folder")
 	lookHolder.Name = "ChauffeurDrivers"
 	lookHolder.Parent = workspace

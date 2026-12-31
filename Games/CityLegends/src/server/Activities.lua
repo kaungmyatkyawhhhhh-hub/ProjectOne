@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Who = require(Shared:WaitForChild("Who"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
@@ -57,13 +58,7 @@ local FASTEST = 500
 local JOB_STOPS = 3 -- s a delivery takes on top of that: pulling away and stopping again (a dream car: over 4)
 
 local function where(player: Player): Vector3?
-	local character = player.Character
-	local hrp = if character then character:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	if hrp then
-		return hrp.Position
-	end
-	local car = ctx.getCar(player)
-	return if car and car.PrimaryPart then car.PrimaryPart.Position else nil
+	return Who.at(player, ctx.getCar)
 end
 
 local function flatDist(a: Vector3, b: Vector3): number
@@ -286,6 +281,15 @@ local function leaveLobby(player: Player)
 	end
 end
 
+-- (31 Dec) a race puts the car at its start line: with stars or the loot it was a free ride away from the police, as fast
+-- travel would be (Main.server refuses with the same words)
+local function onTheRun(player: Player): string?
+	if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
+		return "Lose the police first"
+	end
+	return if player:GetAttribute("Loot") then "Not while you carry the loot" else nil
+end
+
 handlers.raceJoin = function(player, id)
 	local race = if type(id) == "string" then ActivityData.raceById[id] else nil
 	local car = ctx.getCar(player)
@@ -294,6 +298,10 @@ handlers.raceJoin = function(player, id)
 	end
 	if ctx.isTowing(player) then
 		return { ok = false, message = "Unhitch the trailer first" }
+	end
+	local run = onTheRun(player)
+	if run then
+		return { ok = false, message = run }
 	end
 	local pos = car.PrimaryPart and car.PrimaryPart.Position
 	if not pos or flatDist(pos, race.ring) > 45 then
@@ -342,7 +350,12 @@ local function startLobby(l: Lobby)
 		local car = if p.Parent then ctx.getCar(p) else nil
 		local pos = car and car.PrimaryPart and car.PrimaryPart.Position
 		if pos and not p.Character and not runs[p] and flatDist(pos, race.ring) <= 45 then
-			table.insert(racers, p)
+			local run = onTheRun(p)
+			if run then
+				ctx.remote("RemoteEvent", "HouseFx"):FireClient(p, { kind = "toast", text = run, color = "warning" })
+			else
+				table.insert(racers, p)
+			end
 		end
 	end
 	lobbies[l.id] = nil

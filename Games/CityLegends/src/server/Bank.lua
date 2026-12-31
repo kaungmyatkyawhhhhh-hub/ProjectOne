@@ -21,6 +21,7 @@ local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local EntranceRamp = require(script.Parent:WaitForChild("EntranceRamp"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local RD = require(Shared:WaitForChild("RobData"))
+local Luxe = require(script.Parent:WaitForChild("Luxe"))
 local Rob = require(script.Parent:WaitForChild("Rob"))
 local Guns = require(script.Parent:WaitForChild("Guns"))
 
@@ -1056,9 +1057,7 @@ function Bank.init(ctx: any, Police: any)
 				return false
 			end
 			local grab = math.random(B.GrabMin, B.GrabMax)
-			local profile = PlayerData.get(who)
-			local level = if profile then (profile :: any).Level or 1 else 1
-			grab = math.floor(grab * (1 + math.min(level, 50) * 0.02))
+			grab = Luxe.levelBoost(who, grab)
 			local total = Rob.addLoot(who, grab, B.MaxLoot, loud or not locks)
 			who:SetAttribute("BankLoot", true) -- (the bank goal counts only the bank's money)
 			cp:SetAttribute("Left", left - 1)

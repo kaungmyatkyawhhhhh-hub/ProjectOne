@@ -22,6 +22,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local JD = require(Shared:WaitForChild("PrisonData")) :: any
 local SoundBank = require(Shared:WaitForChild("SoundBank")) :: any
+local Ask = require(script.Parent:WaitForChild("Ask"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
@@ -48,10 +49,7 @@ local function now(): number
 	return workspace:GetServerTimeNow()
 end
 local function ask(what: string, a: any): any
-	local ok, said = pcall(function()
-		return R.call:InvokeServer(what, a)
-	end)
-	return if ok and type(said) == "table" then said else nil
+	return Ask.table(R.call, what, a)
 end
 
 ---------------------------------------------------------------------

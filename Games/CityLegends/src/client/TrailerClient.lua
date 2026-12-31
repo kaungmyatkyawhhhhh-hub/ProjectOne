@@ -430,22 +430,6 @@ function TrailerClient.state(cb: (any) -> ())
 	end)
 end
 
--- the car asked for comes out, then the trailer hitches on
-function TrailerClient.takeWhenIn(id: string)
-	task.spawn(function()
-		local t0 = os.clock()
-		while os.clock() - t0 < 25 do
-			local car = Driving.getModel()
-			if car and car:GetAttribute("CarId") == id then
-				task.wait(0.5)
-				TrailerClient.call("take")
-				return
-			end
-			task.wait(0.2)
-		end
-	end)
-end
-
 ---------------------------------------------------------------------
 -- the key / the pill: what you can do right now
 ---------------------------------------------------------------------

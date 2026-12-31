@@ -19,7 +19,6 @@ local Weather = require(script.Parent:WaitForChild("Weather"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local BuildingSkin = require(script.Parent:WaitForChild("BuildingSkin"))
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
-local GlassFilm = require(script.Parent:WaitForChild("GlassFilm"))
 
 local DayCycle = {}
 
@@ -534,7 +533,6 @@ function DayCycle.start()
 		end
 		setSky(skyName)
 		mirrorLook(skyName)
-		GlassFilm.night(DayCycle.night(hour))
 		local picture = skies and skies:FindFirstChild(skyName)
 		local painted = picture ~= nil and picture:GetAttribute("Painted") == true
 		if sky then

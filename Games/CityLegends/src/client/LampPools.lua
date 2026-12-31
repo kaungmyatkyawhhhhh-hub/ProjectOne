@@ -184,11 +184,20 @@ end
 -- across the road from the lamp: the carriageway and up to 12 studs of pavement on each side. A lamp may hang over the
 -- pavement or stand on a median: then the road is looked for from there (a median's twin lamp lights both sides of it).
 local function across(lamp: Lamp): any
-	local y0, kind0 = ground(lamp.at, lamp.at.Y, 0, 45)
+	local n = lamp.u:Cross(Vector3.yAxis)
+	-- (31 Dec) the Dala bridge's lamps hang a stud outside its deck: nothing under them but the river, and the whole bridge stayed black
+	local at, start = lamp.at, 0
+	local y0, kind0 = ground(at, at.Y, 0, 45)
+	for _, off in { 4, -4, 8, -8 } do
+		if y0 then
+			break
+		end
+		at, start = lamp.at + n * off, off
+		y0, kind0 = ground(at, at.Y, 0, 45)
+	end
 	if not y0 then
 		return nil
 	end
-	local n = lamp.u:Cross(Vector3.yAxis)
 	local deck = kind0 == "D"
 	local onRoad: { { off: number, y: number } } = {}
 	if kind0 == "R" or deck then
@@ -199,7 +208,7 @@ local function across(lamp: Lamp): any
 		local seen = kind0 == "R" or kind0 == "D"
 		local last, y, walk = 0, y0, 0
 		for off = 4, 60, 4 do
-			local h, kind = ground(lamp.at + n * (off * way), y, 3, 4)
+			local h, kind = ground(at + n * (off * way), y, 3, 4)
 			if not h or math.abs(h - y) > 1.2 then
 				break
 			end
@@ -230,6 +239,17 @@ local function across(lamp: Lamp): any
 		return nil
 	end
 	local a, b = ends[1], ends[2]
+	-- (31 Dec) lamps along both edges of a wide deck (Dala): each lights its own half. Both pools used to lie on the barrier
+	-- in the middle, and the outer lanes stayed black
+	local half = false
+	if deck and a - b > 44 and math.min(a, -b) < 10 then
+		if a > -b then
+			a = (a + b) / 2
+		else
+			b = (a + b) / 2
+		end
+		half = true
+	end
 	local mid = (a + b) / 2
 	local line = onRoad[1] -- (heights are read on the carriageway, not on a median or a kerb in the middle)
 	for _, s in onRoad do
@@ -238,17 +258,18 @@ local function across(lamp: Lamp): any
 		end
 	end
 	return {
-		mid = lamp.at + n * mid,
-		line = lamp.at + n * line.off,
+		mid = at + n * mid,
+		line = at + n * line.off,
 		y = line.y,
 		deck = deck,
-		a = a, -- (its two edges, from the lamp)
-		b = b,
+		a = a + start, -- (its two edges, from the lamp)
+		b = b + start,
 		-- (the picture is soft at its edges: a little wider than the road; on a deck nothing may hang over its edge)
-		width = if deck then math.max(a - b, 24) else math.clamp((a - b) * 1.15, 34, 100),
+		width = if half then (a - b) * 1.5 elseif deck then math.max(a - b, 24) else math.clamp((a - b) * 1.15, 34, 100),
 		-- (27 Dec: it used to lie over the pavement, 0.6 over the road, and every tyre stood in a grey film at night. The
 		-- pavement has the lamp's real light close by)
 		lift = LIFT,
+		bright = if half then 1.6 else 1, -- (both rows no longer lie on top of each other; the real bridge is the brightest road in town)
 	}
 end
 
@@ -783,7 +804,7 @@ function LampPools.start()
 					if wanted[lamp] then
 						local d = flat(lamp.at - at).Magnitude
 						local k = math.clamp((RANGE - d) / (RANGE - FADE_FROM), 0, 1)
-						want = (if lamp.side then SIDE else MAIN) * lamp.share * night * k
+						want = (if lamp.side then SIDE else MAIN) * lamp.share * night * k * (if lamp.base and lamp.base.bright then lamp.base.bright else 1)
 					end
 					local real = if lamp.light and lamp.light.Enabled then 1 else 0
 					s.real = if s.strength == 0 then real else s.real + math.clamp(real - s.real, -dt / FADE_TIME, dt / FADE_TIME)

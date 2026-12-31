@@ -1,8 +1,8 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
-- **LIVE: version 3253**, published 29 Dec, 00:42 UTC (= 3250, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 329 of 329 scripts equal. It replaced 3172.
-- **READY: version 3343** (31 Dec, saved again untouched as 3346). FULL 35 of 35, cloud check GOOD: live store, nothing left over, guns off, car jobs off, 337 of 337 scripts equal. New since 3253: the Sedona Drop robbery, Dala bridge, roads, roundabouts and flyover ramps, City Hall to Shwedagon rebuilt from photos, car paint, glass, emblems and plates, invisible walls out ([[2026-12-31 Roads - ground, invisible walls, flyover ramps]], [[2026-12-31 Cars against real Yangon supercars]]). Not seen: a real phone, two players, the new sounds by ear. Every version after 3275 other than 3286, 3295, 3300, 3306, 3309, 3316, 3343 and 3346 is an automatic save with test switches in it: never publish those.
+- **LIVE: version 3347**, published 31 Dec, 08:06 UTC (= 3343, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 337 of 337 scripts equal. It replaced 3253.
+- **READY: version 3385** (31 Dec). FULL 35 of 35, cloud check GOOD: live store, nothing left over, guns off, car jobs off, 338 of 338 scripts equal. New since 3347: golden late light, garage and MY CARS, police light, night sky, new trees, City Hall road, traffic paint, tyre sound by grip, wear and road. Never a number between 3347 and 3385 that is not in `tools/releases.txt`.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done
