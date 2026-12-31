@@ -31,3 +31,10 @@
 - Not uploaded. 1 upload left until 6 Jan 2027.
 - Owner picked **song 1** and "no need cover" (small "Jay Cutter" tag stays). Old page video (112700578509025) removed; copy in `Marketing/2026-12-06 Game page video/v2/`. "PRO GYM" picture deleted from the page with the owner's yes. New video sent 31 Dec, 23:2x (UTC+6:30).
 - **Trap:** the game page holds 10 media in total, pictures + video. With 10 pictures the Upload Video button is grey after the old video is gone. Check the picture count BEFORE removing a video. Never refresh while it uploads: the upload is lost and still counts.
+
+## 1 Jan: full check + the start played by hand -> v5537
+- FULL on v5529: 28 pass, 0 real fails, 0 script errors (firstmin passes again).
+- Played as a brand-new player (PC to the pull-up bar, then phone A06). Two real finds the checks missed: SKIP sat on the goal card's corner while lifting; before the first growth the card said "GROW TO 5'4"" at a still 66.5% while the growth needed chest/legs. Fixed: SKIP stands beside the card; the card says "66.5% • TRAIN CHEST".
+- After the fix: SHORT start/firstmin/hud/errors 4 pass, 0 errors; GO from the "Train" window puts you on the bench. ArchCheck and test flags pass. Buffer `ServerStorage.NewPlayerCard_Before1Jan`.
+- Open: on a phone, walking at that step, the "Tap the gold card" line covers SKIP until the card is tapped. Real phone not checked.
+- Test trap: on the A06 simulator the mouse lands 47 px left of the x given: add 47 before calling a button broken.
