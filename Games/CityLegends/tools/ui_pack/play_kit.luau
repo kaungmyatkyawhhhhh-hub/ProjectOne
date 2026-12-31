@@ -207,7 +207,7 @@ function K.bad(guiName)
 	for _, d in g:GetDescendants() do
 		if d:IsA("GuiObject") and K.shown(d) and d.AbsoluteSize.X > 1 then
 			local a, s = d.AbsolutePosition, d.AbsoluteSize
-			local inScroll = d:FindFirstAncestorOfClass("ScrollingFrame")
+			local inScroll = d:FindFirstAncestorOfClass("ScrollingFrame") or (d:FindFirstAncestor("Symbols") and d:FindFirstAncestor("Pane")) -- (signs slide past the map's own edge, it cuts them)
 			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and d.TextTransparency < 1 and d.MaxVisibleGraphemes ~= 0 then
 				if not d.TextFits then table.insert(o, "CUT '" .. d.Text .. "'") end
 				if d.TextBounds.Y / k < 8.5 then table.insert(o, string.format("TINY %.1f '%s'", d.TextBounds.Y / k, d.Text)) end

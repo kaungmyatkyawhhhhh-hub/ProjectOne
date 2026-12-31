@@ -32,6 +32,7 @@ local Plates = require(Shared:WaitForChild("Plates"))
 local PlateSpots = require(Shared:WaitForChild("PlateSpots"))
 local BadgeSpots = require(Shared:WaitForChild("BadgeSpots"))
 local BrandLogos = require(Shared:WaitForChild("BrandLogos"))
+local LivePush = require(Shared:WaitForChild("LivePush"))
 local DialLooks = require(script.Parent:WaitForChild("DialLooks"))
 local DashLive = require(script.Parent:WaitForChild("DashGauges"):WaitForChild("Live")) :: any
 local BrandMarks = require(script.Parent:WaitForChild("BrandMarks"))
@@ -3031,7 +3032,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local m = CarBuilder.STUDS_PER_METRE
 				local face = rect.face.Unit
 				local upV = (Vector3.yAxis - face * face.Y).Unit
-				local pos = imported.steer.mount.Position + rect.at * m + face * (if CarSkin.FRAMED[id] then 0.004 else FLOAT) * m
+				local pos = imported.steer.mount.Position + rect.at * m + face * ((if CarSkin.FRAMED[id] then 0.004 else FLOAT) + LivePush(id, "DashCluster")) * m
 				cluster.Size = Vector3.new(rect.w * m * k, rect.h * m * k, 0.02)
 				cluster.CFrame = groundCF * CFrame.lookAt(pos, pos - face, upV) * CFrame.new(0, up, -fwd) -- back face looks at the driver
 				cluster:SetAttribute("Placed", true) -- Driving leaves it where it is
@@ -3056,7 +3057,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 		if mfd and imported.steer and not liteMode then
 			local m = CarBuilder.STUDS_PER_METRE
 			local face = mfd.face.Unit
-			local pos = imported.steer.mount.Position + mfd.at * m + face * FLOAT * m
+			local pos = imported.steer.mount.Position + mfd.at * m + face * (FLOAT + LivePush(id, "DashMfd")) * m
 			local p = Instance.new("Part")
 			p.Name = "DashMfd"
 			p.Size = Vector3.new(mfd.w * m, mfd.h * m, 0.02)
@@ -3077,7 +3078,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 				local face = dl.face.Unit
 				local up = (Vector3.yAxis - face * face.Y).Unit
 				local digits = dl.kind == "digits" or dl.kind == "gear"
-				local pos = imported.steer.mount.Position + dl.at * m + face * (if digits then FLOAT + 0.002 else FLOAT) * m
+				local pos = imported.steer.mount.Position + dl.at * m + face * ((if digits then FLOAT + 0.002 else FLOAT) + LivePush(id, "DialPanel" .. i)) * m
 				local size = if digits then dl.length * m * (dl.grow or 1) else dl.length * 2.3 * m
 				local p = Instance.new("Part")
 				p.Name = "DialPanel" .. i

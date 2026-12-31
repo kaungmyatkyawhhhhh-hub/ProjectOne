@@ -28,7 +28,7 @@ OUT = os.environ.get("OUT") or os.path.join(os.environ.get("TEMP", "."), "dials_
 os.makedirs(OUT, exist_ok=True)
 LUA = next(iter(glob.glob(os.path.expanduser("~/OneDrive/Documents/lua-5.4*/lua.exe"))), "lua")
 MODULES = {"client": ["DialNeedles", "OwnDials", "OwnDialsArt", "EngineSim", "R34Mfd", "SoundPlay", "DashGauges/init", "DashGauges/Live", "DashGauges/LiveArt", "DashGauges/LiveCluster",
-                      "DashGauges/Clusters", "LamboClusterArt", "SVJClusterArt"], "shared": ["CarStats", "Cars", "CarMeta", "Config", "ConfigFeel", "ConfigSounds", "Credits", "ExhaustRB26", "PartData"]}
+                      "DashGauges/Clusters", "LamboClusterArt", "SVJClusterArt"], "shared": ["CarStats", "Cars", "CarMeta", "Config", "ConfigFeel", "ConfigSounds", "Credits", "ExhaustRB26", "PartData", "LivePush"]}
 
 
 def read(p):

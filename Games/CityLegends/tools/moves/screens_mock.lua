@@ -59,6 +59,7 @@ R.world = { hour = 12, night = 0, rain = false, station = "LO-FI CITY", low = fa
 local Wd = R.world
 module("Config", { Radio = { Stations = { { name = "MIDNIGHT FM" }, { name = "LO-FI CITY" }, { name = "DRIFT PHONK" }, { name = "CLUB RUSH" } } }, Sounds = {} }).Parent = shared
 module("SoundBank", { get = function(k) return Wd.known and { k } or nil end }).Parent = shared
+module("LivePush", function() return 0 end).Parent = shared
 module("Audio", { stationName = function() return Wd.station end, play = function(k) table.insert(Wd.sounds, k) end }).Parent = client
 module("DayCycle", { hour = function() return Wd.hour end, night = function() return Wd.night end }).Parent = client
 module("Weather", { isRaining = function() return Wd.rain end }).Parent = client

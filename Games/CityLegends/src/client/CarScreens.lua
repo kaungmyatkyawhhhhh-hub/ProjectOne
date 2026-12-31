@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local Data = require(script.Parent:WaitForChild("CarScreensData"))
+local LivePush = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("LivePush"))
 
 local CarScreens = {}
 
@@ -1905,7 +1906,8 @@ local function panel(car: any, row: any)
 		H = if aspect > 2.4 then 84 else 168
 		W = floor(H * aspect + 0.5)
 	end
-	local p = plate(car, "ScreenGlass", row.at, row.face, row.w, row.h, row.roll, (row.push or 0.003))
+	local push = (row.push or 0.003) + LivePush(car.id, "Screen " .. kind)
+	local p = plate(car, "ScreenGlass", row.at, row.face, row.w, row.h, row.roll, push)
 	local gui = surface(p, W, H, 26)
 	local round = kind == "needle" or kind == "dial" or kind == "dome" or kind == "knob" or kind == "round"
 	local root = Instance.new("Frame")
@@ -1960,7 +1962,7 @@ local function panel(car: any, row: any)
 			local n = row.face.Unit
 			local up = (Vector3.yAxis - n * n.Y).Unit
 			local gh = math.min(row.h * 0.42, 0.05)
-			local gp = plate(car, "ScreenGlow", row.at - up * (row.h / 2 + gh / 2 + 0.001), row.face, row.w * 1.04, gh, row.roll, (row.push or 0.003) + 0.0006)
+			local gp = plate(car, "ScreenGlow", row.at - up * (row.h / 2 + gh / 2 + 0.001), row.face, row.w * 1.04, gh, row.roll, push + 0.0006)
 			local gg = surface(gp, 128, 40, 14)
 			local f = Instance.new("Frame")
 			f.BorderSizePixel = 0
@@ -2000,7 +2002,7 @@ local function mirror(car: any, side: string, row: any)
 	end
 	local H = if side == "I" then 120 else 160
 	local W = floor(H * row.w / row.h + 0.5)
-	local p = plate(car, "MirrorView", row.at, row.face, row.w + 0.0015, row.h + 0.0015, row.roll, row.push + 0.0016, holder, rest)
+	local p = plate(car, "MirrorView", row.at, row.face, row.w + 0.0015, row.h + 0.0015, row.roll, row.push + 0.0016 + LivePush(car.id, "MirrorView " .. side), holder, rest)
 	local gui = surface(p, W, H, 30)
 	local M: any = { side = side, W = W, H = H, gui = gui, part = p, strips = {}, o = {} }
 	local v = VIEW[side]

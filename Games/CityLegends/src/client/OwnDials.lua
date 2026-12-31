@@ -12,6 +12,7 @@ local EngineSim = require(script.Parent:WaitForChild("EngineSim"))
 local Live = require(Folder:WaitForChild("Live"))
 local LiveCluster = require(Folder:WaitForChild("LiveCluster"))
 local Art = require(script.Parent:WaitForChild("OwnDialsArt")) :: any
+local LivePush = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("LivePush"))
 
 local OwnDials = {}
 
@@ -147,9 +148,9 @@ function OwnDials.build(model: Model, root: BasePart, id: string, DashGauges: an
 		return l
 	end
 
-	for _, p in car.panels do
+	for n, p in car.panels do
 		local face = Vector3.new(p.face[1], p.face[2], p.face[3]).Unit
-		local pos = mount.Position + Vector3.new(p.at[1], p.at[2], p.at[3]) * M + face * ((p.gap + 9) / 1000 * M) -- (+9 mm, 29 Dec: see FLOAT in CarSkin)
+		local pos = mount.Position + Vector3.new(p.at[1], p.at[2], p.at[3]) * M + face * (((p.gap + 9) / 1000 + LivePush(id, "OwnDial" .. n, "OwnDial" .. n .. " lamps")) * M) -- (+9 mm, 29 Dec: see FLOAT in CarSkin)
 		local up = (Vector3.yAxis - face * face.Y).Unit
 		local part = new("Part", {
 			Name = "OwnDial",
