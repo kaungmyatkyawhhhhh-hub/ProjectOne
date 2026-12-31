@@ -51,3 +51,12 @@ Shared build for all: **one LocalScript `LivingClient`**, your screen only. Thin
 10. A low-end switch removes all ambient extras first.
 11. Measure draw calls and frame time on a fixed route before and after.
 12. Check each with a way to fail it (walk away, night, low-end, two players), then a real phone.
+
+## Second study + first build (31 Dec 2026)
+- [Read] **Beyond the Dark:** one quiet sound bed plus about 50 sounds tied to objects; the bed dips as you come close; two loops of different length hide the repeat. [source](https://create.roblox.com/docs/resources/beyond-the-dark/sound-design)
+- [Read] **Duvall Drive:** one local script for all tagged moving props, moving trees only near the player, weather off indoors. [source](https://create.roblox.com/docs/resources/the-mystery-of-duvall-drive/develop-a-moving-world)
+- [Read] **99 Nights developer:** the reaction shows on your own screen at once, the server checks after (combat, not scenery). [source](https://devforum.roblox.com/t/4036940)
+- [Read, one expert's opinion] about 500 draw calls and 500,000 triangles for phones; each particle emitter on screen costs one draw call however few specks. [source](https://devforum.roblox.com/t/3127146)
+- Still no developer source for Grow a Garden, Doors, Brookhaven, Dress to Impress and most other hits.
+- **Built in GYM ARC:** no. 1 and part of no. 4 (v5494).
+- **Lessons:** after a map change, check every box and position that sounds and lights use. An empty text "" counts as true in Luau: test `(x or "") ~= ""`. Two scripts must not both turn one joint: give the wish to the one that owns it. Test on someone standing still, not walking. An effect nobody can see in a picture goes out again.

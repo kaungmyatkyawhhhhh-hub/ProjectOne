@@ -484,3 +484,4 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 - 2026-12-26: roblox-vfx-reveal (4h) + overstimulated-kid-sim: an ordinary fight is calm, one effects budget for the whole screen, measure the fullest fight (overstimulated-kid-sim: installed plugin copy, re-upload).
 - 2026-12-27: roblox-3d-model-from-sheet: how to repair a point under the arm (measure every size, one smooth sheet held to a planned outline). Vault copy only: re-upload the plugin skill.
 - 2026-12-28: roblox-3d-model-from-sheet: change only the part the owner names, print the largest movement outside it, show old and new from the changed side. Vault copy only: re-upload by the owner.
+- 2026-12-31: reach-the-reference: living-places.md, second study (sound beds, one shared script, phone numbers) and lessons from the first build in GYM ARC.
