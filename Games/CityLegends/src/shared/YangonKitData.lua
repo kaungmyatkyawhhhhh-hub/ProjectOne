@@ -155,7 +155,9 @@ KD.SHUT = {
 KD.SHOP = { walkup = { 0.35, 2.3, 2.9, 1 }, township = { 0.35, 4.3, 2.9, 2 }, colonial = { 0.3, 1.8, 3.3, 1 } } -- (last: pictures side by side)
 KD.SHOPS_OPEN = 0.72
 -- awnings, signs and bars of a lot, tinted: they were one bright blue in the whole city; sun and rain turn it slate, tan, grey
-KD.CLOTH = { rgb(150, 205, 215), rgb(168, 215, 235), rgb(135, 190, 175), rgb(184, 184, 160), rgb(160, 225, 255) }
+-- (31 Dec, judge: "copied buildings"; the mesh itself is blue, so a tint must take the blue out: slate, dark green, faded brown-grey)
+KD.CLOTH = { rgb(150, 205, 215), rgb(255, 196, 120), rgb(135, 190, 175), rgb(184, 184, 160), rgb(190, 228, 96), rgb(160, 225, 255), rgb(255, 176, 96) }
+KD.LEAF = { rgb(198, 210, 212), rgb(178, 198, 180), rgb(206, 204, 176), rgb(164, 188, 176) } -- (lit leaves measured: ours 166,177,87, real 100,120,70)
 -- What hangs on a street front (28 Dec 2026; study: 6 to 10 AC units, 4 to 6 dishes, 10 to 14 tin hoods, washing, plants and
 -- cages on every 20 m; ours were bare). Templates HNG_h... (one picture, 13 meshes), built near only, like the window frames.
 -- Per kind and floors the panels of 2, 3, 4 bays, two variants each; one letter per window, floor by floor: w a window, a an AC
@@ -1347,6 +1349,13 @@ function Job:step(budget: number, untilClock: number?): boolean
 					end
 					if tp.kind == "KGR" and KD.WALL[code] then
 						q.Color = KD.CLOTH[bit32.rshift(KD.mix(math.floor(x * 3 + 0.5) + math.floor(z * 3 + 0.5) * 7919), 7) % #KD.CLOTH + 1]
+					end
+					if tp.kind == "OKA" then
+						-- (31 Dec, judge: "copied trees") each tree its own green, four of them, so equal ones still draw together
+						local skin = q:FindFirstChildOfClass("SurfaceAppearance")
+						if skin then
+							skin.Color = KD.LEAF[bit32.rshift(KD.mix(math.floor(x * 3 + 0.5) + math.floor(z * 3 + 0.5) * 7919), 9) % #KD.LEAF + 1]
+						end
 					end
 					table.insert(batch, q)
 					made += 1

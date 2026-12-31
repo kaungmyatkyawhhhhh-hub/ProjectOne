@@ -107,3 +107,5 @@ These photos were only looked at. The pictures inside the game come from CC0 tex
 - FPS and memory, before and after.
 - Driving past the trees: shimmer, and the change from the far tree to the near one.
 - Play, low-end mode and a real phone.
+
+31 Dec: new crowns from round 3D leaf clumps, see [[2026-12-31 Trees - round leaf clumps]].

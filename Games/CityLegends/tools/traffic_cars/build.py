@@ -76,7 +76,8 @@ def make_atlas():
         d.line([(x * SS, y * SS) for x, y in pts], fill=col, width=max(1, int(w * SS)), joint="curve")
 
     # ---- glass: dark, a paler sky at the top, seats only just visible, a soft slanted reflection
-    def glass(w, h, seats=(), frit=0.0, top=(74, 90, 98), streak=0.35, bars=(), band=None, dash=False, half=False):
+    def glass(w, h, seats=(), frit=0.0, top=(74, 90, 98), streak=0.35, bars=(), band=None, dash=False, half=False, people=()):
+        streak *= 0.3  # (31 Dec 2026: the sky itself shines on the glass now, see shine_maps)
         im = grad(w, h, [(0, top), (0.35, (40, 49, 54)), (0.75, (25, 30, 33)), (1, (19, 22, 24))])
         for (cx, sw, sh) in seats:  # seat back + head rest, from the bottom edge
             def seat(d, cx=cx, sw=sw, sh=sh):
@@ -84,6 +85,14 @@ def make_atlas():
                 rr(d, (cx - sw * 0.27, h - sh - sw * 0.34, cx + sw * 0.27, h - sh - sw * 0.05), sw * 0.09, fill=255)
             soft(im, seat, 0.8, (58, 60, 62), 0.85)
             soft(im, lambda d, cx=cx, sw=sw, sh=sh: rr(d, (cx - sw / 2, h - sh * 0.55, cx + sw / 2, h + 20), 2, fill=255), 5, (16, 17, 18), 0.6)
+        for i in people:  # (31 Dec 2026, judge: "black windows without a driver") who sits on seat i: hair, face, shirt, dim as behind glass
+            cx, sw, sh = seats[i]
+            face, shirt = (((104, 80, 65), (128, 130, 130)), ((96, 73, 59), (62, 74, 94)), ((108, 84, 68), (146, 144, 136)))[(i + int(w)) % 3]
+            hy, hw, hh = h - sh - sw * 0.10, sw * 0.27, sw * 0.33
+            soft(im, lambda d: rr(d, (cx - sw * 0.56, hy + hh * 0.9, cx + sw * 0.56, h + 30), sw * 0.2, fill=255), 0.9, shirt, 0.62)
+            soft(im, lambda d: rr(d, (cx - hw, hy - hh, cx + hw, hy + hh), hw * 0.45, fill=255), 0.7, face, 0.95)
+            soft(im, lambda d: rr(d, (cx - hw * 1.1, hy - hh * 1.2, cx + hw * 1.1, hy - hh * 0.3), hw * 0.4, fill=255), 0.7, (13, 13, 14), 0.95)
+            soft(im, lambda d: d.rectangle([0, h * 0.72 * SS, w * SS, h * SS], fill=255), 9, (12, 13, 14), 0.5)
         for (kind, p, t) in bars:  # hand rails: v(ertical) at x, h(orizontal) at y
             soft(im, lambda d, kind=kind, p=p, t=t: d.rectangle([p * SS, 0, (p + t) * SS, h * SS] if kind == "v" else [0, p * SS, w * SS, (p + t) * SS], fill=255), 0.35, (128, 122, 84), 0.7)
         if dash:
@@ -102,16 +111,16 @@ def make_atlas():
         return im
 
     # (half windscreens: the car's middle is the tile's left edge)
-    tiles["ws_probox"] = (224, 150, glass(224, 150, seats=[(118, 62, 66)], frit=5, band=0.13, dash=True, half=True))
-    tiles["ws_hiace"] = (224, 176, glass(224, 176, seats=[(122, 60, 74)], frit=5, band=0.11, dash=True, half=True))
-    tiles["ws_carry"] = (150, 150, glass(150, 150, seats=[(80, 58, 70)], frit=5, dash=True, half=True))
-    tiles["glass_front"] = (184, 96, glass(184, 96, seats=[(136, 40, 44)], frit=3))
+    tiles["ws_probox"] = (224, 150, glass(224, 150, seats=[(118, 62, 66)], frit=5, band=0.13, dash=True, half=True, people=[0]))
+    tiles["ws_hiace"] = (224, 176, glass(224, 176, seats=[(122, 60, 74)], frit=5, band=0.11, dash=True, half=True, people=[0]))
+    tiles["ws_carry"] = (150, 150, glass(150, 150, seats=[(80, 58, 70)], frit=5, dash=True, half=True, people=[0]))
+    tiles["glass_front"] = (184, 96, glass(184, 96, seats=[(136, 40, 44)], frit=3, people=[0]))
     tiles["glass_rear"] = (150, 96, glass(150, 96, seats=[(106, 44, 40)], frit=3, streak=0.25))
     tiles["glass_quarter"] = (112, 88, glass(112, 88, seats=[], frit=4, streak=0.3))
     tiles["glass_tail"] = (150, 100, glass(150, 100, seats=[(70, 44, 34)], frit=6, half=True, streak=0.45))
 
     def van_band(w, h):
-        im = glass(w, h, seats=[(70, 40, 42), (170, 40, 42), (268, 40, 42), (366, 40, 42)], frit=3, streak=0.0)
+        im = glass(w, h, seats=[(70, 40, 42), (170, 40, 42), (268, 40, 42), (366, 40, 42)], frit=3, streak=0.0, people=[0, 1, 3])
         for x0 in (60, 300):
             soft(im, lambda d, x0=x0: d.polygon([((x0 + 60) * SS, 0), ((x0 + 110) * SS, 0), ((x0 + 40) * SS, h * SS), ((x0 - 10) * SS, h * SS)], fill=255), 4, (150, 168, 176), 0.2)
         d = ImageDraw.Draw(im)
@@ -124,13 +133,13 @@ def make_atlas():
 
     # ---- bus
     def bus_ws(w, h):
-        im = glass(w, h, seats=[(150, 52, 84)], bars=[("v", 60, 2.5)], frit=6, dash=True, half=True, streak=0.3, top=(62, 75, 82))
+        im = glass(w, h, seats=[(150, 52, 84)], bars=[("v", 60, 2.5)], frit=6, dash=True, half=True, streak=0.3, top=(62, 75, 82), people=[0])
         ImageDraw.Draw(im).rectangle([0, 0, 3 * SS, h * SS], fill=(13, 13, 14))
         return im
     tiles["ws_bus"] = (224, 200, bus_ws(224, 200))
 
     def bus_bay(w, h):
-        im = glass(w, h, seats=[(34, 34, 48), (84, 34, 48), (134, 34, 48), (176, 30, 48)], bars=[("h", h * 0.30, 2.2), ("v", 60, 1.8), ("v", 152, 1.8)], frit=3, streak=0.0, top=(66, 80, 88))
+        im = glass(w, h, seats=[(34, 34, 48), (84, 34, 48), (134, 34, 48), (176, 30, 48)], bars=[("h", h * 0.30, 2.2), ("v", 60, 1.8), ("v", 152, 1.8)], frit=3, streak=0.0, top=(66, 80, 88), people=[0, 2, 3])
         for x0 in (30, 120):
             soft(im, lambda d, x0=x0: d.polygon([((x0 + 34) * SS, 0), ((x0 + 58) * SS, 0), ((x0 + 14) * SS, h * SS), ((x0 - 10) * SS, h * SS)], fill=255), 3, (150, 168, 176), 0.18)
         d = ImageDraw.Draw(im)
@@ -139,7 +148,7 @@ def make_atlas():
         d.line([(w * 0.51 * SS, h * 0.31 * SS), (w * 0.51 * SS, h * 0.97 * SS)], fill=(92, 96, 98), width=SS)
         return im
     tiles["bus_bay"] = (196, 136, bus_bay(196, 136))
-    tiles["bus_driver"] = (128, 136, glass(128, 136, seats=[(84, 44, 62)], frit=4, streak=0.3))
+    tiles["bus_driver"] = (128, 136, glass(128, 136, seats=[(84, 44, 62)], frit=4, streak=0.3, people=[0]))
 
     def door_leaf(w, h):
         im = new(w, h, (30, 31, 33))
@@ -363,6 +372,42 @@ def make_atlas():
     Image.fromarray(sheet).save(ATLAS, optimize=True)
     json.dump(rects, open(ATLAS_JSON, "w"))
     print("atlas", len(tiles), "tiles, rows used", y + sh, "of", ATLAS_PX, os.path.getsize(ATLAS) // 1024, "KB")
+
+# (31 Dec 2026) how each piece of the atlas shines: before, glass, chrome and rubber all shone like the same dull plastic
+def shine_maps():
+    """-> traffic_rough.png, traffic_metal.png (512, same places as the atlas)"""
+    from PIL import Image
+    import numpy as np
+    rects = json.load(open(ATLAS_JSON))
+    W = ATLAS_PX
+    col = np.asarray(Image.open(ATLAS).convert("L")).astype("float32")
+    rough, metal = np.full((W, W), 0.6, "float32"), np.zeros((W, W), "float32")
+    LOOK = {"glass": (0.05, 0.0), "ws": (0.04, 0.0), "bus_bay": (0.06, 0.0), "bus_driver": (0.05, 0.0), "bus_door": (0.12, 0.0), "head": (0.05, 0.0),
+            "fog": (0.05, 0.0), "tail": (0.09, 0.0), "tread": (0.92, 0.0), "rubber": (0.9, 0.0), "chassis": (0.9, 0.0), "tarp": (0.95, 0.0), "chrome": (0.14, 0.9),
+            "grille_hiace": (0.3, 0.0), "trim": (0.55, 0.0), "handle": (0.45, 0.0), "plate": (0.4, 0.0), "steel": (0.45, 0.5), "amber": (0.12, 0.0)}
+    yy, xx = np.mgrid[0:W, 0:W]
+    for name, r in rects.items():
+        x0, y0, x1, y1 = [int(round(v * W)) for v in r]
+        box = (slice(max(0, y0 - 3), y1 + 3), slice(max(0, x0 - 3), x1 + 3))
+        keys = [k for k in LOOK if name.startswith(k)]
+        a, m = LOOK[max(keys, key=len)] if keys else (0.6, 0.0)
+        rough[box], metal[box] = a, m
+        if name.startswith("wheel_"):  # rubber outside, painted steel or alloy inside; the holes stay dull
+            rim = {"wheel_probox": 0.645, "wheel_carry": 0.63, "wheel_hiace": 0.60, "wheel_bus": 0.575}[name]
+            q = np.hypot(xx[box] - (x0 + x1) / 2, yy[box] - (y0 + y1) / 2) / ((x1 - x0) / 2)
+            on = (q < rim) & (col[box] > 80)
+            rough[box] = np.where(on, 0.5 if name == "wheel_bus" else 0.32, 0.88)
+            metal[box] = np.where(on, 0.15 if name == "wheel_bus" else 0.55, 0.0)
+        if name == "grille_hiace":
+            on = col[box] > 80
+            rough[box], metal[box] = np.where(on, 0.16, 0.5), np.where(on, 0.8, 0.0)
+        if name.startswith(("glass", "ws", "bus_bay", "bus_driver")):  # road film at the lower edge of the glass
+            v = np.clip((yy[box] - y0) / (y1 - y0), 0, 1)
+            rough[box] = a + 0.16 * np.clip((v - 0.7) / 0.3, 0, 1) ** 2
+    for name, m in (("traffic_rough", rough), ("traffic_metal", metal)):
+        Image.fromarray((m * 255).astype("uint8")).resize((512, 512), Image.LANCZOS).convert("RGB").save(os.path.join(OUT, name + ".png"), optimize=True)
+    print("shine maps ok")
+
 
 
 # ================================================================ meshes (Blender's Python: CDT and ray casts)

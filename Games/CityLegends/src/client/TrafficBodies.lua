@@ -26,6 +26,7 @@ local TrafficBodies = {}
 
 local WHEELS = { "FL", "FR", "RL", "RR" }
 local UNTEXTURED = Color3.fromRGB(26, 26, 28)
+local GLASS, GLASS_DARK = Color3.fromRGB(30, 34, 40), Color3.fromRGB(12, 14, 16) -- (tools/yangon/TrafficFix31 and the import gave every window the first one)
 
 local ready: { [Model]: Model } = {}
 
@@ -214,6 +215,11 @@ local function prepare(template: Model): Model
 			-- Import 3D drops the plain colours: the untextured pieces (tyres, trim, glass) are near-black
 			if p:IsA("MeshPart") and p.TextureID == "" and not keepColors then
 				p.Color = UNTEXTURED
+			end
+			-- (31 Dec, judge: "toys with flat black windows") the window colour of these models was dull plastic: now real glass, dark
+			if p.Color == GLASS and p.Material == Enum.Material.SmoothPlastic and not wheelParts[p] then
+				p.MaterialVariant = "CL_GlassGloss"
+				p.Color = GLASS_DARK
 			end
 			-- (27 Nov, owner: "car paint need to be more glossy ... traffic cars too") the players' clear coat: one shared
 			-- MaterialVariant (CarFinish's gloss), so it costs nothing per car

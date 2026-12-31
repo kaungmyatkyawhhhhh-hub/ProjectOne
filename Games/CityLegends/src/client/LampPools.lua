@@ -290,7 +290,12 @@ local function lay(lamp: Lamp, base: any, length: number): Shape?
 				local y = (1 - t) ^ 2 * p0.Y + 2 * t * (1 - t) * ctl.Y + t ^ 2 * p3.Y
 				lift = math.max(lift, h - y)
 			end
-			local up = Vector3.yAxis * (base.lift + math.min(lift, 2))
+			-- (31 Dec: over a bumpy crossing the light hung 2 studs up and veiled the lower half of the cars) first a shorter
+			-- pool, and never more than this over its own curve: the bump stands out of the light instead
+			if lift > 0.6 and k > 0.5 then
+				continue
+			end
+			local up = Vector3.yAxis * (base.lift + math.min(lift, 0.35))
 			local v0, v1 = (ctl - p0) * (2 / 3), (p3 - ctl) * (2 / 3)
 			local n = lamp.u:Cross(Vector3.yAxis)
 			-- (a Beam runs along its attachments' X and is as wide as their Y: Y flat across the road lays it down)
@@ -499,6 +504,10 @@ local function headlight(folder: Instance)
 					yFar = (yFar or b) + (b - (yFar or b)) * k
 				end
 				if yNear and yFar then
+					-- (31 Dec: straight over a dip or a crest it hung in the air) a road that bends between: no pool there
+					if math.abs((ground((from + to) / 2, (yNear + yFar) / 2, 8, 12) or -1e3) - (yNear + yFar) / 2) > 1.2 then
+						want = 0
+					end
 					local p0, p1 = Vector3.new(from.X, yNear + 0.3, from.Z), Vector3.new(to.X, yFar + 0.3, to.Z)
 					local x = (p1 - p0).Unit
 					local n = look:Cross(Vector3.yAxis)

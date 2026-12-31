@@ -241,10 +241,8 @@ def spray(name, seed):
     return leaves, wood, flowers
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    names = [a for a in ARGS if not a.startswith("-")] or ["rainA", "rainB", "rainC", "broad", "flameA", "flameB", "tip", "broadB"]
-    seeds = {"rainA": 5, "rainB": 23, "rainC": 41, "broad": 7, "flameA": 13, "flameB": 31, "tip": 17, "broadB": 52}
+def scene():
+    """Cycles, the sky, the sun, the camera and the four materials (leaf, broad, wood, flower)"""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     try:
@@ -300,6 +298,14 @@ def main():
     mb = material("Broad", None, trans=0.25, rough=0.42, spec=0.4)
     mw = material("Wood", None, trans=0.0, rough=0.9, spec=0.1)
     mf = material("Flower", None, trans=0.35, rough=0.6, spec=0.2, trans_tint=(1.0, 0.6, 0.4))
+    return sc, ml, mb, mw, mf
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    names = [a for a in ARGS if not a.startswith("-")] or ["rainA", "rainB", "rainC", "broad", "flameA", "flameB", "tip", "broadB"]
+    seeds = {"rainA": 5, "rainB": 23, "rainC": 41, "broad": 7, "flameA": 13, "flameB": 31, "tip": 17, "broadB": 52}
+    sc, ml, mb, mw, mf = scene()
     for name in names:
         for o in [o for o in bpy.data.objects if o.type == "MESH"]:
             bpy.data.objects.remove(o)
@@ -314,4 +320,5 @@ def main():
         print("rendered", name, len(lv.f), len(fl.f))
 
 
-main()
+if __name__ == "__main__":
+    main()

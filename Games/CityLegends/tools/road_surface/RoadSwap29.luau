@@ -80,7 +80,7 @@ end
 function X.boxes(D)
 	local store = SS:FindFirstChild(OLD .. D.name)
 	if not store then return "X.go first" end
-	local f = roads():FindFirstChild(FIX .. D.name)
+	local f = roads():FindFirstChild(FIX .. D.name, true)
 	if f then f:Destroy() end
 	f = Instance.new("Folder")
 	f.Name = FIX .. D.name
@@ -128,7 +128,7 @@ function X.boxes(D)
 		end
 	end
 	local n = #f:GetChildren()
-	f.Parent = roads()
+	f.Parent = roads():FindFirstChild("Collide") or roads()
 	return n .. " boxes in, " .. fine .. " were fine, " .. out .. " old boxes out (" .. little .. " small road boxes, the rest pavement), look at " .. #odd .. ": " .. table.concat(odd, "; "):sub(1, 3000)
 end
 
@@ -150,7 +150,7 @@ function X.undo(name)
 		end
 		rest(i)
 	end
-	local f = roads():FindFirstChild(FIX .. name)
+	local f = roads():FindFirstChild(FIX .. name, true)
 	if f then f:Destroy() end
 	for i, p in store:GetChildren() do
 		local h = p:FindFirstChild("Home29")

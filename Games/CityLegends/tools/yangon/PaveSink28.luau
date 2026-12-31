@@ -176,12 +176,12 @@ function Q.build()
 			p.Parent = f
 			rest()
 		end
-		f.Parent = workspace.Yangon1to1.Roads
+		f.Parent = workspace.Yangon1to1.Roads.Collide
 		Q.built = true
 	end)
 end
 function Q.remove()
-	local f = workspace.Yangon1to1.Roads:FindFirstChild("CollideFix_Pave28")
+	local f = workspace.Yangon1to1.Roads:FindFirstChild("CollideFix_Pave28", true)
 	if f then f:Destroy() end
 end
 return Q

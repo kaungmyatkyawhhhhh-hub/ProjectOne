@@ -21,10 +21,12 @@ local function rgb(r: number, g: number, b: number): Color3
 end
 
 -- Yangon's colour mix (photos + sources): white ~45%, silver ~25%, black ~10%, dark grey 5%, the rest 15%
-local WHITE, PEARL, SILVER, GREY, BLACK = rgb(236, 237, 238), rgb(226, 224, 216), rgb(176, 179, 184), rgb(92, 95, 100), rgb(22, 23, 26)
+local WHITE, PEARL, SILVER, GREY, BLACK = rgb(236, 237, 238), rgb(222, 219, 208), rgb(150, 153, 158), rgb(84, 87, 92), rgb(22, 23, 26)
 local RED, BLUE, CHAMP, GREEN = rgb(150, 24, 28), rgb(34, 58, 110), rgb(196, 182, 150), rgb(40, 74, 58)
-local EVERYDAY = { WHITE, WHITE, WHITE, PEARL, WHITE, SILVER, SILVER, SILVER, BLACK, BLACK, GREY, RED, BLUE, CHAMP, GREEN }
-local LIGHT = { WHITE, WHITE, WHITE, SILVER, SILVER, PEARL } -- taxis, vans, kei trucks
+-- (31 Dec, seen beside real streets: "nearly every car is white"; silver read as white too, now darker)
+local SKY, STEEL = rgb(118, 146, 172), rgb(72, 84, 98)
+local EVERYDAY = { WHITE, WHITE, PEARL, SILVER, SILVER, SILVER, BLACK, BLACK, GREY, GREY, RED, BLUE, CHAMP, GREEN, STEEL }
+local LIGHT = { WHITE, WHITE, WHITE, PEARL, SILVER, SILVER, CHAMP, GREY, SKY, STEEL } -- taxis, vans, kei trucks
 -- YBS route-group colours (Myanmore guide) + the newer yellow / white Chinese fleet
 local YBS = { rgb(28, 82, 168), rgb(186, 32, 36), rgb(36, 132, 64), rgb(110, 50, 140), rgb(122, 76, 44), rgb(236, 186, 30), rgb(236, 186, 30) }
 local SUPER = { rgb(200, 14, 22), rgb(240, 170, 10), rgb(240, 240, 240), rgb(20, 20, 22), rgb(30, 90, 200), rgb(120, 190, 40) }

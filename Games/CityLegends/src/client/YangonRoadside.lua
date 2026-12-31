@@ -1645,6 +1645,21 @@ local function sideCandidates(key: string, laneGrid, inJunction, skipTile): { an
 	return list
 end
 
+-- (31 Dec, seen in a Play) a wide main road has outer strips without a traffic lane: their poles counted as a side street's, so the
+-- road in front of City Hall had two dim yellow lamps and was black. Traffic within 48 studs = a main road, white lamps
+local function besideMain(laneGrid, p: Vector3): boolean
+	local cx, cz = math.floor(p.X / 48), math.floor(p.Z / 48)
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			for _, q in laneGrid[(cx + dx) .. "," .. (cz + dz)] or {} do
+				if math.abs(p.Y - q.Y) < 14 and Vector3.new(p.X - q.X, 0, p.Z - q.Z).Magnitude < 48 then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
 local sideResolved: { [string]: Vector3 | false } = {}
 local sideUnlit: { [string]: boolean } = {}
 local function sideHash(c): number
@@ -1818,6 +1833,81 @@ local function gapLampSpot(p, sets): Vector3?
 end
 
 -- nil = not ready yet (try again later); false = nothing here
+-- (31 Dec, blind judge + measured: greenery fills 20-35% of a real street picture, ours 5-15%) a big street tree between two
+-- main-road poles, behind the kerb, wherever a real one would have room. Not near a landmark, showroom, board, stop, junction
+-- or a road in the air. Same pictures as the kit's trees, so they draw together. Off: STREET_TREES = false
+local STREET_TREES = true
+local TREE_OFF = { 9, 13, 17, 6 } -- studs behind the pole line, tried in turn
+local function nearLandmark(at: Vector3): boolean
+	local root = mapParts()
+	local f = root and root:FindFirstChild("Landmarks")
+	if not f then
+		return true
+	end
+	overlap.FilterDescendantsInstances = { f }
+	return #workspace:GetPartBoundsInBox(CFrame.new(at + Vector3.new(0, 16, 0)), Vector3.new(130, 26, 130), overlap) > 0
+end
+local function treeClear(ctx, sets, base: Vector3): boolean
+	if roadOver(base, 70, 20) or nearLandmark(base) or ctx.inJunction(base) then
+		return false
+	end
+	-- the trunk, then the crown (it may reach over the street and the wires, never into a wall or another tree)
+	if solidAt(CFrame.new(base + Vector3.new(0, 7, 0)), Vector3.new(5, 13, 5)) or solidAt(CFrame.new(base + Vector3.new(0, 23, 0)), Vector3.new(30, 18, 30)) then
+		return false
+	end
+	for y = 1.5, 13, 3 do
+		if blocked(sets, base + Vector3.new(0, y, 0), 2) then
+			return false
+		end
+	end
+	for a = 0, 7 do
+		local d = Vector3.new(math.cos(a * math.pi / 4), 0, math.sin(a * math.pi / 4))
+		if blocked(sets, base + d * 17 + Vector3.new(0, 20, 0), 1) or blocked(sets, base + d * 9 + Vector3.new(0, 26, 0), 1) then
+			return false
+		end
+	end
+	return not (nearPalm(base, 26) or nearGantry(base, 30) or nearStop(base + Vector3.new(0, 2, 0), 18) or nearPole(base + Vector3.new(0, 1, 0), 12))
+end
+local function buildTree(m: Instance, ctx, sets, p, id: number, boards): boolean
+	for _, off in TREE_OFF do
+		local at = p.pos - p.dir * (EVERY / 2 + (id * 29) % 17 - 8) + p.right * off
+		local y, kind = ground(at)
+		if y and math.abs(y - p.pos.Y) < 5 and (kind == "P" or kind == "T") and backed(at, p.right) then
+			local base = Vector3.new(at.X, y - 0.3, at.Z)
+			local ok = treeClear(ctx, sets, base)
+			for _, b in if ok then boards else {} do
+				if math.abs(b.X - at.X) < 70 and math.abs(b.Z - at.Z) < 70 then
+					ok = false
+				end
+			end
+			if ok then
+				local pieces = kitPieces("ot1")
+				if not pieces then
+					return false
+				end
+				if pieces.alts then
+					pieces = KD.pick(pieces.alts, at.X, at.Z)
+				end
+				local k = 0.86 + (id * 37 % 30) / 100
+				local cf = CFrame.new(base) * CFrame.Angles(0, id * 2.4, 0)
+				for _, tp in ipairs(pieces) do
+					local q = tp.part:Clone()
+					q.Size = tp.size * k
+					q.CFrame = cf * CFrame.new(tp.c * k) * (tp.r or CFrame.identity)
+					local skin = q:FindFirstChildOfClass("SurfaceAppearance")
+					if skin then
+						skin.Color = KD.LEAF[id % #KD.LEAF + 1]
+					end
+					q:AddTag("StreetTree31")
+					q.Parent = m
+				end
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boolean): Model | false | nil
 	local x0, z0 = chunkXZ(key)
 	local _, collide = mapParts()
@@ -1890,6 +1980,14 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 		end
 	end
 	task.wait()
+	for i, id in if STREET_TREES and chunk then chunk.p else {} do
+		if (full or i % 2 == 1) and buildTree(m, ctx, sets, poles[id], id, ctx.boards) then -- (low-end mode: every second one)
+			any = true
+		end
+		if i % 4 == 0 then
+			task.wait()
+		end
+	end
 	for _, b in chunk and chunk.b or {} do
 		if (full or b.n % 2 == 1) and buildBoard(m, ctx, sets, b, key) then -- (low-end mode: every second one)
 			any = true
@@ -1930,7 +2028,7 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 			if base then
 				any = true
 				local h = sideHash(c)
-				local shaft = buildPole(m, c.axis, c.n, base, h, if not sideUnlit[c.id] then "side" else nil)
+				local shaft = buildPole(m, c.axis, c.n, base, h, if sideUnlit[c.id] then nil elseif besideMain(ctx.laneGrid, base) then "white" else "side")
 				-- the next pole forward along the street
 				local best, bd = nil, 150
 				for _, o in around do
@@ -2008,12 +2106,13 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 			return streetTiles[i .. "_" .. j] == true
 		end
 		local poles, chunks, laneGrid, inJunction, junctions = plan(g, skipTile)
-		local ctx = { poles = poles, laneGrid = laneGrid, inJunction = inJunction, skipTile = skipTile }
+		local ctx = { poles = poles, laneGrid = laneGrid, inJunction = inJunction, skipTile = skipTile, boards = {} }
 		-- the billboards' places
 		local nb = 0
 		for size, x, y, z, fx, fz in string.gmatch(BOARDS, "(%a) (%S+) (%S+) (%S+) (%S+) ([^;]+);") do
 			nb += 1
 			local pos = Vector3.new(tonumber(x) :: number, tonumber(y) :: number, tonumber(z) :: number)
+			table.insert(ctx.boards, pos)
 			local bk = math.floor(pos.X / CHUNK) .. "," .. math.floor(pos.Z / CHUNK)
 			chunks[bk] = chunks[bk] or { p = {}, b = {} }
 			table.insert(chunks[bk].b, { pos = pos, dir = Vector3.new(tonumber(fx) :: number, 0, tonumber(fz) :: number).Unit, size = size, n = nb })

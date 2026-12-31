@@ -4,10 +4,11 @@
 # A new line only after: one-button check passed, and "python tools/cloud_check.py <version>" (two calls, then judge) says GOOD.
 # After a publish: look which number is live now, run the cloud check on it and give it the word LIVE. Publish can make a new number.
 # commit: from the cloud check. With ~ it is only the commit whose notes first named the version, the scripts were not compared. - = not known.
-# Live now (29 Dec 2026): 3253, published 00:42 UTC.
+# Live now (31 Dec 2026): 3347, published 08:06 UTC.
 # Before 2921 the hotel bars still have bottles: with an older one the rating answer "Alcohol: No" is not true.
-3343 | 2026-12-31 | 7861157bd | FULL 35 of 35, cloud check GOOD, 337 of 337 scripts; saved again untouched as 3346 | READY
-3253 | 2026-12-29 | 44fa8cb6e | 3250 as the Publish button saved it, cloud check GOOD | LIVE
+3347 | 2026-12-31 | 7861157bd | 3343 as the Publish button saved it, cloud check GOOD | LIVE
+3343 | 2026-12-31 | 7861157bd | FULL 35 of 35, cloud check GOOD, 337 of 337 scripts; saved again untouched as 3346 | GOOD
+3253 | 2026-12-29 | 44fa8cb6e | 3250 as the Publish button saved it, cloud check GOOD | GOOD
 3250 | 2026-12-28 | 44fa8cb6e | FULL 34 of 35 (the red row was an old test that still expected crashes to cost money; test corrected, passes), cloud GOOD | GOOD
 3172 | 2026-12-28 | 8817baf4d | 3171 as the Publish button saved it, cloud check GOOD | GOOD
 3171 | 2026-12-28 | 8817baf4d | cars repaired (small dials, mirrors, plates, wheels, eight insides), old backups out; FULL 34 of 35 (red row: silent spots now listed as known gaps), cloud check GOOD | GOOD
