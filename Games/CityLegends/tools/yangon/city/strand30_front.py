@@ -14,7 +14,7 @@ def both(L, c=C):
 
 def hood(e, x, w, y):
     """small curved plaster cap"""
-    e.ring("ART", x, y + .1, w - .1, w + .45, 0, .45, 6, 25, 155, f="oi"); [e.box("ART", *sorted((x + s * (w - .35), x + s * (w + .75))), 0, .4, y + .35, y + .8, "ftbse") for s in (-1, 1)]; e.box("ART", x - .4, x + .4, 0, .55, y + .5, y + w + .7, "fse")
+    r = 1.25 * w; e.ring("ART", x, y + .75 - .6 * r, r, r + .5, 0, .45, 6, 37, 143, f="oi"); [e.box("ART", *sorted((x + s * (w - .3), x + s * (w + .6))), 0, .52, y + .3, y + .85, "ftbse") for s in (-1, 1)]; e.box("ART", x - .4, x + .4, 0, .6, y + .4, y + .4 * r + 1.5, "fse")
 
 
 def main():
@@ -35,7 +35,8 @@ def main():
     trim(e, ca - .5, cb + .5, 38.1, 38.8, .4, "ftbse")
     for a, b in P:
         e.box("WAL", a, b, 0, .7, 19, 49.4, "fse", W_); m = (a + b) / 2; art(e, "panel", m - 1.05, m + 1.05, .77, 45.2, 47.6); trim(e, a - .3, b + .3, 49.4, 50.4, 1.0, "ftbse"); [trim(e, x, x + .28, 21.5, 49.4, .86, "fse", .7) for x in ((a + .35), (b - .63)) if b - a > 4]
-        trim(e, a, b, 52.4, 53.6, 1.35, "ftbse", 1.0); e.box("WAL", a, b, 0, .8, 53.6, 56.7, "fse"); trim(e, a - .3, b + .3, 56.7, 57.3, 1.1, "ftbse", -1.4); trim(e, m - 1, m + 1, 54.3, 55.9, .95, "fse")
+        trim(e, a, b, 52.4, 53.6, 1.35, "ftbse", 1.0)
+        if abs(m - C) > 23: e.box("WAL", a, b, 0, .8, 53.6, 56.7, "fse"); trim(e, a - .3, b + .3, 56.7, 57.3, 1.1, "ftbse", -1.4); trim(e, m - 1, m + 1, 54.3, 55.9, .95, "fse")
     trim(e, U0, U1, 50.4, 50.8, .5); dents(e, U0, U1, .75, 51.5, 52.4); quad("ART", e.P(U0, 0, 51.5), e.P(U1, 0, 51.5), e.P(U1, .75, 51.5), e.P(U0, .75, 51.5), (0, -1, 0), None, SOFT)
     # gable
     g0, g1, tip = C - 23.6, C + 23.6, 63.4; e.poly("WAL", [(g0 + 1.5, 53.6), (g1 - 1.5, 53.6), (C, tip - .7)], 1.0)
@@ -51,7 +52,7 @@ def porch():
     e = front(VP, "s"); k = .0961; cols = [(p - 745) * k for p in (266, 352, 440, 528, 615, 680)]; H = 51.0; top(21.4)
     X = [C + s * x for x in cols for s in (-1, 1)]; X.sort()
     for x in X:
-        c = (x, VP - 1.35); lathe("ART", c, [(1.5, 1.7), (1.45, 2.2), (1.16, 2.5), (1.14, 7), (1.0, 14.6), (1.0, 14.9), (1.42, 15.3), (1.42, 15.8)], 14, [W_, W_, (246, 230, 196), (246, 230, 196), W_, W_, W_], 0); e.box("ART", x - 1.7, x + 1.7, -3.0, .25, -1.4, 1.7, "ftse", STONE); solid("Column", x - 1.4, x + 1.4, -1, 16, VP - 2.7, VP)
+        c = (x, VP - 1.35); lathe("ART", c, [(1.5, 1.7), (1.45, 2.2), (1.16, 2.5), (1.14, 7), (1.0, 14.6), (1.0, 14.9), (1.42, 15.3), (1.42, 15.8)], 14, [W_, W_, (247, 236, 206), (247, 236, 206), W_, W_, W_], 0); e.box("ART", x - 1.7, x + 1.7, -3.0, .25, -1.4, 1.7, "ftse", STONE); solid("Column", x - 1.4, x + 1.4, -1, 16, VP - 2.7, VP)
     for a, b in ((C - H, C - H + 3.6), (C - 11.15, C - 7.8), (C + 7.8, C + 11.15), (C + H - 3.6, C + H)):
         q = Edge((0, VP - 3.4), (-100, VP - 3.4)); e.box("ART", a, b, -3.4, 0, 1.7, 15.8, "f", W_, cell("ART", "block")); front(b, "e").face("ART", -VP, -VP + 3.4, 0, 1.7, 15.8, cell("ART", "block")); front(a, "w").face("ART", VP - 3.4, VP, 0, 1.7, 15.8, cell("ART", "block")); q.face("ART", -b, -a, 0, 1.7, 15.8, cell("ART", "block")); e.box("ART", a - .25, b + .25, -3.6, .3, -1.4, 1.7, "ftse", STONE); solid("Pier", a, b, -1, 16, VP - 3.4, VP); m = (a + b) / 2; e.face("CUT", m - .65, m + .65, .5, 8.2, 11.4, cell("CUT", "lamp"))
     R_ = X[:6], X[6:]; mids = [(p + q) / 2 for g in ((X[0:5]), (X[7:])) for p, q in zip(g, g[1:])]
@@ -66,5 +67,5 @@ def porch():
     for f, a, b in ends: f.face("WAL", a, b, 0, 19, 21.0); f.box("ART", a, b, -.7, .25, 21.0, 21.5, "ftb")
     e.box("ART", C - H - .25, C + H + .25, -.75, .25, 21.0, 21.5, "ftbse"); e.slab("ART", [(C - 7.2, 19.0), (C + 7.2, 19.0), (C, 21.7)], 0, .75, W_); e.poly("WAL", [(C - 5.2, 19.25), (C + 5.2, 19.25), (C, 21.15)], .85, (226, 220, 208)); e.face("CUT", C - 6.4, C + 6.4, .16, 16.45, 17.75, cell("CUT", "signB"))
     solid("Roof", C - H, C + H, 15.8, 19, VF, VP); [solid("Parapet", *q) for q in ((C - H, C + H, 19, 21.5, VP - .7, VP), (C - H, C - H + .7, 19, 21.5, VF, VP), (C + H - .7, C + H, 19, 21.5, VF, VP))]
-    for sg in (-1, 1): u = C + sg * (H - 1.35); lathe("ART", (u, VF + 4.2), [(1.5, 1.2), (1.16, 1.9), (1.0, 14.6), (1.42, 15.3), (1.42, 15.8)], 14, [W_, (246, 230, 196), W_, W_], 0); prism("ART", [(u - 1.6, VF + 2.6), (u + 1.6, VF + 2.6), (u + 1.6, VF + 5.8), (u - 1.6, VF + 5.8)], -1.4, 1.2, STONE); solid("Column", u - 1.4, u + 1.4, -1, 16, VF + 2.8, VF + 5.6); f = front(u + sg * 1.35, "e" if sg > 0 else "w"); v0, v1 = VF + .05, VF + 2.4; a, b = (-v1, -v0) if sg > 0 else (v0, v1); f.box("ART", a, b, -2.6, 0, -.4, 15.8, "fse", W_, cell("ART", "block"))
+    for sg in (-1, 1): u = C + sg * (H - 1.35); lathe("ART", (u, VF + 4.2), [(1.5, 1.2), (1.16, 1.9), (1.0, 14.6), (1.42, 15.3), (1.42, 15.8)], 14, [W_, (247, 236, 206), W_, W_], 0); prism("ART", [(u - 1.6, VF + 2.6), (u + 1.6, VF + 2.6), (u + 1.6, VF + 5.8), (u - 1.6, VF + 5.8)], -1.4, 1.2, STONE); solid("Column", u - 1.4, u + 1.4, -1, 16, VF + 2.8, VF + 5.6); f = front(u + sg * 1.35, "e" if sg > 0 else "w"); v0, v1 = VF + .05, VF + 2.4; a, b = (-v1, -v0) if sg > 0 else (v0, v1); f.box("ART", a, b, -2.6, 0, -.4, 15.8, "fse", W_, cell("ART", "block"))
     [lantern(C + x, 15.7, (VF + VP) / 2 - 1, 1.25) for x in (-38, -21, 0, 21, 38)]

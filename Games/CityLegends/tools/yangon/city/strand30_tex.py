@@ -5,7 +5,7 @@ from station30_cut import green, bleed
 from strand30_maps import ART, CUT
 from PIL import ImageFont
 OUT2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../build/famous30/strand/tex"); os.makedirs(OUT2, exist_ok=True); T.OUT = OUT2; save = T.save
-CREAM, LINE, FR, GL, CUR = (207, 195, 164), (170, 156, 124), (26, 32, 40), (34, 44, 52), (104, 108, 104)
+CREAM, LINE, FR, GL, CUR = (214, 199, 160), (174, 158, 120), (26, 32, 40), (34, 44, 52), (104, 108, 104)
 
 
 def tiles(n=512):

@@ -52,3 +52,10 @@ A place is done only when it is seen in a Play beside its photo. And finish the 
 - **Red and white kerbs** (`StreetDress31.luau`): worn, only where a photo shows them (Central, Novotel, Sedona, Melia, Junction City, Diamond Inya). On 27 November the owner called clean ones unrealistic, so he must look at these.
 - **The Central's phantom median** came from `YangonMedians.lua`: built before the road boxes had streamed in. It now waits for them.
 - Road patches softer and smaller, asphalt more neutral grey (113, 110, 106).
+
+## Shortly before midnight: five more places (version 3440, clean)
+- **New in the game:** Meliá and Plaza second round, Central Station, Secretariat, Strand Hotel, and the first Rider Auto (No. 6/B Ma Kyee Kyee Street). The owner asked for "the rider auto, not the premium exclusive one". The one beside Optima stays.
+- **Seen in a Play, day and night.** The station front is still too dark at night. A sign of a neighbour hung behind the Rider yard: its keep-out box is now 6 studs wider (not looked at again yet).
+- **Pit closed:** between the side street and the Rider hall lay a hole 4 studs deep (`SideStrip31`). Lesson: a picture from the front did not show it, a low picture from the corner did. After every new front, shoot rays along the edge between pavement and wall.
+- **After a jump of 14,000 studs** the road drawing needed more than 24 seconds in Studio (22 GB in use). The car did not fall. Normal driving showed no such gap.
+- Undo: everything of this section = version 3425.

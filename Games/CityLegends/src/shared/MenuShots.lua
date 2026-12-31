@@ -30,7 +30,7 @@ MenuShots.SHOTS = {
 	{ name = "YCC, GGFest", subject = "YangonConventionCentre", from = Vector3.new(33700, 240, 22750), at = Vector3.new(33706, 71, 21990), drift = Vector3.new(6, 0, 0), fov = 58 },
 	{ name = "Shwedagon from People's Park", subject = "Shwedagon", from = Vector3.new(32300, 260, 38250), at = Vector3.new(33107, 330, 37198), drift = Vector3.new(5, 0, 2), fov = 55 },
 	{ name = "Sule Pagoda roundabout from above", subject = "Sule", from = Vector3.new(36050, 220, 45600), at = Vector3.new(35999, 85, 45119), drift = Vector3.new(-4, 0, 0), fov = 56 },
-	{ name = "Strand Road from the river", subject = "strand_hotel", from = Vector3.new(36900, 130, 47900), at = Vector3.new(37295, 50, 46671), drift = Vector3.new(6, 0, 0), fov = 58 },
+	{ name = "Strand Road from the river", subject = "Strand30", from = Vector3.new(36900, 130, 47900), at = Vector3.new(37295, 50, 46671), drift = Vector3.new(6, 0, 0), fov = 58 },
 }
 MenuShots.FALLBACK = { name = "high over Myanmar Plaza", subject = "MyanmarCentre", from = Vector3.new(34300, 620, 28400), at = Vector3.new(34845, 120, 27534), drift = Vector3.new(4, 0, -3), fov = 60 }
 
