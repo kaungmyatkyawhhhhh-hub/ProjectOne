@@ -57,3 +57,9 @@ Place version 3459.
 - The player's own game switched off the hand grip to put a long gun to the shoulder; that reached the server and the gun fell out of the world. `server/Guns` now makes a grip of its own (`ServerGrip`). Proven in the failing case.
 ## Versions
 - 3481 clean (roads), 3496 clean (hideout, gun store, ATMs, prison, goals).
+## Ground, houses and Dala (1 January, morning)
+- **Dala is a town now:** 3,842 houses and 2,830 trees placed from the satellite picture, ponds and lanes too (`DalaTown33Ground`, `DalaTown33`, `DalaTrees33`). House heights and walls are guessed. The drawn map shows it (`tools/yangon/city/minimap_dala_town.py`).
+- **Ground under the new roads cut again** (`RoadTrench31` whole map, then with `true` for the old cuts), 8,802 pit spots beside pavements filled (`PitFill31`), about 25,000 spots that poked through a road pushed down (`GroundPoke31`). In one go the poke runs out of memory: do it in nine strips from west to east.
+- **Houses in the lane:** 264 pieces of house reached 3 studs or more into a carriageway, one block stood in the exit of a main junction. `HouseOnRoad33`: 142 made shorter, 122 taken out. What is left there stays a plain shell, so no hole shows.
+- **New paving must be solid:** the Plaza edging was only drawn, wheels sank into it. Now solid.
+- Invisible walls in roads: searched on the whole map (145,794 solid parts). What was found belongs to hedges, pillars and forecourts.

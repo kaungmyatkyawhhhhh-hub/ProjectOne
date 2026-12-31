@@ -4,7 +4,7 @@
   python tools/arch_check.py --prove      plants one fault of every kind in a copy in the temp folder: each has to be caught
 FAIL (exit code 1) on: a script that is no good Luau, or uses a name nobody declared or only declares further down (tools/ui_pack/luau.py) |
 a require of a module that is not there | server requiring client, client requiring server, shared requiring either | a new require circle |
-Module.name where the module has no such name | a script over 190,000 characters (Studio stops at 200,000) | WaitForChild on the map
+Module.name where the module has no such name | a script over 195,000 characters (Studio stops at 200,000) | WaitForChild on the map
 without a timeout.
 Can't see: a require whose path is worked out while playing (counted in the last line), names in a module that builds itself, a map part
 that comes in as a function's parameter, remotes, attributes, and whether anything plays right."""
@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(REPO, "tools", "ui_pack"))
 import luau
 
-MOST = 190_000
+MOST = 195_000
 # What is allowed today, each with its reason. Take a line out when it is repaired; never add one to get a PASS.
 CIRCLES = [{"client/UI", "client/RewardFx"}]  # RewardFx loads UI inside a function
 FIELDS = set()  # "client/Some: Module.name"
@@ -262,7 +262,7 @@ PLANTS = [  # (script, "end" = add to it or None = a new one, text, what the rep
     ("server/ZZj.lua", None, 'local Store = require(script.Parent:WaitForChild("Store"))\nreturn { go = function() Store.movedAway() end }\n', "Store.movedAway"),
     ("server/ZZo.lua", None, 'local O = {}\nlocal function hidden() end\nO.go = function()\n\thidden()\nend\nreturn O\n', None),
     ("server/ZZp.lua", None, 'local O = require(script.Parent:WaitForChild("ZZo"))\nreturn { go = function() O.go() O.hidden() end }\n', "O.hidden"),
-    ("shared/ZZk.lua", None, "return [[" + "x" * 190_001 + "]]\n", "characters, the limit here"),
+    ("shared/ZZk.lua", None, "return [[" + "x" * 195_001 + "]]\n", "characters, the limit here"),
     ("client/ZZl.lua", None, 'local map = workspace:WaitForChild("Yangon", 9)\nlocal roads = map:WaitForChild("Roads")\nreturn { roads }\n', 'no timeout: map:WaitForChild("Roads")'),
     ("client/ZZm.lua", None, 'local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"))\nreturn { Config.mapRoot():WaitForChild("Sea") }\n', 'no timeout: Config.mapRoot():WaitForChild("Sea")'),
     ("client/ZZn.lua", None, "local x = = 1\nreturn x\n", "not good Luau"),

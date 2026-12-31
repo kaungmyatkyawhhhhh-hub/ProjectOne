@@ -16,7 +16,7 @@ function M.go()
 	for i = 2, #X do
 		local a, b = Vector3.new(line(X[i - 1][1]), X[i - 1][2], X[i - 1][1]), Vector3.new(line(X[i][1]), X[i][2], X[i][1])
 		local p = Instance.new("Part")
-		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = "Edging", true, false, false, false, false
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = "Edging", true, true, true, false, false
 		p.Material, p.MaterialVariant, p.Color = Enum.Material.Pavement, "NovoGranite", Color3.fromRGB(168, 164, 156)
 		p.Size = Vector3.new(3.3, 1.4, (b - a).Magnitude + 0.02)
 		p.CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, -0.7, 0)
