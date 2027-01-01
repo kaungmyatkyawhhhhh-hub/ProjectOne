@@ -26,7 +26,12 @@ AI agents, not kids. Small groups, a few buyers make the whole difference. Pictu
 ## Changed in the game (v5569, no price changed)
 Auto Rep first in BEST; number + word on the VIP card; tab SKINS, Inferno big and worn by your own character, arms always fit its page; "Save N" from live prices; plain words for DNA, Trainer, Christmas Pass; one kind of letters on item pages; Starter Pack message names ITEMS. Buffer: ServerStorage.ShopWords_Before1Jan.
 
-## Found
-The paid VIP gym gives no extra EXP (Members.VipGains 1.0 since 15 Dec), the free Members gym gives +10%. Owner decides.
+## Second round of changes (v5573, no price changed)
+- VIP gym: +25% EXP on every rep (Members +10%). Owner: "u should do 25%, robux is important". Was 1.0 = nothing extra. Written on the VIP card, its page, the pack and the offer.
+- Starter Pack opens the first page until you own it (8 of 9 agents bought it, it was hidden in the last tab). PUMPED sits under BOOSTS meanwhile, and comes back to BEST after.
+- Auto Rep pays full set coins (was half). The daily limit (25,000 at full pay, then half) still stops farming.
+- Auto Rep's page shows the real saving with 2x EXP (from live prices).
+- Not done: Auto Rep at 149. Only 2 pretend buyers, and the live game has too few buyers for a real price test now. Look again when there are more players.
+Buffers: ServerStorage.VipGym_Before1Jan, BestShop_Before1Jan.
 
 Run again: `GYM ARC/Tools/Pretend wallet test/` (play.py needs a folder of 20 screenshots per version).
