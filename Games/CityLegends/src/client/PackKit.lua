@@ -54,6 +54,7 @@ PackKit.IDS = {
 	icons2 = "rbxassetid://75683538578937", -- ui_glyphs2.png
 	icons3 = "rbxassetid://108287473280261", -- ui_glyphs3.png
 	icons4 = "rbxassetid://86575279771391", -- ui_glyphs4.png
+	icons5 = "rbxassetid://77120580169336", -- ui_glyphs5.png
 	mat = "rbxassetid://84218890126944", -- ui_mat.png (carbon weave, tools/ui_pack/materials.py)
 	window = "rbxassetid://83512803824407", -- ui_window.png
 	dots = "rbxassetid://132294085548434", -- ui_dots.png
@@ -279,8 +280,11 @@ local ICON: { [string]: { number } } = {
 	skip = { 384, 256, 4 },
 	news = { 512, 256, 4 },
 	cash = { 640, 256, 4 },
+	-- (the fifth sheet: ui_glyphs5.png, for client/KeyList)
+	brake = { 0, 0, 5 },
+	signals = { 128, 0, 5 },
 }
-local SHEETS = { "icons", "icons2", "icons3", "icons4" }
+local SHEETS = { "icons", "icons2", "icons3", "icons4", "icons5" }
 local function iconSheet(cell: { number }): string
 	return PackKit.IDS[SHEETS[cell[3] or 1]]
 end

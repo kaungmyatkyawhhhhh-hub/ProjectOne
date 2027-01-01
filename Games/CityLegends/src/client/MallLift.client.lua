@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local Poses = require(script.Parent:WaitForChild("Poses")) :: any
 
 local player = Players.LocalPlayer
 local call = ReplicatedStorage:WaitForChild("MallLiftCall", 30)
@@ -80,6 +81,15 @@ local function build(lift: Model)
 			n += 1
 			b.Activated:Connect(function()
 				call:FireServer(lift, i)
+				-- (1 Jan 2027: his hand goes to the wall beside the doors)
+				local wall = lift:FindFirstChild("Car")
+				wall = wall and wall:FindFirstChild("CarDoorR")
+				local c = player.Character
+				local root = c and c:FindFirstChild("HumanoidRootPart")
+				if wall and wall:IsA("BasePart") and root and root:IsA("BasePart") then
+					local to = wall.Position - root.Position
+					Poses.play(player, "press", root.Position + Vector3.new(to.X, 0, to.Z).Unit * 1.9 + Vector3.new(0, 0.5, 0))
+				end
 				asked = i
 				light(i)
 			end)

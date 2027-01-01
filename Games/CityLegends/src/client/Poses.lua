@@ -8,7 +8,11 @@
 	  Poses.aim(who, at?)          where the hose points    Poses.tip(who)   the end of it, in the world
 	It starts by itself: every prompt, the bag getting heavier (attribute Loot), the bank's trolley (Push), handcuffs (Cuffed), getting
 	out of the own car; for other players also Doing and Holds (server/Doing, server/Work). The player is never held: walking ends it.
-	Nothing runs while nobody poses. Tests and pictures: build/swarm35/anim.
+	Second set (1 Jan): flinch and stun by themselves from Punched and Stunned; Poses.sip(who) = what he holds goes to his mouth;
+	  Poses.figure(model, up, own?) a body made on this machine: give the answer wherever a player goes (.speed = how fast it walks);
+	  Poses.forget(figure) before it is destroyed; Poses.also[word] = fn(who, place) for a word of Doing that is no pose
+	Nothing runs while nobody poses; who is off the screen or more than 120 studs away is not drawn, and with nobody left to draw no
+	frame is used at all (looked at again five times a second). Tests and pictures: build/swarm35/anim, build/swarm35/anim2.
 ]]
 
 local Players = game:GetService("Players")
@@ -25,6 +29,8 @@ Poses.low = false -- (a weak phone: only bodies close by)
 local player = Players.LocalPlayer
 local V3, CF, A, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 local ZERO, BACK, FRONT = V3(0, 0, 0), V3(0, 0, 1), V3(0, 0, -1)
+Poses.also = {} :: { [string]: (Player, Vector3) -> () }
+Poses.endPunch = nil :: ((Model) -> ())? -- (client/Punch: a fist that is hit itself stops)
 local LONG = { Shotgun = true, Smg = true, Rifle = true } -- (client/ToolFx has both arms then)
 
 ---------------------------------------------------------------------
@@ -68,10 +74,11 @@ local JOINT = {
 -- p0 = where it sits in the part above, turn = its own directions there, rest = the part below as it hangs without any pose
 type Joint = { j: any, motor: boolean, p0: Vector3, turn: CFrame, back: CFrame, rest: CFrame, base: CFrame?, wrote: CFrame?, cur: CFrame }
 type Limb = { u: Vector3, v: Vector3? }
-type Move = { name: string, t: number, at: Vector3?, k: number, off: boolean, side: number, free: boolean }
-type Held = { name: string, k: number, off: boolean, t: number, weld: any, mine: Instance?, aim: Vector3? }
-type Body = { who: Player, character: Model, root: BasePart, hum: any, j: { [string]: Joint }, r15: boolean, floor: number, size: number, limb: { [string]: Limb }, foot: { [string]: Vector3 }, move: Move?, held: Held?, old: Held?, tip: Vector3? }
-local bodies: { [Player]: Body } = {}
+type Move = { name: string, t: number, at: Vector3?, k: number, off: boolean, side: number, push: Vector3? }
+type Held = { name: string, k: number, off: boolean, t: number, weld: any, mine: Instance?, aim: Vector3?, sip: number? }
+type Body = { seen: boolean?, who: any, character: Model, root: BasePart, hum: any, j: { [string]: Joint }, r15: boolean, floor: number, size: number, limb: { [string]: Limb }, foot: { [string]: Vector3 }, move: Move?, held: Held?, old: Held?, tip: Vector3? }
+local bodies: { [any]: Body } = {}
+local figures: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- (bodies made here: a Player has no .hum, asking is an error)
 local running: RBXScriptConnection? = nil
 
 local function joints(character: Model): { [string]: Joint }
@@ -94,9 +101,9 @@ local function joints(character: Model): { [string]: Joint }
 	return list
 end
 
-local function bodyOf(who: Player): Body?
-	local character = who.Character
-	local hum = character and character:FindFirstChildOfClass("Humanoid")
+local function bodyOf(who: any): Body?
+	local character: Model? = who.Character
+	local hum: any = figures[who] and who.hum or character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not character or not hum or not root then
 		return nil
@@ -282,10 +289,16 @@ local function placeOf(b: Body, m: Move, h: any, aim: Vector3?): Vector3
 	return V3(x, y, z)
 end
 
+-- how fast it goes over the ground (a figure is anchored: its maker says it)
+local function velocity(b: Body): Vector3
+	return if figures[b.who] then V3(0, 0, b.who.speed) else b.root.AssemblyLinearVelocity
+end
+
 local now = table.create(12, 0)
+local SIP = 0.9 -- s: up in 0.3, there until 0.55, down
 local BEND = { 1.05, 0.1, 0, 36, 32, 0, 0, 0, 0.35, -0.35 } -- down to something at his feet
 local function draw(b: Body, dt: number)
-	local v = b.root.AssemblyLinearVelocity
+	local v = velocity(b)
 	local walks = math.clamp(math.sqrt(v.X * v.X + v.Z * v.Z) / 4, 0, 1) -- (then the legs are the walk's own)
 	local m, h = b.move, b.held
 	read(b)
@@ -339,15 +352,31 @@ local function draw(b: Body, dt: number)
 		rAt = placeOf(b, m, a.R, aim):Lerp(placeOf(b, m, c.R, aim), k)
 		lAt = placeOf(b, m, a.L, aim):Lerp(placeOf(b, m, c.L, aim), k)
 		rk, lk = now[11] * m.k, now[12] * m.k
+		local push = m.push
+		if push then -- (where the fist came from: back, forward, or over to the side)
+			local z, x = push.Z, push.X
+			now[4] *= z
+			now[5] *= z
+			now[8] *= if z < 0 then z * 0.6 else z
+			now[7] = now[7] * m.side - 16 * x * now[11]
+			now[6] *= 0.6 + 0.4 * math.abs(z)
+			now[7] *= m.side -- (bodyPart turns it back)
+		end
 		if m.side < 0 then
 			rAt, lAt, rk, lk = lAt, rAt, lk, rk
 		end
-		over = m.k * smooth(math.min(m.t, act.time - m.t) / 0.1)
+		if act.light then -- (what he holds stays in his hands)
+			if h then
+				rk, lk = 0, 0
+			end
+		else
+			over = m.k * smooth(math.min(m.t, act.time - m.t) / 0.1)
+		end
 		bodyPart(b, m.k, now, m.side)
 	end
 	local H = if h then D.Hold[h.name] else nil
 	local hk = if h then smooth(h.k) * (1 - over) else 0
-	local swing = 0
+	local swing, sip = 0, 0
 	if h and H then
 		for c = 1, 10 do
 			now[c] = H[NAMES[c]] or 0
@@ -356,6 +385,10 @@ local function draw(b: Body, dt: number)
 			swing = math.sin(h.t / H.sweep[3] * math.pi * 2)
 			now[6] -= H.sweep[2] * swing
 			now[3] += 0.12 * swing
+		end
+		if H.mouth and h.sip then -- (the head goes back a little for the last of it)
+			sip = smooth(math.min(h.sip / 0.3, (SIP - h.sip) / 0.35))
+			now[8] -= 12 * sip
 		end
 		bodyPart(b, hk, now, 1)
 		if H.on == "ground" and b.size > 1 then -- (the thing is no taller for a tall man: he bends)
@@ -402,6 +435,10 @@ local function draw(b: Body, dt: number)
 			local turn = if t then A(rad(t[1]), rad(t[2]), rad(t[3])) else CFrame.identity
 			if H.on == "chest" then
 				local at = number3(H.at, size)
+				if sip > 0 then
+					at = at:Lerp(number3(H.mouth, size), sip)
+					turn *= A(rad(H.tilt) * sip, 0, 0)
+				end
 				if H.shake and h.aim then
 					at += V3(math.noise(h.t * 9, 1), math.noise(h.t * 9, 5), math.noise(h.t * 9, 9)) * H.shake * 2
 				end
@@ -455,10 +492,40 @@ local function dropThing(h: Held?)
 	end
 end
 
+-- near enough, and in front of the camera (a little more than the picture is wide)
+function Poses.near(at: Vector3): boolean
+	local cam = workspace.CurrentCamera
+	return cam ~= nil and (cam.CFrame.Position - at).Magnitude <= (if Poses.low then D.NearLow else D.Near)
+end
+function Poses.seen(at: Vector3): boolean
+	local cam = workspace.CurrentCamera
+	if not cam or not Poses.near(at) then
+		return false
+	end
+	local p = cam.CFrame:PointToObjectSpace(at)
+	local ahead = -p.Z + 5
+	return ahead > 0 and math.abs(p.X) < ahead * 1.9 + 5 and math.abs(p.Y) < ahead * 1.1 + 6
+end
+
+local wake: () -> ()
+local seenAt = 0
 local function frame(dt: number)
+	local look, any = false, false
+	seenAt -= dt
+	if seenAt <= 0 then
+		seenAt, look = 0.2, true
+	end
 	for who, b in bodies do
 		local m, h = b.move, b.held
-		if who.Character ~= b.character or b.hum.Health <= 0 or b.hum.SeatPart then
+		if look or b.seen == nil then
+			local seen = Poses.seen(b.root.Position)
+			if b.seen and not seen then
+				rest(b)
+			end
+			b.seen = seen
+		end
+		any = any or b.seen == true
+		if who.Character ~= b.character or not b.character.Parent or b.hum.Health <= 0 or b.hum.SeatPart then
 			if b.character.Parent then
 				rest(b)
 			end
@@ -473,7 +540,7 @@ local function frame(dt: number)
 				m.t -= act.loop[2] - act.loop[1]
 			end
 			if act.still and m.t > 0.05 and not m.off then
-				local v = b.root.AssemblyLinearVelocity
+				local v = velocity(b)
 				m.off = v.X * v.X + v.Z * v.Z > 12 or (who == player and b.hum.MoveDirection.Magnitude > 0.1)
 			end
 			if act.face and m.at and not m.off and m.t < 0.3 then
@@ -481,12 +548,24 @@ local function frame(dt: number)
 			end
 			m.k = math.clamp(m.k + (if m.off then -dt / 0.12 else dt / 0.05), 0, 1)
 			if m.t >= act.time or (m.off and m.k <= 0) then
-				b.move, m = nil, nil
+				b.move = nil
+				if m.name ~= "stun" and who:GetAttribute("Stunned") then -- (hit meanwhile: he still sways)
+					b.move = { name = "stun", t = 0.3, at = nil, k = 0.3, off = false, side = 1 }
+				end
+				m = b.move
 			end
 		end
 		if h then
 			h.t += dt
 			h.k = math.clamp(h.k + (if h.off then -dt else dt) / 0.16, 0, 1)
+			if h.sip then
+				h.sip += dt
+				if h.sip >= SIP then
+					h.sip = nil
+				end
+			elseif h.mine and who ~= player and D.Hold[h.name].mouth and h.t % 1.8 < dt and h.t > 1 then
+				h.sip = 0 -- (somebody else's: his own game beats the time, this one only has to look like it)
+			end
 			if h.aim then
 				face(b, h.aim, dt * 0.4)
 			end
@@ -496,21 +575,52 @@ local function frame(dt: number)
 			end
 		end
 		if m or h then
-			draw(b, dt)
+			if b.seen then
+				draw(b, dt)
+			end
 		else
 			rest(b)
 			bodies[who] = nil
 		end
 	end
-	if next(bodies) == nil and running then
+	if running and not any then
 		running:Disconnect()
 		running = nil
+		if next(bodies) ~= nil then -- (somebody poses where nobody looks)
+			task.delay(0.2, wake)
+		end
+	end
+end
+-- five times a second instead of every frame: the clocks go on, nothing is drawn, until somebody is seen
+local asleep = false
+function wake()
+	asleep = false
+	if running or next(bodies) == nil then
+		return
+	end
+	for _, b in bodies do
+		if Poses.seen(b.root.Position) then
+			running = RunService.PreSimulation:Connect(frame)
+			seenAt = 0
+			return
+		end
+	end
+	frame(0.2)
+	if next(bodies) ~= nil and not running and not asleep then
+		asleep = true
+		task.delay(0.2, wake)
 	end
 end
 
 local function start(b: Body)
 	bodies[b.who] = b
-	if not running then
+	b.seen = Poses.seen(b.root.Position)
+	if not b.seen then
+		if not running and not asleep then
+			asleep = true
+			task.delay(0.2, wake)
+		end
+	elseif not running then
 		running = RunService.PreSimulation:Connect(frame)
 	end
 end
@@ -518,7 +628,7 @@ end
 ---------------------------------------------------------------------
 -- asking for it
 ---------------------------------------------------------------------
-local function may(who: Player): Body?
+local function may(who: any): Body?
 	local b = bodyOf(who)
 	if not b or b.hum.Health <= 0 or b.hum.SeatPart or who:GetAttribute("Rope") or who:GetAttribute("PrisonRide") then
 		return nil
@@ -528,7 +638,7 @@ local function may(who: Player): Body?
 		return nil
 	end
 	-- (never a whole crowd at once: others wait their turn)
-	if who ~= player and not bodies[who] then
+	if who ~= player and not (figures[who] and who.own) and not bodies[who] then
 		local n = 0
 		for _ in bodies do
 			n += 1
@@ -537,35 +647,82 @@ local function may(who: Player): Body?
 			return nil
 		end
 	end
-	local cam = workspace.CurrentCamera
-	if who ~= player and cam and (cam.CFrame.Position - b.root.Position).Magnitude > (if Poses.low then D.NearLow else D.Near) then
+	if who ~= player and not Poses.near(b.root.Position) then
 		return nil
 	end
 	return b
 end
 
-function Poses.play(who: Player, name: string, at: Vector3?, late: number?)
+function Poses.play(who: any, name: string, at: Vector3?, late: number?)
 	local act = D.Act[name]
 	local b = if act then may(who) else nil
-	if not b or who:GetAttribute("Cuffed") or who:GetAttribute("Stunned") then
+	if not b or who:GetAttribute("Cuffed") or (who:GetAttribute("Stunned") and not act.free) then
 		return
 	end
 	local side = 1
 	if act.mirror and at then
 		side = if b.root.CFrame:PointToObjectSpace(at).X >= 0 then 1 else -1
 	end
-	b.move = { name = name, t = late or 0, at = at, k = if act.ready then 0.5 else 1, off = false, side = side, free = false }
+	b.move = { name = name, t = late or 0, at = at, k = if act.ready then 0.5 else 1, off = false, side = side }
 	start(b)
 end
 
-function Poses.stop(who: Player)
+-- a figure of this machine: a model with the joints of an avatar, anchored, without a Humanoid (client/WorkPeople)
+local NOBODY = V3(0, 0, 0)
+function Poses.figure(model: Model, up: number, own: boolean?): any
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	local who = {
+		Character = model, own = own == true, speed = 0,
+		hum = { Health = 100, HipHeight = up - root.Size.Y / 2, MoveDirection = NOBODY },
+		GetAttribute = function()
+			return nil
+		end,
+	}
+	figures[who] = true
+	return who
+end
+function Poses.forget(who: any)
+	local b = who and bodies[who]
+	if b then
+		rest(b)
+		bodies[who] = nil
+	end
+end
+
+-- a sip or a bite: what he holds is at his mouth after 0.3 s
+function Poses.sip(who: any)
+	local b = bodies[who]
+	if b and b.held and D.Hold[b.held.name].mouth then
+		b.held.sip = 0
+	end
+end
+
+-- push = the attribute Punched: the way the fist throws him
+local flip = 1
+local function flinch(who: Player, push: Vector3)
+	local b = bodyOf(who)
+	if not b or push.Magnitude < 0.1 then
+		return
+	end
+	if Poses.endPunch then
+		Poses.endPunch(b.character)
+	end
+	Poses.play(who, "flinch")
+	local now_ = bodies[who]
+	if now_ and now_.move and now_.move.name == "flinch" then
+		flip = -flip -- (the other shoulder each time)
+		now_.move.side, now_.move.push = flip, b.root.CFrame:VectorToObjectSpace(push.Unit)
+	end
+end
+
+function Poses.stop(who: any)
 	local b = bodies[who]
 	if b and b.move then
 		b.move.off = true
 	end
 end
 
-function Poses.cut(who: Player)
+function Poses.cut(who: any)
 	local b = bodies[who]
 	if b and b.move then
 		b.move = nil
@@ -573,7 +730,7 @@ function Poses.cut(who: Player)
 	end
 end
 
-function Poses.hold(who: Player, name: string?, weld: any?, mine: Instance?)
+function Poses.hold(who: any, name: string?, weld: any?, mine: Instance?)
 	local old = bodies[who]
 	if not name or not D.Hold[name] then
 		if old and old.held then
@@ -704,13 +861,26 @@ local function watch(who: Player)
 			end
 		end
 	end)
-	for _, a in { "Punched", "Stunned" } do
-		who:GetAttributeChangedSignal(a):Connect(function()
-			if who:GetAttribute(a) then
-				Poses.cut(who)
+	who:GetAttributeChangedSignal("Punched"):Connect(function()
+		local push = who:GetAttribute("Punched")
+		if push then
+			Poses.cut(who)
+			if typeof(push) == "Vector3" then
+				flinch(who, push)
 			end
-		end)
-	end
+		end
+	end)
+	who:GetAttributeChangedSignal("Stunned"):Connect(function()
+		if who:GetAttribute("Stunned") then
+			Poses.cut(who)
+			Poses.play(who, "stun")
+		else
+			local b = bodies[who]
+			if b and b.move and b.move.name == "stun" then
+				Poses.stop(who)
+			end
+		end
+	end)
 	who:GetAttributeChangedSignal("Cuffed"):Connect(function()
 		cuffs(who)
 	end)
@@ -738,7 +908,9 @@ local function watch(who: Player)
 	end)
 	who:GetAttributeChangedSignal("Doing"):Connect(function()
 		local what, x, y, z = string.match((who:GetAttribute("Doing") :: string?) or "", "^(%a+)|([^|]+)|([^|]+)|([^|]+)")
-		if what and D.Act[what] then
+		if what and Poses.also[what] then
+			Poses.also[what](who, V3(tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0))
+		elseif what and D.Act[what] then
 			Poses.play(who, what, V3(tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0))
 		else
 			Poses.stop(who)
@@ -772,6 +944,32 @@ function Poses.init()
 			Poses.play(player, name, D.place(prompt, b.root.Position + V3(0, 0.3, 0)))
 		end
 	end
+	-- a button goes in under the finger (small anchored plates only: a lift's call button), on this screen
+	local pressed: { [BasePart]: boolean } = {}
+	local function sink(prompt: ProximityPrompt)
+		local p = prompt.Parent
+		if not p or not p:IsA("BasePart") or not p.Anchored or pressed[p] or p.Transparency > 0.9 or math.max(p.Size.X, p.Size.Y, p.Size.Z) > 2 then
+			return
+		end
+		local b = bodyOf(player)
+		local s, home = p.Size, p.CFrame
+		local axis = if s.X <= s.Y and s.X <= s.Z then home.RightVector elseif s.Z <= s.Y then home.LookVector else nil
+		if not b or not axis then
+			return
+		end
+		local way = if axis:Dot(b.root.Position - home.Position) > 0 then -axis else axis
+		pressed[p] = true
+		task.delay(D.Act.press.contact, function()
+			local inn = home + way * math.min(0.07, math.min(s.X, s.Z) * 0.6)
+			p.CFrame = inn
+			task.delay(0.16, function()
+				pressed[p] = nil
+				if p.Parent and p.CFrame == inn then
+					p.CFrame = home
+				end
+			end)
+		end)
+	end
 	local holding = false
 	ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
 		holding = true
@@ -784,6 +982,7 @@ function Poses.init()
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		if not holding then
 			touches("press", prompt)
+			sink(prompt)
 		end
 	end)
 end

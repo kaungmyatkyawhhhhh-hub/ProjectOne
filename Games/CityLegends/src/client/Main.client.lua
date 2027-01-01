@@ -763,6 +763,8 @@ startStep("Poses", function()
 	local Poses = require(script.Parent:WaitForChild("Poses")) -- (1 Jan 2027) hands that press, hold, grab, carry
 	Poses.low = require(script.Parent:WaitForChild("LowEnd")).on == true
 	Poses.init()
+	require(script.Parent:WaitForChild("PumpHand")).init() -- (1 Jan) somebody else fills his car
+	require(script.Parent:WaitForChild("TaxiGuest")).init() -- (1 Jan) somebody else's taxi guest
 end)
 startStep("Punch", function()
 	require(script.Parent:WaitForChild("Punch")).init() -- (27 Dec) the fist: F, the pad, the phone button
@@ -852,6 +854,13 @@ startStep("Luxe", function()
 end)
 startStep("Minimap", function()
 	require(script.Parent:WaitForChild("Minimap")).start() -- round minimap, top right (N toggles)
+end)
+startStep("KeyList", function() -- (2 Jan 2027) the keys of the car on the right edge, keyboards only
+	require(script.Parent:WaitForChild("KeyList")).start({ info = (Driving :: any).keyInfo, hidden = function()
+		return settings.HideKeys == true
+	end, mapLow = function()
+		return (require(script.Parent:WaitForChild("Minimap")) :: any).getCorner() == "BottomRight"
+	end })
 end)
 startStep("RoadLine", function() -- (1 Jan 2027) the way to go as arrows on the road
 	require(script.Parent:WaitForChild("RoadLine")).start({ driving = Driving.getRoot, small = UI.isTouch })

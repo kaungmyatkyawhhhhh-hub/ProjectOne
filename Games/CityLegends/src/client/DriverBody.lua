@@ -44,6 +44,7 @@ export type Body = {
 	shoulderR: Vector3,
 	hidden: boolean?,
 	settle: number, -- frames left far away from the car
+	car: Model?, -- (1 Jan 2027: its attribute DriverOut = he stands at the pump, client/PumpHand)
 }
 
 local descriptions: { [number]: HumanoidDescription } = {}
@@ -134,7 +135,7 @@ function DriverBody.seat(rig: Model, model: Model): Body?
 	local torsoCF = CFrame.new(neck) * CFrame.Angles(RECLINE, 0, 0) * CFrame.new(0, -SCALE, 0)
 	local hip = (torsoCF * CFrame.new(0, -SCALE, 0)).Position + Vector3.new(0, 0.42 * SCALE, 0)
 	local body: Body = {
-		rig = rig, parts = {}, offs = {}, cfs = {}, faces = {}, settle = SETTLE,
+		rig = rig, parts = {}, offs = {}, cfs = {}, faces = {}, settle = SETTLE, car = model,
 		shoulderL = (torsoCF * CFrame.new(-SCALE - DriverBody.ARM * 0.45, SCALE * 0.72, 0)).Position,
 		shoulderR = (torsoCF * CFrame.new(SCALE + DriverBody.ARM * 0.45, SCALE * 0.72, 0)).Position,
 	}
@@ -187,6 +188,7 @@ end
 
 -- every frame, after the car has moved
 function DriverBody.place(body: Body, root: CFrame, hidden: boolean)
+	hidden = hidden or (body.car ~= nil and body.car:GetAttribute("DriverOut") == true)
 	if hidden ~= (body.hidden == true) then
 		body.hidden = hidden
 		local t = if hidden then 1 else 0

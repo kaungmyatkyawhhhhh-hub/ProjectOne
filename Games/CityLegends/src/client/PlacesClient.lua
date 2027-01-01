@@ -12,6 +12,7 @@ local Ask = require(script.Parent:WaitForChild("Ask")) :: any
 local UI = require(script.Parent:WaitForChild("UI")) :: any
 local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
 local World = require(script.Parent:WaitForChild("WorkWorld")) :: any
+local Poses = require(script.Parent:WaitForChild("Poses")) :: any
 
 local Places = {}
 local player = Players.LocalPlayer
@@ -24,10 +25,12 @@ local function eat(place: any)
 	local mine = turn
 	World.hold(place.look)
 	for _ = 1, 3 do
-		task.wait(1.8)
+		task.wait(1.5)
 		if turn ~= mine or player:GetAttribute("WorkJob") and World.busy() then
 			return
 		end
+		Poses.sip(player)
+		task.wait(0.3) -- (the sound when it is at his mouth)
 		Pad.hit(if DRINK[place.look] then "WorkDrink" else "WorkBite", 0.7)
 	end
 	task.wait(0.8)

@@ -565,6 +565,9 @@ end
 -- the main menu's settings (2026-11-02): which corner it sits in
 local corner = "TopRight"
 local relayout: (() -> ())? = nil
+function Minimap.getCorner(): string
+	return corner
+end
 function Minimap.setCorner(c: string)
 	if c == "TopRight" or c == "TopLeft" or c == "BottomRight" or c == "BottomLeft" then
 		corner = c

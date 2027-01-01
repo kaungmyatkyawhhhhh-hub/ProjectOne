@@ -1142,7 +1142,7 @@ local function buildSpeedometer()
 	local lamps = new("Frame", {
 		Name = "Lamps",
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, 0, 0, -fuelH - (if touch then 6 else 12)),
+		Position = UDim2.new(1, if touch then 0 else -66, 0, -fuelH - (if touch then 6 else 12)), -- (PC: clear of the key list)
 		Size = UDim2.fromOffset(if touch then 300 else 620, lampH),
 		BackgroundTransparency = 1,
 		Parent = gauge,
@@ -1193,12 +1193,12 @@ local function buildCarStrip(wallet: any)
 	local gap = math.floor(h * 2.75) + (if touch then 8 else 14)
 	local strip = new("Frame", {
 		Name = "CarStrip",
-		AnchorPoint = if touch then Vector2.zero else Vector2.new(1, 1),
-		Position = if touch then UDim2.fromOffset(2, 62) else UDim2.new(1, 0, 0, -80),
+		AnchorPoint = Vector2.zero,
+		Position = if touch then UDim2.fromOffset(2, 62) else UDim2.fromOffset(166, -52), -- (2 Jan, PC: beside CONTROLS; over the dial stands the key list)
 		Size = UDim2.fromOffset(gap + (if touch then 84 else 170), h),
 		BackgroundTransparency = 1,
 		Visible = false,
-		Parent = if touch then wallet else hud:FindFirstChild("Speedometer"),
+		Parent = wallet,
 	})
 	local _, setBadge = Pack.classBadge(h, { Parent = strip })
 	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, if touch then -5 else -7), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
@@ -1659,7 +1659,7 @@ local function refreshDaily(force: boolean?)
 	end
 	-- (phones: on foot only: in the car it would sit over the pedals)
 	local card = dailyCardFrame :: any
-	card.Visible = ready and not daily.claiming and not dailyCardClosed and (touchOnFoot or not UI.isTouch)
+	card.Visible = ready and not daily.claiming and not dailyCardClosed and touchOnFoot -- (2 Jan: PC too, the key list stands there in the car)
 		and not (player:GetAttribute("Lockup") or player:GetAttribute("RoundNew") or player:GetAttribute("Guide")) -- (27 Dec) not over the breakout or a first minute
 end
 for _, a in { "Lockup", "RoundNew", "Guide" } do
@@ -2456,6 +2456,7 @@ end
 -- the context action pill (bottom right): "[Y] GET OUT", "[Y] GET IN", "[E] ROB THE VAULT" ...
 -- clicking or tapping it does the same as the key (UI.onAction)
 UI.onAction = nil :: (() -> ())?
+UI.keysShown = nil :: (() -> boolean)? -- (client/KeyList) the key list stands on the screen
 UI.onTowAction = nil :: (() -> ())? -- (2026-11-07) the trailer's own pill, above that one
 UI.showCruiseSteps = nil :: ((boolean) -> ())?
 UI.onDoors = nil :: (() -> ())? -- (2026-11-08) the phone's DOORS button (client/CarDoors)
@@ -2531,6 +2532,9 @@ function UI.setAction(text: string?, key: string?)
 				UI.onAction()
 			end
 		end)
+	end
+	if text == "GET OUT" and UI.keysShown and UI.keysShown() then
+		text = nil -- (2 Jan: the key list's first row says it)
 	end
 	local foot = if touchOnFoot then UI.footAction else nil -- (27 Dec: a phone on foot has it by the thumb)
 	showPill(actionPill :: Pill, if foot then nil else text, key)

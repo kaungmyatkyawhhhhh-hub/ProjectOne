@@ -368,8 +368,13 @@ function WorldFx.setFacadeNight(p: Instance)
 			p.Color = WINDOW_YELLOW
 		end
 	end
+	-- (2 Jan 2027) pale things under white lamps burn out at night: their own night colour (the Dala Bridge cables)
+	local night, day = p:GetAttribute("NightColor"), p:GetAttribute("DayColor")
 	for _, sa in p:GetChildren() do
 		if sa:IsA("SurfaceAppearance") then
+			if night and day then
+				sa.Color = if lampsLit then night else day
+			end
 			pcall(function()
 				(sa :: any).EmissiveStrength = if lampsLit then (if sign then sign * (if shop then 2.2 else 0.7) else FACADE_GLOW) else 0
 				if not sign then
@@ -381,6 +386,12 @@ function WorldFx.setFacadeNight(p: Instance)
 end
 CollectionService:GetInstanceAddedSignal("FacadeNight"):Connect(function(p)
 	WorldFx.setFacadeNight(p)
+	-- (2 Jan 2027) a part that streams in can come a moment before its picture: every third sign and window stayed dark
+	if not p:FindFirstChildOfClass("SurfaceAppearance") then
+		p.ChildAdded:Once(function()
+			WorldFx.setFacadeNight(p)
+		end)
+	end
 end)
 
 -- (26 Dec, night at the start) lit rooms and shops of the big buildings by the start: a Texture laid over the day picture

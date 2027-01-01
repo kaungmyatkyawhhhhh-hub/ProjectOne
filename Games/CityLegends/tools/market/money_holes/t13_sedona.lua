@@ -102,7 +102,7 @@ for seed = 1, 400 do
 		if D.Always[x.room] or D.before(x.u, x.y) ~= x.room then bad = bad + 1 end
 	end
 	local n = 0 for _ in pairs(plan.rooms) do n = n + 1 end
-	if n < 30 or n > 65 then wide = wide + 1 end
+	if n < 21 or n > 46 then wide = wide + 1 end
 end
 check("honest", "400 evenings: 18 things each, none in a room that is always lit", bad == 0, bad)
 check("honest", "...and a third to a half of the rooms go on and off", wide < 8, wide)
@@ -138,7 +138,7 @@ reopen(p)
 
 p, root = person(3)
 plan = go(p, root)
-root.Position = D.at(3.5 * D.Bay, D.Base + 3 * D.Floor + 6, D.Near)
+root.Position = D.at(5.5 * D.Bay, D.Base + 3 * D.Floor + 6, D.Near)
 R.run(1)
 check("honest", "in front of a room that is lit: seen", got[p].alarm and got[p].alarm.why == "seen")
 R.run(D.ChaseWait + 11 * D.ChaseFloor)

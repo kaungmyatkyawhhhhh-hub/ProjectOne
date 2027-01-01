@@ -666,13 +666,26 @@ function Check.Full(block, ask, data, player: Player, wait)
 		local bail, cash = tonumber(player:GetAttribute("Bail")) or 0, data().Cash
 		-- (31 Dec: the card comes once the cell has loaded, 13 s at most: it gave up after 9 and called that a broken bail)
 		local since = os.clock()
+		local paid, watching = false, true
+		task.spawn(function()
+			local last = data().Cash
+			while watching do
+				local new = data().Cash
+				if last - new == bail then paid = true end
+				last = new
+				task.wait()
+			end
+		end)
 		local said = ask(26, "bail")
 		local took = os.clock() - since
 		b.note(string.format("the bail button came after %.1f s", took))
 		b.want(took < 14, string.format("%.1f s of black screen before the bail button", took))
 		b.want(said == true, "BAIL: " .. tostring(said))
 		b.want(wait(5, function() return player:GetAttribute("Lockup") == nil end), "BAIL does not let him out")
-		b.want(cash - data().Cash == bail, string.format("bail says $%d and took $%d", bail, cash - data().Cash))
+		-- (2 Jan 2027: the goal "Rob an ATM" may pay out while the bail card loads: what counts is one step down of exactly the bail)
+		b.want(paid, string.format("bail says $%d and took $%d", bail, cash - data().Cash))
+		task.wait(0.1)
+		watching = false
 		b.note("arrested, bail $" .. bail)
 		b.at = "back on the road"
 		b.want(wait(20, function()

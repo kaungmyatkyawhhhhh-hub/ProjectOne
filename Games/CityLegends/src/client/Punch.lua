@@ -187,6 +187,14 @@ local function frame(dt: number)
 	end
 end
 
+Poses.endPunch = function(character: Model)
+	local rig = rigs[character]
+	if rig then
+		rest(rig)
+		rigs[character] = nil
+	end
+end
+
 local hand: { [Player]: boolean } = {} -- (the last fist was the right one)
 local swungAt: { [Player]: number } = {}
 local function move(who: Player)

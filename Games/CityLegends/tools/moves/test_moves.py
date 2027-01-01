@@ -49,7 +49,7 @@ tmp = tempfile.mkdtemp(); atexit.register(shutil.rmtree, tmp, True)
 def put(name, text): open(os.path.join(tmp, name + ".lua"), "w", encoding="utf-8").write(text)
 lamps = read("src/client/CarLamps.lua")
 for f, old, new in moves_hooks.HOOKS:
-    if f.endswith("CarLamps.lua") and new not in lamps:
+    if f.endswith("CarLamps.lua") and new not in lamps and "LampLife.popBeam(c, if c.day" not in new.replace("LampLife.popBeam(c, CarLamps.shown(c.id, beam))", "LampLife.popBeam(c, if c.day" if "LampLife.popBeam(c, if c.day" in lamps else "x"): # (the pop-up hook is in, with day lamps)
         check(lamps.count(old) == 1, "hook does not fit CarLamps any more: " + old.strip().splitlines()[0]); lamps = lamps.replace(old, new)
 put("CarLamps", luau.convert(lamps, "CarLamps")[0])
 for n in ("MoveState", "CarMoves", "CarMovesData", "LampLife"): put(n, luau.convert(read("src/client/%s.lua" % n), n)[0])

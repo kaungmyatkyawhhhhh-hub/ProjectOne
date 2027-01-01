@@ -90,6 +90,20 @@ function LowEnd.wearAtNight(on: boolean)
 end
 CollectionService:GetInstanceAddedSignal("LowHide"):Connect(hideExtra)
 
+-- (2 Jan 2027) the bumps and shine on the famous places (tag "Bumps" on a SurfaceAppearance, tools/yangon/Pbr35.luau): two or three
+-- more pictures a wall. A weak phone takes them off: the mesh still has its plain picture (TextureID)
+local bumps: { [BasePart]: SurfaceAppearance } = setmetatable({}, { __mode = "k" }) :: any
+local function setBumps(s: Instance)
+	local p = s.Parent
+	if LowEnd.on and p and p:IsA("MeshPart") and p.TextureID ~= "" then
+		bumps[p] = s :: SurfaceAppearance
+		s.Parent = nil
+	end
+end
+CollectionService:GetInstanceAddedSignal("Bumps"):Connect(function(s)
+	task.defer(setBumps, s) -- (a new parent can't be changed in the same moment)
+end)
+
 local function set(on: boolean)
 	if LowEnd.on == on then
 		return
@@ -100,6 +114,18 @@ local function set(on: boolean)
 	end
 	for _, p in CollectionService:GetTagged("LowHide") do
 		hideExtra(p)
+	end
+	if on then
+		for _, s in CollectionService:GetTagged("Bumps") do
+			setBumps(s)
+		end
+	else
+		for p, s in bumps do
+			if p.Parent then
+				s.Parent = p
+			end
+		end
+		table.clear(bumps)
 	end
 	for _, f in listeners do
 		task.spawn(f, on)

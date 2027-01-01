@@ -34,6 +34,7 @@ local JobBases = require(Shared:WaitForChild("JobBases"))
 local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Jail = require(script.Parent:WaitForChild("Jail"))
+local Doing = require(script.Parent:WaitForChild("Doing"))
 local WorkData = require(Shared:WaitForChild("WorkData"))
 local Work = require(script.Parent:WaitForChild("Work")) -- (1 Jan 2027) the hands-on jobs, kind "work"
 
@@ -296,6 +297,9 @@ local function arrive(player: Player): { [string]: any }
 		cash = pay(player, JobRules.taskPay(J, job, r, dist, double(player)) * k * share)
 		what = if t.kind == "fare" then "FARE PAID" elseif t.kind == "stop" then "BUS STOP" elseif t.by then (if late then "TOO LATE" else "IN TIME") else "PATROL CHECK"
 		ctx.note(player, "jobtasks", 1)
+	end
+	if t.kind == "pickup" or t.kind == "fare" then -- (1 Jan 2027: the others see him get in and out, client/TaxiGuest)
+		Doing.set(player, if t.kind == "pickup" then "board" else "alight", t.pos)
 	end
 	lv.lastTask = os.clock()
 	addXp(player, s, job, if t.kind == "pickup" then 0 else job.taskXp)

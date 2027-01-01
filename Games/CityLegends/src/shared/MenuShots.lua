@@ -41,6 +41,9 @@ MenuShots.FALLBACK = { name = "high over Myanmar Plaza", subject = "MyanmarCentr
 MenuShots.ORBIT = { subject = "MyanmarCentre", centre = Vector3.new(34845, 130, 27534), radius = 590, height = 10, period = 170, arc = { 172, 222 }, side = 150 }
 MenuShots.ORBIT_FALLBACK = { subject = "MyanmarCentre", centre = Vector3.new(34845, 150, 27534), radius = 800, height = 600, period = 150 }
 
+-- (2 Jan 2027) pieces built later that belong to a landmark: one mesh spans the whole block, so its box is no wall
+local BELONGS = { MyanmarCentre = { "Stretch35", "PlazaPark35", "MeliaHall35" }, Sedona = { "Sedona35", "SedonaFront31" } }
+
 local function solid(p: BasePart): boolean
 	return p.Transparency < 0.6 or (p.Transparency < 0.95 and p.CanCollide)
 end
@@ -131,7 +134,21 @@ function MenuShots.blocked(from: Vector3, at: Vector3, subject: string?): string
 	end
 	local root = workspace:FindFirstChild("Yangon1to1") or workspace:FindFirstChild("Yangon")
 	local marks = root and root:FindFirstChild("Landmarks")
-	local target = subject and marks and marks:FindFirstChild(subject)
+	local targets = {}
+	for _, n in { subject or "", unpack(BELONGS[subject or ""] or {}) } do
+		local t = marks and marks:FindFirstChild(n)
+		if t then
+			table.insert(targets, t)
+		end
+	end
+	local function isTarget(part: BasePart): boolean
+		for _, t in targets do
+			if part:IsDescendantOf(t) then
+				return true
+			end
+		end
+		return false
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local skip = ignoreList()
@@ -164,7 +181,7 @@ function MenuShots.blocked(from: Vector3, at: Vector3, subject: string?): string
 				for _, part in cell or {} do
 					if not seen[part] then
 						seen[part] = true
-						if part.Parent and not (target and part:IsDescendantOf(target)) and segHitsBox(part, from, dir, reach, 0) then
+						if part.Parent and not isTarget(part) and segHitsBox(part, from, dir, reach, 0) then
 							return "view through the box of " .. part:GetFullName()
 						end
 					end

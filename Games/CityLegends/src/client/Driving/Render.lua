@@ -260,7 +260,7 @@ return function(E: any)
 					end
 					-- jointed arms: in first person the upper arm (next to the camera) hides, the
 					-- forearm and glove stay on the wheel
-					local empty = photoEmpty(fwdSpeed)
+					local empty = photoEmpty(fwdSpeed) or (s.body ~= nil and s.body.car ~= nil and s.body.car:GetAttribute("DriverOut") == true)
 					arm.upper.LocalTransparencyModifier = if empty or (fore and Driving.cameraMode == "Interior") then 1 else 0
 					if fore then
 						fore.LocalTransparencyModifier = if empty then 1 else 0

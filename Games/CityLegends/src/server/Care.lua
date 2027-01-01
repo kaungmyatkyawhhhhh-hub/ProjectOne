@@ -22,6 +22,7 @@ local CarCare = require(Shared:WaitForChild("CarCare"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Config = require(Shared:WaitForChild("Config"))
 local PlayerData = require(Server:WaitForChild("PlayerData"))
+local Doing = require(Server:WaitForChild("Doing"))
 local Dealership = require(Server:WaitForChild("Dealership"))
 local Crates = require(Server:WaitForChild("Crates")) -- (24 Dec) a car from a crate sells for less, or crates print money
 
@@ -476,6 +477,15 @@ handlers.state = function(player, id)
 		return { ok = false, message = "Not your car" }
 	end
 	return stateFor(player, carId) or { ok = false }
+end
+
+-- (1 Jan 2027) his own game shows him at the pump: only tells the others (client/PumpHand). Nothing is decided or paid here
+handlers.filling = function(player)
+	local car = ctx.getCar(player)
+	if car and atPump(car) then
+		Doing.set(player, "fuel", car:GetPivot().Position)
+	end
+	return { ok = true }
 end
 
 handlers.service = function(player, job)

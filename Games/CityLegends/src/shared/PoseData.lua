@@ -69,12 +69,68 @@ D.Act = {
 		{ t = 0.68, way = "out", waist = 2, head = 4, R = { 0.18, -0.05, 0.42, "aim" }, Rw = 1, L = { -0.3, -0.05, 0.42, "aim" }, Lw = 1, LF = 0.3, RF = -0.2, drop = 0.05 },
 		{ t = 0.95, R = { 0.4, -0.5, 0.8, "aim" }, L = { -0.4, -0.5, 0.8, "aim" } },
 	} },
+	-- hit by a fist, drawn as if it came from in front (push = the attribute Punched turns it round: from behind he goes forward, from the
+	-- side over to the side): head and one shoulder go back at once, the arms come up, settled after 0.35 s. His feet stay his own
+	flinch = { time = 0.35, contact = 0, still = false, light = true, free = true, push = true, keys = {
+		{ t = 0, R = { 1.2, -0.5, -0.5 }, L = { -1.2, -0.5, -0.5 } },
+		{ t = 0.05, way = "out", waist = -20, hip = -4, head = -24, yaw = -20, roll = 5, R = { 1.25, 0.15, -0.75 }, Rw = 0.9, L = { -1.05, 0.3, -0.9 }, Lw = 0.9 },
+		{ t = 0.13, waist = -16, hip = -3, head = -8, yaw = -15, roll = 4, R = { 1.2, 0.05, -0.85 }, Rw = 0.9, L = { -1.0, 0.2, -0.95 }, Lw = 0.9 },
+		{ t = 0.35, R = { 1.2, -0.8, -0.3 }, L = { -1.2, -0.8, -0.3 } },
+	} },
+	-- the stun gun's two seconds: a jolt, then he sways on his feet, arms loose, head low. It lasts as long as the attribute Stunned
+	stun = { time = 3, contact = 0, still = false, free = true, loop = { 0.5, 2.1 }, keys = {
+		{ t = 0, R = { 1.3, -0.8, 0 }, L = { -1.3, -0.8, 0 } },
+		{ t = 0.07, way = "out", waist = -9, head = -8, R = { 1.55, -0.35, -0.35 }, Rw = 1, L = { -1.55, -0.35, -0.35 }, Lw = 1 },
+		{ t = 0.5, waist = 24, hip = 8, drop = 0.16, roll = 7, yaw = 7, head = 24, side = 0.12, LF = 0.3, RF = -0.15, R = { 1.1, -1.0, -0.75 }, Rw = 0.95, L = { -1.1, -1.05, -0.65 }, Lw = 0.95 },
+		{ t = 0.9, waist = 29, hip = 10, drop = 0.24, roll = -2, head = 30, LF = 0.1, RF = 0.1, R = { 1.0, -1.05, -0.95 }, Rw = 0.95, L = { -1.15, -1.0, -0.8 }, Lw = 0.95 },
+		{ t = 1.3, waist = 24, hip = 8, drop = 0.16, roll = -7, yaw = -7, head = 24, side = -0.12, LF = -0.15, RF = 0.3, R = { 1.1, -1.05, -0.65 }, Rw = 0.95, L = { -1.1, -1.0, -0.75 }, Lw = 0.95 },
+		{ t = 1.7, waist = 29, hip = 10, drop = 0.24, roll = 2, head = 30, LF = 0.1, RF = 0.1, R = { 1.15, -1.0, -0.8 }, Rw = 0.95, L = { -1.0, -1.05, -0.95 }, Lw = 0.95 },
+		{ t = 2.1, waist = 24, hip = 8, drop = 0.16, roll = 7, yaw = 7, head = 24, side = 0.12, LF = 0.3, RF = -0.15, R = { 1.1, -1.0, -0.75 }, Rw = 0.95, L = { -1.1, -1.05, -0.65 }, Lw = 0.95 },
+		{ t = 3, R = { 1.2, -0.9, -0.3 }, L = { -1.2, -0.9, -0.3 } },
+	} },
+	-- the fuel nozzle in the filler, the other hand on his hip (client/PumpHand). The hand stays an arm of nozzle away from it
+	fill = { time = 4, contact = 0.25, still = false, face = true, loop = { 0.6, 2.6 }, keys = {
+		{ t = 0, R = { 0.2, 0.2, 1.3, "aim" }, L = { -1.2, -0.8, 0 } },
+		{ t = 0.25, way = "out", waist = 7, head = 10, yaw = 6, R = { 0.55, 0.2, 1.05, "aim" }, Rw = 1, L = { -1.2, -0.6, 0 }, Lw = 0.6, RF = 0.25, LF = -0.1 },
+		{ t = 0.6, waist = 5, head = 9, yaw = 4, R = { 0.55, 0.2, 1.05, "aim" }, Rw = 1, L = { -1.15, -0.55, 0.05 }, Lw = 1, RF = 0.2, LF = -0.1 },
+		{ t = 1.6, waist = 4, head = 4, yaw = 2, roll = 2, R = { 0.55, 0.2, 1.05, "aim" }, Rw = 1, L = { -1.15, -0.55, 0.05 }, Lw = 1, RF = 0.2, LF = -0.1 },
+		{ t = 2.6, waist = 5, head = 9, yaw = 4, R = { 0.55, 0.2, 1.05, "aim" }, Rw = 1, L = { -1.15, -0.55, 0.05 }, Lw = 1, RF = 0.2, LF = -0.1 },
+		{ t = 4, R = { 0.3, -0.4, 0.8, "aim" }, L = { -1.2, -0.8, 0 } },
+	} },
+	-- a car door from outside: the near hand on the handle, a pull (or a push, when he shuts it behind him)
+	handle = { time = 0.5, contact = 0.13, still = false, mirror = true, keys = {
+		{ t = 0, R = { 0.1, 0, 0.5, "aim" } },
+		{ t = 0.13, way = "out", waist = 6, head = 6, yaw = -14, R = { 0, 0, 0.03, "aim" }, Rw = 1, RF = 0.15 },
+		{ t = 0.18, waist = 6, head = 6, yaw = -14, R = { 0, 0, 0.03, "aim" }, Rw = 1, RF = 0.15 },
+		{ t = 0.34, side = -0.16, waist = 1, roll = 5, yaw = -6, R = { -0.4, 0.05, 0.35, "aim" }, Rw = 1, LF = -0.15 },
+		{ t = 0.5, R = { 0.9, -0.7, -0.3 } },
+	} },
+	-- a guest hands something over: arm out, held there, a small nod
+	give = { time = 1.5, contact = 0.25, still = false, keys = {
+		{ t = 0, R = { 0.9, -0.6, -0.5 } },
+		{ t = 0.25, way = "out", waist = 6, yaw = 10, RF = 0.15, R = { 0.55, 0.1, -1.75 }, Rw = 1 },
+		{ t = 0.7, waist = 7, yaw = 10, head = 12, RF = 0.15, R = { 0.55, 0.05, -1.75 }, Rw = 1 },
+		{ t = 1.1, waist = 5, yaw = 9, head = 2, RF = 0.12, R = { 0.55, 0.1, -1.7 }, Rw = 1 },
+		{ t = 1.5, R = { 1.1, -0.8, -0.3 } },
+	} },
+	-- ...and drinks, sitting: two sips out of what he has in his right hand
+	drink = { time = 3.2, contact = 0.5, still = false, keys = {
+		{ t = 0, R = { 0.7, -0.3, -1.3 } },
+		{ t = 0.5, way = "out", R = { 0.25, 0.85, -1.0 }, Rw = 1 },
+		{ t = 0.75, head = -9, waist = -3, R = { 0.2, 1.05, -0.95 }, Rw = 1 },
+		{ t = 1.1, head = -9, waist = -3, R = { 0.2, 1.05, -0.95 }, Rw = 1 },
+		{ t = 1.6, head = 3, R = { 0.5, 0.1, -1.3 }, Rw = 1 },
+		{ t = 2.0, R = { 0.5, 0.1, -1.3 }, Rw = 1 },
+		{ t = 2.4, head = -11, waist = -4, R = { 0.2, 1.1, -0.95 }, Rw = 1 },
+		{ t = 2.75, head = -11, waist = -4, R = { 0.2, 1.1, -0.95 }, Rw = 1 },
+		{ t = 3.2, R = { 0.7, -0.3, -1.3 } },
+	} },
 }
 
 -- what he carries, in Roblox's own middle of the mesh (ReplicatedStorage.WorkKit). on = "chest" (moves with it) or "ground" (stands on
 -- the floor before him); at = its place there (ground: up is the middle over the floor), turn = degrees; R / L = where the hands hold it
 D.Hold = {
-	Glass = { on = "chest", at = { 0.62, -0.05, -1.3 }, R = { 0.06, -0.1, 0.3 } },
+	Glass = { on = "chest", at = { 0.62, -0.05, -1.3 }, R = { 0.06, -0.1, 0.3 }, mouth = { 0.1, 1.05, -1.1 }, tilt = 28 },
 	KeyTag = { on = "chest", at = { 0.72, -0.05, -1.5 }, turn = { 12, 0, 0 }, R = { 0, 0, 0.3 } },
 	Meter = { on = "chest", at = { 0, -0.1, -1.3 }, turn = { -28, 180, 0 }, R = { -0.36, -0.1, 0 }, L = { 0.36, -0.1, 0 }, head = 14 },
 	Litter1 = { on = "chest", at = { 0.8, -0.5, -1.35 }, R = { 0, 0.2, 0.2 } },
@@ -86,6 +142,14 @@ D.Hold = {
 	-- (it goes from side to side: one stroke = 0.55 s, as its sound in client/WorkWorld)
 	Mop = { on = "ground", at = { 0, 1.98, -1.55 }, turn = { 17, 0, 0 }, R = { 0, 1.4, 0.05 }, L = { 0, 0.5, 0.05 }, waist = 14, drop = 0.1, LF = 0.3, RF = -0.25, head = 10, sweep = { 0.55, 12, 1.1 } },
 	Trolley = { on = "ground", at = { 0, 2.43, -2.85 }, R = { 0.9, 0.45, 1.2 }, L = { -0.9, 0.45, 1.2 }, waist = 9, LF = 0.3, RF = -0.3 },
+	-- food and drink (client/PlacesClient, server/Places): held before the chest; mouth = there for a sip or a bite, tip = tilted then
+	Coffee = { on = "chest", at = { 0.45, -0.1, -1.35 }, R = { 0.16, -0.05, 0.3 }, mouth = { 0.1, 1.08, -1.2 }, tilt = 28 },
+	Tea = { on = "chest", at = { 0.5, -0.05, -1.35 }, R = { 0.06, -0.1, 0.28 }, mouth = { 0.1, 1.05, -1.1 }, tilt = 28 },
+	Bowl = { on = "chest", at = { 0, -0.2, -1.35 }, R = { 0.5, -0.1, 0.1 }, L = { -0.5, -0.1, 0.1 }, head = 8, mouth = { 0, 0.75, -1.35 }, tilt = 18 },
+	Box = { on = "chest", at = { 0.3, -0.1, -1.35 }, R = { 0.28, -0.1, 0.18 }, L = { -0.28, -0.15, 0.18 }, head = 6, mouth = { 0.05, 0.95, -1.2 }, tilt = 14 },
+	Cone = { on = "chest", at = { 0.45, 0.1, -1.4 }, R = { 0, -0.4, 0.15 }, mouth = { 0.1, 0.85, -1.2 }, tilt = 22 },
+	-- the fuel nozzle carried between pump and car (it is welded to the hand itself: client/PumpHand)
+	Pump = { on = "body", R = { 0.75, -0.25, -1.15 } },
 	-- the bank's trolley stands on the server already (server/Trolley): only the hands, on its red bar
 	Cart = { on = "body", R = { 0.8, 0.95, -1.4 }, L = { -0.8, 0.95, -1.4 }, waist = 8, LF = 0.3, RF = -0.35 },
 }

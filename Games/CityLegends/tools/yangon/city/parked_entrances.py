@@ -49,7 +49,6 @@ for n in ('buildings', 'areas'):
                 if n == 'areas' and k not in SMALL and g.area < 4e6: zones.append(('lot', g, None))
 for a in load('points'):
     if a.get('v') in KINDS.get(a.get('k'), ()): front(Point(geo.world(*a['p'])), a['v'] in SMALL)
-zones.append(('lot', box(34738, 26440, 34830, 27010), None))   # Sedona's forecourt (ours, not in the map data)
 for w in open('build/swarm31/keepout.txt').read().strip().split(';'):
     n, x, z, sx, sz, y = w.split(',')
     if re.match('kabaraye_lake|optima_area|park_|pad_lot|lot_y1|JudgeFix|.*tree30', n): continue

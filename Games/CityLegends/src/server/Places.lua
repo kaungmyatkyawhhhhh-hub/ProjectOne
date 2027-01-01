@@ -38,6 +38,14 @@ function Places.use(player: Player, id: any, Luxe: any): any
 	end
 	last[player] = os.clock()
 	PlayerData.addCash(player, -price, "Shop", "food")
+	if player:GetAttribute("Holds") == nil then -- (1 Jan 2027: the others see it in his hand too, client/Poses)
+		player:SetAttribute("Holds", place.look)
+		task.delay(6.2, function()
+			if player:GetAttribute("Holds") == place.look then
+				player:SetAttribute("Holds", nil)
+			end
+		end)
+	end
 	return { ok = true, price = price }
 end
 

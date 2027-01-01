@@ -20,14 +20,14 @@ local D = {
 	Out = Vector3.new(-0.9955710, 0, -0.0940128),
 	Length = 155.564,
 	Bays = 12,
-	Rows = 10,
-	Base = 71, -- y of the lowest room floor
-	Floor = 9.9,
+	Rows = 7,
+	Base = 80.8, -- y of the lowest room floor
+	Floor = 10,
 	Sill = 4.6, -- floor to the glass
-	Pier = 2.5, -- width of the wall between two windows
-	Way = { At = 78, Wide = 27, High = 92, Low = 72 }, -- the roof over the walk to the door: its middle along the wall, half its width; between High and Low the rope slides round it
-	Top = 163, -- the body's highest y
-	Eaves = 189, -- where the rope hangs from
+	Pier = 2.4, -- width of the wall between two windows
+	Way = { At = 76, Wide = 24, High = 92, Low = 72 }, -- the roof over the walk to the door: its middle along the wall, half its width; between High and Low the rope slides round it
+	Top = 143.8, -- the body's highest y
+	Eaves = 179, -- where the rope hangs from
 
 	-- where the rope hangs down (from the corner), and the prompt
 	Foot = 30,
@@ -76,7 +76,7 @@ local D = {
 	-- rooms where the light burns all night (lit in the building's own picture): bay + row * 12, from 0
 	Always = {},
 }
-for _, s in { "7,0", "11,0", "5,1", "6,1", "0,2", "11,2", "3,3", "6,3", "0,4", "1,4", "2,4", "8,4", "0,5", "5,6", "10,6", "1,7", "11,7", "2,8", "3,8", "8,8", "0,9", "4,9", "9,9", "11,9" } do
+for _, s in { "1,0", "2,0", "4,1", "8,1", "4,2", "6,2", "10,2", "0,3", "5,3", "6,3", "9,3", "11,3", "5,5", "8,5", "11,5" } do
 	local b, r = string.match(s, "(%d+),(%d+)")
 	D.Always[(tonumber(b) :: number) + (tonumber(r) :: number) * 12] = true
 end

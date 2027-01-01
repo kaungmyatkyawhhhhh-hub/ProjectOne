@@ -62,6 +62,7 @@ function Hotel.show(v: any): (Vector3?, string?)
 				guest.say(Strings.get("work.valet.say.out"))
 			elseif v.what == "in" then
 				Pad.hit("Keys", 0.8)
+				guest.act("give", "KeyTag")
 				guest.say(if (v.price or 0) >= 100000 then Strings.get("work.valet.say.dear", UI.formatCash(v.price)) else Strings.get("work.valet.say.in"))
 			else
 				Pad.hit("WorkBell", 0.8)

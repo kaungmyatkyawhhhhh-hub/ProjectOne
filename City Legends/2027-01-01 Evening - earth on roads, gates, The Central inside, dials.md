@@ -70,3 +70,20 @@ Open, best first: Rider's cut steel arms, Novotel's grey box, Junction City's bl
 - **Inya Lake shore.** From Google photos of the real walk: tar walk, cement strip, low white wall with posts, weeds and straw down to the water, stone bank along Pyay Road. 1,351 parts, about 104,000 triangles over the whole shore, streamed. Imported meshes came in half turned round again: the script turns them.
 - **Job pictures.** Taxi, delivery and police are now shots from the game like the other six: same worker, his car, a real place at night. Own clothes drawn for the courier and the officer (`tools/jobs/work_wear.py`); players do not wear these two yet.
 - **Found on the way:** the one-button check squeezed the map window for its phone test and then called its buttons "off screen". Fault of the check, repaired.
+
+## Night 1 to 2 January: five places rebuilt, real materials, Dala at night
+**Undo of everything here = version 3574.**
+- **Rebuilt from photos:** the stretch Myanmar Plaza to Meliá, the Plaza's car park, Meliá's hall, Novotel (outside, ramp, car park), Sedona (wing, garden, porch), The Central's car park. Placers `tools/yangon` + pack `place35` (103602997412593). Guessed because no photo exists: Novotel's car park, The Central's ramp, lanes and lobby.
+- **Real materials (colour, bumps, shine) on twelve famous places:** `tools/yangon/Pbr35.luau`, ids `PbrIds35.luau`. Weak phones: surfaces with the tag `Bumps` lose the extra pictures (`LowEnd.lua`).
+- **Blank pictures:** a picture copied to the group by script shows plain colour when the surface is `Overlay`. Always set `AlphaMode = Opaque`. This blanked Junction City's big screen and window walls.
+- **Glow and bumps together:** on Dala the glow mask was not drawn when the same surface also had bump and shine pictures. Look at night before calling it good.
+- **Changing a picture from a script in a running Play can show grey.** Judge only what was set in Edit before the Play. Junction City's screen: strength 0.9.
+- **Earth over a road:** Edit pictures show old, coarse earth. Put the camera there, wait 20 seconds, then take the picture.
+- **Menu pictures of places** went missing because the new, big meshes span the whole block: `BELONGS` in `MenuShots.lua` says which model belongs to which place. Every new model next to a place must go in there.
+- **PC players:** key list on the right like the owner's reference (`KeyList.lua`).
+- **Honest limits:** Roblox has no temporal anti-aliasing and no true street reflections. Pictures from the editor are flat; judge light in a Play.
+
+## Cabins: what the survey found (2 January)
+- Of all cabin parts 256 have full materials, 301 a shared material, 278 only a picture, 26 nothing. Worst: astin_dbx, toyoka_lc300, bentlee_contgt, chiron, veyron, audy_r8.
+- **Dot test first:** in many imported cars nearly all leather sits on ONE dot of the picture, so no bump picture can work. Cut those faces out into their own part (no vertex moves) and give them a shared material: `tools/cars/UvSplit35.luau`, then `CabinMat35.luau`.
+- Shared materials (`CL_LuxNappa`, `CL_LuxHoles`, `CL_LuxTwill`…) give better grain and cost no memory; own pictures only for seams, buttons and metal.

@@ -1129,6 +1129,12 @@ function Driving.isDriving(): boolean
 	return state ~= nil
 end
 
+-- what this car has, for the list of keys (client/KeyList)
+function Driving.keyInfo(): { [string]: boolean }?
+	local s = state
+	return if s and Driving.inputEnabled then { manual = s.manual == true, nitro = s.nitroOn == true or Config.DrivingFeel.NitroEnabled == true, electric = s.electric == true } else nil
+end
+
 function Driving.getRoot(): BasePart?
 	return if state then state.root else nil
 end

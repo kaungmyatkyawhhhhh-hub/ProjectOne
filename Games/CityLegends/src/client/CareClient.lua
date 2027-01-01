@@ -26,6 +26,7 @@ local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Windows = require(script.Parent:WaitForChild("Windows"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local PumpHand = require(script.Parent:WaitForChild("PumpHand")) :: any
 
 local Theme = Config.Theme
 local new = Pack.new
@@ -272,6 +273,7 @@ openService = function()
 end
 
 local function drawFuel(st: any)
+	PumpHand.ready()
 	local unit = if st.electric then "kWh" else "L"
 	local win = window(Strings.get(if st.electric then "care.stationEv" else "care.station"), if st.electric then "bolt" else "fuel", st.cash, 480, if st.freeFill then 230 else 282)
 	local page, W = win.page, win.w
@@ -295,9 +297,17 @@ local function drawFuel(st: any)
 		-- (the tank fills while you wait: all of it, or what the money buys)
 		local to = st.f + (1 - st.f) * (if dollars then math.min(dollars / st.fill, 1) else 1)
 		Pack.fill(level, to, seconds)
-		if not st.electric then
-			Audio.play("FuelFill", 1) -- the nozzle goes in, the pump hums
+		-- (1 Jan 2027) you get out and do it: client/PumpHand. The sound when the nozzle is in
+		local function hums()
+			if not st.electric then
+				Audio.play("FuelFill", 1) -- the nozzle goes in, the pump hums
+			end
 		end
+		local car = Driving.getModel()
+		if not (car and PumpHand.start(player, car, PumpHand.pumpFor(car), seconds, st.electric == true, hums)) then
+			hums()
+		end
+		task.spawn(ask, "filling") -- (so that the others see it)
 		task.wait(seconds)
 		local res = ask("fill", dollars)
 		busy = false

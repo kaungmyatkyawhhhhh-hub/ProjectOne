@@ -143,6 +143,7 @@ type Car = {
 	root: BasePart,
 	parts: Lamp,
 	skins: { SurfaceAppearance }, -- lamp pictures that shine by themselves (SKIN)
+	day: boolean, -- its picture has a real daytime light (attribute LampDay on the part): it shines by day, as DAY_STRIP does
 	id: string, -- the model's id (Cars.modelOf): DAY_STRIP and TINT go by it
 	beam: string?,
 	left: boolean?,
@@ -171,6 +172,7 @@ local function build(model: Model): Car?
 	end
 	local parts: Lamp = {}
 	local skins: { SurfaceAppearance } = {}
+	local day = false
 	local source: Light? = nil
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -182,6 +184,7 @@ local function build(model: Model): Car?
 			if sa then
 				sa.EmissiveStrength = 0
 				table.insert(skins, sa)
+				day = day or d:GetAttribute("LampDay") == true
 			end
 		elseif d:IsA("SpotLight") and d.Name ~= "LampBeam" and d.Name ~= "TailRoadGlow" then -- (24 Dec: the tail lamps' red road light was taken for the headlight: red headlights)
 			d.Enabled = false
@@ -197,6 +200,7 @@ local function build(model: Model): Car?
 		root = root,
 		parts = parts,
 		skins = skins,
+		day = day,
 		id = id,
 		glass = L.Glass[id] or L.LowGlass,
 		colour = CarLamps.colourOf(id, if source then source.Color else nil),
@@ -361,7 +365,7 @@ local function makeHalos(c: Car)
 end
 
 local function applyBeam(c: Car, beam: string)
-	beam = LampLife.popBeam(c, CarLamps.shown(c.id, beam))
+	beam = LampLife.popBeam(c, if c.day then beam else CarLamps.shown(c.id, beam))
 	if c.beam == beam then
 		return
 	end

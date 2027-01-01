@@ -55,3 +55,10 @@
 - "also u should makes tires not get worn out and it never gets damaged, so u can remove it from the car service options too cuz tires are gonna have infinite durability"
 - "and most of the car headlights look different from real life"
 - "These icons are hard to understand." (the map icons, no picture sent): every icon gets its short name under it
+- "this is driving empire, as u can see, the gui is clean. (on pc ) and also on the right side it shows the controls and that controls gui on right side doesnt even bother players. we should have like that too for keyboard players." (picture: small half-see-through key list on the right edge, key letter + small picture per row, above the speedometer)
+- "this is on the dala bridge" (real night photo, `Owner ref - Dala bridge at night (real).webp`): cables lit warm orange from floodlights at the foot, fading to dark by about a third of their height; tower warm; drum-shaped cable anchors beside the rail; steel three-bar rail on a low concrete kerb, fence behind it; small white floodlights on the kerb; white lamps on single arms; yellow line on both edges, white dashes, smooth concrete wall in the middle
+- "i am looking at the pictures in ur progress and i see that a lot of things are unrealistic rn, like the parts' physically based materials with normal and roughness maps, realistic contact shadows, atmospheric depth, physically accurate reflections, cinematic tone mapping, subtle bloom, temporal anti-aliasing, and all the detailed properties and stats of it. i am seeing a lot of blurry, unrealistic textures too."
+
+## Night of 2 January 2027, later
+- "do not forget this: always study first before the work"
+- "the cars interiors too, not just the famous buildings" (real materials: colour, bumps and shine, inside every car)

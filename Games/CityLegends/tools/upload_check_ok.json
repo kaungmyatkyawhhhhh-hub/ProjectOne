@@ -740,5 +740,15 @@
   ],
   "reason": "dial numbers and switch words only, looked at full size",
   "date": "2026-12-28"
+ },
+ "f1aea0d1ed4c8259d6ff923b395ac427c5d122aceacd80351ed82813fce788be": {
+  "file": "dbx_cabin_c.png",
+  "was": "LOOK",
+  "found": [
+   "upside down, text: 淼A/C | AUTO | ENGINE | 22A9 | Auto | DABAIA | START | STOP",
+   "text: TAAT2 | AIRBAG | EMCIME | PASS | OTUA"
+  ],
+  "reason": "car button words only, maker's sign removed",
+  "date": "2027-01-02"
  }
 }

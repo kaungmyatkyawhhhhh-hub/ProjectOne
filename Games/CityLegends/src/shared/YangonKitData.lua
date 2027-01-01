@@ -156,7 +156,9 @@ KD.SHOP = { walkup = { 0.35, 2.3, 2.9, 1 }, township = { 0.35, 4.3, 2.9, 2 }, co
 KD.SHOPS_OPEN = 0.72
 -- awnings, signs and bars of a lot, tinted: they were one bright blue in the whole city; sun and rain turn it slate, tan, grey
 -- (31 Dec, judge: "copied buildings"; the mesh itself is blue, so a tint must take the blue out: slate, dark green, faded brown-grey)
-KD.CLOTH = { rgb(150, 205, 215), rgb(255, 196, 120), rgb(135, 190, 175), rgb(184, 184, 160), rgb(190, 228, 96), rgb(160, 225, 255), rgb(255, 176, 96) }
+-- (2 Jan 2027: the window bars are in the same mesh and white, so lime and orange tints gave neon stripes in every window:
+-- only worn steel tones now, a little warm to calm the blue)
+KD.CLOTH = { rgb(150, 142, 122), rgb(122, 128, 114), rgb(196, 187, 164), rgb(112, 106, 96), rgb(170, 162, 144), rgb(136, 140, 130), rgb(98, 99, 96) }
 KD.LEAF = { rgb(198, 210, 212), rgb(178, 198, 180), rgb(206, 204, 176), rgb(164, 188, 176) } -- (lit leaves measured: ours 166,177,87, real 100,120,70)
 -- What hangs on a street front (28 Dec 2026; study: 6 to 10 AC units, 4 to 6 dishes, 10 to 14 tin hoods, washing, plants and
 -- cages on every 20 m; ours were bare). Templates HNG_h... (one picture, 13 meshes), built near only, like the window frames.

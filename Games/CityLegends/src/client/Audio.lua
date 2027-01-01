@@ -241,8 +241,9 @@ end
 
 -- (26 Dec) only the general sounds at the start: it was every sound of every car, 238 files, and the first car waited
 -- for all of them. Music streams when its turn comes (playIndex skips a track that won't)
+local LATER = { Work = true, Trolley = true, Sedona = true, Blackout = true, Truck = true, Red = true, Prison = true, Rob = true, Hop = true, Hum = true, Bounty = true }
 function Audio.preload()
-	local general = {}
+	local general, later = {}, {}
 	for key in Config.Sounds do
 		-- (28 Dec) what the bank has is loaded with the bank, not at the start; these four are also asked for by PedSounds
 		if SoundPlay.inBank(key) and not (key == "Step" or key == "ThudSoft" or key == "ThudHeavy" or key == "Tumble") then
@@ -250,7 +251,8 @@ function Audio.preload()
 		end
 		-- (the one per-car engine that swapped engines use is general)
 		if key ~= "Music" and not string.find(key, "^Exhaust_") and (key == "Engine_ferrara_458" or not string.find(key, "^Engine_")) then
-			table.insert(general, key)
+			-- (2 Jan 2027) what belongs to a job or a robbery comes 12 s later: it was 100 of the 177 files at the start
+			table.insert(if LATER[string.match(key, "^%u%l+") or ""] or string.find(key, "^StreetCam") then later else general, key)
 		end
 	end
 	fetch(general)
@@ -259,6 +261,7 @@ function Audio.preload()
 		SoundPlay.load("UI" .. name) -- (buttons are pressed long before the rest of the bank is in)
 	end
 	Audio.startMusic()
+	task.delay(12, fetch, later)
 	task.delay(60, loadBank) -- (somebody who stays on foot)
 end
 

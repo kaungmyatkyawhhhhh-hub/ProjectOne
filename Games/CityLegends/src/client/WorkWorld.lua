@@ -14,6 +14,7 @@ local Showrooms = require(Shared:WaitForChild("Showrooms"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 local Minimap = require(script.Parent:WaitForChild("Minimap")) :: any
 local People = require(script.Parent:WaitForChild("WorkPeople")) :: any
+local Act = (require(Shared:WaitForChild("PoseData")) :: any).Act
 local Flames = require(script.Parent:WaitForChild("WorkFlames")) :: any
 local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
 local Pads = require(script.Parent:WaitForChild("WorkPads")) :: any
@@ -284,6 +285,16 @@ function SHOW.cafe(v)
 			local g = if hit then thing("Glass", CFrame.new(hit.Position + Vector3.new(0, 0.02, 0))) else nil
 			if g then
 				task.delay(7, g.Destroy, g)
+				-- (first he is glad, then he drinks it)
+				local who = guest
+				task.delay(1.8, function()
+					if who and not who.gone and g.Parent then
+						g.Transparency = 1
+						who.act("drink", "Glass")
+						task.wait(Act.drink.time)
+						g.Transparency = 0
+					end
+				end)
 			end
 		end
 	end

@@ -24,6 +24,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
+local TaxiGuest = require(script.Parent:WaitForChild("TaxiGuest")) :: any
 local Activities = require(script.Parent:WaitForChild("Activities"))
 local ActivityData = require(Shared:WaitForChild("ActivityData"))
 
@@ -226,6 +227,7 @@ local function setState(st: any)
 	end
 	state = st
 	stateAt = os.clock()
+	TaxiGuest.task(if st.job == "taxi" then st.task else nil)
 	local alarm = type(st.task) == "table" and st.task.by
 	if alarm and alarm ~= alarmBy then -- (1 Jan) the police radio: an alarm against the clock
 		UI.toast(string.format("ALARM! You have %d seconds", math.max(1, math.floor(alarm - workspace:GetServerTimeNow()))), Theme.Danger)

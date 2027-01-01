@@ -336,8 +336,8 @@ local function refreshPill()
 		local text = pillText :: TextLabel
 		text.Text = if ready > 0 then string.format("REWARDS READY  ·  %d", ready) else "REWARDS"
 	end
-	-- (phones: on foot only, in the car it would sit over the pedals)
-	local show = ready > 0 and not UI.goalsReady and not (UI.isTouch and Driving.isDriving())
+	-- (on foot only: in the car the pedals or the key list stand there)
+	local show = ready > 0 and not UI.goalsReady and not Driving.isDriving()
 	if p:GetAttribute("Want") ~= show then
 		p:SetAttribute("Want", show) -- (the calm HUD may hide it meanwhile: only write a change)
 		p.Visible = show

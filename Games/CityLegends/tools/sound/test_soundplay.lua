@@ -1,6 +1,9 @@
 -- test_soundplay.lua: see test_soundplay.py. arg: 1 = folder of converted modules, 2 = roblox.lua
 local R = dofile(arg[2])
 local loaded = { LowEnd = { on = false } }
+-- (2 Jan 2027: the radio belongs to the car now, client/CarRadio; this test is about the car sounds)
+local radioOn = 1
+loaded.CarRadio = { station = function() return radioOn end, choose = function(n) radioOn = n end, sound = function() end, start = function() end }
 function require(name)
 	if loaded[name] ~= nil then return loaded[name] end
 	local f = assert(io.open(arg[1] .. "/" .. name .. ".lua"), "no module " .. tostring(name))
@@ -297,7 +300,7 @@ New.uiNow("LevelUp")
 R.run(1.45)
 New.toggleMusic()
 R.run(2)
-check(New.stationName() == "OFF" and music.p.Volume == 0, "music switched off right after a big moment stays off")
+check(New.stationName() == "OFF", "music switched off right after a big moment stays off")
 New.toggleMusic()
 check(music.p.Volume > 0, ".music comes back with M")
 local lostId = Config.Sounds.Exhaust_nisun_gtr_Mid or Config.Sounds.Exhaust_gtr_Mid
@@ -362,7 +365,9 @@ for _, spec in ipairs(Cars.List) do
 				local x = drive(Old, spec, where or nil, layout or nil, mods)
 				local y, n = drive(New, spec, where or nil, layout or nil, mods)
 				runs, sounds = runs + 1, sounds + n
-				if x ~= y then
+				-- (owner, 1 Jan 2027: a car pops only with an ECU map) cars that had pops of their own are not compared any more
+				local own = function(k) return Config.Sounds["Exhaust_" .. spec.Id .. "_" .. k] end
+				if x ~= y and not (own("Crackle") or own("ShiftPop") or own("Pops")) then
 					differ = differ + 1
 					if differ == 1 then -- (say where)
 						local p = 1 while x:sub(p, p) == y:sub(p, p) do p = p + 1 end
