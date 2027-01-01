@@ -56,3 +56,10 @@
 
 ## 1 Jan: fun rank names -> v5548, saved, not published
 13 of 20 names changed (list: Art/RankWordmarks/v2_block/README.md). SHORT start, reps, hud, bag, windows, errors pass; ArchCheck + test flags pass. FULL ran on v5544, just before the names; not repeated.
+
+## 1 Jan, 4:40 PM: live crash check (v5548, first ~10 h)
+- Crash rate 10.6% (31 Dec 13.5%; goal under 3%). Tablet 21%, phone 4%, computer 0%. iOS 18%, Android 5%. Small numbers: 14 crashes.
+- **They crash while joining.** Session browser (Creator Hub `observability/client-sessions`, exit reason Crashed, remove the "Has session logs" filter): 38 crashes in the last day, 33 lasted under 1 minute, 4 longer, 1 not read. All 14 on v5548 lasted 0.2-0.9 minutes.
+- 9 of them came 6:21-6:33 AM from iPads with 5.8 GB: probably one player trying again and again. It started on v5537, so v5548 did not cause it.
+- Memory at the crash 0.7-1.9 GB, also on devices with 5-11 GB: not simply full memory. No server crashes. iPads already get the light version.
+- Cause not found. Next: list what the client does 10-40 s after joining (preloads, ApplyMesh, portraits, first spawn), spread it out or remove it.
