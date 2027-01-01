@@ -1,5 +1,6 @@
 -- scenes.lua: the moments preview.lua draws
 return function(R, page, PHONE)
+	if (arg[3] or ""):find("^map") then dofile((arg[0]:gsub("ui_pack[/\\]preview%.lua$", "map/map_scene.lua")))(R, page, PHONE) return end -- (1 Jan 2027: the real map, the job cards)
 	local me = R.player
 	me:SetAttribute("StoreUnseen", 2)
 	local answers = {

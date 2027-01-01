@@ -171,24 +171,14 @@ local function reminders(player: Player, s: Session, c: CarCare.Care)
 	elseif due <= 0 and not s.warned.over then
 		s.warned.over = true
 		c.late = true
-		note(player, "Service overdue: Legends Service", "service")
+		note(player, "Service overdue: drive to a workshop", "service")
 	end
 	if c.e < W.EngineLimp and not s.warned.limp then
 		s.warned.limp = true
-		note(player, "Limp mode: get to Legends Service", "service")
+		note(player, "Limp mode: get to a workshop", "service")
 	elseif c.e < W.EngineFlash and not s.warned.flash then
 		s.warned.flash = true
-		note(player, "Engine misfiring: get to Legends Service", "service")
-	end
-	-- (owner, 2026-11-13) worn tyres lose a lot of grip: say so, and where to get new ones
-	if c.t < W.TyreBald and not s.warned.bald then
-		s.warned.bald, s.warned.tyre = true, true
-		note(player, "Tyres bald, very little grip: new tyres at Legends Service", "service")
-	elseif c.t < W.TyreWarn and not s.warned.tyre then
-		s.warned.tyre = true
-		note(player, "Tyres worn, less grip: new tyres at Legends Service", "service")
-	elseif c.t > W.TyreWarn + 5 then
-		s.warned.tyre, s.warned.bald = nil, nil
+		note(player, "Engine misfiring: get to a workshop", "service")
 	end
 	if c.f <= F.Low and not s.warned.low then
 		s.warned.low = true
@@ -365,8 +355,8 @@ local function atBay(car: Model?): boolean
 	if not car then
 		return false
 	end
-	local d = car:GetPivot().Position - S.Bay
-	return Vector3.new(d.X, 0, d.Z).Magnitude <= S.BayRadius + 6
+	local _, d = S.near(car:GetPivot().Position)
+	return d <= S.BayRadius + 6
 end
 
 local function atPump(car: Model?): boolean

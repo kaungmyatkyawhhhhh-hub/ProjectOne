@@ -15,7 +15,7 @@
 	  * update the HUD + the live gauge cluster on the dashboard
 	Car controls (keyboard): F start / stop the engine, Q / E shift down / up (manual /
 	sequential only: M or Settings switches; in automatic Q / E just say so), M automatic / sequential,
-	Left Shift clutch, P handbrake,
+	Left Ctrl clutch, Left Shift nitro, P handbrake,
 	T traction control, L lights, Z / X / C left blinker / hazards / right blinker, V camera,
 	(nitro is in but switched off: Config.DrivingFeel.NitroEnabled).
 	Touch and gamepad players start with the engine running and an automatic gearbox.
@@ -469,7 +469,7 @@ local function readInput(): (number, number, number, boolean, boolean)
 		return tester:GetAttribute("TestThrottle") or 0, tester:GetAttribute("TestBrake") or 0, tester:GetAttribute("TestSteer") or 0, tester:GetAttribute("TestHandbrake") == true, false
 	end
 	if UserInputService:GetFocusedTextBox() == nil then
-		clutch = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+		clutch = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
 		if UserInputService:IsKeyDown(Enum.KeyCode.W) or UserInputService:IsKeyDown(Enum.KeyCode.Up) then
 			throttle = 1
 		end
@@ -521,13 +521,13 @@ local function readInput(): (number, number, number, boolean, boolean)
 	return throttle, brake, math.clamp(steer, -1, 1), handbrake, clutch
 end
 
--- nitro: Left Ctrl or B, R1 on a gamepad, the N2O button on a phone (held)
+-- nitro: Left Shift (1 Jan 2027, owner; it was Left Ctrl, now the clutch) or B, R1 on a gamepad, the N2O button on a phone (held)
 local nitroTouch = false
 local function nitroHeld(): boolean
 	if not (Config.DrivingFeel.NitroEnabled or (state and state.nitroOn)) or Driving.nitroBlocked or not Driving.inputEnabled or UI.isGarageOpen() then
 		return false
 	end
-	if UserInputService:GetFocusedTextBox() == nil and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.B)) then
+	if UserInputService:GetFocusedTextBox() == nil and (UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.B)) then
 		return true
 	end
 	if UserInputService.GamepadEnabled and UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonR1) then
@@ -1025,6 +1025,7 @@ function Driving.detach()
 	end
 	s.ride:Destroy()
 	s.hull:Destroy()
+	s.ao.RigidityEnabled = false
 	-- (owner, 2026-11-02: "when a player exit a car the hands get left behind"): the driver's arms
 	-- (a local rig under the camera) go, and the steering wheel and needle parts that were posed by
 	-- hand (unwelded and anchored on this client) are put back at rest and welded to the car again,
@@ -2166,6 +2167,9 @@ function Driving.attach(model: Model)
 		warn("[CityLegends] car never got its drive parts, not attaching")
 		return
 	end
+	-- (1 Jan 2027, owner: "our car is like vibrating a bit") the soft hold let the body tremble round a steady order, 0.01 to
+	-- 0.05 degrees every frame, parked too; held firmly it is 0. Our own springs (pitch, roll) already do the leaning
+	ao.RigidityEnabled = true
 	-- the suspension (owner, 2026-10-24: the car "jerks around like it's driving on rocks" on the
 	-- bridge ramps and bounces under hard braking). The body is a box that used to slide on the road
 	-- on its bottom face: tipped by braking or a change of slope its edge dug into the road and was
@@ -3174,7 +3178,9 @@ Driving.buzz = buzz -- (25 Dec) phones: strength 0..1, seconds
 function Driving.init()
 	-- (2026-11-13) look around the car in the outside cameras (not in the cockpit or a menu)
 	CameraLook.init(function(): boolean
-		return state ~= nil and Driving.cameraMode ~= "Interior" and not Driving.cameraHold and not Driving.workshopOpen and not Driving.menuHold and not UI.isGarageOpen()
+		return state ~= nil and not Driving.cameraHold and not Driving.workshopOpen and not Driving.menuHold and not UI.isGarageOpen()
+	end, function(): boolean
+		return Driving.cameraMode == "Interior"
 	end)
 	-- (2026-11-08) the phone's shift paddles
 	UI.onShift = function(dir: number)

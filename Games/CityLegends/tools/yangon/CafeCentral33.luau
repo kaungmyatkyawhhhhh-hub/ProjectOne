@@ -8,11 +8,12 @@ sign, over the terrace's tables: nobody could walk to them. Needs Central31 in t
 	print(M.go())     -- builds the counter, moves the walls
 	print(M.check())  -- must say FINE
 	print(M.undo())   -- counter away, walls back
-The server and the players' games take their places from shared/WorkData.cafe (Counter, Work, Guest, Tables): the same numbers. ]]
+	print(M.away())   -- (1 Jan, second round, owner: "its supposed to be in a cafe inside") ONLY the counter away, the walls stay as they are
+The job is inside ORIGIN Coffee now (shared/WorkSpots.Cafe); this file keeps the old places of the terrace for itself. ]]
 local M = {}
 local RS = game:GetService("ReplicatedStorage")
 local V, NAME = Vector3.new, "CafeCounter33"
-local D = require(RS.Shared.WorkData).cafe
+local D = { Counter = CFrame.lookAt(V(34948.2, 45.35, 25424.2), V(34948.2, 45.35, 25424.2) + V(-0.99, 0, -0.11)), Work = V(34951.6, 45.35, 25424.6), Guest = V(34944, 45.35, 25423.7), Tables = { V(34942.9, 45.35, 25434.6), V(34940.2, 45.35, 25460.4) } }
 local MID, GLASS, INSIDE = V(34973.5, 0, 25458.5), 26, 17.5 -- middle of the round corner, its glass, where the 16 deep walls belong
 local VARIANT = { CounterBody = { Enum.Material.WoodPlanks, "YgnTeakPanel" }, CounterTop = { Enum.Material.Granite, "YgnTerrazzoGrey" } }
 
@@ -158,5 +159,12 @@ function M.undo()
 		end
 	end
 	return "counter away, " .. n .. " walls back"
+end
+function M.away()
+	local m = marks():FindFirstChild(NAME)
+	if m then
+		m:Destroy()
+	end
+	return if m then "counter away, walls untouched" else "no counter there, walls untouched"
 end
 return M

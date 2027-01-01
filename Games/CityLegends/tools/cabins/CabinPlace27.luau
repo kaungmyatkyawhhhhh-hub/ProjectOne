@@ -11,8 +11,8 @@ local v = Vector3.new
 -- CARS (written by tools/cabins/place.py, do not type here)
 local CARS = {
 	bentz_gls = {
-		model = 127154856678564,
-		pic = { c = 123235985254478, r = 97455285674589, m = 89478582155220, n = 73510484948949 },
+		model = 119471721465281,
+		pic = { c = 120643588129989, r = 129131432382767, m = 89478582155220, n = 114148719922890 }, seat = { c = 92887786740985, r = 105670444126702, m = 108642454146509, n = 101027606170612 },
 		two = true,
 		old = { "Body_Belt", "Body_Belt2", "Body_Cabin10", "Body_Cabin11", "Body_Cabin12", "Body_Cabin2", "Body_Cabin3", "Body_Cabin4", "Body_Cabin5", "Body_Cabin6", "Body_Cabin7", "Body_Cabin8", "Body_Cabin_p1", "Body_Cabin_p2", "Body_Chrome4", "Body_Chrome5", "Body_Chrome6", "Body_Chrome7", "Body_Leather", "Body_Leather2", "Body_Leather3", "Body_Leather4", "Body_Trim3", "Body_Trim4", "SteeringWheel_t24" },
 		cover = {  },
@@ -36,20 +36,27 @@ local CARS = {
 			{ "Wheel_Nappa", "SteeringWheel_t24_Leather", "", v(-0.39025, 0.20835, -0.66341), v(0.37135, 0.24582, 0.21984), { 222, 213, 198 }, "CL_LuxNappa", "Nappa" },
 			{ "Wheel_Detail", "SteeringWheel_t24_Keys", "", v(-0.39025, 0.21774, -0.60765), v(0.30709, 0.03873, 0.05705), { 255, 255, 255 }, "", "Detail" },
 			{ "Hard", "Body_Cabin_Hard", "", v(-0.00001, 0.21576, 0.31347), v(1.57498, 1.15082, 2.37519), { 30, 30, 32 }, "CL_CabinHard", "Hard" },
-			{ "Detail", "Body_Cabin_Detail", "", v(-0.00001, 0.07686, 0.25032), v(1.57405, 0.64970, 2.22022), { 255, 255, 255 }, "", "Detail" },
-			{ "Red_Front", "Body_Cabin_Red_Front", "", v(0.01142, 0.20484, -0.15810), v(1.47347, 0.83368, 0.90927), { 104, 47, 44 }, "CL_LuxNappa", "Nappa" },
-			{ "Red_Rear", "Body_Cabin_Red_Rear", "", v(-0.00005, 0.12286, 0.97232), v(1.27339, 0.90816, 0.86125), { 104, 47, 44 }, "CL_LuxNappa", "Nappa" },
-			{ "Cream", "Body_Cabin_Cream", "", v(-0.00001, 0.02656, 0.52300), v(1.65075, 0.84650, 3.60214), { 222, 213, 198 }, "CL_LuxNappa", "Nappa" },
+			{ "Detail", "Body_Cabin_Detail", "", v(-0.00001, 0.07504, 0.12366), v(1.57405, 0.64606, 1.96691), { 255, 255, 255 }, "", "Detail" },
+			{ "Red_Front", "Body_Cabin_Red_Front", "", v(0.01142, 0.09272, -0.15810), v(1.47347, 0.60945, 0.90927), { 80, 43, 36 }, "CL_LuxNappa", "Nappa" },
+			{ "Red_Rear", "Body_Cabin_Red_Rear", "", v(-0.00005, 0.05965, 0.97993), v(1.27339, 0.78174, 0.87647), { 80, 43, 36 }, "CL_LuxNappa", "Nappa" },
+			{ "Cream", "Body_Cabin_Cream", "", v(-0.00001, 0.02656, 0.52300), v(1.65075, 0.84650, 3.60214), { 226, 218, 204 }, "CL_LuxNappa", "Nappa" },
 			{ "Pile", "Body_Cabin_Pile", "", v(0.00359, -0.06468, 0.63598), v(1.48525, 0.89370, 3.76280), { 186, 176, 160 }, "CL_LuxPile", "Pile" },
-			{ "Satin", "Body_Cabin_Satin", "", v(-0.00001, 0.06941, 0.28582), v(1.60493, 0.65297, 2.20119), { 205, 205, 207 }, "CL_LuxSatin", "Satin" },
-			{ "Red_Dash", "Body_Cabin_Red_Dash", "", v(-0.00006, 0.24552, -0.11606), v(1.62988, 0.25653, 2.40811), { 104, 47, 44 }, "CL_LuxNappa", "Nappa" },
-			{ "Oak", "Body_Cabin_Oak", "", v(-0.00001, 0.13537, 0.26022), v(1.50288, 0.56444, 2.26285), { 62, 57, 56 }, "CL_LuxOak", "Oak" },
-			{ "Ambient", "Body_Cabin_Ambient", "", v(-0.00001, 0.23504, -0.03767), v(1.49727, 0.10395, 1.53320), { 168, 64, 232 }, "", "Ambient" },
+			{ "Satin", "Body_Cabin_Satin", "", v(-0.00001, 0.06941, 0.28043), v(1.60493, 0.65297, 2.21196), { 186, 186, 189 }, "CL_LuxSatin", "Satin" },
+			{ "Red_Dash", "Body_Cabin_Red_Dash", "", v(-0.00006, 0.24552, -0.11606), v(1.62988, 0.25653, 2.40811), { 80, 43, 36 }, "CL_LuxNappa", "Nappa" },
+			{ "Oak", "Body_Cabin_Oak", "", v(-0.00001, 0.13537, 0.26022), v(1.50288, 0.56444, 2.26285), { 46, 43, 43 }, "CL_LuxOak", "Oak" },
+			{ "Cream_Rear", "Body_Cabin_Cream_Rear", "", v(0.00153, 0.06865, 0.91972), v(0.24032, 0.07267, 0.46455), { 226, 218, 204 }, "CL_LuxNappa", "Nappa" },
+			{ "Seats_Rear", "Body_Cabin_Seats_Rear", "", v(0.00000, 0.16859, 1.24094), v(1.24800, 0.83009, 0.31935), { 255, 255, 255 }, "", "Seat" },
+			{ "Seats_Front", "Body_Cabin_Seats_Front", "", v(0.00000, 0.49667, 0.15652), v(1.14818, 0.24820, 0.11341), { 255, 255, 255 }, "", "Seat" },
+			{ "Panel", "Body_Cabin_Panel", "", v(0.00000, 0.25797, 1.26861), v(0.13867, 0.28260, 0.13310), { 255, 255, 255 }, "", "Seat" },
+			{ "Chrome", "Body_Cabin_Chrome", "", v(0.00000, 0.16968, 0.46338), v(0.14000, 0.46776, 1.74816), { 178, 179, 183 }, "CL_LuxSatin", "Satin" },
+			{ "PadRear", "Body_Cabin_PadRear", "", v(0.00000, 0.11167, 0.81000), v(0.20000, 0.02599, 0.12227), { 8, 8, 10 }, "CL_CabinPiano", "Piano" },
+			{ "PadConsole", "Body_Cabin_PadConsole", "", v(0.00000, -0.04200, 0.14917), v(0.15400, 0.02617, 0.01326), { 8, 8, 10 }, "CL_CabinPiano", "Piano" },
+			{ "Ambient", "Body_Cabin_Ambient", "", v(-0.00001, 0.23500, -0.03768), v(1.49646, 0.10404, 1.53318), { 168, 64, 232 }, "", "Ambient" },
 		},
 	},
 	bentz_s680 = {
-		model = 117749376541928,
-		pic = { c = 108636961577285, r = 136284598457668, m = 128747187445026, n = 104756393635308 },
+		model = 98817770055921,
+		pic = { c = 76207585245232, r = 93771834007599, m = 121872042603340, n = 94502587182166 }, seat = { c = 78154792134073, r = 129390291740959, m = 108642454146509, n = 81700599226353 },
 		two = true,
 		old = { "Body_Cabin_p1", "Body_Cabin_p2", "Body_Leather", "SteeringWheel_t22" },
 		cover = {  },
@@ -65,19 +72,23 @@ local CARS = {
 			{ "SeeThrough_Window", v(0.01000, 0.24667, -0.04333), v(1.83667, 0.80667, 5.38000) },
 		},
 		parts = { -- file, name in the game, door ("" = the body), middle from the root, size, colour, variant, kind, what it is when it moves, its hinge
-			{ "Lining", "Body_Cabin_Lining", "", v(0.01019, 0.11989, 0.43718), v(1.67461, 1.20955, 3.11724), { 231, 223, 208 }, "CL_LuxLining", "Lining" },
-			{ "Nappa", "Body_Cabin_Nappa", "", v(0.01019, 0.04343, 0.26741), v(1.66963, 1.11659, 2.76500), { 228, 217, 198 }, "CL_LuxNappa", "Nappa" },
+			{ "Lining", "Body_Cabin_Lining", "", v(0.01019, 0.11989, 0.43718), v(1.59447, 1.20955, 3.11724), { 231, 223, 208 }, "CL_LuxLining", "Lining" },
+			{ "Nappa", "Body_Cabin_Nappa", "", v(0.01019, 0.04343, 0.26741), v(1.67461, 1.11659, 2.76500), { 210, 200, 186 }, "CL_LuxNappa", "Nappa" },
 			{ "Pile", "Body_Cabin_Pile", "", v(0.01019, -0.17362, -0.07581), v(1.61234, 0.68249, 2.49308), { 206, 194, 173 }, "CL_LuxPile", "Pile" },
 			{ "DarkNappa", "Body_Cabin_DarkNappa", "", v(0.01019, 0.25190, 0.44850), v(1.64655, 0.75468, 3.33930), { 38, 37, 38 }, "CL_LuxNappa", "DarkNappa" },
 			{ "Hard", "Body_Cabin_Hard", "", v(0.01019, 0.14321, 0.16210), v(1.91859, 1.25355, 2.64130), { 28, 28, 29 }, "CL_CabinHard", "Hard" },
 			{ "Detail", "Body_Cabin_Detail", "", v(0.01020, 0.14984, 0.40439), v(1.69790, 1.15569, 3.04363), { 255, 255, 255 }, "", "Detail" },
 			{ "Satin", "Body_Cabin_Satin", "", v(0.01019, 0.18085, 0.38511), v(1.62726, 0.78820, 2.42723), { 205, 205, 207 }, "CL_LuxSatin", "Satin" },
 			{ "Piano", "Body_Cabin_Piano", "", v(0.01012, 0.27098, -0.13118), v(1.40533, 0.93397, 2.08330), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
-			{ "Holes", "Body_Cabin_Holes", "", v(0.01019, 0.02571, 0.35492), v(1.29456, 0.63812, 2.05665), { 231, 221, 203 }, "CL_LuxHoles", "Holes" },
+			{ "PadLeft", "Body_Cabin_PadLeft", "", v(-0.39098, 0.29956, 0.27810), v(0.28806, 0.18414, 0.00140), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
+			{ "PadRight", "Body_Cabin_PadRight", "", v(0.41135, 0.29956, 0.27810), v(0.28806, 0.18414, 0.00140), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
 			{ "Wheel_Satin", "SteeringWheel_t22_Satin", "", v(-0.39102, 0.12094, -0.64245), v(0.38098, 0.19104, 0.24131), { 205, 205, 207 }, "CL_LuxSatin", "Satin" },
 			{ "Wheel_Detail", "SteeringWheel_t22_Keys", "", v(-0.40732, 0.18620, -0.65719), v(0.34838, 0.29703, 0.21728), { 255, 255, 255 }, "", "Detail" },
-			{ "Wheel_Nappa", "SteeringWheel_t22_Leather", "", v(-0.38793, 0.18444, -0.64186), v(0.37231, 0.35924, 0.24249), { 228, 217, 198 }, "CL_LuxNappa", "Nappa" },
+			{ "Wheel_Nappa", "SteeringWheel_t22_Leather", "", v(-0.38793, 0.18444, -0.64186), v(0.37231, 0.35924, 0.24249), { 210, 200, 186 }, "CL_LuxNappa", "Nappa" },
 			{ "Wheel_Piano", "SteeringWheel_t22_Piano", "", v(-0.38793, 0.11822, -0.63413), v(0.32503, 0.17828, 0.22366), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
+			{ "Seats", "Body_Cabin_Seats", "", v(0.01019, 0.01269, 0.39701), v(1.59949, 0.99922, 2.14069), { 255, 255, 255 }, "", "Seat" },
+			{ "Chrome", "Body_Cabin_Chrome", "", v(0.01000, 0.10440, 0.80747), v(1.22597, 0.52633, 1.50557), { 205, 205, 207 }, "CL_LuxSatin", "Satin" },
+			{ "PadRear", "Body_Cabin_PadRear", "", v(0.01000, -0.00700, 0.80167), v(0.15333, 0.00000, 0.12000), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
 			{ "Ambient", "Body_Cabin_Ambient", "", v(0.01115, 0.22216, 0.04018), v(1.53231, 0.05903, 1.89511), { 168, 64, 232 }, "", "Ambient" },
 		},
 	},
@@ -1233,21 +1244,22 @@ local OLD = {}
 for _, n in car.old do
 	OLD[n] = true
 end
-local function picture(p, withMetal, glow)
-	if car.pic.c == 0 then
+local function picture(p, withMetal, glow, seat)
+	local pic = if seat then car.seat else car.pic -- (1 Jan 2027: kind "Seat" has its own four pictures)
+	if pic.c == 0 then
 		return
 	end
 	local s = Instance.new("SurfaceAppearance")
 	s.Name = "Cabin27"
-	s.ColorMap = "rbxassetid://" .. car.pic.c
-	if car.pic.r ~= 0 then
-		s.RoughnessMap = "rbxassetid://" .. car.pic.r
+	s.ColorMap = "rbxassetid://" .. pic.c
+	if pic.r ~= 0 then
+		s.RoughnessMap = "rbxassetid://" .. pic.r
 	end
-	if withMetal and car.pic.m ~= 0 then
-		s.MetalnessMap = "rbxassetid://" .. car.pic.m
+	if withMetal and pic.m ~= 0 then
+		s.MetalnessMap = "rbxassetid://" .. pic.m
 	end
-	if car.pic.n then
-		s.NormalMap = "rbxassetid://" .. car.pic.n
+	if pic.n then
+		s.NormalMap = "rbxassetid://" .. pic.n
 	end
 	if glow and WHITE ~= "rbxassetid://0" then
 		s.EmissiveMaskContent = Content.fromUri(WHITE)
@@ -1333,6 +1345,8 @@ for _, id in IDS do
 		p.Color, p.Material, p.MaterialVariant, p.Reflectance, p.Transparency = Color3.fromRGB(r[6][1], r[6][2], r[6][3]), Enum.Material.SmoothPlastic, r[7], 0, 0
 		if kind == "Detail" then
 			picture(p, true)
+		elseif kind == "Seat" then
+			picture(p, true, nil, true)
 		elseif kind == "Dials" or kind == "Needle" then
 			p.CastShadow = false
 			picture(p, false, if kind == "Dials" then 0.8 else 1.1)

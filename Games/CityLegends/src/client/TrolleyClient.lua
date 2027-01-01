@@ -18,6 +18,7 @@ local D = require(Shared:WaitForChild("TrolleyData"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 local Room = require(script.Parent:WaitForChild("TrolleyRoom"))
 
 local TrolleyClient = {}
@@ -53,8 +54,10 @@ end
 local function build()
 	local box = Pack.scaled({ Name = "TrolleyTitle", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.23), Size = UDim2.fromOffset(if touch then 460 else 1000, if touch then 34 else 60), ZIndex = 3, Visible = false, Parent = UI.screen() })
 	local title = Pack.text("", if touch then 21 else 40, if touch then 4 else 7, { Name = "Title", ZIndex = 20, Parent = box })
-	local small = Pack.scaled({ Name = "TrolleyBlocks", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.23, if touch then 34 else 60), Size = UDim2.fromOffset(300, if touch then 24 else 40), ZIndex = 3, Visible = false, Parent = UI.screen() })
+	local small = Pack.scaled({ Name = "TrolleyBlocks", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.23), Size = UDim2.fromOffset(300, if touch then 24 else 40), ZIndex = 3, Visible = false, Parent = UI.screen() })
 	local count = Pack.text("", if touch then 17 else 30, if touch then 3 else 5, { Name = "Count", ZIndex = 20, TextColor3 = Config.Theme.Money, Parent = small })
+	TopRow.add("Title", box, title)
+	TopRow.add("Blocks", small)
 	local w, h = if touch then 116 else 190, if touch then 44 else 58
 	local holder = Pack.scaled({ Name = "TrolleyLetGo", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, if touch then -176 else -40), Size = UDim2.fromOffset(w, h), ZIndex = 3, Visible = false, Parent = UI.screen() })
 	local b = Pack.button("red", if touch then "LET GO" else "X  LET GO", if touch then 17 else 26, { Name = "LetGo", Size = UDim2.fromScale(1, 1), Parent = holder })
@@ -150,7 +153,7 @@ local function frame(dt: number)
 		end
 		return
 	end
-	local seed, _, alarm = string.match(run, "^(%d+),([%d.]+),([%d.]+)$")
+	local seed, start, alarm = string.match(run, "^(%d+),([%d.]+),([%d.]+)$")
 	if not seed then
 		return
 	elseif not g or g.seed ~= seed then
@@ -164,6 +167,10 @@ local function frame(dt: number)
 			Audio.play("RobSeen", 0.9)
 			say("ALARM! " .. out(), RED, 4)
 		end
+	end
+	local line = Room.eyes(workspace:GetServerTimeNow() - (tonumber(start) :: number), os.clock() < (hud.calm or 0))
+	if inside and line and line == D.section((D.own(cam.Focus.Position))) then
+		Audio.play("TrolleyLine", 0.5)
 	end
 	g.ring.Volume = if t then (if inside then 0.3 else 0.45) else 0
 	for _, n in Room.shutters(t, push) do
@@ -209,7 +216,7 @@ local function told(m: any)
 		door()
 		Audio.play(if m.line == 5 then "TrolleyGoods" else "TrolleyFront", 1)
 		if m.kind == "in" then
-			say(if m.line == 5 then "QUIET: THE FIRST BLOCK STARTS THE ALARM" else "LOAD THE TROLLEY: WALK PAST THE MONEY", GREEN, 4)
+			say(if m.line == 5 then "QUIET: KEEP OFF EVERYTHING RED" else "LOAD THE TROLLEY: WALK PAST THE MONEY", GREEN, 4)
 		end
 	elseif m.kind == "took" then
 		had[m.i] = true
@@ -224,6 +231,21 @@ local function told(m: any)
 			Audio.play("RobFull", 1)
 			say("TROLLEY FULL: GET OUT", GREEN, 3)
 		end
+	elseif m.kind == "seen" then
+		hud.calm = os.clock() + D.Calm
+		hud.shake = 0.5
+		Audio.play("TrolleySeen", 1)
+		if m.lost > 0 then
+			Audio.play("TrolleyDrop", 0.9)
+			say("SEEN! MONEY FELL OFF", RED, 1.6)
+			UI.popup("-" .. Money.cash(m.lost), 0, Config.Theme.Danger)
+		end
+	elseif m.kind == "slipped" then
+		Audio.play("TrolleyGhost", 0.9)
+		say("NOBODY SAW YOU: QUICK, TO YOUR CAR", GREEN, 5)
+	elseif m.kind == "police" then
+		Audio.play("TrolleyPolice", 1)
+		say("POLICE INSIDE: RUN", RED, 4)
 	elseif m.kind == "out" then
 		door()
 		Audio.play("RobAway", 1)

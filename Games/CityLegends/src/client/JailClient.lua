@@ -25,6 +25,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local HandGames = require(script.Parent:WaitForChild("HandGames"))
@@ -421,6 +422,7 @@ local bailButton: any
 local function buildCard(): Frame
 	local at = if UI.isTouch then (Pack.mid(320)) else 0
 	local c = Pack.scaled({ Name = "LockupCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, at, 0, 8), Size = UDim2.fromOffset(320, 66), Visible = false, Parent = UI.screen() }, if UI.isTouch then 1 else 1.7)
+	TopRow.add("Lockup", c)
 	local tile = Pack.piece("tile", 2.5, { Name = "Tile", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
 	timeText = Pack.text("", 19, 0, { TextColor3 = Pack.WHITE, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 8), Size = UDim2.fromOffset(136, 24), ZIndex = 21, Parent = tile })
 	hintText = Pack.text("", 12.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(12, 41), Size = UDim2.new(1, -24, 0, 18), ZIndex = 21, Parent = tile })

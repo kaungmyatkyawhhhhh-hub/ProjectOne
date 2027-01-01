@@ -25,6 +25,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
+local Poses = require(script.Parent:WaitForChild("Poses")) :: any -- (1 Jan 2027) what the body does
 local StreetLife = require(script.Parent:WaitForChild("YangonStreetLife"))
 
 local Punch = {}
@@ -191,6 +192,7 @@ local swungAt: { [Player]: number } = {}
 local function move(who: Player)
 	hand[who] = not hand[who]
 	swungAt[who] = os.clock()
+	Poses.cut(who)
 	sound("PunchSwing", who)
 	local character = who.Character
 	local _, root = bodyOf(who)

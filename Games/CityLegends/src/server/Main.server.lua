@@ -473,6 +473,7 @@ guard("CarLevels", function() CarLevels.init(ctx) end)
 guard("OnFoot", function() OnFoot.init(ctx) end)
 guard("Doors", function() require(script.Parent:WaitForChild("Doors")).init(ctx) end) -- (2026-11-08) scissor doors (Config.Doors)
 guard("Hop", function() require(script.Parent:WaitForChild("Hop")).init(ctx) end) -- (1 Jan 2027) the big Tri-Stars' bounce key
+guard("CarRadio", function() require(script.Parent:WaitForChild("CarRadio")).init(ctx) end) -- (1 Jan 2027) the radio is the car's
 guard("Police", function() Police.init(ctx) end)
 local Rob = require(script.Parent:WaitForChild("Rob"))
 guard("Rob", function() Rob.init(ctx, Police) end) -- (26 Dec 2026) what every robbery shares: taps, bag, shutter, streak (before them all)
@@ -898,6 +899,7 @@ guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(
 guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
 guard("CarJobs", function() CarJobs.init(ctx, Police) end)
 guard("Guns", function() require(script.Parent:WaitForChild("Guns")).init(ctx, Police) end) -- (26 Dec 2026) the two guns, Config.Guns
+guard("Doing", function() require(script.Parent:WaitForChild("Doing")).init() end) -- (1 Jan 2027) what somebody's hands do, for the others' screens
 guard("Punch", function() require(script.Parent:WaitForChild("Punch")).init(ctx) end) -- (27 Dec 2026) the fist, Config.Punch
 guard("Trolley", function() require(script.Parent:WaitForChild("Trolley")).init(ctx, Police) end) -- (1 Jan 2027) the CB Bank in The Central, Config.Robberies.Trolley
 guard("SedonaDrop", function() require(script.Parent:WaitForChild("SedonaDrop")).init(ctx, Police) end) -- (30 Dec 2026) the robbery on the front of the Sedona, Config.Robberies.Sedona
@@ -1114,7 +1116,10 @@ ClaimStarter.OnServerInvoke = function(player: Player, carId: any)
 	return { ok = true, data = PlayerData.snapshot(player) }
 end
 
--- fast travel from the world map: to a venue's kerb (or your house), you and your car
+-- fast travel from the world map: only home (1 Jan 2027, owner: "u shouldnt make almost everything fast travelable"), and a robbery's NEXT
+-- (rob). Everywhere else you drive: the map draws the way
+local JobTravel = require(script.Parent:WaitForChild("JobTravel"))
+guard("JobTravel", function() JobTravel.init(ctx) end)
 local lastTravel: { [Player]: number } = {}
 local function travel(player: Player, spotId: string, rob: { Vector3 }?): any -- (rob = the place Rob.jump gave)
 	if not rob and ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
@@ -1129,8 +1134,16 @@ local function travel(player: Player, spotId: string, rob: { Vector3 }?): any --
 	if Activities.isBusy(player) or CarJobs.busy(player) then
 		return { ok = false, message = "Finish your race or job first" }
 	end
-	if not rob and spotId ~= "home" and not TravelSpots.get(spotId) then
-		return { ok = false, message = "Unknown place" }
+	if not rob then
+		if player:GetAttribute("Rope") or player:GetAttribute("InBlackout") or player:GetAttribute("InTrolley") then
+			return { ok = false, message = "Not during a robbery" }
+		elseif player:GetAttribute("WorkJob") or player:GetAttribute("Officer") then
+			return { ok = false, message = "Finish your race or job first" }
+		end
+		-- (tests in Studio may still jump to any place: workspace attribute TravelAnywhere)
+		if spotId ~= "home" and not (game:GetService("RunService"):IsStudio() and workspace:GetAttribute("TravelAnywhere") and TravelSpots.get(spotId)) then
+			return { ok = false, message = "Drive there: set a route" }
+		end
 	end
 	local wait = Config.Menu.FastTravelCooldown - (os.clock() - (lastTravel[player] or -1e9))
 	if wait > 0 and not rob then
@@ -1154,7 +1167,7 @@ local function travel(player: Player, spotId: string, rob: { Vector3 }?): any --
 		local drive, door = Houses.homeSpot(player)
 		cf = if inCar then drive else door
 		if not cf then
-			return { ok = false, message = "Place a house first (Legends Realty)" }
+			return { ok = false, message = "Place a house first (Menu > Houses)" }
 		end
 	else
 		local spot = TravelSpots.get(spotId)
@@ -1168,9 +1181,8 @@ local function travel(player: Player, spotId: string, rob: { Vector3 }?): any --
 	end
 	-- the ground there reaches the player's game first
 	RoomsNear.ready(cf.Position)
-	pcall(function()
-		player:RequestStreamAroundAsync(cf.Position, 8)
-	end)
+	-- (1 Jan 2027) not waited for: the game there looks for the ground itself before it moves anybody (Main.client, settle)
+	task.spawn(pcall, player.RequestStreamAroundAsync, player, cf.Position, 8)
 	if rob and (player.Character or player:GetAttribute("Lockup") or player:GetAttribute("Loot")) then
 		return { ok = false, message = "Drive there this time" } -- (he got out, or was caught, while the streets came)
 	end
@@ -1184,6 +1196,11 @@ end
 FastTravel.OnServerInvoke = function(player: Player, spotId: any)
 	if type(spotId) ~= "string" or #spotId > 40 then
 		return { ok = false, message = "Unknown place" }
+	end
+	-- (1 Jan 2027) "job:cafe": taking a job takes you to its place (server/JobTravel.lua)
+	local job = string.match(spotId, "^job:(%w+)$")
+	if job then
+		return JobTravel.take(player, job)
 	end
 	-- (27 Dec) NEXT on a robbery's pay card: "rob:bank"; "near:bank" = the card is up, the ground there may start to come
 	local how, robId = string.match(spotId, "^(%l+):(%w+)$")

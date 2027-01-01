@@ -4,22 +4,25 @@
 	and only while it drives. Traffic keeps clear of it (client/Traffic reads the folder CashTruck). The bags on the road are
 	this player's own.
 	The lock on its back doors jumps left, right, middle (TruckPath.spot): a lane of light runs from it over the road, amber,
-	green while your car is in it: then every shot counts three times. Seen only by who has a gun and drives behind it.
+	green while your car is in it. (1 Jan 2027) No gun needed: HOOK ON from close behind (I: J opens the leaderboard, or the button on a phone), then stay
+	close behind it: the cable pulls the doors open (the bar under the lock), twice as fast in the lane. The lane is seen by who is
+	hooked on, or has a gun.
 ]]
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local T = require(Shared:WaitForChild("RobData")).Truck
 local TruckPath = require(Shared:WaitForChild("TruckPath"))
+local HolyPlaces = require(Shared:WaitForChild("HolyPlaces"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
-local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local GunsClient = require(script.Parent:WaitForChild("GunsClient"))
 local TrafficBodies = require(script.Parent:WaitForChild("TrafficBodies"))
@@ -98,13 +101,16 @@ local function buildLane()
 	local mid = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = sign }
 	local lock = Pack.icon("lock", w * 0.8, mid)
 	local arrow = Pack.icon("left", w * 0.6, mid)
-	lane = { at = at, beams = beams, sign = sign, lock = lock, arrow = arrow }
+	-- how far the doors are open
+	local bar, fill = Pack.bar({ Name = "Doors", Accent = "green", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(0.6, 0, 0, if UI.isTouch then 6 else 10), Parent = sign })
+	bar.Visible = false
+	lane = { at = at, beams = beams, sign = sign, lock = lock, arrow = arrow, bar = bar, fill = fill }
 end
 
 local function moveLane(t: number, dt: number)
 	local me = if Driving.isDriving() then Driving.getRoot() else nil
 	local pos, dir = TruckPath.now(t)
-	local on = me ~= nil and pos ~= nil and player:GetAttribute("HasGun") == true and not player:GetAttribute("Officer") and not workspace:GetAttribute("TruckOpen") and t > ((workspace:GetAttribute("TruckStart") :: number?) or math.huge)
+	local on = me ~= nil and pos ~= nil and (player:GetAttribute("HasGun") == true or player:GetAttribute("Hooked") == true) and not player:GetAttribute("Officer") and not workspace:GetAttribute("TruckOpen") and t > ((workspace:GetAttribute("TruckStart") :: number?) or math.huge)
 	local back = if me and pos then (pos - me.Position):Dot(dir) else 0
 	if not on or not me or not pos or back < 0 or (pos - me.Position).Magnitude > T.Range * 1.7 then
 		clearLane()
@@ -133,8 +139,16 @@ local function moveLane(t: number, dt: number)
 			a.CFrame = CFrame.fromMatrix(p + right * offset + Vector3.new(0, 0.35, 0), -way, right:Cross(way))
 		end
 	end
-	local good = TruckPath.lined(t, me.Position)
+	local far = player:GetAttribute("Hooked") == true and (pos - me.Position).Magnitude > T.Hook.Close
+	local good = TruckPath.lined(t, me.Position) and not far
+	-- (hooked: amber = it pulls, green = twice as fast, red = too far back or beside it, nothing happens)
 	local color = if good then GREEN else AMBER
+	if player:GetAttribute("Hooked") and (far or TruckPath.beside(t, me.Position) > T.Hook.Side) then
+		color = Pack.RED
+	end
+	local open = 1 - ((workspace:GetAttribute("TruckDoors") :: number?) or 1)
+	l.bar.Visible = open > 0
+	l.fill.Size = UDim2.fromScale(open, 1)
 	for _, b in l.beams do
 		b.Color = ColorSequence.new(color)
 	end
@@ -149,8 +163,77 @@ local function moveLane(t: number, dt: number)
 		local p, way = TruckPath.lane(t, back)
 		local right = way:Cross(Vector3.yAxis).Unit
 		local go = if p then (p - me.Position):Dot(right) else 0
-		Pack.setIcon(l.arrow, if go > 0 then "right" else "left")
-		l.arrow.Position = UDim2.fromScale(if go > 0 then 0.85 else 0.15, 0.5)
+		if far then
+			Pack.setIcon(l.arrow, "up") -- (closer)
+			l.arrow.Position = UDim2.fromScale(0.85, 0.5)
+		else
+			Pack.setIcon(l.arrow, if go > 0 then "right" else "left")
+			l.arrow.Position = UDim2.fromScale(if go > 0 then 0.85 else 0.15, 0.5)
+		end
+	end
+end
+
+---------------------------------------------------------------------
+-- the cable
+---------------------------------------------------------------------
+local hud: any = nil
+local call: RemoteEvent
+local function hookOn()
+	if hud and hud.holder.Visible then
+		call:FireServer()
+	end
+end
+
+local function buildHook()
+	local touch = UI.isTouch
+	local holder = Pack.scaled({ Name = "TruckHook", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -96 else -150), Size = UDim2.fromOffset(if touch then 150 else 250, if touch then 50 else 66), ZIndex = 3, Visible = false, Parent = UI.screen() })
+	local b = Pack.button("green", if touch then "HOOK ON" else "I  HOOK ON", if touch then 19 else 30, { Name = "Hook", Size = UDim2.fromScale(1, 1), Parent = holder })
+	b.Activated:Connect(hookOn)
+	hud = { holder = holder }
+end
+
+local cable: any = nil
+local function moveCable(t: number)
+	local root = if Driving.isDriving() then Driving.getRoot() else nil
+	local pos, dir, _, gone = TruckPath.now(t)
+	local on = player:GetAttribute("Hooked") == true
+	local near = false
+	if root and pos and not on and gone > 0 and not workspace:GetAttribute("TruckOpen") and not player:GetAttribute("Officer") and not player:GetAttribute("Guide") and not HolyPlaces.at(pos) then
+		local back = (pos - root.Position):Dot(dir)
+		near = back > 6 and (pos - root.Position).Magnitude < T.Hook.Near
+	end
+	hud.holder.Visible = near and not UI.modalOpen and not UI.isGarageOpen()
+	local m = model
+	local from = m and m.PrimaryPart
+	if on and root and from then
+		if not cable then
+			local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+			a.Parent, b.Parent = workspace.Terrain, workspace.Terrain
+			local w = Instance.new("Beam")
+			w.Name, w.Attachment0, w.Attachment1, w.FaceCamera, w.Segments = "TruckCable", a, b, true, 8
+			w.Width0, w.Width1, w.LightInfluence = 0.28, 0.28, 1
+			w.Transparency, w.Color = NumberSequence.new(0), ColorSequence.new(Color3.fromRGB(52, 56, 62))
+			w.Parent = folder
+			cable = { a = a, b = b, beam = w }
+			Audio.play("TruckHook", 1)
+			UI.toast("Stay close behind it: green light = twice as fast", Config.Theme.Money)
+		end
+		local good = TruckPath.lined(t, root.Position)
+		cable.a.WorldPosition = from.CFrame:PointToWorldSpace(Vector3.new(TruckPath.spot(t) * 1.4, 0, from.Size.Z / 2 + 0.4))
+		cable.b.WorldPosition = root.CFrame:PointToWorldSpace(Vector3.new(0, 0, -6.5))
+		-- (tight while it pulls, hanging when he is beside the lane)
+		cable.beam.CurveSize0, cable.beam.CurveSize1 = 0, 0
+		cable.beam.Color = ColorSequence.new(if good then GREEN else Color3.fromRGB(52, 56, 62))
+		local left = (workspace:GetAttribute("TruckDoors") :: number?) or 1
+		if left < (cable.left or 1) - 0.19 then
+			cable.left = left
+			Audio.play("TruckStrain", 0.9)
+		end
+	elseif cable then
+		cable.a:Destroy()
+		cable.b:Destroy()
+		cable.beam:Destroy()
+		cable = nil
 	end
 end
 
@@ -263,6 +346,7 @@ local running: RBXScriptConnection? = nil
 local function frame(dt: number)
 	local t = now()
 	moveLane(t, dt)
+	moveCable(t)
 	local pos, dir, speed = TruckPath.now(t)
 	local m = model
 	if m and m.PrimaryPart and pos then
@@ -316,6 +400,7 @@ local function look()
 		running:Disconnect()
 		running = nil
 		clearLane()
+		hud.holder.Visible = false
 	end
 end
 
@@ -323,8 +408,11 @@ local function onPush(m: any)
 	if type(m) ~= "table" then
 		return
 	end
-	if m.kind == "open" then
-		Audio.play("Crash", 0.5, 1.2)
+	if m.kind == "torn" then
+		Audio.play("TruckTorn", 0.9)
+		UI.toast("The cable tore: stay close behind it", Config.Theme.Warning)
+	elseif m.kind == "open" then
+		Audio.play("TruckDoorsOff", 1)
 		UI.popup("DOORS OPEN", 0, Config.Theme.Money)
 	elseif m.kind == "bag" and typeof(m.pos) == "Vector3" then
 		addBag(m.id, m.pos, m.ends)
@@ -337,23 +425,28 @@ local function onPush(m: any)
 end
 
 function TruckClient.init()
-	if not (Config.Robberies and Config.Robberies.Truck and Config.Guns.On) or Config.activeMap() ~= "Yangon" then
+	if not (Config.Robberies and Config.Robberies.Truck) or Config.activeMap() ~= "Yangon" then
 		return
 	end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local push = remotes:WaitForChild("TruckPush", 40) :: RemoteEvent
-	if not push then
+	local back = remotes:WaitForChild("TruckCall", 40)
+	if not push or not back then
 		return
 	end
+	call = back :: RemoteEvent
+	buildHook()
+	UserInputService.InputBegan:Connect(function(input, busy)
+		if not busy and input.KeyCode == Enum.KeyCode.I then
+			hookOn()
+		end
+	end)
 	folder = Instance.new("Folder")
 	folder.Name = "CashTruck"
 	folder.Parent = workspace
 	push.OnClientEvent:Connect(onPush)
 	local function mine(): boolean
-		return player:GetAttribute("HasGun") == true and not player:GetAttribute("Officer")
-	end
-	Minimap.truckAt = function(): Vector3?
-		return if mine() and not workspace:GetAttribute("TruckOpen") then (TruckPath.now(now())) else nil
+		return not player:GetAttribute("Officer") and (player:GetAttribute("HasGun") == true or player:GetAttribute("Criminal") ~= nil)
 	end
 	-- what the gun aims at (client/GunsClient). From the car: ahead of you
 	GunsClient.extra = function(inCar: boolean): any
@@ -380,7 +473,7 @@ function TruckClient.init()
 			if not workspace:GetAttribute("TruckStart") or player:GetAttribute("Loot") then
 				return
 			end
-			UI.toast("LIVE · Cash truck on Kabar Aye Pagoda Road: green $ on the map", Color3.fromRGB(80, 255, 140))
+			UI.toast("LIVE · Cash truck on Kabar Aye Pagoda Road: see the map", Color3.fromRGB(80, 255, 140))
 		end
 	end)
 	task.spawn(function()

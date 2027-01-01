@@ -93,3 +93,6 @@ function info(words) print("        " .. words) end
 function finish() os.exit(bad == 0 and 0 or 1, true) end
 function money(n) local s = tostring(math.floor(n + 0.5)) while true do local k s, k = s:gsub("^(-?%d+)(%d%d%d)", "%1,%2") if k == 0 then return "$" .. s end end end
 function flat(a, b) return math.sqrt((a.X - b.X) ^ 2 + (a.Z - b.Z) ^ 2) end
+
+-- (1 Jan: server/RobStates puts a folder into ReplicatedStorage)
+if not rawget(R.services.ReplicatedStorage, "p") then rawset(R.services.ReplicatedStorage, "p", Instance.new("Folder").p) end

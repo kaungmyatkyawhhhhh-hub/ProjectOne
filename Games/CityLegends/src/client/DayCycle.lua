@@ -124,7 +124,8 @@ end
 -- outdoor 126,126,132), the lamps' light on the road stronger instead (LampPools MAIN, SIDE), so the road stays easy to see
 -- (31 Dec, rival video 3: the night was black; the air's colour paints the sky, the sky's picture hardly shows. Before: atmo 34,35,40, decay 18,19,23)
 -- (31 Dec: the night air was light violet, 158,162,196 / 112,104,112, and dyed the whole horizon; now a faint warm city glow)
-local R_NIGHT: Key = { hour = 0, brightness = 0.76, ambient = rgb(82, 84, 92), outdoor = rgb(92, 94, 104), shiftTop = rgb(120, 116, 108), exposure = 0.66, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(76, 68, 60), decay = rgb(44, 39, 35), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
+-- (1 Jan 2027, judge 6: roads 150 where the photos have 80 to 110, walls and leaves glowed: exposure was 0.66, at 19.4 0.7)
+local R_NIGHT: Key = { hour = 0, brightness = 0.72, ambient = rgb(72, 74, 82), outdoor = rgb(80, 83, 94), shiftTop = rgb(120, 116, 108), exposure = 0.34, density = 0.2, haze = 0.4, glare = 0, atmo = rgb(76, 68, 60), decay = rgb(44, 39, 35), bloom = 0.32, rays = 0, tint = rgb(255, 247, 236), water = rgb(10, 18, 20), sat = 0.04, con = 0.03, fog = 0.1 }
 local RIVIERA_KEYS: { Key } = {
 	R_NIGHT,
 	table.freeze(with(R_NIGHT, 4.6)),
@@ -159,10 +160,12 @@ local RIVIERA_KEYS: { Key } = {
 	{ hour = 17.3, brightness = 2.6, ambient = rgb(98, 107, 128), outdoor = rgb(134, 146, 174), shiftTop = rgb(255, 214, 184), exposure = 0.22, density = 0.09, haze = 0.4, glare = 0.2, atmo = rgb(236, 216, 196), decay = rgb(150, 158, 172), bloom = 0.56, rays = 0.26, tint = rgb(255, 249, 241), water = rgb(40, 47, 50), sat = 0.09, con = 0.03, soft = 0.12, cover = 0.3, offset = 0.18, fog = 0.4, cloud = rgb(255, 200, 175) },
 	-- golden hour / sunset: warm, long shadows (the sun just above the sea: see sunClock)
 	{ hour = 18.3, brightness = 2.1, ambient = rgb(114, 115, 138), outdoor = rgb(148, 147, 170), shiftTop = rgb(255, 170, 120), exposure = 0.45, density = 0.1, haze = 0.5, glare = 0.3, atmo = rgb(244, 206, 178), decay = rgb(142, 144, 164), bloom = 0.5, rays = 0.24, tint = rgb(255, 244, 232), water = rgb(36, 45, 54), sat = 0.11, con = 0.03, soft = 0.12, cover = 0.3, offset = 0.2, fog = 0.4, cloud = rgb(255, 176, 150) },
+	-- (1 Jan 2027, judge 5: a lilac band over the horizon and house walls lit from nowhere; was atmo 160,160,192, decay 114,104,112, ambient
+	-- 88,91,101, outdoor 99,103,116, and the night 82,84,92 / 92,94,104)
 	-- the lamps just on. (31 Dec, seen in a Play) the night sky is already black from 19.4 (NIGHT_SKY_FROM), but the light was still
 	-- navy (ambient 96,108,148, outdoor 116,132,182, atmo 62,86,152): white walls and cars turned lilac under a black sky. Now the
 	-- night's own neutral light, a little brighter and cooler
-	{ hour = 19.4, brightness = 0.95, ambient = rgb(88, 91, 101), outdoor = rgb(99, 103, 116), shiftTop = rgb(122, 121, 122), exposure = 0.7, density = 0.2, haze = 0.45, glare = 0, atmo = rgb(160, 160, 192), decay = rgb(114, 104, 112), bloom = 0.35, rays = 0, tint = rgb(252, 249, 252), water = rgb(14, 24, 36), sat = 0.08, con = 0.05, fog = 0.3 },
+	{ hour = 19.4, brightness = 0.8, ambient = rgb(74, 76, 85), outdoor = rgb(83, 86, 98), shiftTop = rgb(122, 121, 122), exposure = 0.38, density = 0.2, haze = 0.45, glare = 0, atmo = rgb(74, 75, 86), decay = rgb(42, 42, 48), bloom = 0.35, rays = 0, tint = rgb(252, 249, 252), water = rgb(14, 24, 36), sat = 0.08, con = 0.05, fog = 0.3 },
 	table.freeze(with(R_NIGHT, 21)),
 }
 -- the realistic grade laid over RIVIERA_KEYS (see DayCycle.start)
@@ -245,8 +248,8 @@ DayCycle.menuAir = -10
 local GOLD = table.freeze({ brightness = 3.7, exposure = 0.12, density = 0.1, haze = 0.5, glare = 0.25, ambient = rgb(76, 88, 114), outdoor = rgb(90, 106, 142),
 	shiftTop = rgb(255, 204, 112), atmo = rgb(255, 214, 160), decay = rgb(214, 150, 96) })
 -- (29 Dec, beside real lanes at noon) a real one: pale sky, soft bright shade without blue, ours: deep blue sky, dark blue shade
-local REAL_DAY = table.freeze({ brightness = 3.3, exposure = 0.12, density = 0.3, haze = 1.3, glare = 0.15,
-	ambient = Color3.fromRGB(132, 131, 130), outdoor = Color3.fromRGB(134, 133, 132), atmo = Color3.fromRGB(236, 237, 238), decay = Color3.fromRGB(208, 212, 217) })
+local REAL_DAY = table.freeze({ brightness = 2.7, exposure = -0.05, density = 0.27, haze = 0.45, glare = 0.1,
+	ambient = Color3.fromRGB(132, 131, 130), outdoor = Color3.fromRGB(120, 125, 135), atmo = Color3.fromRGB(190, 207, 230), decay = Color3.fromRGB(128, 156, 196) }) -- (1 Jan 2027, judge 5: "the day is washed out", sky 227,235,237; was brightness 3.3, exposure 0.12, haze 1.3, outdoor 134,133,132, atmo 236,237,238, decay 208,212,217)
 local YANGON_LOOK = false -- owner, 2026-11-16: Riviera (Monaco) light in Yangon too; true brings the warm hazy look back
 -- (2026-11-16, the street survey: Yangon's midday sky is pale and hazy, zenith about 150, 185, 220 with a near-white band
 -- at the horizon, not deep blue) more haze over the day, less glare

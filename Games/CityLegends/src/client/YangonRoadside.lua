@@ -811,6 +811,9 @@ local function backed(at: Vector3, out: Vector3): boolean
 	return true
 end
 
+-- (1 Jan 2027: 6 and more: where the road is wider than its lanes every spot lay on asphalt, so Strand Road had no lamp at all)
+local OFFS = { 0, -1.5, 1.5, 3, 4.5, 6, 8, 10, 12.5, 15 }
+local DARK_R = 75 -- (1 Jan 2027) and any other main road where neither its pole nor another lamp stands within this
 local GAP_R = 50 -- (28 Nov) a NO_LAMPS road gets a lamp where none stands within this (see gapLampSpot)
 local function lampNear(at: Vector3, r: number, m: Instance?): boolean
 	local function close(q: Vector3): boolean
@@ -848,7 +851,7 @@ local function resolve(poles, id: number, sets): Vector3?
 	local lamp = if not NO_LAMPS[p.road] or not lampNear(p.pos - p.right * 6, GAP_R) then -p.right else nil
 	-- (27 Nov) a lamp on every pole; where the arm would touch something the pole stands without one (unlit)
 	for pass = 1, if lamp then 2 else 1 do
-		for _, off in { 0, -1.5, 1.5, 3, 4.5 } do
+		for _, off in OFFS do
 			for _, along in { 0, 6, -6, 12, -12 } do
 				local at = p.pos + p.right * off + p.dir * along
 				local y, kind = ground(at)
@@ -1819,12 +1822,12 @@ local function gapLampSpot(p, sets): Vector3?
 		return nil -- (decks have their parapet lamps)
 	end
 	for _, along in { 0, 8, -8, 16, -16 } do
-		for _, off in { 0, -1.5, 1.5, 3 } do
+		for _, off in if NO_LAMPS[p.road] then { 0, -1.5, 1.5, 3 } else OFFS do
 			local at = p.pos + p.right * off + p.dir * along
 			local y, kind = ground(at)
 			if y and (kind == "P" or kind == "T") then
 				local base = Vector3.new(at.X, y, at.Z)
-				if poleClear(sets, base, -p.right) then
+				if (NO_LAMPS[p.road] or backed(at, p.right)) and poleClear(sets, base, -p.right) then
 					return base
 				end
 			end
@@ -1938,7 +1941,7 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 		if deck then
 			any = true
 			buildDeckLamp(m, p, deck)
-		elseif not base and NO_LAMPS[p.road] and not lampNear(p.pos - p.right * 6, GAP_R, m) then
+		elseif not base and not lampNear(p.pos - p.right * 6, if NO_LAMPS[p.road] then GAP_R else DARK_R, m) then
 			local lb = gapLampSpot(p, sets)
 			if lb then
 				any = true

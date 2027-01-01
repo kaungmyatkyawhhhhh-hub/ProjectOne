@@ -2,7 +2,8 @@
 --[[
 	WorkJanitor (server, 1 Jan 2027): cleaning the ground floor of Myanmar Plaza before the inspector comes (numbers:
 	shared/WorkData.janitor). A spill: walk through it up and down, the mop is in your hands. Litter: you pick it up by walking
-	over it and throw it into a bin from a distance. Gum: the scraper at the right moment, three times. Any order you like.
+	over it and throw it into a bin from a distance. Gum: bend down and hit it with the scraper, four times. In the
+	middle of it somebody drops his drink: one spill more. Any order you like.
 ]]
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("WorkData"))
@@ -36,7 +37,7 @@ function Janitor.new(w: any, e: any)
 			table.insert(mess, { kind = kind, pos = p + Vector3.new(e.roll(-25, 25) / 10, 0, e.roll(-25, 25) / 10), left = if kind == "spill" then D.Mop elseif kind == "gum" then D.Gum.hits else 1 })
 		end
 	end
-	w.task = { phase = "clean", mess = mess, ends = e.now + D.Time, done = 0, missed = 0, needle = nil }
+	w.task = { phase = "clean", mess = mess, ends = e.now + D.Time, freshAt = e.now + D.Time * D.Fresh.at, order = order, done = 0, missed = 0, needle = nil }
 	w.lastPos = e.pos
 end
 
@@ -72,7 +73,18 @@ end
 
 function Janitor.act(w: any, e: any, what: any, arg: any): any
 	local t = w.task
-	if what ~= "tap" or t.phase ~= "clean" or not t.needle or not e.pos then
+	if what == "gum" and t.phase == "clean" and e.pos then
+		local m = nearGum(t, e.pos)
+		if not m or e.now < (t.gumAt or 0) then
+			return { ok = false }
+		end
+		t.gumAt = e.now + D.Gum.gap
+		m.left -= 1
+		if m.left <= 0 then
+			done(w, e, m)
+		end
+		return { ok = true }
+	elseif what ~= "tap" or t.phase ~= "clean" or not t.needle or not e.pos then
 		return { ok = false }
 	end
 	local N = t.needle
@@ -80,36 +92,22 @@ function Janitor.act(w: any, e: any, what: any, arg: any): any
 	if not at then
 		return { ok = false }
 	end
-	local C = if N.what == "throw" then D.Throw else D.Gum
-	local good = math.abs(Rules.swing(at - N.at, C.time) - N.mid) <= C.half
+	local good = math.abs(Rules.swing(at - N.at, D.Throw.time) - N.mid) <= D.Throw.half
 	t.needle = nil -- (a new one comes with the next step)
 	t.needleAt = e.now + 0.35
-	if N.what == "throw" then
-		local m, bin = t.holding, nearBin(e.pos)
-		if not m or not bin then
-			return { ok = false }
-		end
-		t.holding = nil
-		if good then
-			done(w, e, m)
-			return { ok = true }
-		end
-		t.missed += 1
-		m.pos = bin + Vector3.new(e.roll(-30, 30) / 10, 0, e.roll(-30, 30) / 10) -- (beside it: pick it up again)
-		m.again = e.now + 0.8
-		return { ok = false, wrong = true }
-	end
-	local m = nearGum(t, e.pos)
-	if not m then
+	local m, bin = t.holding, nearBin(e.pos)
+	if not m or not bin then
 		return { ok = false }
-	elseif not good then
-		return { ok = false, wrong = true }
 	end
-	m.left -= 1
-	if m.left <= 0 then
+	t.holding = nil
+	if good then
 		done(w, e, m)
+		return { ok = true }
 	end
-	return { ok = true }
+	t.missed += 1
+	m.pos = bin + Vector3.new(e.roll(-30, 30) / 10, 0, e.roll(-30, 30) / 10) -- (beside it: pick it up again)
+	m.again = e.now + 0.8
+	return { ok = false, wrong = true }
 end
 
 function Janitor.step(w: any, e: any): boolean
@@ -148,7 +146,17 @@ function Janitor.step(w: any, e: any): boolean
 		end
 	end
 	-- the needle that fits to where he stands
-	local want = if t.holding and nearBin(pos) then "throw" elseif nearGum(t, pos) then "gum" else nil
+	if t.freshAt and e.now > t.freshAt then
+		t.freshAt = nil
+		local p = D.Spots[t.order[#t.mess + 1]]
+		if p then
+			table.insert(t.mess, { kind = "spill", pos = p, left = D.Mop })
+			t.ends += D.Fresh.more
+			e.send({ kind = "dropped" })
+			changed = true
+		end
+	end
+	local want = if t.holding and nearBin(pos) then "throw" else nil
 	local have = t.needle and t.needle.what
 	if want ~= have and (want == nil or e.now > (t.needleAt or 0)) then
 		t.needle = if want then { what = want, at = e.now + 0.2, mid = 0.25 + e.roll(0, 50) / 100 } else nil

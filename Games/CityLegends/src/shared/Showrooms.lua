@@ -43,7 +43,7 @@ Showrooms.List = {
 		cars = { "lexis_lx570", "bentz_gls", "toyoka_chaser", "bentz_g63" },
 		slots = { look(30989.6, 61.11, 28501.6, -0.559, 0.829), look(30979.9, 61.1, 28495.4, -0.358, 0.934), look(31017.3, 60.75, 28529.9, -0.891, -0.454), look(30988.6, 60.99, 28530.4, -0.052, 0.999) } },
 	hall("sr_soueast_amt", "Arr Mahn Thit (3)", look(27440, 58.98, 29733, 0.9613, -0.2755), 36, 55, 4.5, 8.9, look(27506.1, 58.6, 29718.8, 0.270, 0.963), { "toyoka_ae86", "bnw_330i_g20", "pleiad_zc6" }),
-	hall("sr_ttas", "TTAS", look(35080, 88.56, 30653, 1, 0), 156, 132, 0, 17.3, look(35235.2, 87.6, 30663.7, -0.197, 0.980), { "lexis_lx570", "toyoka_supra_mk4", "toyoka_chaser", "toyoka_ae86", "bentz_g63", "nisun_gtr" }),
+	hall("sr_ttas", "TTAS", look(35080, 88.56, 30635.65, 1, 0), 121.3, 132, 17.35, 17.3, look(35235.2, 87.6, 30663.7, -0.197, 0.980), { "lexis_lx570", "toyoka_supra_mk4", "toyoka_chaser", "toyoka_ae86", "bentz_g63", "nisun_gtr" }),
 	hall("sr_prestige", "Prestige Automobiles", look(27323, 57.13, 29397, 0.9613, -0.2755), 111, 102, -9.2, 18.5, look(27409.2, 55.5, 29363.4, 0.218, 0.976), { "bnw_330i_g20", "bentz_s680", "bentlee_contgt", "bentlee_bentayga", "bentz_cls63s", "bentz_gls" }),
 	hall("sr_orient", "Super Seven Stars", look(30425, 72.39, 16794, 1, 0), 115, 102, 0, 16.4, look(30578.4, 70, 16804.8, -0.186, 0.982), { "nisun_gtr", "lexis_lx570", "bentz_cla45", "pleiad_gc8", "audy_r8" }),
 	hall("sr_dreambuild", "Prime Automotive", look(30784, 63.49, 16421, -1, 0), 53, 41, 0, 10.6, look(30711.4, 62.8, 16413.5, 0.208, -0.978), { "bentz_cla45", "nisun_350z" }),

@@ -15,7 +15,6 @@ local got = {}
 local function spy(name) remotes[name] = { FireClient = function(_, p, m) got[p] = got[p] or {} got[p][m.kind] = (got[p][m.kind] or 0) + 1 end, FireAllClients = function(_, m) got[m.kind] = (got[m.kind] or 0) + 1 if m.kind == "start" then got.last = m end end } end
 spy("RedPackPush")
 local shaken = 0
-loaded.Rob = { shake = function(_, k) shaken = shaken + k end }
 local D, P = require("RedPackData"), require("RedPack")
 P.init(ctx)
 local AT, FACE = Vector3.new(1000, 40, 2000), Vector3.new(0.6, 0, 0.8)
@@ -30,7 +29,7 @@ local function person(id)
 end
 local function open(b, loud)
 	local s = { share = 0, n = 0 } got = {}
-	s.ok = P.open(b.p, { id = "atm1", at = AT, face = FACE, loud = loud, pay = function(k) s.share = s.share + k return not s.stop end, done = function(n) s.over, s.n = true, n end })
+	s.ok = P.open(b.p, { id = "atm1", at = AT, face = FACE, loud = loud, pay = function(k) s.share = s.share + k return not s.stop end, painted = function() shaken = shaken + D.Cost end, done = function(n) s.over, s.n = true, n end })
 	s.plan = got.last and D.plan(got.last.seed, loud) s.t0 = R.now
 	return s
 end
@@ -39,7 +38,7 @@ local function play(b, loud, speed, late, careful)
 	b.put(0, 4)
 	local s = open(b, loud) shaken = 0
 	local dt = 1 / 20
-	while not s.over and R.now - s.t0 < 60 do
+	while not s.over and R.now - s.t0 < 90 do
 		R.run(dt)
 		local t = R.now - s.t0
 		if t > late then
@@ -74,8 +73,8 @@ local b = person(1)
 local sides, top = {}, 0
 for i = 1, 400 do local p = D.plan(i * 7919, i % 2 == 0) local sum, reds = 0, 0 sides[p.wind > 0] = true
 	for _, n in ipairs(p.notes) do sum = sum + n.pay if n.red then reds = reds + 1 end end
-	top = math.max(top, sum) assert(reds == D.Reds and p.ends < 30, "reds " .. reds .. " ends " .. p.ends) end
-check("honest", "400 throws: three red ones each, the wind from both sides, never more than today's money", sides[true] and sides[false] and top < 1.0001, top)
+	top = math.max(top, sum) assert(reds == D.Reds and p.ends < 45, "reds " .. reds .. " ends " .. p.ends) end
+check("honest", "400 throws: six red ones each, the wind from both sides, never more than today's money", sides[true] and sides[false] and top < 1.0001, top)
 local N = 60
 local function many(words, loud, speed, late, careful)
 	local r = { share = 0, time = 0, paint = 0 }
@@ -90,7 +89,7 @@ local blind = many("loud, walks, never looks at the packs", true, 16, .3, false)
 check("honest", "quiet is safe and smaller, loud is more", loud.share > quiet.share and quiet.share > .5, string.format("%.2f %.2f", quiet.share, loud.share))
 check("honest", "loud and slow gets less than quiet and quick: not free money", slow.share < loud.share)
 check("honest", "not looking at the packs costs", blind.paint > slow.paint + .4, string.format("%.2f %.2f", blind.paint, slow.paint))
-check("honest", "a round: 10 to 32 s", quiet.time > 8 and loud.time < 32, string.format("%.0f %.0f", quiet.time, loud.time))
+check("honest", "a round: 22 to 42 s", quiet.time > 22 and loud.time > 22 and loud.time < 42, string.format("%.0f %.0f", quiet.time, loud.time))
 -- cheats and endings
 local s = open(b, true) R.run(3)
 for i, n in ipairs(s.plan.notes) do if not n.red then local x, z = D.at(s.plan, n, R.now - s.t0) if x then b.put(x, z) R.run(.05) end end end
@@ -100,7 +99,7 @@ b.put(0, 200) R.run(.2) check("honest", "runs away: it is over, what he has stay
 s = open(b, true) R.run(.1) b.dead = true R.run(.2) check("honest", "falls over: over", s.over) b.dead = false
 s = open(b, true) R.run(.1) b.p:SetAttribute("Lockup", 1) R.run(.2) check("honest", "caught: over", s.over) b.p:SetAttribute("Lockup", nil)
 s = open(b, false) s.stop = true b.put(0, 4) for _ = 1, 400 do if s.over then break end local n = s.plan.notes[1] local x, z = D.at(s.plan, n, R.now - s.t0) if x then b.put(x, z) end R.run(.05) end
-check("honest", "the bag is full: it ends", s.over and s.n == 1, s.n)
+check("honest", "the ATM says no more: it ends", s.over and s.n == 1, s.n)
 -- a pack by itself: kicked away, run away, stands still
 local function pack(f) b.put(0, 60) local q = open(b, false) local n for _, m in ipairs(q.plan.notes) do if m.red then n = m break end end shaken = 0 R.run(n.t + D.Air + .2) b.put(n.x, n.z + 5) R.run(.1) f(n) R.run(2) b.put(0, 300) R.run(.3) return shaken, got.kick end
 local a1 = pack(function() end) local a2 = pack(function(n) b.put(n.x, n.z + 16) end) local a3, kicked = pack(function(n) b.put(n.x, n.z - 2) end)

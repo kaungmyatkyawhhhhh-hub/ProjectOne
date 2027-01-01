@@ -22,6 +22,7 @@ local function fresh()
 		UI = { isTouch = true, modalOpen = false, firstDrive = false, screen = function() return R.gui end, fade = function(on) w.black = on end, toast = function(s) table.insert(w.toasts, s) end, popup = function() end, formatCash = tostring, showHud = function(on) w.hud = on end, showLoading = function() w.loading = true end, hideLoading = function() w.loading = false end, setNewDriver = function(on) w.quiet = on w.quiets = (w.quiets or 0) + 1 end },
 		Audio = { play = function(k) table.insert(w.sounds, k) return Instance.new("Sound") end, ui = function(k) table.insert(w.sounds, "UI" .. k) end },
 		SoundPlay = { has = function() return false end, play = function() end },
+		TopRow = { add = function() end },
 		PackKit = { isUp = function() return false end, new = function() end, text = function() end, band = function(_, words, small) table.insert(w.bands, { words, small, R.now }) end, WHITE = Color3.new(1, 1, 1) },
 		Driving = { isDriving = function() return w.driving end, loadHold = false },
 		OnFoot = { active = false }, HandGames = silent, RobCards = { pay = function(_, _, _, step) w.next = step end },

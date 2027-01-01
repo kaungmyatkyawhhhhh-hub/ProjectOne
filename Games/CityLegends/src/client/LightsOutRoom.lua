@@ -165,6 +165,7 @@ function Room.step(root: BasePart?)
 	if root then
 		me.torchPart.Position = root.Position + Vector3.new(0, 3, 0)
 	end
+	local here = workspace.CurrentCamera.CFrame.Position
 	for _, tray in me.trays do
 		if tray.gone then
 			local k = math.min(1, (os.clock() - tray.gone) / 0.3)
@@ -175,6 +176,7 @@ function Room.step(root: BasePart?)
 			tray.light.Enabled = k < 1
 		else
 			tray.p.CFrame = tray.home * CFrame.Angles(0, os.clock() * 0.9, 0)
+			tray.light.Enabled = (tray.home.Position - here).Magnitude < 46 -- (24 of them: a cheap phone)
 		end
 	end
 end

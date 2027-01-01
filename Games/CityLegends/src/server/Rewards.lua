@@ -576,6 +576,9 @@ end
 
 -- builds Legends Rewards on its Downtown site
 function Rewards.buildWorld(kit: any, parent: Instance)
+	if not Config.MadeUpVenues and Config.mapRoot() then
+		return -- (1 Jan 2027: no such building in Yangon; the same pages open from Menu > More > Rewards)
+	end
 	local frame, lot = WestLayout.site("rewards")
 	build(kit, parent, frame, lot)
 end
@@ -604,6 +607,7 @@ type Data = {
 	BoostLeft: number, -- seconds of the one-hour 2x cash left (it only runs in the game)
 	Gifted: { [string]: boolean }, -- passes owned without the pass: from a gift or the bundle ("Cash2x", "DoublePay", "Vip")
 	GiftTo: { [string]: number }, -- who the next gift of this pass is for (picked before the buy window)
+	TruckCalls: number?, -- (1 Jan 2027) cash trucks paid for that didn't start yet
 	GiftCredit: { [string]: number }, -- gifts paid for that nobody got yet
 	Launch: boolean, -- the Launch Edition was bought
 	LaunchNo: number, -- its number (0: not given out yet)
@@ -697,6 +701,7 @@ local function data(profile: any): Data
 		BoostLeft = int(raw.BoostLeft, 0, 7 * 86400),
 		Gifted = set(raw.Gifted),
 		GiftTo = byPass(raw.GiftTo, 2 ^ 53),
+		TruckCalls = int(raw.TruckCalls, 0, 100),
 		GiftCredit = byPass(raw.GiftCredit, 1000),
 		Launch = raw.Launch == true,
 		LaunchNo = int(raw.LaunchNo, 0, 1e9),
@@ -888,9 +893,15 @@ end
 
 -- (2026-11-04) marks the claim and adds its cash, then saves them together; both are taken back if
 -- the save didn't go through (paying after the save lost the cash of a player who left during it)
-local function settle(player: Player, amount: number, mark: () -> (), undo: () -> ()): boolean
+-- (1 Jan 2027, owner: "claiming things ... takes time") a free gift: the mark and the cash stand in the same profile, so they are saved
+-- together or not at all (as the daily streak does it); nobody waits for that save. strict = a spin: its answer waits for the save
+local function settle(player: Player, amount: number, mark: () -> (), undo: () -> (), strict: boolean?): boolean
 	mark()
 	PlayerData.addCash(player, amount)
+	if not strict then
+		PlayerData.saveSoon(player)
+		return true
+	end
 	if not PlayerData.save(player) then
 		undo()
 		PlayerData.addCash(player, -amount)
@@ -1212,7 +1223,7 @@ handlers.spin = function(player, arg, d, profile)
 		for _, f in flexIds do
 			deps.Luxe.give(player, f, false)
 		end
-	end)
+	end, true)
 	if not ok then
 		return { ok = false, message = "Couldn't save: try again" }
 	end

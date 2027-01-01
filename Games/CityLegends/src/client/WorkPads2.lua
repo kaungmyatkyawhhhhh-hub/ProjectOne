@@ -1,6 +1,7 @@
 --!strict
 --[[
-	WorkPads2 (client, 1 Jan 2027): the plate of WorkPad for the firefighter, the cleaner and the car dealer (see WorkPads).
+	WorkPads2 (client, 1 Jan 2027): the plate of WorkPad for the firefighter, the cleaner, the car dealer and the valet (see
+	WorkPads).
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -21,6 +22,7 @@ type Ask = (string, any, ((any) -> ())?) -> ()
 -- the fire: first which one, then the big button that is held
 ---------------------------------------------------------------------
 Pads.hose = false -- held now (client/WorkWorld sends where he aims and draws the jet)
+local hasGas = false
 local tankFill: any, tankWord: any, savedWord: any = nil, nil, nil
 
 function Pads.fire(v: any, ask: Ask)
@@ -36,6 +38,7 @@ function Pads.fire(v: any, ask: Ask)
 		end
 		return
 	end
+	hasGas = v.gas ~= nil
 	local body = Pad.clear()
 	if not body then
 		return
@@ -104,6 +107,8 @@ function Pads.flames(m: any)
 			end
 			saidDry = true
 			Pad.say("work.fire.dry", Pad.RED)
+		elseif hasGas and (m.heat or 0) > 55 then
+			Pad.say("work.fire.gas", Pad.RED)
 		elseif m.tank > 30 then
 			saidDry = false
 			Pad.say("work.fire.aim")
@@ -112,7 +117,7 @@ function Pads.flames(m: any)
 end
 
 ---------------------------------------------------------------------
--- the cleaner: what is left, the clock; the needle when there is something to throw or scrape
+-- the cleaner: what is left, the clock; the needle when there is something to throw. The gum is hit where it lies (WorkHands)
 ---------------------------------------------------------------------
 local ORDER = { "spill", "litter", "gum" }
 local THING = { spill = "Spill", litter = "Litter1", gum = "Scraper" }
@@ -155,27 +160,20 @@ function Pads.janitor(v: any, ask: Ask)
 	local N = v.needle
 	if not N then
 		Pad.low(false, Pad.HEAD + top + m)
-		Pad.say(if v.holding > 0 then "work.janitor.toBin" else "work.janitor.go")
+		Pad.say(if v.holding > 0 then "work.janitor.toBin" elseif v.gum then "work.janitor.scrape" else "work.janitor.go")
 		return
 	end
-	local C = if N.what == "throw" then D.Throw else D.Gum
-	Pad.say(if N.what == "throw" then "work.janitor.aim" else "work.janitor.scrape")
+	local C = D.Throw
+	Pad.say("work.janitor.aim")
 	local bw = q(250, 138)
 	Pad.needle(body, { Position = UDim2.fromOffset(m, top + q(26, 14)), Size = UDim2.fromOffset(W - bw - m * 3, q(36, 21)) }, N.at, C.time, N.mid, C.half)
-	Pad.button(body, "go", Strings.get(if N.what == "throw" then "work.janitor.throwIt" else "work.janitor.scrapeIt"), q(32, 18), { Name = "Do", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -m, 1, -m), Size = UDim2.fromOffset(bw, H - top - m) }, function()
+	Pad.button(body, "go", Strings.get("work.janitor.throwIt"), q(32, 18), { Name = "Do", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -m, 1, -m), Size = UDim2.fromOffset(bw, H - top - m) }, function()
 		ask("tap", workspace:GetServerTimeNow(), function(res)
-			if N.what == "throw" then
-				Pad.hit("WorkThrow", 0.8)
-				if res.ok then
-					task.delay(0.35, Pad.hit, "WorkBin", 0.9)
-				elseif res.wrong then
-					task.delay(0.35, no, "work.janitor.beside")
-				end
-			elseif res.ok or res.wrong then
-				Pad.hit("WorkScrape", if res.ok then 0.9 else 0.5)
-				if res.wrong then
-					no()
-				end
+			Pad.hit("WorkThrow", 0.8)
+			if res.ok then
+				task.delay(0.35, Pad.hit, "WorkBin", 0.9)
+			elseif res.wrong then
+				task.delay(0.35, no, "work.janitor.beside")
 			end
 		end)
 	end, Enum.KeyCode.R)
@@ -196,8 +194,22 @@ local function clueText(c: any): string
 	return Strings.get("work.clue.quick", UI.sprintText(c.v))
 end
 
+-- what the guest says when he comes in: what he wants, in one breath
+function Pads.wish(v: any): string
+	local list = {}
+	for _, c in v.clues do
+		table.insert(list, clueText(c))
+	end
+	return table.concat(list, ", ")
+end
+
 function Pads.dealer(v: any, ask: Ask)
-	if not v.clues then
+	if v.phase == "drive" then
+		Pad.clear()
+		Pad.low(true)
+		Pad.say("work.dealer.drive." .. v.goal, if v.goal == "home" then Pad.GREEN else Pad.AMBER)
+		return
+	elseif not v.clues then
 		Pad.clear()
 		Pad.low(true)
 		Pad.say("work.wait")
@@ -247,6 +259,25 @@ function Pads.dealer(v: any, ask: Ask)
 	Pad.button(body, "go", Strings.get("work.dealer.deal"), q(34, 19), { Name = "Deal", Position = UDim2.fromOffset(m * 2 + w, y), Size = UDim2.fromOffset(w, H - y - m) }, function()
 		ask("deal", nil)
 	end, Enum.KeyCode.R)
+end
+
+---------------------------------------------------------------------
+-- the hotel: one line
+---------------------------------------------------------------------
+function Pads.valet(v: any, _ask: Ask)
+	Pad.clear()
+	Pad.low(true)
+	if v.phase == "rest" then
+		Pad.say("work.wait")
+	elseif v.phase == "park" then
+		Pad.say(if v.ready then "work.valet.out" elseif v.what == "in" then "work.valet.park" else "work.valet.bring", if v.ready then Pad.GREEN else Pad.AMBER)
+	elseif v.phase == "key" then
+		Pad.say(if v.what == "in" then "work.valet.key" else "work.valet.fetchCar", Pad.AMBER)
+	elseif v.phase == "fetch" then
+		Pad.say(if v.fell then "work.valet.pick" else "work.valet.trolley", if v.fell then Pad.RED else Pad.AMBER)
+	else
+		Pad.say("work.valet.door", Pad.AMBER)
+	end
 end
 
 return Pads

@@ -17,6 +17,7 @@ local D = require(Shared:WaitForChild("LightsOutData"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 local Room = require(script.Parent:WaitForChild("LightsOutRoom"))
 
 local LightsOutClient = {}
@@ -74,6 +75,7 @@ local function begin(run: string)
 	local touch = UI.isTouch
 	local gui = Pack.scaled({ Name = "LightsOut", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.25), Size = UDim2.fromOffset(if touch then 460 else 1000, if touch then 34 else 60), ZIndex = 3, Parent = UI.screen() })
 	local title = Pack.text("", if touch then 21 else 40, if touch then 4 else 7, { Name = "Title", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = gui })
+	TopRow.add("Title", gui, title)
 	local sounds = Instance.new("Folder")
 	sounds.Name = "LightsOutSounds"
 	sounds.Parent = workspace.CurrentCamera
@@ -117,7 +119,11 @@ local function clocks(t: number)
 	if key ~= g.key then
 		if key then
 			Audio.play("BlackoutKey", 1)
-			say("NOW THE OTHER LOCK, FAST", AMBER, D.KeyTime)
+			local bolts = workspace:GetAttribute("LightsOutBolts")
+			if bolts and g.key then
+				Audio.play("RobBolt", 0.8)
+			end
+			say(if bolts == 1 then "ONE BOLT IS OUT: BACK TO THE OTHER LOCK" elseif bolts == 2 then "TWO ARE OUT: ONCE MORE" else "NOW THE OTHER LOCK, FAST", AMBER, D.KeyTime)
 		elseif not vault then
 			Audio.play("RobSlip", 0.9)
 			say("TOO SLOW: BOTH LOCKS AGAIN", RED, 2)

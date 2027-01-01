@@ -40,7 +40,6 @@ local L = Config.CarLevels
 
 local ctx: any = nil
 local progress: RemoteEvent? = nil
-local busy: { [Player]: boolean } = {}
 
 ---------------------------------------------------------------------
 -- the saved tables (made on first use; PlayerData cleans them when a save loads)
@@ -295,41 +294,13 @@ local function putSpare(bag: { [string]: { number } }, partId: string, k: number
 	bag[partId] = list
 end
 
--- runs `change`, saves, and puts everything back if the save fails. `change` returns what to tell the
--- client. Everything a part screen does goes through here
+-- runs `change` and saves. `change` returns what to tell the client. Everything a part screen does goes through here.
+-- (1 Jan 2027, owner: "in upgrading, it takes long") the answer waited for the DataStore, and the next tap half a second more.
+-- Cash, parts and spares are one save, so they can't come apart: it is written behind the answer, as the paint shop does
 local function transact(player: Player, profile: any, carId: string?, change: () -> { [string]: any }): { [string]: any }
-	if busy[player] then
-		return { ok = false, message = "One moment..." }
-	end
-	busy[player] = true
 	local _, _, cps, allParts = tables(profile)
-	local bag = bagOf(profile)
-	local cashBefore = profile.Cash
-	local cpBefore = if carId then cps[carId] or 0 else 0
-	local partsBefore = if carId and allParts[carId] then table.clone(allParts[carId]) else nil
-	local bagBefore = {}
-	for id, list in bag do
-		bagBefore[id] = table.clone(list)
-	end
-	local res = change()
-	-- (24 Dec) what this one took: the save below waits, and cash or CP that comes in meanwhile stays
-	local cash = cashBefore - profile.Cash
-	local cp = if carId then cpBefore - (cps[carId] or 0) else 0
-	if not PlayerData.save(player) then
-		if carId then
-			allParts[carId] = partsBefore
-			cps[carId] = (cps[carId] or 0) + cp
-		end
-		profile.PartBag = bagBefore
-		if cash ~= 0 then
-			PlayerData.addCash(player, cash)
-		end
-		busy[player] = nil
-		return { ok = false, message = "Couldn't save: try again" }
-	end
-	task.delay(0.5, function() -- (a second tap inside half a second waits: every one of these is a save)
-		busy[player] = nil
-	end)
+	local res = change() -- (never waits: two calls can't mix)
+	PlayerData.saveSoon(player)
 	res.ok = true
 	res.cash = profile.Cash
 	res.bag = bagOf(profile)
@@ -364,6 +335,7 @@ local function fit(profile: any, carId: string, partId: string)
 end
 
 -- buy a part: arg = { car = id, part = part id, pay = "cp" | "cash", install = boolean }
+local lastBuy: { [Player]: { key: string, at: number } } = setmetatable({}, { __mode = "k" }) :: any
 handlers.buy = function(player, arg)
 	local profile = PlayerData.get(player)
 	if not profile or type(arg) ~= "table" then
@@ -387,6 +359,12 @@ handlers.buy = function(player, arg)
 	local fits, why = CarStats.fits(carId, partId, if install then parts else nil)
 	if not fits then
 		return { ok = false, message = why }
+	end
+	-- (1 Jan 2027) a double tap never pays twice: the part that is on already, or the same spare within half a second
+	local key = `{carId} {partId}`
+	local last = lastBuy[player]
+	if (install and parts[def.slot] == partId) or (last and last.key == key and os.clock() - last.at < 0.5) then
+		return { ok = false, message = "You have this part already" }
 	end
 	local cash, cp = CarStats.partPrice(carId, partId)
 	if pay == "cp" and not cp then
@@ -412,6 +390,7 @@ handlers.buy = function(player, arg)
 		return { part = partId, installed = install }
 	end)
 	if res.ok then
+		lastBuy[player] = { key = key, at = os.clock() }
 		ctx.note(player, "customs", 1)
 	end
 	return res
@@ -765,9 +744,6 @@ function CarLevels.init(c: any)
 		end
 		return h(player, arg)
 	end
-	Players.PlayerRemoving:Connect(function(player)
-		busy[player] = nil
-	end)
 end
 
 return CarLevels

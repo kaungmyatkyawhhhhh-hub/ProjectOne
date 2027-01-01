@@ -67,16 +67,28 @@ local function saved(player: Player): any
 end
 
 local function show(player: Player, b: any)
-	local list = {}
+	local list, brought = {}, false
 	for _, kind in B.Kinds do
 		local n = b.Kinds[kind]
 		if type(n) == "number" and n > 0 then
 			table.insert(list, kind .. "=" .. math.floor(n))
+			brought = brought or kind ~= "atm" -- (an ATM's money never comes here)
 		end
 	end
 	set(player, "BaseBags", table.concat(list, ";"))
-	set(player, "BaseNew", if #list == 0 then true else nil)
+	set(player, "BaseNew", if brought then nil else true)
 	set(player, "BaseHome", if b.Home == true then true else nil)
+end
+
+local function count(player: Player, kind: string)
+	local b = saved(player)
+	if b then
+		local n = b.Kinds[kind]
+		n = (if type(n) == "number" then n else 0) + 1
+		b.Kinds[kind] = n
+		event:FireClient(player, { kind = "trophy", id = kind, n = n, up = B.rank(n) > B.rank(n - 1) })
+		show(player, b)
+	end
 end
 
 -- the bag is being paid (Rob.payout): how much more it is worth here. kinds = the robberies it came from
@@ -85,17 +97,10 @@ local function home(player: Player, loot: number, kinds: { [string]: boolean }):
 	if not pos or not B.inside(pos) or player:GetAttribute("Officer") then
 		return nil
 	end
-	local b = saved(player)
-	if b then
-		for _, kind in B.Kinds do
-			if kinds[kind] then
-				local n = b.Kinds[kind]
-				n = (if type(n) == "number" then n else 0) + 1
-				b.Kinds[kind] = n
-				event:FireClient(player, { kind = "trophy", id = kind, n = n, up = B.rank(n) > B.rank(n - 1) })
-			end
+	for _, kind in B.Kinds do
+		if kinds[kind] then
+			count(player, kind)
 		end
-		show(player, b)
 	end
 	return math.min(B.Most, math.floor(loot * B.Bonus))
 end
@@ -300,7 +305,7 @@ function Base.init(c: any)
 		move(i, false)
 	end
 	homePrompt(model :: Instance)
-	Rob.home = home
+	Rob.home, Rob.count = home, count
 	workspace:SetAttribute("Dropoff3", B.from(0, 1, 0))
 	Players.PlayerRemoving:Connect(function(player)
 		was[player] = nil

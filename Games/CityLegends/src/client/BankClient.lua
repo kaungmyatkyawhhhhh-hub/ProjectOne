@@ -15,6 +15,7 @@ local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 local RobClient = require(script.Parent:WaitForChild("RobClient"))
 local RobCards = require(script.Parent:WaitForChild("RobCards"))
@@ -48,6 +49,7 @@ function BankClient.init()
 	local cam = workspace.CurrentCamera
 	local aside = if UI.isTouch and cam then math.clamp(254 + 140 - cam.ViewportSize.X / Pack.scaleNow() / 2, 0, 60) else 0
 	local card = Pack.piece("tile", 2.5, { Name = "Loot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 104), Size = UDim2.fromOffset(280, 36), Visible = false, Parent = top })
+	TopRow.add("Loot", card)
 	Pack.icon("bag", 27, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.46, 0), ZIndex = 2, Parent = card })
 	local loot = Pack.text("", 15, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 2), Size = UDim2.new(1, -56, 0, 18), ZIndex = 2, Parent = card })
 	local hint = Pack.text("", 10.5, 0, { FontFace = Pack.FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 18), Size = UDim2.new(1, -46, 0, 14), ZIndex = 2, Parent = card })
@@ -66,7 +68,7 @@ function BankClient.init()
 				return ends - now, true
 			end
 		end
-		local melt = player:GetAttribute("LootMelt")
+		local melt = if player:GetAttribute("InTrolley") or player:GetAttribute("InBlackout") then nil else player:GetAttribute("LootMelt") -- (the drive begins outside)
 		return if type(melt) == "number" then melt - now else nil, false
 	end
 

@@ -14,6 +14,7 @@ local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
 local Pads = require(script.Parent:WaitForChild("WorkPads")) :: any
 local Pads2 = require(script.Parent:WaitForChild("WorkPads2")) :: any
 local World = require(script.Parent:WaitForChild("WorkWorld")) :: any
+local Shift = require(script.Parent:WaitForChild("WorkShift")) :: any
 local Flames = require(script.Parent:WaitForChild("WorkFlames")) :: any
 
 local Work = {}
@@ -40,6 +41,15 @@ local function draw()
 	local v = view
 	if not job or not v then
 		return
+	elseif v.phase == "clock" then
+		Shift.clock(job, v, ask)
+		return
+	elseif v.phase == "slip" then
+		Shift.slip(job, v, ask)
+		return
+	elseif v.phase == "call" then
+		Shift.call(job, v, ask)
+		return
 	elseif v.phase == "go" then
 		Pad.clear()
 		Pad.low(true)
@@ -48,7 +58,7 @@ local function draw()
 	end
 	-- (the cleaner's spills change five times a second: a new plate only when something on it does)
 	if job == "janitor" and v.mess then
-		local k = tostring(v.holding) .. (if v.needle then v.needle.what .. tostring(v.needle.at) else "")
+		local k = tostring(v.gum) .. tostring(v.holding) .. (if v.needle then v.needle.what .. tostring(v.needle.at) else "")
 		for _, m in v.mess do
 			k ..= if m.left > 0 then "1" else "0"
 		end
@@ -66,13 +76,19 @@ local function draw()
 end
 
 local function step(dt: number)
-	Pad.visible(not UI.modalOpen and (not Driving.isDriving() or Driving.getSpeed() < 6))
+	-- (at the wheel a line under the top edge, only for the two tasks that are driven)
+	local wheel = Driving.isDriving() and view ~= nil and (view.phase == "park" or view.phase == "drive" and job == "dealer")
+	Pad.top(wheel)
+	Pad.visible(not UI.modalOpen and (wheel or not Driving.isDriving() or Driving.getSpeed() < 6))
 	Pad.step()
 	World.step(dt, spray)
 end
 
+local byes = 0
 local function setTask(m: any)
+	byes += 1
 	if not m.job then
+		local was = job
 		job, view, drawn = nil, nil, ""
 		if link then
 			link:Disconnect()
@@ -82,6 +98,18 @@ local function setTask(m: any)
 		Pad.clear()
 		Pad.visible(false)
 		World.clear()
+		if m.bye and was then -- (gone home in the middle: the slip for a few seconds)
+			Shift.slip(was, m.bye, ask)
+			Pad.top(false)
+			Pad.visible(true)
+			local mine = byes
+			task.delay(6, function()
+				if byes == mine then
+					Pad.clear()
+					Pad.visible(false)
+				end
+			end)
+		end
 		return
 	end
 	if m.job ~= job then
@@ -113,12 +141,33 @@ local HEAR: { [string]: (any) -> () } = {
 	late = function()
 		Pads.no("work.janitor.late")
 	end,
+	away = function()
+		Pad.hit("WorkEmpty", 0.9)
+		Pads.no("work.valet.away")
+	end,
+	fell = function()
+		Pad.hit("WorkFall", 1)
+		Pads.no("work.valet.fell")
+	end,
+	bump = function()
+		Pad.hit("WorkKick", 0.9)
+		Pads.no("work.valet.bump")
+	end,
+	dropped = function()
+		Pad.hit("WorkEmpty", 1)
+		Pads.no("work.janitor.dropped")
+	end,
+	gasbang = function()
+		Flames.bang()
+		Pads.no("work.fire.gasbang")
+	end,
 	walked = function()
 		Pads.no("work.dealer.left")
 	end,
 }
 
 function Work.init()
+	World.ask, World.redraw = ask, draw
 	local push = Ask.remote("WorkPush") :: RemoteEvent?
 	call = Ask.remote("WorkCall") :: RemoteFunction?
 	if not push or not call then

@@ -1,7 +1,8 @@
 --!strict
 --[[
 	WorkWorld (client, 1 Jan 2027): what a hands-on job shows in the world, on this player's machine only: the mark over the place
-	to go to, the thing in his hands, the guests (WorkPeople), spills and bins in the mall, sparks at the box. The fire: WorkFlames.
+	to go to, the thing in his hands, the guests (WorkPeople), what lies on the counter, spills and bins in the mall, sparks at the
+	box. The fire: WorkFlames; the dark street and the open box: WorkStreet; the hotel: WorkHotel; taps on things: WorkHands.
 	show(job, view) with every new view from server/Work.lua; step(dt) every frame while a job runs; clear() when it ends.
 ]]
 local Players = game:GetService("Players")
@@ -15,8 +16,18 @@ local Minimap = require(script.Parent:WaitForChild("Minimap")) :: any
 local People = require(script.Parent:WaitForChild("WorkPeople")) :: any
 local Flames = require(script.Parent:WaitForChild("WorkFlames")) :: any
 local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
+local Pads = require(script.Parent:WaitForChild("WorkPads")) :: any
+local Pads2 = require(script.Parent:WaitForChild("WorkPads2")) :: any
+local Hands = require(script.Parent:WaitForChild("WorkHands")) :: any
+local Street = require(script.Parent:WaitForChild("WorkStreet")) :: any
+local Poses = require(script.Parent:WaitForChild("Poses")) :: any -- (1 Jan 2027) what the body does
+local Hotel = require(script.Parent:WaitForChild("WorkHotel")) :: any
+local Strings = require(Shared:WaitForChild("Strings")) :: any
+local Driving = require(script.Parent:WaitForChild("Driving")) :: any
 
 local World = {}
+World.ask = function(_what: string, _arg: any, _answer: any) end -- (client/WorkClient sets both)
+World.redraw = function() end
 local player = Players.LocalPlayer
 local folder: Folder? = nil
 local function home(): Folder
@@ -94,6 +105,7 @@ function World.hold(name: string?)
 		held:Destroy()
 	end
 	held, heldName = nil, name or ""
+	Poses.hold(player, nil)
 	local src = if name then Pad.kitPart(name) else nil
 	if not src or not chest then
 		return
@@ -102,10 +114,11 @@ function World.hold(name: string?)
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
 	local w = Instance.new("Weld")
 	w.Part0, w.Part1 = chest, p
-	w.C0 = if name == "Mop" then CFrame.new(0.7, -0.9, -1.5) * CFrame.Angles(math.rad(-24), 0, math.rad(8)) elseif name == "Nozzle" or name == "Powder" then CFrame.new(0.9, -0.2, -1.5) else CFrame.new(0, -0.1, -1.55)
+	w.C0 = if name == "Mop" then CFrame.new(0.7, -0.9, -1.5) * CFrame.Angles(math.rad(-24), 0, math.rad(8)) elseif name == "Trolley" then CFrame.new(0, -0.55, -2.9) elseif name == "Nozzle" or name == "Powder" then CFrame.new(0.9, -0.2, -1.5) else CFrame.new(0, -0.1, -1.55)
 	w.Parent = p
 	p.Parent = c
 	held = p
+	Poses.hold(player, name, w)
 end
 
 ---------------------------------------------------------------------
@@ -134,49 +147,160 @@ local function dropMess()
 end
 
 local SHOW: { [string]: (any) -> () } = {}
+
+-- the counter: the six things stand there, his hands take them (client/WorkHands); what is next glows
+local bench: { [string]: BasePart } = {}
+local rests: { [BasePart]: CFrame } = {} -- where each thing stands
+local served, nextAt, nextKey, tableNow = 0, 0, "", 1
+local SLOT = { { "tea", "coffee", "milk" }, { "ice", "lime", "cake" } } -- (fits between the machine and the till)
+local function benchClear()
+	for _, p in bench do
+		p:Destroy()
+	end
+	table.clear(bench)
+	table.clear(rests)
+end
+-- the bar is a ring: first to its opening, then to the work place; nil = he is there
+local function wayIn(at: Vector3): Vector3?
+	local D = Data.cafe
+	if Rules.flat(at, D.Work) < D.Close then
+		return nil
+	end
+	return if Rules.flat(at, D.Gate) < 6 or Rules.flat(at, D.Mid) < 6.2 then D.Work else D.Gate
+end
+local function counter(v)
+	local D = Data.cafe
+	local to = Vector3.new(D.Face.X - D.Work.X, 0, D.Face.Z - D.Work.Z)
+	to = if to.Magnitude > 0.1 then to.Unit else Vector3.zAxis
+	local at = CFrame.lookAt(D.Bench, D.Bench + to)
+	if not next(bench) then
+		for row, list in SLOT do
+			for i, part in list do
+				local p = thing(Pads.PIECE[part], at * CFrame.new(i - 2.6, 0.02, if row == 1 then -0.45 else 0.4))
+				if p then
+					bench[part], rests[p] = p, p.CFrame
+				end
+			end
+		end
+		local glass = thing("Glass", at * CFrame.new(1.4, 0.02, 0.1))
+		if glass then
+			bench.glass = glass
+		end
+	end
+	local things = {}
+	local drink = D.Menu[v.drink]
+	local now = 0
+	local key = tostring(v.guest) .. tostring(v.drink) .. tostring(v.done)
+	if key ~= nextKey then -- (the first guests show the way; later only when he waits)
+		nextKey, nextAt = key, os.clock() + (if served < 2 then 0 else 3)
+	end
+	if v.phase == "make" and drink and not v.noIce then
+		for _, part in D.Parts do
+			local p = bench[part]
+			if p then
+				table.insert(things, { part = p, press = function()
+					Pads.put(part, World.ask, function(res)
+						if res.ok and rests[p] then -- (it hops to the glass and back)
+							local home_ = rests[p]
+							local g = bench.glass
+							p.CFrame = CFrame.new((if g then g.Position else p.Position) + Vector3.new(0, 0.9, 0)) * home_.Rotation * CFrame.Angles(0, 0, -0.7)
+							task.delay(0.22, function()
+								if p.Parent then
+									p.CFrame = home_
+								end
+							end)
+						end
+					end)
+				end })
+				if os.clock() >= nextAt and drink.parts[v.done + 1] == part then
+					now = #things
+				end
+			end
+		end
+	end
+	Hands.set({ id = "bench", at = D.Work, reach = D.Close, eye = at * CFrame.new(0, 2.7, 3.1) * CFrame.Angles(math.rad(-33), 0, 0), fov = 58, things = things, next = now })
+end
 function SHOW.cafe(v)
 	local D = Data.cafe
-	if v.phase == "go" then
-		point(v.pos, true)
+	if v.phase == "go" or v.phase == "clock" or v.phase == "slip" then
+		point(if v.phase == "go" then v.pos else nil, true)
 		World.hold(nil)
+		Hands.set(nil)
+		benchClear()
+		if guest then
+			guest.leave(D.Door)
+			guest, guestId = nil, 0
+		end
 		return
 	end
-	if v.guest and v.guest ~= guestId then -- (somebody new comes up to the counter)
+	if v.guest and v.guest ~= guestId then -- (somebody new comes in through the door)
 		guestId = v.guest
 		if guest then
-			guest.leave(D.Guest + Vector3.new(-8, 0, -22))
+			guest.leave(D.Door)
 		end
-		guest = People.new(v.guest, CFrame.lookAt(D.Guest + Vector3.new(-3, 0, -12), D.Guest))
+		guest = People.new(v.guest, CFrame.lookAt(D.Out, Vector3.new(D.Door.X, D.Out.Y, D.Door.Z)))
 		Pad.hit("WorkGuest", 0.6)
 		if guest then
-			guest.go(D.Guest)
+			guest.go(D.Door, { D.Guest })
 			guest.look(D.Work)
+			guest.say(Strings.get("work.drink." .. D.Menu[v.drink].id))
 		end
+	elseif v.changed and v.phase == "make" and v.done == 0 and guest and guest.sorry ~= v.drink then
+		guest.sorry = v.drink
+		guest.say(Strings.get("work.cafe.mind") .. " " .. Strings.get("work.drink." .. D.Menu[v.drink].id))
+		Pad.hit("WorkEmpty", 0.6)
+	end
+	if v.phase == "make" or v.phase == "pour" then
+		counter(v)
+	else
+		Hands.set(nil)
+	end
+	local here = root()
+	if v.table then
+		tableNow = v.table
 	end
 	if v.phase == "carry" then
 		point(D.Tables[v.table])
 		World.hold("Glass")
-		if guest then -- (he waits at his table)
-			local t = D.Tables[v.table]
-			guest.go(t + Vector3.new(2.6, 0, 0))
-			guest.look(t)
+	elseif v.phase == "pour" then
+		point(nil)
+		World.hold(nil)
+		if guest and not guest.seat then -- (he sits down while you pour)
+			guest.sit(D.Seats[v.table], D.SeatHigh[v.table])
+			guest.look(D.Tables[v.table])
 		end
 	else
-		World.hold(nil)
-		point(if v.phase == "make" and (root() == nil or Rules.flat((root() :: BasePart).Position, D.Work) > D.Reach) then D.Work else nil)
-		if v.phase == "rest" then
+		World.hold(if v.sack then "IceBag" else nil)
+		point(if v.noIce then D.Ice elseif v.phase == "make" and here then wayIn(here.Position) else nil)
+		if v.phase == "rest" and v.table == nil then
+			served += 1
 			Pad.hit("WorkServe", 0.8)
 			if guest then
 				guest.glad()
+			end
+			-- (the glass stands on his table until the next guest)
+			local t = D.Tables[tableNow]
+			local hit = t and workspace:Raycast(t + Vector3.new(0, 4.4, 0), Vector3.new(0, -4.2, 0))
+			local g = if hit then thing("Glass", CFrame.new(hit.Position + Vector3.new(0, 0.02, 0))) else nil
+			if g then
+				task.delay(7, g.Destroy, g)
 			end
 		end
 	end
 end
 
+local street: Vector3? = nil -- the foot of the lamp post that stays dark
 function SHOW.epc(v)
-	World.hold(nil)
 	local live = v.phase == "drive" or v.phase == "fix" or v.phase == "on"
-	point(if live then v.pos else nil, v.phase == "drive")
+	World.hold(if v.phase == "fix" then "Meter" else nil)
+	street = Street.show(v, function(what, arg)
+		Pads.box(what, arg, World.ask)
+	end)
+	v.foot, v.close = street, false
+	if v.phase == "kick" and not street then -- (no lamps in this street)
+		World.ask("kick", false)
+	end
+	point(if v.phase == "drive" then v.pos else street, v.phase == "drive")
 	if live and not hum then
 		local p = Instance.new("Part")
 		p.Name, p.Transparency, p.Size = "WorkHum", 1, Vector3.new(0.2, 0.2, 0.2)
@@ -209,12 +333,17 @@ end
 function SHOW.fire(v)
 	point(if v.phase == "drive" then v.pos else nil, v.phase == "drive")
 	Flames.show(v)
+	if v.phase == "rest" and not v.lost and v.pos then
+		Pad.hit("WorkServe", 0.7)
+	end
 	World.hold(if v.phase == "fight" and v.tool then (if v.tool == "water" then "Nozzle" else "Powder") else nil)
 end
 
 local LITTER = { "Litter1", "Litter2", "Litter3" }
+local gumAt: Vector3? = nil
 function SHOW.janitor(v)
 	if v.phase ~= "clean" then
+		Hands.set(nil)
 		dropMess()
 		World.hold(nil)
 		point(if v.phase == "go" then v.pos else nil, v.phase == "go")
@@ -272,30 +401,80 @@ function SHOW.janitor(v)
 	end
 end
 
+local function showroomOf(id: string): any
+	for _, r in Showrooms.List do
+		if r.id == id then
+			return r
+		end
+	end
+	return nil
+end
 function SHOW.dealer(v)
-	World.hold(nil)
-	if v.phase == "go" then
-		point(v.pos, true)
+	World.hold(if v.phase == "drive" and v.goal == "in" then "KeyTag" else nil)
+	if v.phase == "go" or v.phase == "clock" or v.phase == "slip" then
+		point(if v.phase == "go" then v.pos else nil, true)
+		if guest then
+			guest.leave(guest.at + Vector3.new(6, 0, 6))
+			guest, guestId = nil, 0
+		end
 		return
 	end
-	point(nil)
+	local r = showroomOf(v.room or "")
 	if v.guest and v.guest ~= guestId then
 		guestId = v.guest
 		if guest then
 			guest.leave(guest.at + Vector3.new(6, 0, 6))
 		end
-		for _, r in Showrooms.List do
-			if r.id == v.room then
-				local door = r.at * CFrame.new(r.door.X, 0.1, -r.size.Y / 2 + 4)
-				guest = People.new(v.guest, door * CFrame.Angles(0, math.pi, 0))
-				Pad.hit("WorkGuest", 0.6)
+		if r then
+			local door = r.at * CFrame.new(r.door.X, 0.1, -r.size.Y / 2 + 4)
+			guest = People.new(v.guest, door * CFrame.Angles(0, math.pi, 0))
+			Pad.hit("WorkGuest", 0.6)
+			if guest and v.clues then
+				guest.say(Pads2.wish(v))
 			end
 		end
-	elseif v.phase == "rest" and guest then
-		if not v.lost then
-			guest.glad()
-			Pad.hit("Keys", 0.7)
+	elseif v.phase == "rest" and guest and not v.lost then
+		guest.glad()
+		guest.say(Strings.get("work.dealer.thanks"))
+		Pad.hit("Keys", 0.7)
+	end
+	if v.phase == "drive" and r then
+		point(if v.goal == "in" or v.goal == "walk" then r.arrive.Position elseif v.goal == "home" then v.pos else nil, v.goal == "home" or v.goal == "in")
+		if guest then
+			if v.goal == "in" and guest.asked ~= v.car then
+				guest.asked = v.car
+				guest.say(Strings.get("work.dealer.try"))
+				Pad.hit("WorkPaper", 0.8)
+			elseif v.goal ~= "in" and v.goal ~= "walk" then
+				local c = Driving.getModel()
+				guest.ride(if c and c:GetAttribute("JobCar") == "dealer" then c else nil)
+				if guest.goal ~= v.goal then
+					guest.goal = v.goal
+					Pad.hit("WorkServe", 0.5)
+				end
+			end
 		end
+	else
+		point(nil)
+		if guest and guest.car and r then -- (back in the hall)
+			guest.ride(nil)
+			guest.at = (r.at * CFrame.new(r.door.X, 0.1, -r.size.Y / 2 + 10)).Position
+		end
+	end
+end
+
+function SHOW.valet(v)
+	if v.phase == "clock" or v.phase == "slip" then
+		point(nil)
+		World.hold(nil)
+		Hotel.show(v)
+		return
+	end
+	local at, held_ = Hotel.show(v)
+	point(at, v.phase == "go" or v.phase == "park" or v.phase == "key")
+	World.hold(held_)
+	if v.phase == "rest" and not v.lost then
+		Pad.hit("WorkServe", 0.8)
 	end
 end
 
@@ -304,6 +483,10 @@ function World.show(name: string, v: any)
 		World.clear()
 	end
 	job, view = name, v
+	if v.phase == "call" then
+		point(nil)
+		World.hold(nil)
+	end
 	local fn = SHOW[name]
 	if fn then
 		fn(v)
@@ -317,12 +500,63 @@ function World.step(dt: number, spray: (Vector3?) -> ())
 		m.icon.Position = UDim2.fromScale(0.5, 0.5 + 0.08 * math.sin(os.clock() * 5))
 	end
 	local r = root()
+	Hands.step(dt)
+	if job == "epc" then
+		Street.step()
+		local foot = street
+		if foot and view and view.phase == "kick" then
+			local close = r ~= nil and Rules.flat(r.Position, foot) < Data.epc.Kick.reach - 1.5
+			if close ~= view.close then
+				view.close = close
+				World.redraw()
+			end
+		end
+	elseif job == "cafe" and view and view.phase == "make" and nextAt > 0 and os.clock() > nextAt then
+		nextAt = 0
+		counter(view) -- (he waits: the next thing glows)
+	elseif job == "cafe" and view and r and view.phase == "make" and not view.noIce then
+		point(wayIn(r.Position))
+	elseif job == "janitor" and view and view.phase == "clean" then
+		local gum = nil
+		if r and view.holding == 0 then
+			for _, one in view.mess do
+				if one.kind == "gum" and one.left > 0 and Rules.flat(r.Position, one.pos) < Data.janitor.Reach - 0.5 then
+					gum = one.pos
+				end
+			end
+		end
+		if gum ~= gumAt then
+			gumAt = gum
+			view.gum = gum ~= nil
+			local part = nil
+			for _, one in messes do
+				if one.pos == gum then
+					part = one.part
+				end
+			end
+			if gum and part then
+				Hands.set({ id = gum, at = gum, reach = Data.janitor.Reach, eye = CFrame.lookAt(gum + Vector3.new(0, 3.2, 2.2), gum), fov = 44, next = 1, things = { { part = part, press = function()
+					World.ask("gum", nil, function(res)
+						if res.ok then
+							Pad.hit("WorkScrape", 0.9)
+							if part.Parent then
+								part.Size *= Vector3.new(0.82, 0.8, 0.82)
+							end
+						end
+					end)
+				end } } })
+			else
+				Hands.set(nil)
+			end
+			World.redraw()
+		end
+	end
 	if job == "epc" and spark and os.clock() > sparkAt then
 		sparkAt = os.clock() + 0.4 + math.random() * 1.6
 		if r and Rules.flat(r.Position, (spark.Parent :: BasePart).Position) < 150 then
 			spark:Emit(math.random(4, 12))
 		end
-	elseif job == "dealer" and guest and r and view and (view.phase == "find" or view.phase == "deal") then
+	elseif job == "dealer" and guest and not guest.car and r and view and (view.phase == "find" or view.phase == "deal") then
 		-- (he comes along, a few steps behind you)
 		if Rules.flat(r.Position, guest.at) > 8 then
 			guest.go(Vector3.new(r.Position.X, guest.at.Y, r.Position.Z) - (Vector3.new(r.Position.X - guest.at.X, 0, r.Position.Z - guest.at.Z)).Unit * 5)
@@ -336,6 +570,7 @@ function World.step(dt: number, spray: (Vector3?) -> ())
 				if one.kind == "spill" and Rules.flat(r.Position, one.pos) < Data.janitor.Reach then
 					mopAt = os.clock() + 0.55
 					Pad.hit("WorkMop", 0.8)
+					Poses.beat(player) -- (the stroke begins with its sound)
 					break
 				end
 			end
@@ -347,7 +582,7 @@ end
 
 -- a job has something in his hands now (client/PlacesClient keeps its cup away then)
 function World.busy(): boolean
-	return view ~= nil and (view.phase == "carry" or view.phase == "fight" or view.phase == "clean")
+	return view ~= nil and (view.phase == "carry" or view.phase == "fight" or view.phase == "clean" or view.phase == "push")
 end
 
 function World.clear()
@@ -355,6 +590,11 @@ function World.clear()
 	World.hold(nil)
 	dropMess()
 	Flames.clear()
+	Hands.clear()
+	Street.clear()
+	Hotel.clear()
+	benchClear()
+	street, gumAt, nextKey = nil, nil, ""
 	if hum then
 		Pad.stop(hum)
 		hum, spark = nil, nil

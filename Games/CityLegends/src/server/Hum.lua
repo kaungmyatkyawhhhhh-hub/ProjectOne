@@ -2,7 +2,7 @@
 	Hum (server, 1 Jan 2027): "The hum" in the Gems Museum (rules: shared/HumData; screen: client/HumClient). server/GemShowcase keeps its
 	cases, the alarm, the shutter and the limit of the bag; here: who runs, who cuts, how loud the floor sings.
 	Counted is only who opened a case himself: a passer-by cannot ring the alarm for him.
-	Attribute on workspace: HumLevel = 0..40 (fortieths) while somebody robs it. Remote HumPush { kind = "cut" | "stop" | "open" }.
+	Attribute on workspace: HumLevel = 0..40 (fortieths) while somebody robs it. Remote HumPush { kind = "cut" | "stop" | "open" | "locked" (the dome, left = cases still to open) }.
 	Nothing comes from the player but his body's place. Off: Config.Robberies.Hum.
 ]]
 
@@ -40,6 +40,16 @@ function Hum.cut(who: Player, at: Vector3, dome: boolean, done: () -> (), stoppe
 	local root = Who.foot(who)
 	if not root or (root.Position - at).Magnitude > D.Stay + 6 then
 		return false
+	end
+	if dome then
+		local open = 0
+		for _, o in men do
+			open += o.cases
+		end
+		if open < D.DomeAfter then
+			push:FireClient(who, { kind = "locked", left = D.DomeAfter - open })
+			return false
+		end
 	end
 	local m = men[who]
 	if not m then

@@ -112,6 +112,7 @@ PackKit.HEADS = {
 	["CHOOSE YOUR SIDE"] = { "blue", "shield" },
 	["GOALS"] = { "cyan", "star" },
 	["LEGENDS REWARDS"] = { "cyan", "gift" },
+	["REWARDS"] = { "cyan", "gift" },
 	["LEADERBOARD"] = { "cyan", "trophy" },
 	["CHALLENGES"] = { "cyan", "flag" },
 	["HOUSES"] = { "green", "house" },
@@ -122,6 +123,10 @@ PackKit.HEADS = {
 	["MORE"] = { "grey", "scroll" },
 	["LEGENDS VIP"] = { "purple", "vip" },
 	["LEGENDS SERVICE"] = { "grey", "hammer" },
+	["TTAS SERVICE"] = { "grey", "hammer" },
+	["JY'S AUTO REPAIR"] = { "grey", "hammer" },
+	["APEX AUTO SERVICE"] = { "grey", "hammer" },
+	["ICON AUTOCAR"] = { "grey", "hammer" },
 	["FUEL STATION"] = { "grey", "fuel" },
 	["GEMS"] = { "purple", "gem" },
 } :: { [string]: { string } }
@@ -511,7 +516,27 @@ function PackKit.fitLine(t: any, size: () -> number, least: number?)
 		end
 		busy = false
 	end
-	t:GetPropertyChangedSignal("AbsoluteSize"):Connect(set)
+	-- (1 Jan 2027, "opening guis is laggy") while a card pops in or a window grows only the scale moves: the words still fit, so
+	-- they are measured once it stands still, not in every frame (two layouts a line a frame)
+	local shape, waits = 0, false
+	t:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local s = t.AbsoluteSize
+		local now = if s.X > 24 and s.Y > 0 then s.X / s.Y else 0 -- (a card still waiting to come in is a dot)
+		if shape > 0 and now > 0 and math.abs(now / shape - 1) < 0.02 then
+			if not waits then
+				waits = true
+				task.delay(0.3, function()
+					waits = false
+					if t.Parent then
+						set()
+					end
+				end)
+			end
+			return
+		end
+		shape = now
+		set()
+	end)
 	t:GetPropertyChangedSignal("Text"):Connect(set)
 	set()
 	return set
@@ -1140,6 +1165,25 @@ function PackKit.stage(parent: any, props: { [string]: any }?, still: boolean?):
 	stepGlass(0)
 	return back
 end
+-- (1 Jan 2027) can the player really see `o`? It hangs somewhere, nothing round it is hidden, and when it stands on the glass
+-- the glass stands in front of the camera. (A page is never under its ScreenGui's own frames: look here, not there)
+function PackKit.shows(o: any): boolean
+	local at = o
+	while at and at ~= game do
+		if at:IsA("GuiObject") and not at.Visible or at:IsA("LayerCollector") and not at.Enabled then
+			return false
+		end
+		if glass and at == glass.sg then
+			local cam = workspace.CurrentCamera
+			local to = glass.part.Position - cam.CFrame.Position
+			return glass.part:IsDescendantOf(workspace) and to.Magnitude < 60 and to:Dot(cam.CFrame.LookVector) > 0
+		elseif at:IsA("LayerCollector") then
+			return at.Parent ~= nil
+		end
+		at = at.Parent
+	end
+	return false
+end
 -- a stage out of sight for a while (the crate opening)
 function PackKit.hide(back: any, off: boolean)
 	for _, st in stages do
@@ -1224,11 +1268,68 @@ function PackKit.enter(c: any)
 		waiting = {}
 		for i, o in list do
 			if o.Parent and i <= 14 then
-				local first = if glass and os.clock() - glass.born < 0.2 then 0.28 else 0.02
-				PackKit.hop(o, 0.8, first + 0.04 * math.min(i, 6) + 0.02 * math.max(0, i - 6))
+				-- (1 Jan 2027: was 0.28 + 0.04 a card; nothing could be pressed or read for half a second)
+				local first = if glass and os.clock() - glass.born < 0.2 then 0.08 else 0.02
+				PackKit.hop(o, 0.8, first + 0.025 * math.min(i, 6) + 0.012 * math.max(0, i - 6))
 			end
 		end
 	end)
+end
+
+-- (1 Jan 2027) a page with many cards: `local later = PackKit.later(owner)`, then later(function() ... end) for each. They are made at
+-- once for the first SLICE seconds, the rest over the next frames (in order, as long as `owner` is there)
+local SLICE = 0.004
+function PackKit.later(owner: any): (() -> ()) -> ()
+	local queue: { () -> () } = {}
+	local from, running = os.clock(), false
+	return function(make: () -> ())
+		if not running and os.clock() - from < SLICE then
+			make()
+			return
+		end
+		table.insert(queue, make)
+		if running then
+			return
+		end
+		running = true
+		task.spawn(function()
+			local i = 1
+			while queue[i] do
+				task.wait()
+				local t0 = os.clock()
+				while queue[i] and os.clock() - t0 < SLICE do
+					if not owner.Parent then
+						return
+					end
+					local ok, err = pcall(queue[i])
+					if not ok then
+						warn("[CityLegends] a card failed:", err)
+					end
+					i += 1
+				end
+			end
+			table.clear(queue)
+			running = false
+			from = -1
+		end)
+	end
+end
+
+-- (1 Jan 2027) a long list: only the rows in sight, and half a page more, are made; the others when you scroll to them. Set CanvasSize
+-- and CanvasPosition first. step = from one row to the next, high = the list's height (both as drawn), k = the window's scale
+function PackKit.rows(scroll: any, n: number, step: number, high: number, k: number, make: (number) -> ())
+	local made: { [number]: boolean } = {}
+	local function look()
+		local y = scroll.CanvasPosition.Y / math.max(k, 0.01)
+		for i = math.max(1, math.floor((y - high * 0.5) / step) + 1), math.min(n, math.ceil((y + high * 1.5) / step)) do
+			if not made[i] then
+				made[i] = true
+				make(i)
+			end
+		end
+	end
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(look)
+	look()
 end
 
 -- a bar fills smoothly

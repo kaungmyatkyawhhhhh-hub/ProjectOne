@@ -1071,7 +1071,7 @@ function Bank.init(ctx: any, Police: any)
 				return false
 			end
 			local carried = (who:GetAttribute("Loot") :: number?) or 0
-			if carried >= B.MaxLoot then
+			if carried >= Rob.cap(who, B.MaxLoot) then
 				BankEvent:FireClient(who, { kind = "full" })
 				return false
 			end
@@ -1089,7 +1089,7 @@ function Bank.init(ctx: any, Police: any)
 				wanted(who)
 			end
 			BankEvent:FireClient(who, { kind = "grab", amount = total - carried, total = total })
-			return left > 1 and total < B.MaxLoot
+			return left > 1 and total < Rob.cap(who, B.MaxLoot)
 		end
 		if locks then
 			cp.HoldDuration = 0

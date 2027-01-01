@@ -625,6 +625,11 @@ function RivieraTraffic.build()
 			end
 		end
 	end
+	if cliffOk and cliffMod and cliffMod.walls then
+		cliffMod.walls(pieces, function(from, to)
+			table.insert(from.next, newTurn(all, from.p2, (from.p2 + to.p0) / 2, to, LANE_CHANGE))
+		end)
+	end
 	local dead = {}
 	local into = {} -- [seg] = the pieces and turns whose next holds it
 	local stack = {}

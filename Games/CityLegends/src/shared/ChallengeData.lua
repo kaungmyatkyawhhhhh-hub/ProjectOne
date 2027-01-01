@@ -103,6 +103,11 @@ elseif workspace:FindFirstChild("Riviera") then
 	ChallengeData.boardPos = Vector3.new(13088, 52, 1232)
 end
 
+-- does the board stand in the world? (1 Jan 2027: it stood on the Racing Hub's lot; the same list is the J key's and Menu > More's)
+function ChallengeData.hasBoard(): boolean
+	return Config.MadeUpVenues or Config.mapRoot() == nil
+end
+
 -- everything the minimap shows
 function ChallengeData.points(): { { kind: string, pos: Vector3 } }
 	local out = {}
@@ -112,7 +117,9 @@ function ChallengeData.points(): { { kind: string, pos: Vector3 } }
 	for _, r in ChallengeData.ramps do
 		table.insert(out, { kind = "ramp", pos = r.cf.Position })
 	end
-	table.insert(out, { kind = "board", pos = ChallengeData.boardPos })
+	if ChallengeData.hasBoard() then
+		table.insert(out, { kind = "board", pos = ChallengeData.boardPos })
+	end
 	return out
 end
 

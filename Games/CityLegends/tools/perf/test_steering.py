@@ -36,7 +36,7 @@ def build(old=None):
     put("TyreSound", src("client/TyreSound.lua"))
     init = src("client/Driving/init.lua")
     a = init.index("local function readInput()")
-    put("ReadInput", init[a:init.index("\n-- nitro: Left Ctrl", a)].replace("local function readInput", "function readInput", 1))
+    put("ReadInput", init[a:init.index("\n-- nitro: Left", a)].replace("local function readInput", "function readInput", 1))
     a = init.index("\tlocal function applyTune()")
     put("Tune", init[a:init.index("\n\tend\n", a) + 6].replace("local function applyTune", "function applyTune", 1))
     return mods

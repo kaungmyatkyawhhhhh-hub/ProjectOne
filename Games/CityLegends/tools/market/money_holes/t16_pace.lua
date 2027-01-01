@@ -58,8 +58,8 @@ do
 		local a, b, c, d = next(5, 1, nil, "jobs10"), next(1, 5, nil, "jobs10"), next(0, 0, 1, "heist1"), next(0, 0, nil, "heist1")
 		check("honest", "a robber is not sent to deliver ten parcels", a ~= "Finish 10 delivery jobs", a)
 		check("honest", "...somebody who delivers is", b == "Finish 10 delivery jobs", b)
-		check("honest", "a police player is not sent to rob", c ~= "Rob an ATM and reach the drop-off", c)
-		check("honest", "...everybody else is", d == "Rob an ATM and reach the drop-off", d)
+		check("honest", "a police player is not sent to rob", c ~= "Rob an ATM", c)
+		check("honest", "...everybody else is", d == "Rob an ATM", d)
 		p:SetAttribute("Officer", nil)
 	end
 end

@@ -1076,6 +1076,15 @@ function Activities.getTarget(): Vector3?
 	return nil
 end
 
+-- the same, only when it is a delivery's: a place to find a way to. A race has its gates (client/RouteLine)
+function Activities.getGoal(): Vector3?
+	return if state ~= "race" then Activities.getTarget() else nil
+end
+-- (1 Jan 2027) the race you drive now: its whole way lies on the road and on the maps (client/RouteLine, client/RoadLine)
+function Activities.getRace(): any
+	return if state == "race" or state == "countdown" then race else nil
+end
+
 function Activities.init()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	call = Ask.remote("ActivityCall")

@@ -3,6 +3,8 @@ src/shared/YangonStreetLife*.lua where the car stands
   mouth  across a driveway or service lane (OpenStreetMap highway=service, not an alley, not along it)
   front  in the 36 studs before the door side of a hotel, mall, bank, school, hospital, pagoda, police, fire, fuel, showroom ...
   ours   within 12 studs of a lot we built ourselves (KeepOut boxes: build/swarm31/keepout.txt, name,x,z,sx,sz,yaw;...)
+  drive  standing in a driveway itself, along it (1 Jan, second message: "i cant go out of sedona entrance and exit")
+  lot    on the grounds of a hotel, mall, hospital, petrol station ... (the bays there are drawn by the place itself)
   stop   within 30 studs of a place's arrival spot (tools/yangon/city/arrivals.txt)
     python -X utf8 tools/yangon/city/parked_entrances.py [--write]     (without --write it only counts)"""
 import collections, glob, math, os, re, sys
@@ -25,6 +27,7 @@ zones = []
 for t, l in roads:
     if t.get('highway') == 'service' and t.get('service') != 'alley':
         zones.append(('mouth', l.buffer(8, cap_style=2), l))
+        zones.append(('drive', l.buffer(4, cap_style=2), None))
 big = [l for t, l in roads if t.get('highway') in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'trunk', 'primary_link', 'secondary_link')]
 BT = STRtree(big)
 def front(shape, small):
@@ -41,9 +44,12 @@ for n in ('buildings', 'areas'):
         k = next((t[k] for k, vs in KINDS.items() if t.get(k) in vs), None)
         if k and len(a['p']) > 3:
             g = Polygon([geo.world(*q) for q in a['p']]).buffer(0)
-            if not g.is_empty: front(g, k in SMALL)
+            if not g.is_empty:
+                front(g, k in SMALL)
+                if n == 'areas' and k not in SMALL and g.area < 4e6: zones.append(('lot', g, None))
 for a in load('points'):
     if a.get('v') in KINDS.get(a.get('k'), ()): front(Point(geo.world(*a['p'])), a['v'] in SMALL)
+zones.append(('lot', box(34738, 26440, 34830, 27010), None))   # Sedona's forecourt (ours, not in the map data)
 for w in open('build/swarm31/keepout.txt').read().strip().split(';'):
     n, x, z, sx, sz, y = w.split(',')
     if re.match('kabaraye_lake|optima_area|park_|pad_lot|lot_y1|JudgeFix|.*tree30', n): continue

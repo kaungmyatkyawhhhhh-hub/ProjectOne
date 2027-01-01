@@ -431,6 +431,9 @@ end
 
 function Realty.init(ctx: any)
 	fx = ctx.remote("RemoteEvent", "HouseFx")
+	if not Config.MadeUpVenues and Config.mapRoot() then
+		return -- (1 Jan 2027: no such office in Yangon; the same catalogue opens from Menu > Houses)
+	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Realty"
 	folder.Parent = workspace

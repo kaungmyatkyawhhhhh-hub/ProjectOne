@@ -1,7 +1,8 @@
 --!strict
 --[[
-	WorkPads (client, 1 Jan 2027): what the hands work with in the cafe and at the power box, on the plate of WorkPad. Fire, mall and
-	showroom: WorkPads2. draw(view, ask): ask(what, arg, answer) goes to server/Work.lua; the plate is drawn anew with every
+	WorkPads (client, 1 Jan 2027): the plate of WorkPad for the cafe and the power box: one line that says what to do; the things
+	themselves are tapped in the world (WorkHands: press, below). A plate only for the pour and the switch. Fire, mall, showroom,
+	hotel: WorkPads2. draw(view, ask): ask(what, arg, answer) goes to server/Work.lua; the plate is drawn anew with every
 	new view from there, so nothing here remembers what is right.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +16,6 @@ local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
 
 local Pads = {}
 local new, q = Pack.new, Pad.q
-local NUM = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven, Enum.KeyCode.Eight }
 type Ask = (string, any, ((any) -> ())?) -> ()
 
 local function no(words: string?)
@@ -27,7 +27,7 @@ local function no(words: string?)
 end
 
 ---------------------------------------------------------------------
--- the cafe: the ticket (what goes in, in this order) over the six things on the counter
+-- the cafe
 ---------------------------------------------------------------------
 Pads.PIECE = { tea = "Tea", coffee = "Coffee", milk = "Milk", ice = "Ice", lime = "Lime", cake = "Cake" } -- -> WorkKit
 local SOUND = { tea = "WorkPut", coffee = "WorkCup", milk = "WorkPut", ice = "WorkIce", lime = "WorkPut", cake = "WorkCup" }
@@ -81,59 +81,58 @@ Pads.cafe = function(v: any, ask: Ask)
 		end, Enum.KeyCode.R)
 		return
 	end
+	Pad.low(true)
 	local drink = D.Menu[v.drink]
 	if not drink then
 		Pad.say("work.wait")
-		Pad.low(true)
-		return
-	end
-	Pad.say("work.drink." .. drink.id, Pad.AMBER)
-	-- the ticket: pictures in a row, done ones bright, the next one marked
-	local th = q(60, 34)
-	local n = #drink.parts
-	for i, part in drink.parts do
-		local x = W / 2 + (i - (n + 1) / 2) * (th + q(30, 16))
-		local spot = Pack.card(if i <= v.done then Pack.LOOK.green elseif i == v.done + 1 then Pack.LOOK.cyan else Pack.LOOK.dark, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(th, th), ZIndex = 14, Parent = body })
-		Pad.picture(spot, Pads.PIECE[part], { Size = UDim2.fromScale(1, 1), ImageTransparency = if i > v.done + 1 then 0.45 else 0 })
-		if i < n then
-			Pack.icon("right", q(18, 10), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + (th + q(30, 16)) / 2, th / 2), ZIndex = 14, Parent = body })
-		end
-	end
-	local gap = q(8, 5)
-	local tw, tall = (W - q(24, 12) - 5 * gap) / 6, H - th - q(20, 10)
-	for i, part in D.Parts do
-		local b, word = Pad.button(body, "tile", Strings.get("work.part." .. part), q(18, 11), { Name = part, Position = UDim2.fromOffset(q(12, 6) + (i - 1) * (tw + gap), th + q(8, 4)), Size = UDim2.fromOffset(tw, tall) }, function()
-			ask("put", part, function(res)
-				if res.ok then
-					Pad.hit(SOUND[part], 0.8)
-				elseif res.wrong then
-					Pad.hit("WorkEmpty", 0.8)
-					no("work.cafe.wrong")
-				elseif res.say then
-					no(res.say)
-				end
-			end)
-		end, NUM[i])
-		word.Size, word.Position = UDim2.new(1, -4, 0, q(24, 14)), UDim2.new(0, 2, 1, -q(28, 16))
-		Pad.picture(b, Pads.PIECE[part], { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.new(1, -8, 1, -q(30, 17)) })
+	elseif v.noIce then
+		Pad.say("work.cafe.noIce", Pad.RED)
+	elseif v.sack then
+		Pad.say("work.cafe.sack", Pad.AMBER)
+	else
+		Pad.say("work.drink." .. drink.id, Pad.AMBER)
 	end
 end
 
+-- a thing on the counter tapped (WorkWorld): said(answer) after the sound of it
+function Pads.put(part: string, ask: Ask, said: (any) -> ())
+	ask("put", part, function(res)
+		if res.ok then
+			Pad.hit(SOUND[part], 0.8)
+		elseif res.wrong then
+			Pad.hit("WorkEmpty", 0.8)
+			no("work.cafe.wrong")
+		elseif res.say then
+			no(res.say)
+		end
+		said(res)
+	end)
+end
+
 ---------------------------------------------------------------------
--- the power box: the big main switch on the left, the fuses or the wires beside it
+-- the power box: what to do now; the switch at the end is the one short plate
 ---------------------------------------------------------------------
-local WIRE = { Color3.fromRGB(222, 62, 52), Color3.fromRGB(244, 196, 56), Color3.fromRGB(70, 136, 232), Color3.fromRGB(150, 154, 160) }
-local LETTER = { "R", "Y", "B", "N" } -- (not by colour alone)
-local hand = "read" -- meter or pliers
-local picked: number? = nil
 
 Pads.epc = function(v: any, ask: Ask)
 	local D = Data.epc
-	if v.phase == "drive" then
-		hand, picked = "read", nil
+	if v.phase == "drive" or v.phase == "rest" then
 		Pad.clear()
 		Pad.low(true)
-		Pad.say("work.epc.go", Pad.AMBER)
+		Pad.say(if v.phase == "drive" then "work.epc.go" else "work.wait", Pad.AMBER)
+		return
+	elseif v.phase == "kick" then
+		local body = Pad.clear()
+		if body then
+			local there = v.foot ~= nil and v.close == true
+			Pad.low(not there)
+			Pad.say("work.epc.kick", Pad.AMBER)
+			if there then
+				Pad.button(body, "go", Strings.get("work.epc.hit"), q(40, 22), { Name = "Hit", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(Pad.W * 0.6, Pad.H - Pad.HEAD - q(14, 7)) }, function()
+					Pad.hit("WorkKick", 1)
+					ask("kick", v.foot)
+				end, Enum.KeyCode.R)
+			end
+		end
 		return
 	end
 	local body = Pad.clear()
@@ -160,87 +159,37 @@ Pads.epc = function(v: any, ask: Ask)
 		end, Enum.KeyCode.R)
 		return
 	end
-	local function answer(good: string): (any) -> ()
-		return function(res)
-			if res.ok then
-				Pad.hit(good, 0.8)
-			elseif res.bang then
-				Pad.hit("WorkBang", 1)
-				no("work.epc.bang")
-			elseif res.wrong then
-				no("work.epc.wrong")
-			elseif res.say then
-				no(res.say)
-			end
-		end
-	end
-	local sw = q(168, 92)
-	Pad.button(body, if v.main then "red" else "off", Strings.get(if v.main then "work.epc.isOn" else "work.epc.isOff"), q(24, 13.5), { Name = "Main", Position = UDim2.fromOffset(m, 0), Size = UDim2.fromOffset(sw, H - m) }, function()
-		ask("main", nil, answer("WorkMain"))
-	end, Enum.KeyCode.R)
-	local x0 = m * 2 + sw
-	local room = W - x0 - m
-	local fuses = v.fuse and not v.fused
-	if fuses then
-		Pad.say(if v.main and hand == "read" then "work.epc.read" elseif v.main then "work.epc.first" else "work.epc.change")
-		local hh = q(48, 30)
-		for i, h in { "read", "fuse" } do
-			Pad.button(body, if hand == h then "pick" else "dark", Strings.get("work.epc." .. h .. "Hand"), q(20, 12), { Name = h, Position = UDim2.fromOffset(x0 + (i - 1) * (room / 2 + m / 4), 0), Size = UDim2.fromOffset(room / 2 - m / 4, hh) }, function()
-				hand = h
-				Audio.click()
-				Pads.epc(v, ask)
-			end, NUM[6 + i])
-		end
-		local gap = q(7, 4)
-		local fw = (room - 5 * gap) / 6
-		for i = 1, D.Fuses do
-			local volt = v.read[i]
-			local b, word = Pad.button(body, "tile", if volt < 0 then "?" else tostring(volt) .. " V", q(22, 13), { Name = "Fuse" .. i, Position = UDim2.fromOffset(x0 + (i - 1) * (fw + gap), hh + gap), Size = UDim2.fromOffset(fw, H - hh - gap - m) }, function()
-				ask(hand, i, answer(if hand == "read" then "WorkMeter" else "WorkFuse"))
-			end, NUM[i])
-			word.Size, word.Position = UDim2.new(1, -4, 0, q(26, 15)), UDim2.new(0, 2, 1, -q(30, 17))
-			word.TextColor3 = if volt == 0 then Pad.RED elseif volt > 0 then Pad.GREEN else Pack.WHITE
-			Pad.picture(b, "Fuse", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.new(1, -6, 1, -q(32, 18)) })
-		end
-		return
-	end
+	Pad.low(true)
 	local joined = 0
 	for _, b in v.joined do
 		joined += if b > 0 then 1 else 0
 	end
-	if not v.wires or joined == D.Wires then
+	local fuses = v.fuse and not v.fused
+	if fuses then
+		local found = table.find(v.read, 0) ~= nil
+		Pad.say(if v.main and not found then "work.epc.read" elseif v.main then "work.epc.first" else "work.epc.change")
+	elseif v.wires and joined < D.Wires then
+		Pad.say(if v.main then "work.epc.first" else "work.epc.wires")
+	else
 		Pad.say("work.epc.ready", Pad.GREEN)
-		return
 	end
-	Pad.say(if v.main then "work.epc.first" elseif picked then "work.epc.to" else "work.epc.wires")
-	-- two rows: the box's own wires above, the cable from the street below
-	local gap = q(8, 5)
-	local ww, rh = (room - 3 * gap) / 4, (H - m - q(18, 10)) / 2
-	for i = 1, D.Wires do
-		local function stub(row: string, c: number, press: () -> (), key: Enum.KeyCode, done: boolean)
-			local up = row == "L"
-			local b, word = Pad.button(body, if done then "off" elseif up and picked == i then "pick" else "tile", LETTER[c], q(26, 15), { Name = row .. i, Position = UDim2.fromOffset(x0 + (i - 1) * (ww + gap), if up then 0 else H - m - rh), Size = UDim2.fromOffset(ww, rh) }, press, key)
-			word.Size, word.Position = UDim2.new(1, 0, 1, -q(16, 9)), UDim2.fromOffset(0, if up then 0 else q(16, 9))
-			new("Frame", { Name = "Wire", BackgroundColor3 = WIRE[c], BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, if up then 1 else 0), Position = UDim2.new(0.5, 0, if up then 1 else 0, if up then q(6, 3) else -q(6, 3)), Size = UDim2.new(0.5, 0, 0, q(20, 11)), ZIndex = 15, Parent = b })
-			if done then
-				Pack.icon("check", q(24, 14), { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -q(8, 4), 0.5, 0), ZIndex = 16, Parent = b })
-			end
+end
+
+-- a thing in the open box tapped (WorkStreet)
+local GOOD = { main = "WorkMain", read = "WorkMeter", fuse = "WorkFuse", wire = "WorkWire" }
+function Pads.box(what: string, arg: any, ask: Ask)
+	ask(what, arg, function(res)
+		if res.ok then
+			Pad.hit(GOOD[what], 0.8)
+		elseif res.bang then
+			Pad.hit("WorkBang", 1)
+			no("work.epc.bang")
+		elseif res.wrong then
+			no("work.epc.wrong")
+		elseif res.say then
+			no(res.say)
 		end
-		stub("L", v.left[i], function()
-			if v.joined[i] == 0 then
-				picked = i
-				Audio.click()
-				Pads.epc(v, ask)
-			end
-		end, NUM[i], v.joined[i] > 0)
-		stub("R", v.right[i], function()
-			if picked then
-				local a = picked
-				picked = nil
-				ask("wire", { a, i }, answer("WorkWire"))
-			end
-		end, NUM[4 + i], table.find(v.joined, i) ~= nil)
-	end
+	end)
 end
 
 Pads.no = no

@@ -12,12 +12,24 @@ local M = {}
 local RS, MS, CS = game:GetService("ReplicatedStorage"), game:GetService("MaterialService"), game:GetService("CollectionService")
 local C, V = Color3.fromRGB, Vector3.new
 local NAME = "CentralBank"
-local function data() return require(RS.Shared.TrolleyData) end
+local DATA = (function() -- (fresh copies: Edit keeps the old ones)
+	local sh = game:GetService("ReplicatedStorage").Shared
+	if not pcall(function() return sh:GetChildren() end) then return require(sh.TrolleyData) end -- (the test under Lua 5.4)
+	local f = Instance.new("Folder")
+	for _, c in game:GetService("ReplicatedStorage").Shared:GetChildren() do
+		if c:IsA("ModuleScript") and (c.Name:find("^Work") or c.Name:find("^Trolley")) then c:Clone().Parent = f end
+	end
+	f.Parent = game:GetService("ReplicatedStorage")
+	local d = require(f.TrolleyData)
+	f:Destroy()
+	return d
+end)()
+local function data() return DATA end
 -- a material of the game, its colour (the base material comes from the variant itself)
 local L = {
 	TERRAZZO = { "YgnTerrazzoGrey", C(214, 216, 216) }, VINYL = { "YgnVinyl", C(176, 184, 188) }, CONCRETE = { "YgnConcreteStained", C(188, 186, 180) },
-	WALL = { "YgnRenderPainted", C(226, 230, 232) }, BLUE = { "YgnRenderPainted", C(22, 82, 156) }, GREY = { "YgnRenderPainted", C(168, 174, 178) },
-	BARE = { "YgnRenderStained", C(190, 186, 176) }, CEIL = { "YgnRenderPainted", C(206, 208, 208) },
+	WALL = { "YgnPaintClean", C(226, 230, 232) }, BLUE = { "YgnPaintClean", C(22, 82, 156) }, GREY = { "YgnPaintClean", C(168, 174, 178) },
+	BARE = { "YgnRenderStained", C(190, 186, 176) }, CEIL = { "YgnPaintClean", C(206, 208, 208) },
 	STEEL = { "YgnSteelPainted", C(92, 100, 108) }, DARK = { "YgnSteelPainted", C(46, 50, 56) }, SAFE = { "YgnSteelPainted", C(62, 84, 78) }, BLUESTEEL = { "YgnSteelPainted", C(38, 84, 142) },
 	WOOD = { "YgnWoodPainted", C(122, 94, 70) }, CRATE = { "YgnWoodRaw", C(206, 186, 152) }, MARBLE = { "YgnMarbleWhite", C(236, 236, 234) },
 }

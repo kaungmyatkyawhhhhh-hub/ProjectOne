@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Cars = require(Shared:WaitForChild("Cars"))
+local Strings = require(Shared:WaitForChild("Strings"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local UI = require(script.Parent:WaitForChild("UI"))
@@ -317,7 +318,24 @@ end
 ---------------------------------------------------------------------
 -- JOBS
 ---------------------------------------------------------------------
-local JOB_ICON = { delivery = "parcel", taxi = "cars", bus = "bus", police = "star", tea = "cup", fuel = "fuel", dealer = "key", mall = "bag", cafe = "cup", epc = "bolt", fire = "flame", janitor = "house" }
+-- (1 Jan 2027, owner: "the jobs should be shown with images too, everything as texts will make the player overstimulated"):
+-- a shelf of large pictures, each with the job's name and what it pays, nothing else. A touch opens one job: its picture
+-- large, one line on the work, your stars in it, TAKE JOB. Taking it takes you there (server/JobTravel.lua)
+local JOB_ICON = require(script.Parent:WaitForChild("MapSigns")).JOB_ICON
+-- (pictures we have that fit, until the job's own shot from the game is there: ShopItems.ART job_<id>, or jobshot_<id> for one
+-- that fills the card. What to shoot: build/swarm34/map/HANDOVER.md)
+local JOB_STAND_IN = { cafe = "job_tea", dealer = "menu_garage", valet = "house_keys" }
+
+-- the job's picture, filling `box`
+local function jobPicture(box: any, id: string, size: number)
+	local shot = Items.ART["jobshot_" .. id]
+	local pic = shot or Items.ART["job_" .. id] or Items.ART[JOB_STAND_IN[id] or ""]
+	if pic and pic ~= "" then
+		new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = pic, ScaleType = if shot then Enum.ScaleType.Crop else Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if shot then UDim2.fromScale(1, 1) else UDim2.fromScale(0.94, 0.94), ZIndex = 3, Parent = box })
+	else
+		Pack.icon(JOB_ICON[id] or "jobs", size, { Name = "Drawing", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3, Parent = box })
+	end
+end
 
 function MenuPages.jobs(M: any)
 	local win = M.window("JOBS")
@@ -325,152 +343,196 @@ function MenuPages.jobs(M: any)
 	local J = Config.Jobs
 	local JD = require(Shared:WaitForChild("JobsData")) :: any
 	local JobRules = require(Shared:WaitForChild("JobRules")) :: any
-	local gap = q(16, 8)
+	local mark = require(script.Parent:WaitForChild("GoalsClient")).mark
+	local function state(): any
+		return if JC then JC.getState() else {}
+	end
+	local function rankOf(st: any, id: string): number
+		return (st.ranks and st.ranks[id]) or 1
+	end
+	local function payOf(st: any, job: any): string
+		return UI.formatCash(JobRules.paycheck(J, job, rankOf(st, job.id), st.double))
+	end
 	local paints: { () -> () } = {}
 	local function paintAll()
 		for _, p in paints do
 			p()
 		end
 	end
-	-- (4 jobs in the release: one row of tall cards; more = two rows of small ones)
-	local tall = #J.List <= 4
-	-- (the one green button: the job he knows best, a new player the first; none while he has one)
-	local function suggested(st: any): string?
-		local best, top = nil, 0
-		for _, job in J.List do
-			local r = (st.ranks and st.ranks[job.id]) or 1
-			if r > top then
-				best, top = job.id, r
-			end
+
+	-- the shelf: one row to push along on a phone, two rows on a PC
+	local gap, edge = q(18, 9), math.ceil(Pack.K)
+	local rows = q(2, 1)
+	local cols = math.ceil(#J.List / rows)
+	local cardH = math.floor((win.h - 2 * edge - q(0, 6) - (rows - 1) * gap) / rows)
+	local cardW = if PHONE then 206 else math.floor((win.w - 2 * edge - (cols - 1) * gap) / cols)
+	local shelf = new("ScrollingFrame", {
+		Name = "Shelf",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.fromScale(1, 1),
+		CanvasSize = UDim2.fromOffset(cols * (cardW + gap) - gap + 2 * edge, 0),
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		ScrollBarThickness = q(0, 4),
+		ScrollBarImageColor3 = Pack.SCROLL,
+		ZIndex = 2,
+		Parent = win.page,
+	})
+	local one: any = nil -- the open job's page
+	local open: (any) -> ()
+	local list = table.clone(J.List)
+	local now = state().job
+	table.sort(list, function(a, b) -- (your own job first)
+		local x, y = a.id == now, b.id == now
+		if x ~= y then
+			return x
 		end
-		return if st.job then nil else best
+		return table.find(J.List, a) < table.find(J.List, b)
+	end)
+	local later = Pack.later(shelf) -- (1 Jan 2027: the first cards at once, the rest over the next frames)
+	for k, job in list do
+		later(function()
+		local c, r = (k - 1) % cols, (k - 1) // cols
+		local b = Pack.card(Pack.LOOK.grey, { Name = job.id, Position = UDim2.fromOffset(edge + c * (cardW + gap), edge + r * (cardH + gap)), Size = UDim2.fromOffset(cardW, cardH), ZIndex = 2, Parent = shelf }, "TextButton")
+		local low = q(104, 60)
+		local box = new("Frame", { Name = "Picture", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -low), ZIndex = 3, Parent = b })
+		jobPicture(box, job.id, q(150, 96))
+		local title = line(b, job.name, 0, q(32, 18), nil, { Name = "Title", Position = UDim2.new(0, q(18, 10), 1, -low + q(6, 2)), Size = UDim2.new(1, -q(36, 20), 0, q(42, 24)) })
+		Pack.fit(title, title.TextSize, q(20, 12))
+		local pay = line(b, "", 0, q(30, 17), Pack.MONEY, { Name = "Pay", Position = UDim2.new(0, q(18, 10), 1, -q(50, 31)), Size = UDim2.new(1, -q(36, 20), 0, q(38, 22)) })
+		local mine = mark(b, Pack.MONEY)
+		local glow = new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageColor3 = Pack.MONEY, ImageTransparency = 0.6, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromScale(1.3, 1), ZIndex = 2, Parent = box })
+		table.insert(paints, function()
+			local st = state()
+			pay.Text = payOf(st, job) .. Strings.get("jobs.aMinute")
+			mine.Visible = st.job == job.id
+			glow.Visible = mine.Visible
+		end)
+		paints[#paints]()
+		M.focus(b, function()
+			open(job)
+		end)
+		end)
 	end
-	for k, job in J.List do
-		local b = Pack.card(Pack.LOOK.grey, cell(k, 4, if tall then 1 else math.ceil(#J.List / 4), gap), "TextButton")
-		b.Name = job.id
-		b.Parent = win.page
-		local title, rankLine, payLine, payWord, whatLine
-		local here: any = nil
-		if tall then
-			-- (24 Dec) a studio photo of the work, the name, the pay as the biggest word, one short line
-			local pic = Items.ART["job_" .. job.id] or ""
-			local shot: any = if pic ~= "" then new("ImageLabel", { Name = "Photo", BackgroundTransparency = 1, Image = pic, ScaleType = Enum.ScaleType.Fit }) else Pack.icon(JOB_ICON[job.id] or "jobs", q(150, 62), {})
-			shot.AnchorPoint, shot.Position, shot.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, q(18, 6)), 3
-			if pic ~= "" then
-				shot.Size = UDim2.new(1, -q(16, 6), 0, q(190, 92))
-				Pack.float(shot, q(5, 2.5))
-			end
-			shot.Parent = b
-			here = require(script.Parent:WaitForChild("GoalsClient")).mark(b, Pack.MONEY)
-			here.Visible = false
-			local top = q(216, 102)
-			-- (one under the other, each as tall as its words: Burmese and the narrow phones take more lines)
-			local words = new("Frame", { Name = "Words", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(q(12, 5), top), Size = UDim2.new(1, -q(24, 10), 1, -top - q(92, 51)), ZIndex = 3, Parent = b })
-			new("UIListLayout", { Padding = UDim.new(0, q(8, 2)), SortOrder = Enum.SortOrder.LayoutOrder, Parent = words })
-			local n = 0
-			local function para(t: string, size: number, color: Color3?): any
-				n += 1
-				return line(words, t, 0, size, color, { TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, math.floor(size * 1.2)), LayoutOrder = n })
-			end
-			title = para(job.name, if PHONE and win.w < 690 then 16.5 else q(36, 19))
-			payLine = para("", q(56, 28), Pack.MONEY)
-			payWord = para("", q(22, 12))
-			whatLine = para(JD.Short[job.id] or JD.What[job.id] or "", q(22, 12))
-			rankLine = para("", q(21, 11.5), SOFT)
-		else
-			Pack.icon(JOB_ICON[job.id] or "jobs", q(76, 34), { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(14, 6), 0, q(14, 6)), ZIndex = 3, Parent = b })
-			title = line(b, job.name, q(16, 7), q(28, 15.5), nil, { Size = UDim2.new(1, -q(116, 54), 0, q(36, 20)) })
-			rankLine = line(b, "", q(54, 27), q(20, 12), SOFT, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
-			payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
-			line(b, job.where, q(128, 60), q(19, 11.5))
-			whatLine = line(b, JD.Short[job.id] or JD.What[job.id] or "", q(156, 75), q(18, 11.5))
+
+	-- one job
+	function open(job: any)
+		if one then
+			one:Destroy()
 		end
-		title.Name = "Title"
-		local low, h = q(14, 7), if tall then q(72, 42) else q(62, 34)
-		local btn, set = plate(b, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -low, 1, -low), Size = UDim2.new(1, -2 * low, 0, h) }, if tall then q(30, 16.5) else q(28, 15))
-		-- the job's vehicle (field jobs, on this job only): a button of its own, left of QUIT
+		shelf.Visible = false
+		Audio.ui("Open", 1.1)
+		local f = new("Frame", { Name = "One", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = win.page })
+		one = f
+		local picW = math.floor(win.w * 0.5)
+		local pic = Pack.card(Pack.LOOK.grey, { Name = "Big", Size = UDim2.fromOffset(picW, win.h), ZIndex = 2, Parent = f })
+		local box = new("Frame", { Name = "Picture", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), ZIndex = 3, Parent = pic })
+		jobPicture(box, job.id, q(340, 150))
+		local back = Pack.button("dark", "", q(24, 13), { Name = "Back", Position = UDim2.fromOffset(q(16, 8), q(16, 8)), Size = UDim2.fromOffset(q(64, 46), q(64, 46)), ZIndex = 6, Parent = pic })
+		Pack.icon("left", q(38, 26), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 7, Parent = back })
+		M.focus(back, function()
+			Audio.ui("Close")
+			one = nil
+			f:Destroy()
+			shelf.Visible = true
+			paintAll()
+		end)
+		local side = new("Frame", { Name = "Side", BackgroundTransparency = 1, Position = UDim2.fromOffset(picW + q(34, 16), 0), Size = UDim2.new(1, -picW - q(34, 16), 1, 0), ZIndex = 3, Parent = f })
+		local wide = { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, q(70, 34)) }
+		local name = line(side, job.name, 0, q(54, 27), nil, wide)
+		Pack.fit(name, name.TextSize, q(28, 15))
+		-- your rank as stars
+		local y = q(86, 40)
+		local stars = {}
+		for i = 1, #job.ranks do
+			stars[i] = Pack.icon("star", q(34, 19), { Name = "Star", Position = UDim2.fromOffset((i - 1) * q(42, 23), y), ZIndex = 4, Parent = side })
+		end
+		local rank = line(side, "", y, q(26, 14), SOFT, { Name = "Rank", Position = UDim2.fromOffset(#job.ranks * q(42, 23) + q(10, 5), y + q(4, 2)), Size = UDim2.new(1, -#job.ranks * q(42, 23) - q(10, 5), 0, q(34, 19)) })
+		line(side, JD.What[job.id] or "", q(146, 70), q(28, 15), nil, { Name = "What", Position = UDim2.fromOffset(0, q(146, 70)), Size = UDim2.new(1, 0, 0, q(120, 58)), TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None })
+		local payY = q(290, 134)
+		local pay = line(side, "", payY, q(46, 24), Pack.MONEY, { Name = "Pay", Position = UDim2.fromOffset(0, payY), Size = UDim2.new(0.62, 0, 0, q(60, 31)) })
+		local h = q(84, 48)
+		local go, goWord = Pack.button("go", "TAKE JOB", q(36, 19), { Name = "Take", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = side })
+		local quit = Pack.button("dark", "QUIT", q(30, 16), { Name = "Quit", AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.38, -q(7, 4), 0, h), ZIndex = 4, Visible = false, Parent = side })
 		local v = JD.Vehicles[job.id]
-		local vb: any = nil
-		if v then
-			vb = Pack.button("go", "GET " .. v.label, if tall then q(28, 15) else q(20, 12), { Name = "Vehicle", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, if tall then -low - h - q(10, 6) else -low), Size = if tall then UDim2.new(1, -2 * low, 0, h) else UDim2.new(0.56, -low, 0, h), Visible = false, ZIndex = 5, Parent = b })
-			M.press(vb, function()
-				local res = JC and JC.call("vehicle")
+		local function paint()
+			if one ~= f then
+				return
+			end
+			local st = state()
+			local r = rankOf(st, job.id)
+			for i, s in stars do
+				s.ImageTransparency = if i <= r then 0 else 0.72
+			end
+			rank.Text = job.ranks[r]
+			pay.Text = payOf(st, job) .. Strings.get("jobs.aMinute")
+			local mine = st.job == job.id
+			quit.Visible = mine
+			go.Visible = not mine or v ~= nil
+			go.Size = UDim2.new(if mine then 0.62 else 1, if mine then -q(7, 4) else 0, 0, h)
+			quit.Size = UDim2.new(if v then 0.38 else 1, if v then -q(7, 4) else 0, 0, h)
+			local says = if mine and v then "GET " .. v.label else "TAKE JOB"
+			if go:GetAttribute("Says") ~= says then
+				go:SetAttribute("Says", says)
+				goWord.Text = says
+			end
+		end
+		table.insert(paints, paint)
+		M.focus(go, function()
+			if not JC then
+				return
+			elseif state().job == job.id then
+				local res = JC.call("vehicle")
 				if type(res) == "table" and res.ok then
 					UI.toast(v.label .. ": only you can drive it. It goes when you quit", Pack.GOLD)
 					M.close()
 				else
+					Audio.ui("Error")
 					UI.toast((type(res) == "table" and res.message) or "Try again", Pack.RED)
 				end
-			end)
-		end
-		table.insert(paints, function()
-			local st = if JC then JC.getState() else {}
-			local mine = st.job == job.id
-			local r = (st.ranks and st.ranks[job.id]) or 1
-			local rank = string.format("R%d/%d  %s", r, #job.ranks, job.ranks[r])
-			rankLine.Text = if mine and tall then "WORKING" else rank
-			rankLine.TextColor3 = if mine and tall then Pack.MONEY else SOFT
-			local pay, per = UI.formatCash(JobRules.paycheck(J, job, r, st.double)), "a minute" .. (if st.double then " (Double Pay)" elseif job.kind == "post" then " at the post" else " + pay per task") -- (Config.Jobs.PaycheckSeconds: 60)
-			payLine.Text = if tall then pay else pay .. " " .. per
-			if tall then
-				payWord.Text = per
-				payWord.Visible = not (mine and v)
-				here.Visible = mine
-			end
-			set(if mine then "QUIT" else "TAKE JOB", if suggested(st) == job.id then "gold" else "dark")
-			if vb then
-				vb.Visible = mine
-				if tall then
-					whatLine.Visible = not mine -- (the vehicle's button is there)
-				else
-					btn.Size = if mine then UDim2.new(0.44, -low - q(8, 4), 0, h) else UDim2.new(1, -2 * low, 0, h)
-				end
-			end
-		end)
-		M.focus(b, function()
-			if not JC then
 				return
 			end
-			local mine = JC.getState().job == job.id
-			local res = JC.call(if mine then "quit" else "take", job.id)
+			local res = M.job(job.id)
 			if type(res) == "table" and res.ok then
-				if mine then
-					UI.toast("You quit: " .. job.name)
-				elseif job.kind == "post" then
+				Audio.ui("Confirm")
+				if job.kind == "post" and not res.base then
 					UI.toast(job.name .. ": follow the gold waypoint to " .. job.where .. ". You're paid while you stand at your post", Pack.GOLD)
 					M.close()
-				elseif res.base then
-					-- (26 Dec) the server has put you at the job's base, in its car
-					UI.toast(if job.id == "police" then "Catch wanted players: red stars on the map" elseif job.kind == "work" then JD.What[job.id] else job.name .. ": you're on the job. Follow the gold ring", Pack.GOLD)
-					M.close()
-				elseif job.id == "police" and (Driving.isDriving() or player.Character) then
-					-- (24 Dec) already in the city: straight into the patrol car
-					task.wait(0.3)
-					local got = JC.call("vehicle")
-					if type(got) == "table" and got.ok then
-						UI.toast("Catch wanted players: red stars on the map", Pack.GOLD)
-						M.close()
-					else
-						UI.toast((type(got) == "table" and got.message) or "Try again", Pack.RED)
-					end
+				elseif job.id == "police" then
+					UI.toast("Catch wanted players: red stars on the map", Pack.GOLD)
+				elseif job.kind == "work" then
+					UI.toast(JD.What[job.id], Pack.GOLD)
 				else
-					UI.toast(job.name .. ": you're on the job" .. (if v then ". Tap GET " .. v.label .. " for your vehicle" else ". Follow the gold ring"), Pack.GOLD)
+					UI.toast(job.name .. ": you're on the job. Follow the gold ring", Pack.GOLD)
 				end
-				if win.frame.Parent then
+				if f.Parent then
 					paintAll()
 				end
 			else
+				Audio.ui("Error")
 				UI.toast((type(res) == "table" and res.message) or "Try again", Pack.RED)
 			end
 		end)
+		M.focus(quit, function()
+			local res = if JC then JC.call("quit", job.id) else nil
+			if type(res) == "table" and res.ok then
+				Audio.ui("Close")
+				UI.toast("You quit: " .. job.name)
+				paintAll()
+			else
+				Audio.ui("Error")
+				UI.toast((type(res) == "table" and res.message) or "Try again", Pack.RED)
+			end
+		end)
+		paint()
 	end
 	M.onRefresh(paintAll)
-	M.enterCards(win.page)
+	M.enterCards(shelf)
 end
 
 ---------------------------------------------------------------------
 -- HOUSES (2026-11-04): the house standing in this server, your blueprints (the catalogue), the house settings (who can
--- come in, roommates, change house, garage, remove: HousingClient's house menu) and Legends Realty (fast travel). Reads the
+-- come in, roommates, change house, garage, remove: HousingClient's house menu) and Legends Realty (the way there). Reads the
 -- player's "HouseLot" / "HouseDesign" / "Houses" attributes (server/Houses.lua)
 ---------------------------------------------------------------------
 local TIER_WORD = { [0] = "Low", [1] = "Mid", [2] = "High" }
@@ -502,7 +564,7 @@ function MenuPages.houses(M: any)
 	local win = M.window("HOUSES")
 	local gap = q(16, 8)
 	-- (25 Dec: only one of the four cards had a photo, the others were one white icon on an empty card)
-	local PHOTO = { Blueprints = Items.ART.blueprints, ["House Settings"] = Items.ART.house_keys, ["Legends Realty"] = Items.ART.for_sale } :: { [string]: string? }
+	local PHOTO = { Blueprints = Items.ART.blueprints, ["House Settings"] = Items.ART.house_keys, ["Find a Lot"] = Items.ART.for_sale } :: { [string]: string? }
 	local function card(name: string, look: string, icon: string, iconSize: number, pos: UDim2, size: UDim2, go: () -> ()): (any, any)
 		local b = Pack.card(Pack.LOOK[look], { Name = name, Position = pos, Size = size, Parent = win.page }, "TextButton")
 		Pack.icon(icon, iconSize, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(18, 8), 0, q(18, 8)), ZIndex = 3, Parent = b })
@@ -512,7 +574,7 @@ function MenuPages.houses(M: any)
 		end
 		local pic = PHOTO[name]
 		if pic then
-			local wide = name == "Legends Realty"
+			local wide = name == "Find a Lot"
 			b.Icon.Visible = false
 			new("ImageLabel", {
 				Name = "Photo",
@@ -585,18 +647,29 @@ function MenuPages.houses(M: any)
 	end)
 	words(set, wy, wh).Text = "Who can come in, roommates, garage"
 
-	-- LEGENDS REALTY (bottom right, wide): fast travel to the agency
-	local realty = card("Legends Realty", "amber", "pin", q(110, 54), UDim2.new(0.4, gap, 0.5, gap / 2), UDim2.new(0.6, -gap, 0.5, -gap / 2), function()
-		local r = M.travel("realty")
-		if r and r.ok then
-			M.close()
-		else
-			UI.toast((r and r.message) or "Can't travel right now", Pack.RED)
+	-- FIND A LOT (bottom right, wide): the way to the nearest free lot for your best house (1 Jan 2027: was the way to Legends
+	-- Realty, an office that isn't in Yangon); no house yet: the catalogue
+	local realty = card("Find a Lot", "amber", "pin", q(110, 54), UDim2.new(0.4, gap, 0.5, gap / 2), UDim2.new(0.6, -gap, 0.5, -gap / 2), function()
+		local tier = -1
+		for _, id in ownedHouses() do
+			local d = (Config.Houses.ById :: any)[id]
+			if d and d.tier > tier then
+				tier = d.tier
+			end
 		end
+		M.out(function()
+			local H = module("HousingClient")
+			if H and tier >= 0 then
+				Audio.ui("Confirm")
+				H.findLot(tier)
+			elseif H then
+				H.openCatalog(nil)
+			end
+		end)
 	end)
-	line(realty, "Buy a house, then claim a FOR SALE lot  ·  fast travel there", q(72, 34), q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = if PHOTO["Legends Realty"] then UDim2.new(0.6, -q(20, 10), 0, q(76, 50)) else UDim2.new(1, -q(180, 84), 0, q(76, 36)) })
+	line(realty, "The way to the nearest free lot for your house", q(72, 34), q(21, 12.5), nil, { TextWrapped = true, TextYAlignment = TOP, TextTruncate = Enum.TextTruncate.None, Size = if PHOTO["Find a Lot"] then UDim2.new(0.6, -q(20, 10), 0, q(76, 50)) else UDim2.new(1, -q(180, 84), 0, q(76, 36)) })
 	local _, setGo = plate(realty, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, low, 1, -low), Size = UDim2.fromOffset(q(360, 190), q(72, 40)) }, q(28, 15))
-	setGo("FAST TRAVEL", "dark")
+	setGo("SET ROUTE", "dark")
 
 	M.onRefresh(function()
 		local lot = player:GetAttribute("HouseLot")
@@ -613,7 +686,7 @@ function MenuPages.houses(M: any)
 			setMine("PLACE MY HOUSE", "gold")
 		else
 			mineTitle.Text = "My House"
-			mineWords.Text = "You don't own a house yet. Pick one at Legends Realty, then claim a lot."
+			mineWords.Text = "You don't own a house yet. Pick one in the house catalogue, then claim a lot."
 			setMine("SEE THE HOUSES", "gold")
 		end
 		local n = 0

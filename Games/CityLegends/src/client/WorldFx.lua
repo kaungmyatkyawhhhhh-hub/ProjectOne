@@ -36,6 +36,7 @@ end
 function WorldFx.setDaylight(d: number)
 	WorldFx.daylight = d
 	local lit = d < 0.55
+	LowEnd.wearAtNight(lit) -- (before the line below: who joins at night finds lampsLit already true)
 	if lit == lampsLit then
 		return
 	end
@@ -724,6 +725,14 @@ local function startLod(scale: number)
 				else
 					want = true -- (past its range: no need to look the real building up)
 				end
+			end
+			if e.far and e.inst:GetAttribute("Hide") then -- (stand-ins out on the map: taken out, streaming put them back in, so they are made invisible. 1 Jan 2027)
+				for _, p in e.inst:GetChildren() do
+					if p:IsA("BasePart") then
+						p.LocalTransparencyModifier = if want then 0 else 1
+					end
+				end
+				continue
 			end
 			if want ~= e.shown then
 				e.shown = want

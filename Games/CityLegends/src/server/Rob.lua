@@ -20,6 +20,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local HourCap = require(Shared:WaitForChild("HourCap"))
 local Who = require(Shared:WaitForChild("Who"))
 local D = require(Shared:WaitForChild("RobData"))
+local Shop = require(Shared:WaitForChild("Shop"))
 local BaseData = require(Shared:WaitForChild("BaseData"))
 local H = require(Shared:WaitForChild("HandData"))
 local Luxe = require(script.Parent:WaitForChild("Luxe"))
@@ -264,9 +265,15 @@ function Rob.loud(player: Player)
 	end
 end
 
+-- how much fits into his bag; the Bigger Bag (shared/Shop.Robber) holds a part more. What an hour pays stays the same for everybody
+function Rob.cap(player: Player, base: number?): number
+	local most = base or Config.Bank.MaxLoot
+	return if player:GetAttribute("BigBag") == true then math.floor(most * (1 + Shop.BagMore)) else most
+end
+
 -- kind = which robbery (BaseData.Kinds: the trophies)
 function Rob.addLoot(player: Player, amount: number, cap: number, loud: boolean?, kind: string?): (number, number)
-	local total, added = Luxe.addLoot(player, amount, cap)
+	local total, added = Luxe.addLoot(player, amount, Rob.cap(player, cap))
 	local b = bags[player]
 	if not b then
 		b = { full = 0, crash = 0, late = 0, shot = 0, lastHit = 0, speed = 0, kinds = {} }
@@ -330,6 +337,11 @@ function Rob.hit(player: Player)
 end
 
 -- a police player's hit
+-- (1 Jan 2027, server/Trolley) so many dollars out of the bag, quietly
+function Rob.take(player: Player, amount: number)
+	lose(player, amount, "late")
+end
+
 function Rob.shake(player: Player, share: number, why: string?) -- (why "late": the light of the Sedona Drop, quietly)
 	local b = bags[player]
 	if b then
@@ -482,6 +494,23 @@ end
 -- (1 Jan 2027, server/CriminalBase) handed in at the base: what is put on top (limited), nil anywhere else
 Rob.home = nil :: ((Player, number, { [string]: boolean }) -> number?)?
 
+Rob.onPaid = nil :: ((Player, number) -> ())? -- (1 Jan 2027, server/Heat)
+
+-- (1 Jan 2027, owner: "when robbing atm, they should get the cash instantly") money without a bag: what of `worth` he gets, the same
+-- hour's limit as a bag. The caller puts it into his cash, and says Rob.pocketed once when the robbery is over: the bounty, the trophy
+function Rob.pocket(player: Player, worth: number): number
+	return hours:take(player.UserId, worth, os.clock(), true)
+end
+Rob.count = nil :: ((Player, string) -> ())? -- (server/CriminalBase: one more of that robbery on the base's wall)
+function Rob.pocketed(player: Player, sum: number, kind: string)
+	if Rob.onPaid then
+		Rob.onPaid(player, sum)
+	end
+	if Rob.count then
+		Rob.count(player, kind)
+	end
+end
+
 -- the bag is at the drop-off: what it is worth now, and the card's lines
 function Rob.payout(player: Player, loot: number): (number, any)
 	local b = bags[player]
@@ -506,7 +535,11 @@ function Rob.payout(player: Player, loot: number): (number, any)
 		home = gift,
 		ends = if Rob.on("Streak") then now() + D.StreakTime else nil,
 		limit = worth - cash,
+		full = (if b then b.full else loot) >= Config.Bank.MaxLoot, -- (client/OffersClient: the one quiet offer)
 	}
+	if Rob.onPaid then
+		Rob.onPaid(player, cash) -- (the bounty: server/Heat)
+	end
 	Rob.empty(player)
 	jumps[player] = { at = os.clock(), near = false }
 	return cash, lines
@@ -583,6 +616,9 @@ local function step(player: Player)
 		b.speed = v
 	else
 		b.speed = 0
+	end
+	if (player:GetAttribute("InTrolley") or player:GetAttribute("InBlackout")) and player:GetAttribute("LootMelt") then
+		Rob.loud(player) -- (still inside the bank: the drive hasn't begun)
 	end
 	local melt = player:GetAttribute("LootMelt")
 	if type(melt) == "number" and now() > melt then

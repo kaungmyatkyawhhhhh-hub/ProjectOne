@@ -21,12 +21,12 @@ local D = {
 	Light = { 4.8, 6.6 },
 	False = 0.28, -- the chance that the generator dies again (never before the third time)
 	FalseDark = { 1.6, 2.6 },
-	Last = 92, -- the first light after this stays
+	Last = 150, -- the first light after this stays
 	Close = 26, -- s later the bank is shut: still inside = the bag is gone
 
 	-- the grille over the front door: two leaves, only the light moves them
 	Door = 7.75, -- half the opening
-	Shut = 34, -- s of light until it is closed
+	Shut = 50, -- s of light until it is closed
 	Gap = 1.9, -- half the smallest gap a person gets through
 	HitLight = 2.5, -- each mistake: this many s of light more on the grille
 
@@ -37,14 +37,20 @@ local D = {
 	Keys = { { x = -31, z = 22.5 }, { x = 31, z = 22.5 } },
 	KeyR = 3.2,
 	KeyTime = 7,
+	BoltTime = 1.5, -- s a bolt needs (two friends, one at each lock, do not open it in one moment)
+	Bolts = 3, -- (1 Jan) so many times from one lock to the other until the vault opens: a bolt that is out stays out
 	Swing = 4, -- s the vault door needs, and its motor needs the light (Light is never shorter)
 
 	TrayR = 4,
-	TrayPay = { 330, 430 }, -- (everything in there = nearly one full bag, the same for every level: what a beam costs is really gone)
+	TrayPay = { 160, 220 }, -- (1 Jan, owner: too fast: 10 bigger ones before) in the hall
+	VaultPay = { 330, 430 }, -- ...and behind the round door (the first HallTrays are in the hall)
+	HallTrays = 20,
+	VaultTrays = 11,
+	-- (everything in there = nearly one full bag, the same for every level: what a beam costs is really gone)
 	Carts = { { x = -30, z = 38 }, { x = -4, z = 38 }, { x = 11, z = 38 }, { x = 30, z = 38 } },
 	CartR = 6.5,
 	CartHands = 4,
-	HandPay = { 560, 700 },
+	HandPay = { 320, 420 },
 	HandTime = 0.9, -- s between two handfuls
 
 	See = 5.5, -- a camera's circle on the floor
@@ -73,6 +79,10 @@ local SPOTS = {
 	{ { x = -30, z = -10 }, { x = -20, z = -13 } },
 }
 
+-- a second one of these rows lies there too; VAULT = behind the round door, along the two long walls (the open door stands at -10, the
+-- carts at z = 38)
+local VAULT = { { -31, 45 }, { -21, 45.5 }, { -11, 45 }, { -1, 45.5 }, { 9, 45 }, { 19, 45.5 }, { 30, 45 }, { -29, 32.5 }, { -20, 32.5 }, { 14, 32.5 }, { 22, 33 }, { 30, 32.5 }, { 7, 33 }, { 25, 45.5 }, { -25, 38.5 } }
+
 export type Mover = { kind: string, along: string, from: number, to: number, mid: number, amp: number, speed: number, phase: number }
 export type Plan = { power: { { t: number, s: string } }, trays: { { x: number, z: number } }, movers: { Mover }, close: number, back: number }
 
@@ -99,6 +109,16 @@ function D.plan(seed: number): Plan
 	local trays = {}
 	for _, row in SPOTS do
 		table.insert(trays, row[rng:NextInteger(1, #row)])
+	end
+	for i, row in SPOTS do
+		local first = trays[i]
+		local k = rng:NextInteger(1, #row)
+		table.insert(trays, if row[k] == first then row[k % #row + 1] else row[k])
+	end
+	local left = table.clone(VAULT)
+	for _ = 1, D.VaultTrays do
+		local at = table.remove(left, rng:NextInteger(1, #left)) :: any
+		table.insert(trays, { x = at[1], z = at[2] })
 	end
 	local movers: { Mover } = {}
 	-- along = the way it moves; a beam lies across from..to; a camera's circle stays at from

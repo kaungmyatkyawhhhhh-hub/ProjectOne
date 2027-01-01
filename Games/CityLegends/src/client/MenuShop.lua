@@ -50,6 +50,9 @@ local SAYS: { [string]: { line: string, big: string?, sub: string? } } = {
 	starter = { line = UI.formatCash(Config.StarterPackCash) .. " + 1 of 3 cars", sub = "Only once" },
 	garage = { line = "One more car at your house", big = "+1" },
 	boost = { line = "Runs only while you play" },
+	bigbag = { line = "+20% room in every robbery", big = "+20%" },
+	mostwanted = { line = "Your price in gold. Looks only" },
+	calltruck = { line = "Now, for everybody on this server" },
 }
 
 local function badge(parent: any, words: string, props: { [string]: any }): any
@@ -90,6 +93,17 @@ function MenuShop.open(M: any, tab: string?)
 			end
 		end
 	end
+	-- (1 Jan 2027) twenty prices known at once drew the whole page twenty times: once is enough
+	local due = false
+	local function repaintSoon()
+		if not due then
+			due = true
+			task.defer(function()
+				due = false
+				repaint()
+			end)
+		end
+	end
 	frame.Destroying:Connect(function()
 		for _, c in conns do
 			c:Disconnect()
@@ -110,7 +124,7 @@ function MenuShop.open(M: any, tab: string?)
 		elseif st == "OWNED" then
 			UI.toast(item.name .. ": you own it", Pack.MONEY)
 		elseif st == "NEED A HOUSE" then
-			UI.toast("Garage Space: place a house with room for one more space first (Legends Realty)")
+			UI.toast("Garage Space: place a house with room for one more space first (Menu > Houses)")
 		else
 			Items.buy(item, "store")
 		end
@@ -171,7 +185,7 @@ function MenuShop.open(M: any, tab: string?)
 		paint()
 		Items.price(item, function(price)
 			failed = price == nil
-			repaint()
+			repaintSoon()
 		end)
 		if gift then
 			local g = new("ImageButton", { Name = "Gift_" .. item.key, BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + w - giftW / 2, y + h / 2), Size = UDim2.fromOffset(math.max(giftW, 50), math.max(h, 50)), ZIndex = 6, Parent = parent })
@@ -196,7 +210,7 @@ function MenuShop.open(M: any, tab: string?)
 			Pack.text("YGN-6", pw * 0.08, 0, { Position = UDim2.fromScale(0, 0.08), Size = UDim2.fromScale(1, 0.22), ZIndex = 4, Parent = plate })
 			Pack.text("VIP", pw * 0.22, 0, { FontFace = Pack.FONT_WIDE, Position = UDim2.fromScale(0, 0.3), Size = UDim2.fromScale(1, 0.56), ZIndex = 4, Parent = plate })
 		else
-			local icon = Pack.icon(if key == "boost" then "clock" elseif key == "launch" then "cars" else "coin", math.min(w, h) * 0.6, { Name = "Photo", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3 })
+			local icon = Pack.icon(if key == "boost" then "clock" elseif key == "calltruck" then "cars" elseif key == "launch" then "cars" else "coin", math.min(w, h) * 0.6, { Name = "Photo", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3 })
 			icon.Position = UDim2.fromOffset(x + w / 2, y + h / 2)
 			icon.Parent = parent
 		end
@@ -303,7 +317,7 @@ function MenuShop.open(M: any, tab: string?)
 			for k in Items.PASS do
 				local p = Items.of(k)
 				if p then
-					Items.price(p, repaint)
+					Items.price(p, repaintSoon)
 				end
 			end
 		end
@@ -339,7 +353,7 @@ function MenuShop.open(M: any, tab: string?)
 		end
 	end
 	local extras: { any } = {}
-	for _, key in { "garage", if swap then "starter" else "boost" } do
+	for _, key in { "garage", if swap then "starter" else "boost", "bigbag", "mostwanted", "calltruck" } do
 		local item = Items.offered(key)
 		if item then
 			table.insert(if #tops < 4 then tops else extras, item)
@@ -361,10 +375,24 @@ function MenuShop.open(M: any, tab: string?)
 	-- (everything here is owned already: what can still be bought comes first, these stand at the end under OWNED)
 	local spent = hero == nil and #ordered > 0 and yours == #ordered
 	local starts: { { name: string, x: number, same: boolean? } } = if spent then {} else { { name = "TOP", x = 0 } }
+	-- (1 Jan 2027) the places are known at once, the cards come over the next frames
+	local later = Pack.later(scroll)
+	local function make(one: () -> ())
+		later(function()
+			local n = #paints
+			one()
+			for i = n + 1, #paints do
+				paints[i]()
+			end
+		end)
+	end
 	-- two rows of small cards from here on
 	local function rows(list: { any }, w: number)
 		for i, item in list do
-			small(item, x + math.floor((i - 1) / 2) * (w + gap), ((i - 1) % 2) * (sh + gap), w)
+			local at = x + math.floor((i - 1) / 2) * (w + gap)
+			make(function()
+				small(item, at, ((i - 1) % 2) * (sh + gap), w)
+			end)
 		end
 		x += math.ceil(#list / 2) * (w + gap) - gap + part
 	end
@@ -389,7 +417,10 @@ function MenuShop.open(M: any, tab: string?)
 	local function cars()
 		if launch then
 			table.insert(starts, { name = "CARS", x = x })
-			big(launch, x, false)
+			local car, at = launch, x
+			make(function()
+				big(car, at, false)
+			end)
 			x += BW + part
 			launch = nil
 		end
@@ -401,8 +432,9 @@ function MenuShop.open(M: any, tab: string?)
 		table.insert(starts, { name = "CASH", x = x })
 		greenOf.CASH = packs[1]
 		-- the biggest pack stands alone, as high as the page
-		local item, w = table.remove(packs, 1) :: any, q(378, 200)
-		local b = card(item, x, 0, w, H, Pack.LOOK.grey)
+		local item, w, at = table.remove(packs, 1) :: any, q(378, 200), x
+		make(function()
+		local b = card(item, at, 0, w, H, Pack.LOOK.grey)
 		photo(b, item.key, w * 0.03, q(80, 34), w * 0.94, q(330, 138))
 		line(b, "Title", UI.formatCash(item.cash), q(42, 24), q(440, 190), w, Pack.MONEY, q(10, 5.5))
 		local more = line(b, "Line", "", q(22, 12), q(480, 210), w, Pack.GOLD)
@@ -421,6 +453,7 @@ function MenuShop.open(M: any, tab: string?)
 			b.Foot.Visible = more.Text ~= ""
 		end)
 		priceTag(item, b, q(40, 23), q(14, 7), H - q(83, 47) - q(16, 9), w - q(28, 14), q(83, 47))
+		end)
 		x += w + gap
 		rows(packs, q(316, 168))
 	end
@@ -543,7 +576,7 @@ function MenuShop.open(M: any, tab: string?)
 			end)
 			b.Visible = CrateShopUI.allowed()
 			if b.Visible then
-				CrateOpening.preload() -- (its pictures are there by the time a crate is opened)
+				task.delay(1, CrateOpening.preload) -- (its pictures are there by the time a crate is opened; not in the press's own frame)
 			end
 			table.insert(conns, player:GetAttributeChangedSignal("CratesOff"):Connect(function()
 				b.Visible = CrateShopUI.allowed()

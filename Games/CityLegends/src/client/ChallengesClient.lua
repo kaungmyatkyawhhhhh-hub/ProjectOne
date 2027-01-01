@@ -25,6 +25,7 @@ local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 
 local K = Config.Challenges
 local Theme = Config.Theme
@@ -64,7 +65,6 @@ local driftInk: UIStroke -- (the score's outline: it fades with the score)
 local driftTitle: TextLabel
 local popup: any
 local popAt: any -- (its place)
-local popMid = 0
 local popTitle: TextLabel
 local popSub: TextLabel
 
@@ -80,6 +80,7 @@ local function buildHud()
 		return t
 	end
 	driftFrame = Pack.scaled({ Name = "Drift", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 108 else 190), Size = if touch then UDim2.fromOffset(240, 78) else UDim2.fromOffset(420, 140), Visible = false, Parent = gui })
+	TopRow.add("Drift", driftFrame)
 	driftTitle = word(driftFrame, 0, if touch then 18 else 32, if touch then 14 else 25, if touch then 4 else 7, Pack.WHITE)
 	driftTitle.Text = "DRIFT"
 	driftScore = word(driftFrame, if touch then 16 else 30, if touch then 40 else 74, if touch then 34 else 64, if touch then 6.5 else 12, Pack.WHITE)
@@ -89,8 +90,10 @@ local function buildHud()
 	-- (a phone: between the four tiles and the map, like every card there)
 	local mid, cardW = Pack.mid(if touch then 300 else 560)
 	popAt = Pack.scaled({ Name = "ResultAt", AnchorPoint = Vector2.new(0.5, 0), Position = if touch then UDim2.new(0.5, mid, 0, 10) else UDim2.fromScale(0.5, 0.26), Size = UDim2.fromOffset(cardW, if touch then 52 else 104), Parent = gui })
-	popMid = mid
 	popup = Pack.piece("tile", nil, { Name = "Result", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), Visible = false, Parent = popAt })
+	TopRow.add("Result", popAt, nil, function()
+		return not popup.Visible
+	end)
 	popTitle = word(popup, if touch then 4 else 10, if touch then 26 else 50, if touch then 22 else 42, if touch then 5 else 9, Pack.WHITE)
 	popSub = word(popup, if touch then 30 else 60, if touch then 16 else 32, if touch then 12.5 else 23, 0, Pack.WHITE)
 end
@@ -117,12 +120,6 @@ local function stepPopup(dt: number)
 		return
 	end
 	if show then
-		if UI.isTouch then
-			-- (wanted: under the stars and the catch bar; with loot under that card too)
-			local y = if not UI.chaseOn then 10 elseif (tonumber(player:GetAttribute("Loot")) or 0) > 0 then 142 else 102
-			local k = Pack.scaleNow()
-			popAt.Position = UDim2.new(0.5, popMid * k, 0, y * k)
-		end
 		popup.Position = UDim2.fromScale(0.5, -0.2)
 		TweenService:Create(popup, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0) }):Play()
 	end

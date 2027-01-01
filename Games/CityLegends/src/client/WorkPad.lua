@@ -114,6 +114,14 @@ function Pad.say(key: string, color: Color3?, ...: any)
 	end
 end
 
+-- the line of a task done at the wheel (the valet, the test drive): under the top edge, out of the way of road and pedals
+function Pad.top(on: boolean)
+	if frame and frame:GetAttribute("Top") ~= on then
+		frame:SetAttribute("Top", on)
+		frame.AnchorPoint = Vector2.new(0.5, if on then 0 else 1)
+		frame.Position = if on then UDim2.new(0.5, 0, 0, q(96, 118)) else UDim2.new(0.5, -q(64, 0), 1, -q(24, 8))
+	end
+end
 function Pad.visible(on: boolean)
 	if frame then
 		frame.Visible = on

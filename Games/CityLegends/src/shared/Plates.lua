@@ -416,7 +416,7 @@ function Plates.mount(o: Where): BasePart?
 	else -- an event's plate or "LAUNCH 37": one line, as narrow as it must be, plain paint left and right of it
 		local step = math.min(TILE.X, ROW / #o.text)
 		for i = 1, #o.text do
-			local c = o.text:sub(i, i):gsub("O", "0")
+			local c = o.text:sub(i, i):gsub("O", "0"):gsub("I", "1") -- (no such letters on a real plate, so none in the kit)
 			put(if kit:FindFirstChild("Big_" .. c) then "Big_" .. c else "Fill", (i - (#o.text + 1) / 2) * step, BIG_Y, step / TILE.X, body)
 		end
 		local rest = (ROW - step * #o.text) / 2

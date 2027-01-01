@@ -39,7 +39,8 @@ local D = {
 	Atm = {
 		Hold = 5,
 		Min = 1000,
-		Max = 2000, -- x the level bonus, into the same bag as the bank (Config.Bank.MaxLoot)
+		Max = 2000, -- x the level bonus, straight into his cash (1 Jan 2027: no bag, no drop-off), within the robbers' hour (RobData.Hour)
+		Xp = 200,
 		Closed = 240, -- s until it can be robbed again
 		StarsMax = 3, -- +1 star each up to here
 	},

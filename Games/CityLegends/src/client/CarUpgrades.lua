@@ -94,6 +94,22 @@ function CarUpgrades.refresh()
 	end
 end
 
+-- (1 Jan 2027) shows `parts` on the car before the server has answered; gives back the way to undo it. The server's answer
+-- always wins: once it is here there is nothing left to undo
+function CarUpgrades.guess(carId: string, parts: CarStats.Parts): () -> ()
+	local st = cache[carId]
+	if not st then
+		return function() end
+	end
+	local was, text = st.partsText, CarStats.encodeParts(parts)
+	st.partsText = text
+	return function()
+		if cache[carId] == st and st.partsText == text then
+			st.partsText = was
+		end
+	end
+end
+
 -- a call to the server (the Workshop's buy, install ...): the answer also updates what we keep
 function CarUpgrades.ask(what: string, arg: any): { [string]: any }
 	if not call then

@@ -53,6 +53,22 @@ body(cop, Vector3.new(0, 0, 0))
 check("honest", "they come out", press(cop, "cuffs", got) == true) R.run(1)
 remotes.GunShot.OnServerEvent:Fire(cop, Vector3.new(1, 0, 0)) R.run(1.2)
 check("honest", "...and arrest", caught == 1)
+-- a wanted driver (1 Jan): out of the car first, then the cuffs
+cop:SetAttribute("Officer", 1) R.run(.2) press(cop, "cuffs", got) R.run(1)
+local bad2 = person(3) bad2.p.Character = false
+local function car(x, v) cars[bad2] = cars[bad2] or newCar("c") cars[bad2].PrimaryPart.Position = Vector3.new(x, 0, 0) cars[bad2].PrimaryPart.AssemblyLinearVelocity = Vector3.new(v, 0, 0) end
+body(thief, Vector3.new(900, 0, 0)) vel(thief)
+local function click() R.run(1) got[bad2] = {} got[cop] = {} remotes.GunShot.OnServerEvent:Fire(cop, Vector3.new(1, 0, 0)) R.run(.1) end
+caught = 0
+car(10, 40) click() check("honest", "he drives past: no hand on him", got[bad2].pulled == nil and caught == 0)
+car(40, 0) click() check("honest", "stands 40 studs away: too far", got[bad2].pulled == nil)
+car(10, 0) click() check("honest", "his car stands beside the officer: both hear it", got[bad2].pulled ~= nil and got[cop].pulling ~= nil and caught == 0)
+car(12, 30) R.run(1.2) check("honest", "drives off in time: free", got[bad2].pullLost ~= nil and got[bad2].out == nil and caught == 0)
+R.run(3) car(10, 0) click() R.run(1) check("honest", "stays: out of the car, no arrest yet", got[bad2].out ~= nil and caught == 0)
+body(bad2, Vector3.new(5, 0, 0)) vel(bad2) cars[bad2] = nil R.run(.4)
+remotes.GunShot.OnServerEvent:Fire(cop, Vector3.new(1, 0, 0)) R.run(1.2) check("honest", "stands there: the cuffs", caught == 1, caught)
+bad2.p.Character = false car(10, 0) caught = 0 click() R.run(5) check("cheat", "his game doesn't let him out: arrested where he sits", caught == 1, caught)
+cars[bad2] = nil body(bad2, Vector3.new(900, 0, 0)) vel(bad2) body(cop, Vector3.new(0, 0, 0)) vel(cop)
 cop:SetAttribute("Officer", nil) R.run(0.1)
 check("honest", "quits: they go back", bag(cop) == "" and cop:GetAttribute("Gun") == nil and same(cop))
 finish()

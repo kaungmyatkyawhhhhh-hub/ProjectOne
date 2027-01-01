@@ -147,6 +147,13 @@ if Config.monacoOnly() then
 	end
 	if ok and type(world) == "table" then
 		local bays = if yangon and world.hub then world.hub.bays else A.Hub.Bays
+		if yangon and not Config.MadeUpVenues then
+			-- (1 Jan 2027, no Racing Hub) a race's ring is where it starts, on its street (its start is 3 studs up)
+			bays = {}
+			for _, r in world.races do
+				bays[r.id] = r.start - Vector3.new(0, 3, 0)
+			end
+		end
 		if yangon and world.hub then
 			ActivityData.hubSpot = world.hub.spot
 			ActivityData.chipBase = world.chipBase or 1000 -- (the 1:1 map's chips are new ids: 2000+, 2026-11-17)
@@ -194,6 +201,13 @@ if Config.monacoOnly() then
 		ActivityData.dispatch = table.clone(world.dispatch)
 		if Config.activeMap() == "Yangon" then -- (26 Dec) delivery's base (shared/JobBases, tools/jail_kit/build_jobs.py)
 			table.insert(ActivityData.dispatch, { name = "Parcel Depot", pos = Vector3.new(35344.8, 36.0, 27635.4) })
+		end
+		if yangon and not Config.MadeUpVenues then
+			-- (1 Jan 2027) pick-ups carry the name of the real place they are at, no made-up dispatch offices
+			local real = { ["Myanmar Plaza Dispatch"] = "Myanmar Plaza", ["Kabar Aye Dispatch"] = "106 Bus Stop, Kabar Aye Road", ["Parcel Depot"] = "No. 1 Industrial Road" }
+			for k, d in ActivityData.dispatch do
+				ActivityData.dispatch[k] = { name = real[d.name] or d.name, pos = d.pos }
+			end
 		end
 		ActivityData.dropPoints = world.dropPoints
 		ActivityData.chips = world.chips

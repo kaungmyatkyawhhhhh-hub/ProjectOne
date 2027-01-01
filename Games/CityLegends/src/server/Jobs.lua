@@ -42,7 +42,7 @@ local GOLD = Config.Theme.Accent2
 
 local Jobs = {}
 
-type Task = { kind: string, pos: Vector3, name: string, from: Vector3, t0: number, stop: number? }
+type Task = { kind: string, pos: Vector3, name: string, from: Vector3, t0: number, stop: number?, by: number? }
 type Live = { duty: number, task: Task?, lastTask: number, lastCall: number, tickets: { [Player]: number }, pushAt: number, onDuty: boolean?,
 	shift: number, askAt: number?, asleep: boolean?, serveAt: number, vehAt: number, rejoining: boolean?, drove: boolean? }
 local live: { [Player]: Live } = {}
@@ -158,7 +158,7 @@ local function stateOf(player: Player): { [string]: any }
 		st.vehicle = JD.Vehicles[job.id] ~= nil
 		local t = lv.task
 		if t then
-			st.task = { kind = t.kind, pos = t.pos, name = t.name }
+			st.task = { kind = t.kind, pos = t.pos, name = t.name, by = t.by }
 		end
 	end
 	return st
@@ -255,7 +255,13 @@ local function newTask(player: Player, jobId: string, after: Task?): Task?
 		return if p then { kind = "pickup", pos = p.pos, name = p.name, from = from, t0 = now } else nil
 	elseif jobId == "police" then
 		local p = pickPlace(from, J.Patrol.Min, J.Patrol.Max)
-		return if p then { kind = "patrol", pos = p.pos, name = p.name, from = from, t0 = now } else nil
+		if not p then
+			return nil
+		end
+		-- (1 Jan 2027, also with nobody to catch there is something to race for) an alarm: by = the server's clock when it is too late
+		local A = J.Alarm
+		local by = if after and math.random() < A.Chance then workspace:GetServerTimeNow() + A.Base + flat(from, p.pos) * A.Way / A.Sps else nil
+		return { kind = "patrol", pos = p.pos, name = p.name, from = from, t0 = now, by = by }
 	end
 	return nil
 end
@@ -283,10 +289,12 @@ local function arrive(player: Player): { [string]: any }
 	if t.kind == "pickup" then
 		what = "PASSENGER IN"
 	else
-		local worth = JobRules.taskPay(J, job, r, dist) -- (the limit counts it without Double Pay)
+		local late = t.by ~= nil and workspace:GetServerTimeNow() > t.by + 1
+		local k = if t.by then (if late then J.Alarm.Late else J.Alarm.InTime) else 1
+		local worth = JobRules.taskPay(J, job, r, dist) * k -- (the limit counts it without Double Pay)
 		local share = if worth > 0 then taskHours:take(player.UserId, worth, os.clock()) / worth else 1
-		cash = pay(player, JobRules.taskPay(J, job, r, dist, double(player)) * share)
-		what = if t.kind == "fare" then "FARE PAID" elseif t.kind == "stop" then "BUS STOP" else "PATROL CHECK"
+		cash = pay(player, JobRules.taskPay(J, job, r, dist, double(player)) * k * share)
+		what = if t.kind == "fare" then "FARE PAID" elseif t.kind == "stop" then "BUS STOP" elseif t.by then (if late then "TOO LATE" else "IN TIME") else "PATROL CHECK"
 		ctx.note(player, "jobtasks", 1)
 	end
 	lv.lastTask = os.clock()
@@ -515,13 +523,13 @@ end
 -- (26 Dec, owner: "all the jobs should have a base") the job starts at its base, in its car (shared/JobBases). Not in the
 -- middle of something, not while the police want you, not in a new player's first drive
 local function atBase(player: Player, id: string): boolean
-	if not (JobBases[id] or Work.base(id)) or FirstDrive.running(player) or player:GetAttribute("Guide") or player:GetAttribute("Lockup") or player:GetAttribute("Loot") then
+	if not (JobBases[id] or Work.base(id, nil)) or FirstDrive.running(player) or player:GetAttribute("Guide") or player:GetAttribute("Lockup") or player:GetAttribute("Loot") then
 		return false
 	end
 	return ((player:GetAttribute("Wanted") :: number?) or 0) == 0 and not ctx.isBusy(player) and not ctx.onCarJob(player)
 end
 local function toBase(player: Player, id: string)
-	local foot = Work.base(id)
+	local foot = Work.base(id, where(player))
 	if foot then -- (on foot: the cafe, the mall, the showroom)
 		ctx.despawn(player)
 		OnFoot.standUp(player, foot)
@@ -976,7 +984,15 @@ function Jobs.init(c: any)
 	buildCenter()
 	buildServePrompts()
 	OnFoot = require(script.Parent:WaitForChild("OnFoot"))
-	Work.init(ctx, workPaid)
+	Work.init(ctx, workPaid, function(player: Player): any -- (the pay slip: his rank and the way to the next)
+		local s = saved(player)
+		local job = s and JobRules.byId(J, s.cur)
+		if not job then
+			return nil
+		end
+		local r, have, need = JobRules.rank(J, s.xp[job.id] or 0)
+		return { job = job.id, n = r, share = if need > 0 then have / need else 1 }
+	end)
 	-- back from the idle rejoin: at your post, on duty
 	local function joined(player: Player)
 		local ok, d = pcall(function()

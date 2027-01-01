@@ -1410,12 +1410,43 @@ function Towers.isBlock(bi: number, bj: number): boolean
 	return byBlock[bi .. "," .. bj] ~= nil
 end
 
+-- (1 Jan 2027, owner: "remove the places that arent in real life") SKYLINE ONE never stood in Yangon. Its penthouse is the floor
+-- under the other one in the real Lotte apartment tower: same rooms, price, rent and save id, no roof terrace (the tower has
+-- none). You come in by the same lobby: the left desk sells it, the panel beside the lift takes you up.
+-- (venues_edit.luau opens a band of glass round this floor in the tower's wall)
+local LOTTE_DOWN = PH + 4.5 -- studs under the top penthouse
+local function lotteFloor(kit: any, parent: Instance, t: TowerSpec, lotte: Built)
+	local site = WestLayout.siteData("tower_aurum") :: any
+	local rec = buildTower(kit, parent, t, 0, 0, 0, { frame = lotte.frame, yP = site.h - PH - 4 - LOTTE_DOWN, roof = false })
+	rec.stops.lobby = lotte.stops.lobby
+	local function button(at: CFrame, words: string, what: string, hold: number): ProximityPrompt
+		local p = kit.deco(lotte.model, Vector3.new(1, 2.4, 0.3), at, GOLD, Enum.Material.Metal, { reflectance = 0.3 })
+		local pr = prompt(p, words, what, Enum.KeyCode.E, hold, 10)
+		pr:SetAttribute("Tower", t.id)
+		return pr
+	end
+	local buy = button(lotte.frame * CFrame.new(-24, 6.4, 4.5), "Buy penthouse", t.name .. "  " .. money(t.price), 1.5)
+	CollectionService:AddTag(buy, "TowerBuy")
+	buy:SetAttribute("Price", t.price)
+	buy.Triggered:Connect(function(player: Player)
+		Towers.buy(player, t.id)
+	end)
+	button(lotte.frame * CFrame.new(-7.5, 5.5, HF - 14.55), t.name, "Elevator", 0).Triggered:Connect(function(player: Player)
+		Towers.travel(player, t.id, "penthouse")
+	end)
+end
+
 function Towers.block(kit: any, parent: Instance, bi: number, bj: number, cx: number, cz: number, lot: number): boolean
 	local t = byBlock[bi .. "," .. bj]
 	if not t then
 		return false
 	end
-	buildTower(kit, parent, t, cx, cz, lot)
+	local lotte = built.aurum
+	if t.id == "skyline" and not Config.MadeUpVenues and lotte and WestLayout.siteData("tower_aurum") then
+		lotteFloor(kit, parent, t, lotte)
+	else
+		buildTower(kit, parent, t, cx, cz, lot)
+	end
 	-- (the edit-view preview builds the towers without the game running: no remotes to wait for)
 	if RunService:IsRunning() then
 		start()

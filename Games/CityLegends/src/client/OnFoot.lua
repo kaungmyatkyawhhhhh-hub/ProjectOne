@@ -15,6 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 local UI = require(script.Parent:WaitForChild("UI"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Sprint = require(script.Parent:WaitForChild("Sprint"))
+local Poses = require(script.Parent:WaitForChild("Poses")) :: any -- (1 Jan 2027) what the body does
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 
@@ -23,6 +24,7 @@ local camera = workspace.CurrentCamera
 
 local OnFoot = {}
 OnFoot.active = false
+OnFoot.onStood = nil :: (() -> ())? -- (client/Main: the drive it asked for became a job on foot)
 
 local EXIT_SPEED = 12 -- studs/s (a little under the server's limit)
 local ENTER_RANGE = 14
@@ -51,6 +53,8 @@ local function rideSeat(): BasePart?
 	local seat = if humanoid then humanoid.SeatPart else nil
 	return if seat and seat.Name:match("^RideSeat") then seat else nil
 end
+
+OnFoot.seat = rideSeat
 
 -- another player's car within reach (the nearest)
 local function rideCar(root: BasePart): Model?
@@ -135,11 +139,13 @@ function OnFoot.getIn()
 		return
 	end
 	busy = true
+	Poses.enter(car)
 	local ok, result = pcall(function()
 		return (remotes:WaitForChild("EnterCar") :: RemoteFunction):InvokeServer()
 	end)
 	busy = false
 	if not (ok and result) then
+		Poses.stop(player)
 		return
 	end
 	OnFoot.active = false
@@ -194,6 +200,29 @@ end
 function OnFoot.init()
 	remotes = ReplicatedStorage:WaitForChild("Remotes") :: Folder
 	Sprint.init(OnFoot) -- (2026-11-26) Shift / L3 / the phone's SPRINT button
+	-- (1 Jan 2027, found in a Play) the server stood him up by itself (a job on foot: the JOBS page, or the job kept from last
+	-- time on DRIVE): nobody switched his screen to walking, and after 6 s the watchdog put the start menu over it
+	local function stood(char: Model)
+		local since = os.clock()
+		while os.clock() - since < 6 do
+			task.wait(0.25)
+			if OnFoot.active or player.Character ~= char or player:GetAttribute("Lockup") then
+				return -- (getting out, the valet and the cell do it themselves)
+			end
+			local car = myCar()
+			if not busy and (not Driving.isDriving() or not car or car:GetAttribute("Parked")) then
+				if Driving.isDriving() then
+					Driving.park()
+				end
+				OnFoot.footMode()
+				if OnFoot.onStood then
+					OnFoot.onStood()
+				end
+				return
+			end
+		end
+	end
+	player.CharacterAdded:Connect(stood)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed or UI.modalOpen then
 			return

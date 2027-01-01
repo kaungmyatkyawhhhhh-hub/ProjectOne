@@ -143,6 +143,10 @@ end
 phase("requires")
 UI.showLoading("Loading sounds...")
 Audio.musicKeyBlocked = Driving.isDriving -- in a car M is the gearbox
+Audio.CarRadio.driving = function(): Instance? -- the car you sit in: its radio is clear and always as loud
+	local seat = OnFoot.seat()
+	return Driving.getModel() or (if seat then seat.Parent else nil)
+end
 try("Audio", Audio.init) -- test-loads the Creator Store sounds (falls back to built-in ones)
 phase("sounds")
 UI.showLoading("Building the city...")
@@ -353,8 +357,9 @@ local JUMP_FAR = 600
 -- just was is no jump at all (the menu orbits 420+ studs up, so the first car out still counts as one). The values
 -- are from the jump: PC 4 s = the measured "clear at 3.5-4 s" (the old end was 4.1 s); phones = the old 2.6 s parts
 -- wait + its 4 s guess. (Terrain graphics memory never settles soon after a jump: no usable "meshes done" signal.)
-local TERRAIN_SETTLE = 4
-local TERRAIN_SETTLE_PHONE = 6.5 -- shortcut: a guess (not measured on a phone), tune from a phone test
+-- (1 Jan 2027, "takes so long") PC 3.5 = the measured "clear at 3.5-4 s"; phones 4.5 (was 6.5, always a guess)
+local TERRAIN_SETTLE = 3.5
+local TERRAIN_SETTLE_PHONE = 4.5 -- shortcut: a guess (not measured on a phone), tune from a phone test
 -- (24 Nov, first-5 test: the first car out waited 6.5 s on phones, 4 s on PC, though its streets went quiet in
 -- 1.5 s) the start screen's map wait already streamed everything within NEAR_R of the menu orbit's centre, and the
 -- orbit looks down on it: a car coming out there, straight from the start screen, is no jump
@@ -373,6 +378,20 @@ local function waitForMap(status: string, jumped: boolean?, near: Vector3?)
 	end
 	UI.showLoading(status)
 	local t0 = os.clock()
+	-- (1 Jan 2027) the streets: away as soon as the road is here (client/MapReady). Only the menu's first wait counts parts
+	if near and near ~= menuAt then
+		local MapReady = require(script.Parent:WaitForChild("MapReady"))
+		local settle = if not jumped then 0 elseif UI.isTouch or require(script.Parent:WaitForChild("LowEnd")).on then TERRAIN_SETTLE_PHONE else TERRAIN_SETTLE
+		local ignore: { Instance } = { workspace:FindFirstChild("PlayerCars") :: any, player.Character :: any, camera }
+		local look = MapReady.at(near, workspace:FindFirstChild("Yangon1to1"), ignore)
+		local now = look()
+		while (player.GameplayPaused or not MapReady.enough(now, os.clock() - t0, settle)) and os.clock() - t0 < MAP_MAX_WAIT and UI.loadingWaiting() do
+			task.wait(0.1)
+			now = look()
+		end
+		print(string.format("[CityLegends] map wait '%s'%s: ground %s, %d parts, road meshes %s, total %.2fs", status, if jumped then " (jump)" else "", tostring(now.ground), now.parts, now.meshes, os.clock() - t0))
+		return
+	end
 	local parts0 = streamedIn
 	nearAt = near
 	streamedNear = 0
@@ -734,8 +753,16 @@ startStep("Sedona", function()
 	require(script.Parent:WaitForChild("LedRing")).start() -- The Central's round screen
 	require(script.Parent:WaitForChild("SedonaClient")).init() -- (30 Dec) the robbery on the rope, Config.Robberies.Sedona
 end)
+startStep("Heat", function()
+	require(script.Parent:WaitForChild("HeatClient")).init() -- (1 Jan) street cameras, signs over the robberies, the price on a head
+end)
 startStep("Guns", function()
 	require(script.Parent:WaitForChild("GunsClient")).init() -- (26 Dec) the two guns
+end)
+startStep("Poses", function()
+	local Poses = require(script.Parent:WaitForChild("Poses")) -- (1 Jan 2027) hands that press, hold, grab, carry
+	Poses.low = require(script.Parent:WaitForChild("LowEnd")).on == true
+	Poses.init()
 end)
 startStep("Punch", function()
 	require(script.Parent:WaitForChild("Punch")).init() -- (27 Dec) the fist: F, the pad, the phone button
@@ -825,6 +852,14 @@ startStep("Luxe", function()
 end)
 startStep("Minimap", function()
 	require(script.Parent:WaitForChild("Minimap")).start() -- round minimap, top right (N toggles)
+end)
+startStep("RoadLine", function() -- (1 Jan 2027) the way to go as arrows on the road
+	require(script.Parent:WaitForChild("RoadLine")).start({ driving = Driving.getRoot, small = UI.isTouch })
+end)
+startStep("FarRoad", function() -- (1 Jan 2027) a plain road far ahead, under the real one, until that one has come
+	require(script.Parent:WaitForChild("FarRoad")).start({ driving = Driving.getRoot, small = UI.isTouch, wet = function()
+		return (Driving :: any).wet or 0
+	end })
 end)
 startStep("PlayerDots", function()
 	require(script.Parent:WaitForChild("PlayerDots")).init() -- (27 Dec) the other players on the round map and the big map
@@ -1020,6 +1055,15 @@ local function requestDrive(id: string, stealFrom: Model?, asked: boolean?)
 	elseif not asked then
 		data.Selected = id
 		SpawnCar:FireServer(id)
+		-- (1 Jan 2027) its body's meshes and pictures come while the server brings the car, not after
+		task.spawn(function()
+			local models = ReplicatedStorage:FindFirstChild("CarModels", true)
+			local name = id ~= "" and require(Shared:WaitForChild("Cars")).modelOf(id)
+			local body = models and name and (models:FindFirstChild(name .. "@doors", true) or models:FindFirstChild(name, true))
+			if body then
+				loadFirst("the car asked for", { body })
+			end
+		end)
 	end
 	UI.fade(true, 0.3)
 	-- safety: if the car is already there (rare race) attach to it
@@ -1135,13 +1179,29 @@ end)
 local DealerOpen = remote("DealerOpen", "RemoteEvent") :: RemoteEvent
 local DealerCall = remote("DealerCall", "RemoteFunction") :: RemoteFunction
 
+-- (1 Jan 2027, owner: "opening guis ... takes time") MY CARS and the dealer open with what we know and ask the server behind them.
+-- -> true when it has other cars than we showed
+local function askData(): boolean
+	local was = data
+	local ok, fresh = pcall(GetData.InvokeServer, GetData)
+	if not ok or type(fresh) ~= "table" then
+		return false
+	end
+	data = fresh
+	if fresh.Selected ~= was.Selected or #(fresh.Owned or {}) ~= #(was.Owned or {}) then
+		return true
+	end
+	for _, id in fresh.Owned or {} do -- (its order is another one every time)
+		if not table.find(was.Owned, id) then
+			return true
+		end
+	end
+	return false
+end
+
 -- MY CARS: from the HUD (CARS, G) or the start screen
 local function openGarage(fromMenu: boolean)
-	local fresh = GetData:InvokeServer()
-	if fresh then
-		data = fresh
-	end
-	mod("CarsPage").show(data, {
+	local callbacks: any = {
 		drive = function(id: string)
 			requestDrive(id)
 		end,
@@ -1159,7 +1219,14 @@ local function openGarage(fromMenu: boolean)
 				end
 			end
 			else nil,
-	})
+	}
+	mod("CarsPage").show(data, callbacks)
+	local page = UI.garageFrame
+	task.spawn(function()
+		if askData() and page and UI.garageFrame == page and page.Parent then
+			mod("CarsPage").show(data, callbacks, true)
+		end
+	end)
 end
 
 -- a brand level up (Brands): what it gives
@@ -1220,10 +1287,6 @@ local function openDealer(carId: any)
 	if DealerMenu.isOpen() or UI.isGarageOpen() then
 		return
 	end
-	local fresh = GetData:InvokeServer()
-	if fresh then
-		data = fresh
-	end
 	DealerMenu.open(data, {
 		buy = function(id: string, colour: number?)
 			local result = BuyCar:InvokeServer(id, colour)
@@ -1253,6 +1316,11 @@ local function openDealer(carId: any)
 			requestDrive(id)
 		end,
 	}, if type(carId) == "string" then carId else nil)
+	task.spawn(function()
+		if askData() then
+			DealerMenu.fresh(data)
+		end
+	end)
 end
 DealerOpen.OnClientEvent:Connect(openDealer)
 startStep("Showrooms", function()
@@ -1309,10 +1377,10 @@ local menuApi = {
 			return workspace:Raycast(cf.Position + Vector3.new(0, 40, 0), Vector3.new(0, -120, 0), rp)
 		end
 		local function settle(): boolean
-			local deadline = os.clock() + 6
+			local deadline = os.clock() + 12 -- (1 Jan 2027: was 6, after up to 8 on the server; the server answers at once now)
 			local hit = ground()
 			while not hit and os.clock() < deadline do
-				task.wait(0.2)
+				task.wait(0.1)
 				hit = ground()
 			end
 			-- (ground far under the spot: it's over water or a drop; don't put anyone there)
@@ -1429,6 +1497,54 @@ local menuApi = {
 			task.defer(MainMenu.show, "CLAIM") -- (after the page the start menu opens by itself)
 		end
 	end,
+	-- (1 Jan 2027) a job taken on the JOBS page: the server brings you to its place (server/JobTravel.lua), behind a short black.
+	-- Returns the server's answer; refused = nothing happened, the page stays
+	job = function(id: string): any
+		local start = not Driving.isDriving() and not OnFoot.active
+		local was, wasCar = player.Character, playerCars:FindFirstChild(player.Name)
+		local wasAt = camera.CFrame.Position
+		task.spawn(UI.fade, true, 0.25)
+		local ok, r = pcall(function()
+			return FastTravel:InvokeServer("job:" .. id)
+		end)
+		if not ok or type(r) ~= "table" then
+			r = { ok = false, message = "The server didn't answer, try again" }
+		end
+		if not r.ok or not r.base then
+			UI.fade(false, 0.3)
+			return r
+		end
+		MainMenu.close()
+		if r.foot then
+			arrivedYet = true
+			if start then
+				stopOrbit()
+			end
+			-- (the server stands you up at the post: wait for that body, then for the place round it)
+			local since = os.clock()
+			local there = false
+			while not there and os.clock() - since < 12 do
+				task.wait(0.1)
+				local char = player.Character
+				local root = char and (char :: Model):FindFirstChild("HumanoidRootPart") :: BasePart?
+				there = OnFoot.active and root ~= nil and (char ~= was or typeof(r.at) ~= "Vector3" or (root.Position - r.at).Magnitude < 60)
+			end
+			if there then
+				waitForMap("Loading the streets...", start or typeof(r.at) ~= "Vector3" or (r.at - wasAt).Magnitude > JUMP_FAR, r.at) -- (a job round the corner is no jump)
+				UI.hideLoading()
+				UI.showHud(true)
+			elseif not Driving.isDriving() and not OnFoot.active then
+				showMenu()
+			end
+			UI.fade(false, 0.4)
+		else
+			local car = playerCars:FindFirstChild(player.Name)
+			if not car or car == wasCar then
+				requestDrive("", nil, true) -- (it takes the black away)
+			end
+		end
+		return r
+	end,
 	settings = settings,
 	saveSettings = function()
 		SaveSettings:FireServer(settings)
@@ -1508,11 +1624,10 @@ UI.onJobsButton = function()
 	end
 	MainMenu.show("JOBS")
 end
--- (24 Dec) a tap on the minimap: the menu's map
+-- (24 Dec) a tap on the minimap: the big map. (1 Jan 2027) you drive on behind it; the same tap shuts it
 mod("Minimap").onOpen = function()
 	if not MainMenu.isOpen() then
-		MainMenu.open(false)
-		MainMenu.show("MAP")
+		MainMenu.map()
 	end
 end
 local boardOpen = false
@@ -1584,6 +1699,22 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		despawnCar()
 	end
 end)
+
+-- (1 Jan 2027) DRIVE with a job on foot kept from last time: the server stands you at its place, no car comes
+OnFoot.onStood = function()
+	if not pendingAttach then
+		return -- (the JOBS page waits for it itself)
+	end
+	pendingAttach = false
+	driveRequest += 1
+	arrivedYet = true
+	stopOrbit()
+	local char = player.Character
+	waitForMap("Loading the streets...", true, if char then char:GetPivot().Position else nil)
+	UI.hideLoading()
+	UI.showHud(true)
+	UI.fade(false, 0.4)
+end
 
 -- (19 Nov) back from the idle rejoin at a job post (server/Jobs.lua stood you at your post, on duty):
 -- no start menu, the on-foot HUD

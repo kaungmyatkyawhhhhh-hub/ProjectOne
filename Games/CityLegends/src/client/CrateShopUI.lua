@@ -423,8 +423,11 @@ build = function()
 			best = crate
 		end
 	end
+	local later = Pack.later(body)
 	for i, crate in ipairs(list) do
-		crateCard(body, crate, (i - 1) * (w + v.g), w, win.bodyH, crate == best)
+		later(function()
+			crateCard(body, crate, (i - 1) * (w + v.g), w, win.bodyH, crate == best)
+		end)
 	end
 	-- cars waiting: a button in the title row shows the place on the map
 	if win.waiting then
@@ -458,19 +461,9 @@ function CrateShopUI.open(under, still)
 		return
 	end
 	busy = true
-	CrateOpening.preload() -- (the container of the opening loads while the player looks at the crates)
-	local r = ask("state")
-	busy = false
-	if not (r and r.ok) then
-		UI.toast(S.get("common.noServerShort"), K.RED)
-		return
-	end
-	if still and not still() then
-		return -- (closed while the server answered)
-	end
-	state = r
+	task.delay(1, CrateOpening.preload) -- (the container of the opening loads while the player looks at the crates)
 	picked = nil
-	win = K.window({
+	local mine = K.window({ -- (1 Jan 2027: the window in the press's own frame, the crates with the server's answer)
 		name = "ImportCrates",
 		title = S.get("crate.title"),
 		accent = "orange",
@@ -480,7 +473,22 @@ function CrateShopUI.open(under, still)
 		still = still,
 		foot = { S.get("crate.foot1"), S.get("crate.foot2") },
 	})
+	local r = ask("state")
+	busy = false
+	if mine.alive and still and not still() then
+		mine.close()
+	end
+	if not mine.alive then
+		return -- (closed while the server answered)
+	end
+	if not (r and r.ok) then
+		mine.close()
+		UI.toast(S.get("common.noServerShort"), K.RED)
+		return
+	end
+	state, win = r, mine
 	win.cash(state.cash)
+	Pack.fresh() -- (its cards come in one after the other)
 	build()
 	showUnseen()
 end

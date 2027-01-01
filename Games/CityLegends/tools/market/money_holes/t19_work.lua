@@ -1,15 +1,18 @@
--- 19: the hands-on jobs (1 Jan 2027): server/Work.lua with its five jobs and server/Jobs.lua, on a fake clock. A good player plays each
+-- 19: the hands-on jobs (1 Jan 2027): server/Work.lua with its six jobs and server/Jobs.lua, on a fake clock. A good player plays each
 -- for ten minutes with human hands (walks 19 studs a second, drives 45, taps with a small error); then the cheats
 dofile((arg[0]:gsub("[^/\\]*$", "")) .. "common.lua")
 dofile((arg[0]:gsub("[^/\\]*$", "")) .. "../../jobs/cframe.lua") -- (a real CFrame)
+warn = function(...) print('WARN', ...) end
 local PD = plainData()
+workspace.p.GetPartBoundsInBox = function() return {} end
 local T0 = 50000
 workspace.p.GetServerTimeNow = function() return T0 + os.clock() end
 R.services.TeleportService = {}
 loaded.Jail = { freeSpot = function(l) return l[1] end }
-loaded.OnFoot = { standUp = function(p, cf) p.stood = cf end }
+loaded.OnFoot = { standUp = function(p, cf) end }
 loaded.Store = { earnMult = function() return 1 end }
 loaded.JobBases = { epc = {}, fire = {} }
+loaded.WorkWear = { on = function() end, off = function() end, forget = function() end }
 loaded.ActivityData = { dispatch = {}, dropPoints = { { name = "A", pos = Vector3.new(0, 0, 0) } } }
 ctx.isBusy = function() return false end
 ctx.onCarJob = function() return false end
@@ -25,6 +28,7 @@ require("Jobs").init(ctx)
 Instance.new = make
 local call, push, jobCall = remotes.WorkCall, remotes.WorkPush, remotes.JobCall
 local hears = {}
+local lent, ready = {}, nil
 push.FireClient = function(_, p, m) if hears[p] then hears[p](m) end end
 math.randomseed(7)
 -- (the same dice every time)
@@ -69,11 +73,39 @@ local function man(id)
 	b.car = newCar("toyoka_alfard") b.car.at.JobCar = id
 	b.car.PrimaryPart.FindFirstChild = rootPart.FindFirstChild
 	b.wait = 0
+	-- (clocks in and takes the first call, for the checks below)
+	b.start = function() for _ = 1, 10 do if not b.view then R.run(0.2) end end if b.view and b.view.phase == "clock" then b.ask("shift") R.run(0.4) end if b.view and b.view.phase == "call" then b.ask("take", 1) R.run(0.2) end end
+	-- (a lent car: the server asks for it, it stands there empty; he gets in where it stands)
+	lent[b.p] = b
 	return b
 end
+ctx.spawnCar = function(p, id, o)
+	local c = newCar(id) c.at.JobCar = o.job
+	c.PrimaryPart.FindFirstChild = function() return { FindFirstChild = function() return { Text = '' } end, Destroy = function() end } end
+	c.PrimaryPart.Position = o.at.Position c.PrimaryPart.CFrame = o.at c.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+	cars[p] = c
+end
+ctx.despawn = function(p) cars[p] = nil end
+loaded.OnFoot.standUp = function(p, cf) p.p.Character = p.p.body if lent[p] and cf then lent[p].root.Position = cf.Position end end
+-- into the lent car, along the way to a place at a speed, and out
+local function ride(b, to, speed)
+	local c = cars[b.p]
+	if not c then return end
+	local P = c.PrimaryPart
+	if b.p.p.Character then
+		if b.walk(P.Position - Vector3.new(0, 3, 0)) or flat(b.root.Position, P.Position) < 6 then if ready(b, 1.2) then b.p.p.Character = false b.wait = b.now() + 1 end end
+		return
+	end
+	local d = flat(P.Position, to.Position)
+	local v = math.min(speed, d * 1.1)
+	if d < 1.5 then P.AssemblyLinearVelocity = Vector3.new(0, 0, 0) P.CFrame = to return true end
+	local step = (to.Position - P.Position) * (math.min(v * 0.2, d) / d)
+	P.Position = P.Position + step P.AssemblyLinearVelocity = Vector3.new(v, 0, 0)
+end
+local function getOut(b) local P = cars[b.p].PrimaryPart b.p.p.Character = b.p.p.body b.root.Position = P.Position + Vector3.new(5, 3, 0) end
 local function err(k) return (math.random() + math.random() - 1) * k end -- (seconds beside it)
 -- a hand needs time between two things
-local function ready(b, s) if b.now() < b.wait then return false end b.wait = b.now() + s return true end
+function ready(b, s) if b.now() < b.wait then return false end b.wait = b.now() + s return true end
 -- the moment (from began on, after now) at which the needle is at mid
 local function swingAt(began, time, mid, now)
 	for k = 0, 40 do
@@ -87,19 +119,43 @@ local function tapAt(b, key, when, slip)
 end
 
 local BOT = {}
+-- the shift and the radio, the same for all: true = he is busy with it
+local function desk(b)
+	local v = b.view
+	if v and (v.phase == "clock" or v.phase == "slip") then
+		if v.phase == "slip" and b.slip ~= v.cash then b.slip, b.slips, b.wait = v.cash, (b.slips or 0) + 1, b.now() + 3 end
+		if ready(b, 1) then b.ask("shift") end
+		return true
+	elseif v and v.phase == "call" then
+		if b.radio ~= v.untilAt then b.radio, b.wait = v.untilAt, b.now() + 2 return true end
+		if ready(b, 1) then b.ask("take", b.far and v.calls[2] and 2 or 1) end
+		return true
+	end
+end
+-- in and out of the ring by its opening
+local function cafeTo(b, to)
+	local D = W.cafe
+	local inside = function(p) return flat(p, D.Mid) < 7 end
+	if b.dest ~= to then b.dest = to b.via = inside(b.root.Position) ~= inside(to) and not (inside(b.root.Position) and flat(to, D.Work) < 9) end
+	if b.via then if b.walk(D.Gate, 20) then b.via = nil end return false end
+	return b.walk(to, 20)
+end
 function BOT.cafe(b, skill)
 	local v, D = b.view, W.cafe
-	if not v or v.phase == "go" or v.phase == "rest" then b.walk(D.Work) return end
+	if not v or v.phase == "go" or v.phase == "rest" then cafeTo(b, D.Work) return end
 	if v.phase == "make" then
-		if not b.walk(D.Work) and flat(b.root.Position, D.Work) > D.Reach then return end
+		if v.noIce then b.fetch = true end
+		if b.fetch then if v.noIce then cafeTo(b, D.Ice) return elseif flat(b.root.Position, D.Work) > 1 then cafeTo(b, D.Work) return end b.fetch = nil end
+		if not cafeTo(b, D.Work) and flat(b.root.Position, D.Work) > D.Reach then return end
 		if v.done == 0 and b.seen ~= v.guest then b.seen = v.guest b.wait = b.now() + 1.1 end
 		if ready(b, 0.7) then b.ask("put", D.Menu[v.drink].parts[v.done + 1]) end
 	elseif v.phase == "pour" then tapAt(b, v.pourAt, function() return v.pourAt + v.line * v.pourTime end, skill)
-	elseif v.phase == "carry" then b.walk(D.Tables[v.table]) end
+	elseif v.phase == "carry" then cafeTo(b, D.Tables[v.table]) end
 end
 function BOT.epc(b, skill)
 	local v, D = b.view, W.epc
-	if not v or v.phase == "rest" then return end
+	if not v or v.phase == "rest" or v.phase == "go" then return end
+	if v.phase == "kick" then local post = v.pos + Vector3.new(45, 0, 0) if b.walk(post) then b.ask("kick", post) end return end
 	if v.phase == "drive" then b.i = 0 if b.out ~= v.pos then if b.drive(v.pos) then b.out = v.pos end else b.walk(v.pos) end return end
 	if v.phase == "on" then tapAt(b, v.onAt, function() return swingAt(v.onAt, D.On.time, v.mid, b.now() + 0.4) end, skill) return end
 	if not ready(b, 0.8) then return end
@@ -118,7 +174,7 @@ function BOT.epc(b, skill)
 end
 function BOT.fire(b)
 	local v, D = b.view, W.fire
-	if not v or v.phase == "rest" then b.fl = nil return end
+	if not v or v.phase == "rest" or v.phase == "go" then b.fl = nil return end
 	if v.phase == "drive" then b.fl = nil if b.out ~= v.pos then if b.drive(v.pos) then b.out = v.pos b.root.Position = Vector3.new(v.pos.X + 20, v.pos.Y + 3, v.pos.Z) b.car.PrimaryPart.Position = Vector3.new(v.pos.X + 34, v.pos.Y, v.pos.Z) b.wait = b.now() + 1.5 end end return end
 	if not ready(b, 0) then return end
 	if not v.tool then b.ask("tool", b.wrong and (D.Right[v.what] == "water" and "powder" or "water") or D.Right[v.what]) b.wait = b.now() + 0.6 return end
@@ -142,7 +198,7 @@ function BOT.janitor(b, skill)
 	local v, D = b.view, W.janitor
 	if not v or v.phase ~= "clean" then b.walk(D.Spots[1]) return end
 	if v.needle then
-		local N = v.needle local CC = N.what == "throw" and D.Throw or D.Gum
+		local N = v.needle local CC = D.Throw
 		tapAt(b, N.at, function() return swingAt(N.at, CC.time, N.mid, b.now() + 0.3) end, skill) return
 	end
 	b.tapKey = nil
@@ -153,10 +209,20 @@ function BOT.janitor(b, skill)
 	local best, bd = nil, 1e9
 	for i, m in ipairs(v.mess) do if m.left > 0 then local d = flat(m.pos, b.root.Position) if d < bd then best, bd = m, d end end end
 	if not best then return end
+	if best.kind == "gum" and bd < 4 then if b.gum ~= best.pos.X then b.gum = best.pos.X b.wait = b.now() + 0.7 end if ready(b, 0.35) then b.ask("gum") end return end
 	if best.kind == "spill" and bd < 4 then b.side = -(b.side or 1) b.walk(best.pos + Vector3.new(3.4 * b.side, 0, 0)) else b.walk(best.pos) end
 end
 function BOT.dealer(b, _, asks)
 	local v = b.view
+	if v and v.phase == "drive" then
+		local r for _, x in ipairs(Showrooms.List) do if x.id == v.room then r = x end end
+		local c = cars[b.p] if not c then return end
+		local P = c.PrimaryPart
+		if v.goal == "in" or v.goal == "walk" then b.v = 0 ride(b, r.arrive, 20) return end
+		if v.goal == "fast" then b.v = math.min(75, b.v + 4) elseif v.goal == "brake" then b.v = math.max(0, b.v - 6) if b.v == 0 and not v.seen then b.v = 1 end else if ride(b, r.arrive, 45) then end return end
+		P.AssemblyLinearVelocity = Vector3.new(b.v, 0, 0) P.Position = P.Position + Vector3.new(b.v * 0.2, 0, 0)
+		return
+	end
 	if not v or v.phase ~= "find" and v.phase ~= "deal" then return end
 	local room for _, r in ipairs(Showrooms.List) do if r.id == v.room then room = r end end
 	if v.phase == "find" then
@@ -174,21 +240,39 @@ function BOT.dealer(b, _, asks)
 	end
 end
 
-local START = { cafe = W.cafe.Work, janitor = W.janitor.Base.Position, dealer = Showrooms.List[4].at.Position, epc = Vector3.new(35300, 36, 27600), fire = Vector3.new(35986, 23, 44577) }
+function BOT.valet(b, _, speed)
+	local v = b.view
+	if not v or v.phase == "rest" then return end
+	if v.phase == "fetch" then b.walk(v.pos) return end
+	if v.phase == "push" then b.walk(v.pos, b.run or 16) return end
+	if v.phase == "go" then b.walk(v.pos) return end
+	if not cars[b.p] then b.walk(v.pos) return end
+	if ride(b, v.to, speed or 26) and ready(b, 0.8) and v.ready then getOut(b) end
+end
+-- (every bot sees to the shift first)
+for id, play in pairs(BOT) do BOT[id] = function(b, skill, extra) if not desk(b) then play(b, skill, extra) end end end
+
+local START = { valet = W.valet.Hotels[2].guest, cafe = W.cafe.Work, janitor = W.janitor.Base.Position, dealer = Showrooms.List[4].at.Position, epc = Vector3.new(35300, 36, 27600), fire = Vector3.new(35986, 23, 44577) }
 local function play(id, seconds, skill, extra)
 	local b = man(id)
 	local s = START[id]
 	b.root.Position = Vector3.new(s.X, s.Y + 3, s.Z)
 	R.run(1.2) -- (Jobs' clock gives him the job)
 	local c0, steps = b.cash(), math.floor(seconds / 0.2)
-	for _ = 1, steps do BOT[id](b, skill, extra) R.run(0.2) end
+	local stuck, was = 0, nil
+	for _ = 1, steps do
+		BOT[id](b, skill, extra) R.run(0.2)
+		local v = b.view local k = v and (v.phase .. tostring(v.guest) .. tostring(v.done) .. tostring(v.goal) .. tostring(v.pos)) stuck = k == was and stuck + 1 or 0 was = k
+		if stuck == 400 then info("STUCK " .. id .. " " .. tostring(k) .. " noIce " .. tostring(v and v.noIce) .. " car " .. tostring(cars[b.p] and cars[b.p].PrimaryPart.Position) .. " foot " .. tostring(b.p.p.Character and b.root.Position)) end
+	end
 	return (b.cash() - c0) / seconds * 60, b
 end
 
 local KEEP = W.Hour
-for _, id in ipairs({ "cafe", "epc", "fire", "janitor", "dealer" }) do
-	local good = play(id, 600, 0.08)
+for _, id in ipairs({ "cafe", "epc", "fire", "janitor", "dealer", "valet" }) do
+	local good, him = play(id, 600, 0.08)
 	check("honest", id .. ": a good player at rank 1, a minute (paycheck in it)", good > 650 and good < 1700, money(good))
+	check("honest", id .. ": shifts end with a pay slip", (him.slips or 0) >= 2, him.slips)
 	local poor = play(id, 600, 0.45, 9)
 	info(id .. ": slow hands (dealer: asks until the guest looks at the door) " .. money(poor))
 	R.run(1)
@@ -197,7 +281,7 @@ for _, id in ipairs({ "cafe", "epc", "fire", "janitor", "dealer" }) do
 end
 
 ---------------- cheats
-local b = man("cafe") b.root.Position = W.cafe.Work + Vector3.new(0, 3, 0) R.run(1.4)
+local b = man("cafe") b.root.Position = W.cafe.Work + Vector3.new(0, 3, 0) R.run(1.4) b.start() 
 local c0 = b.cash()
 for _ = 1, 300 do b.ask("put", W.cafe.Parts[math.random(1, 6)]) b.ask("tap", b.now()) R.run(0.2) end
 check("cheat", "cafe: taps everything for a minute and never walks: nothing but the paycheck", b.cash() - c0 <= 130, money(b.cash() - c0))
@@ -207,23 +291,23 @@ b.p.p.Character = false
 R.run(0.4)
 check("cheat", "cafe: in a car there is no work", b.view.phase == "go", b.view.phase)
 
-b = man("epc") b.root.Position = Vector3.new(35300, 39, 27600) cars[b.p] = b.car R.run(1.4)
+b = man("epc") b.root.Position = Vector3.new(35300, 39, 27600) cars[b.p] = b.car R.run(1.4) b.start() 
 check("cheat", "epc: hands in the box from across the town: no", not b.ask("main").ok and not b.ask("fuse", 1).ok)
 b.root.Position = b.view.pos + Vector3.new(2, 3, 0) R.run(0.4)
 local t = 0
-while not b.view.fuse do b = man("epc") b.root.Position = Vector3.new(35300 + t, 39, 27600) cars[b.p] = b.car R.run(1.4) b.root.Position = b.view.pos + Vector3.new(2, 3, 0) R.run(0.4) t = t + 1 end
+while not b.view.fuse do b = man("epc") b.root.Position = Vector3.new(35300 + t, 39, 27600) cars[b.p] = b.car R.run(1.4) b.start() b.root.Position = b.view.pos + Vector3.new(2, 3, 0) R.run(0.4) t = t + 1 end
 local r = b.ask("fuse", 1)
 check("honest", "epc: a fuse with the main switch on is a bang, three seconds nothing", r.bang == true and not b.ask("main").ok)
 local leak = false for k, x in pairs(b.view) do if k == "dead" or k == "patience" then leak = true end end
 check("cheat", "epc: his game is not told which fuse is dead", not leak)
 
-b = man("fire") b.root.Position = START.fire + Vector3.new(0, 3, 0) cars[b.p] = b.car b.car.PrimaryPart.Position = START.fire R.run(1.4)
+b = man("fire") b.root.Position = START.fire + Vector3.new(0, 3, 0) cars[b.p] = b.car b.car.PrimaryPart.Position = START.fire R.run(1.4) b.start() 
 b.wrong = true c0 = b.cash()
 for _ = 1, 400 do BOT.fire(b) R.run(0.2) end
 check("honest", "fire: the wrong one never puts it out", b.cash() - c0 <= 220, money(b.cash() - c0))
 check("cheat", "fire: a crooked aim does no harm", b.ask("spray", "x") ~= nil and b.ask("spray", Vector3.new(0 / 0, 0, 0)) ~= nil and b.ask("spray", Vector3.new(1e9, 0, 0)) ~= nil)
 
-b = man("dealer") b.root.Position = START.dealer + Vector3.new(0, 3, 0) R.run(1.4)
+b = man("dealer") b.root.Position = START.dealer + Vector3.new(0, 3, 0) R.run(1.4) b.start() 
 check("cheat", "dealer: his patience stays on the server, only a hint goes out", b.view.patience == nil and b.view.clues ~= nil)
 local n = 0
 for _ = 1, 30 do if b.ask("show").ok then n = n + 1 end end
@@ -246,13 +330,33 @@ for _, room in ipairs(Showrooms.List) do
 end
 check("honest", "dealer: in all showrooms his own car always fits, at most one twin does too, 2 to 5 clues", bad == 0 and short == 0, bad .. " / " .. short)
 
+---------------- the lent cars
+b = man("valet") b.root.Position = START.valet + Vector3.new(0, 3, 0) R.run(1.4) b.start() R.run(0.6)
+check("honest", "valet: the guest's car stands at the porch, lent (JobCar), not his", cars[b.p] and cars[b.p].at.JobCar == "valet" and b.view.phase == "key", b.view.phase)
+b.p.p.Character = false R.run(0.4)
+c0 = b.cash()
+cars[b.p].PrimaryPart.Position = START.valet + Vector3.new(2000, 0, 0) R.run(0.6)
+check("cheat", "valet: off with the guest's car: it is gone, he stands at the hotel, nothing paid", cars[b.p] == nil and b.p.p.Character and b.view.phase == "slip" and b.cash() == c0, b.view.phase)
+b = man("valet") b.root.Position = START.valet + Vector3.new(0, 3, 0) R.run(1.4) b.start() R.run(0.6)
+b.p.p.Character = false R.run(0.4) b.p:SetAttribute("Wanted", 2) R.run(0.6)
+check("cheat", "valet: wanted in the guest's car: it is gone", cars[b.p] == nil)
+b = man("valet") b.root.Position = START.valet + Vector3.new(0, 3, 0) R.run(1.4) b.start() R.run(0.6)
+b.p:SetAttribute("WorkJob", nil) PD.get(b.p).Activities.jobs.cur = nil R.run(0.6)
+check("cheat", "valet: leaves the job with the car out: it is gone", cars[b.p] == nil)
+b = man("valet") b.root.Position = START.valet + Vector3.new(0, 3, 0) R.run(1.4) b.start() R.run(0.6)
+b.p.p.Character = false R.run(0.4) cars[b.p].PrimaryPart.Position = b.view.to.Position cars[b.p].PrimaryPart.CFrame = b.view.to c0 = b.cash() R.run(0.6) getOut(b) R.run(0.4)
+check("cheat", "valet: thrown into the bay in a second: nothing but the paycheck", b.cash() - c0 <= 110, money(b.cash() - c0))
+b = man("valet") b.root.Position = START.valet + Vector3.new(0, 3, 0) R.run(1.4) c0 = b.cash()
+for _ = 1, 300 do R.run(0.2) end
+check("cheat", "valet: stands about for a minute: nothing", b.cash() - c0 <= 110, money(b.cash() - c0))
+
 ---------------- the hour
 W.Hour = KEEP
 players = {}
 b = man("cafe")
 PD.get(b.p).Activities.jobs.xp.cafe = 4500
 b.p:SetAttribute("DoublePay", true)
-b.root.Position = W.cafe.Work + Vector3.new(0, 3, 0) R.run(1.4)
+b.root.Position = W.cafe.Work + Vector3.new(0, 3, 0) R.run(1.4) b.start() 
 c0 = b.cash()
 for _ = 1, 3400 * 5 do BOT.cafe(b, 0.05) R.run(0.2) end
 local made = b.cash() - c0

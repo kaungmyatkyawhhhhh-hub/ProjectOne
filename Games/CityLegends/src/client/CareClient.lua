@@ -195,7 +195,7 @@ local function showService(win: any, st: any)
 			end
 		end
 	end
-	local cards = if Config.CarDamage then 5 else 4 -- (28 Dec: cars take no damage any more, so there is no body to repair)
+	local cards = if Config.CarDamage then 4 else 3 -- (28 Dec: cars take no damage any more, so there is no body to repair)
 	local cardW = math.floor((W - (cards - 1) * gap) / cards)
 	local cardH = H - topH - fullH - footH - gap - q(4)
 	local pad = q(8)
@@ -206,7 +206,6 @@ local function showService(win: any, st: any)
 		{
 			{ "oil", "oil", "Oil", "OIL SERVICE", st.oil, if st.due >= 0 then Strings.get("care.dueIn", string.sub(money(st.due), 2)) else Strings.get("care.overdue", string.sub(money(-st.due), 2)) },
 			{ "engine", "block", "Engine", "ENGINE REPAIR", st.e / 100 },
-			{ "tyres", "tyre", "Tyres", "NEW TYRES", st.t / 100 },
 			{ "brakes", "brake", "Brakes", "BRAKES", st.b / 100 },
 			{ "body", "bonnet", "Body", "BODY REPAIR", st.h / 100, if st.marks == 1 then Strings.get("care.mark1") elseif st.marks > 0 then Strings.get("care.marks", st.marks) else nil },
 		} :: { any }
@@ -251,7 +250,9 @@ end
 openService = function()
 	local st = ask("state")
 	if st and st.ok then
-		showService(window(S.Name, "hammer", st.cash), st)
+		local car = Driving.getRoot()
+		local at = if car then S.near(car.Position) else S.Places[1]
+		showService(window(string.upper(at.name), "hammer", st.cash), st)
 	else
 		UI.toast((st and st.message) or "Try again", Theme.Warning)
 	end
@@ -407,8 +408,8 @@ local function pill()
 				end
 			end
 			local p = car:GetPivot().Position
-			local d = p - S.Bay
-			if Vector3.new(d.X, 0, d.Z).Magnitude <= S.BayRadius then
+			local _, bayD = S.near(p)
+			if bayD <= S.BayRadius then
 				return "SERVICE", function()
 					task.spawn(openService)
 				end
@@ -489,7 +490,9 @@ function CareClient.init()
 				end
 			elseif msg.kind == "service" then
 				UI.toast(tostring(msg.text), Theme.Warning)
-				Minimap.setWaypoint(S.Bay)
+				-- (the workshop nearest to your car)
+				local car = Driving.getRoot()
+				Minimap.setWaypoint(if car then S.near(car.Position).bay else S.Bay)
 			elseif msg.kind == "tow" then
 				if typeof(msg.cf) == "CFrame" then
 					Driving.teleport(msg.cf)

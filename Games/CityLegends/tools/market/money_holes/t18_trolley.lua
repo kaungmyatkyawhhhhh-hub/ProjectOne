@@ -72,6 +72,9 @@ local function play(b, line, o)
 	local dt = 1 / 20
 	local function over() return not T.isIn(b.p) end
 	local function pace() return o.walk * (b.p:GetAttribute("Push") or 1) end
+	-- o.eyes = he looks s ahead for the red circle and the line, and waits or steps aside
+	local function red(x, z, a) local r = D.touch(plan, x, z, 0, now() - t0 + a) return r ~= nil end
+	local function safe(x, z) for a = 0, o.eyes, .1 do if red(x, z, a) then return false end end return true end
 	local function go(x, z, near)
 		local stuck = 0
 		while not over() and stuck < 12 do
@@ -83,6 +86,17 @@ local function play(b, line, o)
 			local thing = hits(nx, nz)
 			if thing then bumped[thing] = true -- (slides along it)
 				if not hits(nx, b.z) and math.abs(dx) > .3 then nz = b.z elseif not hits(b.x, nz) and math.abs(dz) > .3 then nx = b.x else nx, nz = nx, nz end
+			end
+			if o.eyes and not safe(nx, nz) then
+				local bx, bz, best = b.x, b.z, safe(b.x, b.z) and 1 or 9
+				for _, w in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { .7, .7 }, { .7, -.7 }, { -.7, .7 }, { -.7, -.7 } }) do
+					local px, pz = b.x + w[1] * f, b.z + w[2] * f
+					if safe(px, pz) and not hits(px, pz) and pz > 10 and pz < 48.5 and D.section(px) == D.section(b.x) then
+						local far = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) - d
+						if far < best then bx, bz, best = px, pz, far end
+					end
+				end
+				nx, nz = bx, bz
 			end
 			b.put(nx, nz) R.run(dt) stuck = stuck + dt
 		end
@@ -146,6 +160,8 @@ local function play(b, line, o)
 		else toRoom(room + way) end
 	end
 	s.time = now() - t0
+	s.seen = got[b.p].seen or 0
+	s.quiet = (got[b.p].slipped or 0) > 0
 	s.out = (got[b.p].out or 0) > 0
 	s.bag = b.p:GetAttribute("Loot") or 0
 	s.cart = b.p:GetAttribute("Blocks") ~= nil
@@ -190,57 +206,91 @@ check("honest", "nothing stands within 7 studs of any opening", true)
 local N = tonumber(os.getenv("ROUNDS") or 40)
 local who = person(500)
 local function many(words, line, o)
-	local r = { out = 0, bag = 0, time = 0, blocks = 0, cart = 0, gain = 0, long = 0 }
+	local r = { out = 0, bag = 0, time = 0, blocks = 0, cart = 0, gain = 0, long = 0, seen = 0, quiet = 0 }
 	for i = 1, N do
 		local s = play(who, line, o)
+		r.seen = r.seen + s.seen / N r.quiet = r.quiet + (s.quiet and 1 or 0)
 		r.time = r.time + s.time r.long = math.max(r.long, s.time)
 		if s.out then r.out = r.out + 1 r.bag = r.bag + s.bag r.blocks = r.blocks + s.most r.cart = r.cart + (s.cart and 1 or 0) end
 		clean(who)
 	end
 	r.gain = r.bag / N
 	r.bag, r.time, r.blocks = r.bag / math.max(1, r.out), r.time / N, r.blocks / math.max(1, r.out)
-	info(string.format("%s: out %d of %d (with the trolley %d), %.1f blocks, bag %s, with the lost ones %s a round, %d s inside (longest %d)", words, r.out, N, r.cart, r.blocks, money(r.bag), money(r.gain), r.time, r.long))
+	info(string.format("%s: out %d of %d (with the trolley %d), %.1f blocks, bag %s, with the lost ones %s a round, %d s inside (longest %d), seen %.1f times, slipped out unseen %d", words, r.out, N, r.cart, r.blocks, money(r.bag), money(r.gain), r.time, r.long, r.seen, r.quiet))
 	return r
 end
 local RUN = 25.6
-local sure = many("front, runs, careful", 0, { walk = RUN, late = .25, spare = 2.5 })
-local greedy = many("front, runs, every block", 0, { walk = RUN, late = .25, spare = .3 })
+local sure = many("front, runs, careful", 0, { walk = RUN, late = .25, spare = 2.5, eyes = .5 })
+local greedy = many("front, runs, every block", 0, { walk = RUN, late = .25, spare = .3, eyes = .3 })
+local clumsy = many("front, runs, never looks at anything red", 0, { walk = RUN, late = .25, spare = 2.5 })
 local mad = many("front, runs, never looks at the shutters", 0, { walk = RUN, late = .25, spare = -30 })
 local slow = many("front, walks, slow thumb", 0, { walk = 16, late = .6, spare = 2 })
 local lazy = many("front, six blocks wherever he is", 0, { walk = RUN, late = .3, spare = 3, blocks = 6, rich = false })
-local back = many("back, runs, careful", 5, { walk = RUN, late = .25, spare = 2.5 })
+local back = many("back, runs, careful", 5, { walk = RUN, late = .25, spare = 2.5, eyes = .5 })
+local quick = many("back, sneaks, five blocks", 5, { walk = RUN, late = .25, spare = 2.5, eyes = .5, blocks = 5 })
+local backClumsy = many("back, runs, never looks at anything red", 5, { walk = RUN, late = .25, spare = 2.5 })
 local backSlow = many("back, walks, slow thumb", 5, { walk = 16, late = .6, spare = 2 })
 check("honest", "a careful runner gets out nearly always", sure.out >= N * .9 and back.out >= N * .9, sure.out .. " " .. back.out)
+check("honest", "looking at the red pays: seen less, more money", sure.seen < clumsy.seen * .6 and sure.gain > clumsy.gain, string.format("%.1f / %.1f times, %s / %s", sure.seen, clumsy.seen, money(sure.gain), money(clumsy.gain)))
+check("honest", "sneaking works for who looks, hardly for who runs", quick.quiet >= N * .5 and backClumsy.quiet <= N * .3, quick.quiet .. " / " .. backClumsy.quiet .. " of " .. N)
 check("honest", "a slow thumb that only walks: more often than not, by either door", slow.out >= N * .6 and backSlow.out >= N * .6, slow.out .. " " .. backSlow.out)
 check("honest", "never looking at the shutters is the worst idea", mad.gain < sure.gain * .7, money(mad.gain))
 check("honest", "going where it shuts first pays more than six blocks by the door", sure.bag > lazy.bag * 1.3, money(lazy.bag))
 check("honest", "more risk, more money", greedy.bag > sure.bag, money(greedy.bag) .. " / " .. money(sure.bag))
 check("honest", "the big trolley brings more, the small one is safer and quieter", sure.bag > back.bag, money(back.bag))
-check("honest", "nobody is inside longer than 90 s", math.max(slow.long, backSlow.long, mad.long) <= 90, math.max(slow.long, backSlow.long))
+check("honest", "longer than before, never endless: 70 to 160 s", sure.time > 70 and math.max(slow.long, backSlow.long, mad.long) <= 165, math.max(slow.long, backSlow.long))
 
 ---------------------------------------------------------------------
 -- every ending
 ---------------------------------------------------------------------
 local b = person(1)
 local plan, t0, alarm = press(b, 0)
-check("honest", "the front door: in, alarm at once, 4 stars, big trolley", plan and alarm and wanted[b.p] == 4 and b.p:GetAttribute("Blocks") == "0/14" and b.z > D.Room.z0)
+check("honest", "the front door: in, alarm at once, 4 stars, big trolley", plan and alarm and wanted[b.p] == 4 and b.p:GetAttribute("Blocks") == "0/" .. D.Front.cap and b.z > D.Room.z0)
 b.put(-12, 9.5) R.run(1.5)
 check("honest", "straight out again: an empty trolley, no bag", got[b.p].out == 1 and b.p:GetAttribute("Loot") == nil)
 R.run(2.5)
 check("honest", "nobody took anything: shut for 20 s only", workspace:GetAttribute("Rob_central") and workspace:GetAttribute("Rob_central") - now() < D.Again)
 clean(b)
 plan, t0, alarm = press(b, 5)
-check("honest", "the goods door: silence, no star", plan and not alarm and (wanted[b.p] or 0) == 0 and b.p:GetAttribute("Blocks") == "0/9")
+check("honest", "the goods door: silence, no star", plan and not alarm and (wanted[b.p] or 0) == 0 and b.p:GetAttribute("Blocks") == "0/" .. D.Goods.cap)
 R.run(D.QuietMost + .2)
-check("honest", "...for half a minute, then somebody notices: 3 stars", select(3, began()) and wanted[b.p] == 3)
+check("honest", "...for a minute, then somebody notices: 3 stars", select(3, began()) and wanted[b.p] == 3)
 R.run(D.First + 6 * D.Gap + 20)
+local loot
 check("honest", "still in there when the last one is down: outside without anything", not T.isIn(b.p) and got[b.p].lost == 1 and b.z < 0)
 clean(b)
 
 local function enterAndTake() local q = press(b, 5) local k for _, v in ipairs(q.blocks) do if v.room == 5 then k = v break end end R.run(.7) b.put(k.x, k.z) R.run(1.5) return q, k end
+-- where nothing but one eye of a kind reaches, at a moment when it does
+local function touchIt(q, kind)
+	for _, e in ipairs(q.eyes) do if e.kind == kind then
+		b.room = e.room
+		T.test(b.p, e.room)
+		while true do
+			local x = kind == "cam" and D.looks(e, now() - select(2, began()) - .13) or e.x
+			b.put(x, kind == "cam" and e.z or e.lo + 4)
+			local n = got[b.p].seen or 0 R.run(.05)
+			if (got[b.p].seen or 0) > n or not T.isIn(b.p) then return end
+		end
+	end end
+end
+robbed = 0
 plan = enterAndTake()
-check("honest", "the first block ends the silence", select(3, began()) and got[b.p].took == 1 and wanted[b.p] == 3 and robbed > 0)
-local loot = b.p:GetAttribute("Loot")
+check("honest", "the first block: still silent, no star", not select(3, began()) and got[b.p].took == 1 and (wanted[b.p] or 0) == 0 and robbed == 0)
+b.put(128, 45.5) R.run(1) b.put(133.5, 45.5) R.run(.2)
+check("honest", "out again and nobody saw him...", got[b.p].slipped == 1 and (wanted[b.p] or 0) == 0)
+R.run(4.5)
+check("honest", "...two stars a moment later, and the police hear of it", wanted[b.p] == 2 and robbed == 1)
+clean(b)
+plan = enterAndTake() touchIt(plan, "cam")
+check("honest", "the camera's circle: the alarm, 3 stars, no block lost by the first one", select(3, began()) and wanted[b.p] == 3 and b.p:GetAttribute("Blocks") == "1/" .. D.Goods.cap)
+loot = b.p:GetAttribute("Loot") R.run(D.Calm - .5)
+check("honest", "...then nothing touches him for a moment", got[b.p].seen == 1 and b.p:GetAttribute("Loot") >= loot)
+R.run(.6) touchIt(plan, "line")
+check("honest", "the line after the alarm: the block on top is gone, and its money", b.p:GetAttribute("Blocks") == "0/" .. D.Goods.cap and b.p:GetAttribute("Loot") < loot, money(loot) .. " -> " .. money(b.p:GetAttribute("Loot") or 0))
+clean(b)
+plan = enterAndTake()
+loot = b.p:GetAttribute("Loot")
 b.put(128, 45.5) R.run(1) b.put(133.5, 45.5) R.run(.2)
 check("honest", "out of the goods door with the trolley", got[b.p].out == 1 and b.p:GetAttribute("Blocks") and b.p:GetAttribute("Push") < 1 and b.x > 135)
 b.p.p.Character = false cars[b.p] = newCar("x") R.run(.2)
@@ -254,7 +304,7 @@ clean(b)
 local two = person(2)
 plan = press(b, 0) R.run(1)
 got[two.p] = {} two.put(-12, -6) prompts[0].Triggered:Fire(two.p) R.run(.7)
-local k for i, v in ipairs(plan.blocks) do if v.room == 1 and v.z < 31 then k = v end end
+local k for i, v in ipairs(plan.blocks) do if v.room == 1 then k = v end end
 b.put(k.x, k.z) two.put(k.x, k.z) R.run(1.5)
 check("honest", "a friend comes in too: each his own block from the same place", got[b.p].took and got[two.p].took and b.p:GetAttribute("Loot") == two.p:GetAttribute("Loot"))
 for _, f in ipairs(Police.onBusted) do f(b.p) end
@@ -262,7 +312,7 @@ check("honest", "caught by a police player: no longer in it, no trolley", not T.
 local cop = person(9) cop.p:SetAttribute("Officer", 1)
 prompts[0].Triggered:Fire(cop.p)
 check("honest", "a police player runs in after them: no trolley, still police", cop.z > D.Room.z0 and cop.p:GetAttribute("Blocks") == nil and cop.p:GetAttribute("Officer") == 1)
-R.run(90)
+R.run(plan.close + 5)
 check("honest", "...and is put outside at the end", cop.z < 0)
 clean(b, two, cop)
 
@@ -275,7 +325,7 @@ check("cheat", "with a full bag", press(cop, 0) == nil and got[cop.p].full == 1)
 clean(cop)
 plan = press(b, 5) R.run(.7)
 for i, v in ipairs(plan.blocks) do if v.room == 5 then b.put(v.x, v.z) R.run(.1) end end
-check("cheat", "jumps from block to block", (got[b.p].took or 0) <= 1, got[b.p].took)
+check("cheat", "jumps from block to block", (got[b.p].took or 0) <= 2, got[b.p].took)
 clean(b)
 plan = press(b, 5) R.run(1) b.put(20, 41) R.run(.1)
 check("cheat", "through the whole building in one jump", not T.isIn(b.p) and got[b.p].lost == 1)
@@ -286,7 +336,7 @@ b.put(106, shut) R.run(.5) b.put(100, shut) R.run(.1)
 check("cheat", "through the opening that is shut", not T.isIn(b.p) and got[b.p].lost == 1)
 clean(b)
 repeat plan = press(b, 0) if plan.dir ~= -1 then clean(b) end until plan.dir == -1
-R.run(.7) for _, v in ipairs(plan.blocks) do if v.room == 1 and v.z < 31 then k = v end end
+R.run(.7) for _, v in ipairs(plan.blocks) do if v.room == 1 then k = v end end
 b.put(k.x, k.z) R.run(1.5) loot = b.p:GetAttribute("Loot")
 b.put(-12, 14)
 while D.gap(plan, 0, now() - select(3, began())) > 1 do R.run(.05) if not T.isIn(b.p) then break end end

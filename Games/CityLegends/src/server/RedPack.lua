@@ -1,6 +1,6 @@
 --[[
 	RedPack (server, 1 Jan 2027): "The red pack", what comes out of a street ATM (rules: shared/RedPackData; screen: client/RedPackClient).
-	server/Crime opens the ATM and keeps its own rules (stars, closed time, the limit of the bag); here: who stands where when a note
+	server/Crime opens the ATM and keeps its own rules (stars, closed time, the pay: straight into his cash); here: who stands where when a note
 	lies there, and the red packs. Nothing comes from the player but his body's place.
 	Remote RedPackPush: { kind = "start" | "took" | "tick" | "kick" | "burst" | "painted" | "end", id = the ATM } to everybody: the street
 	sees the notes fly. Off: Config.Robberies.RedPack.
@@ -13,12 +13,11 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Who = require(Shared:WaitForChild("Who"))
 local D = require(Shared:WaitForChild("RedPackData"))
-local Rob = require(script.Parent:WaitForChild("Rob"))
 
 local RedPack = {}
 
--- o: id, at = the ATM's foot, face, loud, pay(share, last) -> false when no more, done(n)
-export type Open = { id: string, at: Vector3, face: Vector3, loud: boolean, pay: (number) -> boolean, done: (number) -> () }
+-- o: id, at = the ATM's foot, face, loud, pay(share) -> false when no more, and what he has taken so far; painted(); done(n)
+export type Open = { id: string, at: Vector3, face: Vector3, loud: boolean, pay: (number) -> (boolean, number?), painted: (() -> ())?, done: (number) -> () }
 type Run = { who: Player, o: Open, plan: any, t0: number, got: { [number]: boolean }, n: number, lastAt: number, lastPos: Vector3, reds: { [number]: { at: number, x: number, z: number, kicked: boolean } } }
 
 local push: RemoteEvent
@@ -69,7 +68,9 @@ local function red(r: Run, i: number, n: any, t: number, x: number, z: number)
 		r.got[i] = true
 		push:FireAllClients({ kind = "burst", id = r.o.id, i = i })
 		if far < D.Burst then
-			Rob.shake(r.who, D.Cost, "late")
+			if r.o.painted then
+				r.o.painted()
+			end
 			push:FireClient(r.who, { kind = "painted", id = r.o.id })
 		end
 	elseif not p.kicked and far < D.Kick then
@@ -110,8 +111,9 @@ local function step(r: Run)
 			if fair then
 				r.got[i] = true
 				r.n += 1
-				push:FireAllClients({ kind = "took", id = r.o.id, i = i, n = r.n })
-				if not r.o.pay(n.pay) then
+				local more, sum = r.o.pay(n.pay)
+				push:FireAllClients({ kind = "took", id = r.o.id, i = i, n = r.n, sum = sum })
+				if not more then
 					finish(r)
 					return
 				end

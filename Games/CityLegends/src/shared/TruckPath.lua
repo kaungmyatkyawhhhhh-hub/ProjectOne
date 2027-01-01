@@ -1,7 +1,9 @@
 --[[
 	TruckPath (26 Dec 2026): where the cash truck is, worked out the same way on the server and on every player's game from
 	its start time, so nothing about its drive is sent. The way is a real lane of Kabar Aye Pagoda Road (RivieraTraffic's
-	lanes, RobData.Truck.Routes). State = workspace attributes TruckStart (server time it drives off), TruckRoute.
+	lanes, RobData.Truck.Routes). State = workspace attributes TruckStart (server time it drives off), TruckRoute, and TruckRun =
+	(studs along its way, s after TruckStart, studs/s) at its last change of speed: it runs when a cable is on, and slows with its
+	doors open (1 Jan 2027). At the end of its way it stands until the server takes it off the road.
 ]]
 
 local RivieraTraffic = require(script.Parent:WaitForChild("RivieraTraffic"))
@@ -64,15 +66,40 @@ function TruckPath.spot(t: number): number
 	local start = (workspace:GetAttribute("TruckStart") :: number?) or t
 	return T.Spots[math.floor(math.max(0, t - start) / T.SpotTime) % #T.Spots + 1]
 end
+-- studs along its way at t, and its speed (0 = it still waits). nil: no truck on the road
+local function along(t: number): (number?, number)
+	local start, run = workspace:GetAttribute("TruckStart"), workspace:GetAttribute("TruckRun")
+	if type(start) ~= "number" then
+		return nil, 0
+	end
+	local from, since, sps = 0, 0, T.Sps
+	if typeof(run) == "Vector3" then
+		from, since, sps = run.X, run.Y, run.Z
+	end
+	return math.max(0, from + (t - start - since) * sps), if t > start then sps else 0
+end
+TruckPath.along = along
+
 -- where the lane of that lock is, `back` studs behind the truck (along the road, so it bends with it), and its way
 function TruckPath.lane(t: number, back: number): (Vector3?, Vector3)
-	local start, route = workspace:GetAttribute("TruckStart"), workspace:GetAttribute("TruckRoute")
+	local s, route = along(t), workspace:GetAttribute("TruckRoute")
 	local w = if type(route) == "number" then TruckPath.way(route) else nil
-	if not w or type(start) ~= "number" then
+	if not w or not s then
 		return nil, Vector3.zAxis
 	end
-	local pos, dir = TruckPath.at(w, (t - start) * T.Sps - back)
+	local pos, dir = TruckPath.at(w, math.min(s, w.length) - back)
 	return pos + dir:Cross(Vector3.yAxis).Unit * TruckPath.spot(t) * T.SpotOff, dir
+end
+-- studs this car is beside the middle of the truck's own track (the light or not)
+function TruckPath.beside(t: number, car: Vector3): number
+	local s, route = along(t), workspace:GetAttribute("TruckRoute")
+	local w = if type(route) == "number" then TruckPath.way(route) else nil
+	local pos, dir = TruckPath.now(t)
+	if not w or not s or not pos then
+		return math.huge
+	end
+	local mid, way = TruckPath.at(w, math.min(s, w.length) - (pos - car):Dot(dir))
+	return math.abs((car - mid):Dot(way:Cross(Vector3.yAxis).Unit))
 end
 -- is this car in that lane
 function TruckPath.lined(t: number, car: Vector3): boolean
@@ -84,19 +111,17 @@ function TruckPath.lined(t: number, car: Vector3): boolean
 	return lane ~= nil and math.abs((car - lane):Dot(way:Cross(Vector3.yAxis).Unit)) <= T.SpotHalf
 end
 
--- now: the server's clock. nil = no truck on the road. The speed: 0 while it still waits
+-- now: the server's clock. nil = no truck on the road. The speed: 0 while it still waits and at the end of its way. The last
+-- value: studs it has driven (0: it waits)
 function TruckPath.now(t: number): (Vector3?, Vector3, number, number)
-	local start, route = workspace:GetAttribute("TruckStart"), workspace:GetAttribute("TruckRoute")
-	if type(start) ~= "number" or type(route) ~= "number" then
-		return nil, Vector3.zAxis, 0, 0
-	end
-	local w = TruckPath.way(route)
-	local s = (t - start) * T.Sps
-	if not w or s > w.length then
+	local route = workspace:GetAttribute("TruckRoute")
+	local s, sps = along(t)
+	local w = if s and type(route) == "number" then TruckPath.way(route) else nil
+	if not w or not s then
 		return nil, Vector3.zAxis, 0, 0
 	end
 	local pos, dir = TruckPath.at(w, s)
-	return pos, dir, if s > 0 then T.Sps else 0, math.max(0, s)
+	return pos, dir, if s < w.length then sps else 0, math.min(s, w.length)
 end
 
 return TruckPath

@@ -29,7 +29,7 @@ type Man = {
 	character: Model, got: number, trays: { [number]: boolean }, hands: { [number]: number }, nextHand: number,
 	seen: number, calm: number, lift: number, lastAt: number, lastPos: Vector3, x: number, z: number, loud: boolean,
 }
-type Run = { plan: any, t0: number, men: { [Player]: Man }, extra: number, key: number?, keyAt: number, open: number?, empty: number, any: boolean, last: number, had: { [number]: any } }
+type Run = { plan: any, t0: number, men: { [Player]: Man }, extra: number, bolts: number, key: number?, keyAt: number, open: number?, empty: number, any: boolean, last: number, had: { [number]: any } }
 
 local bank: Bank
 local Police: any
@@ -86,7 +86,7 @@ local function pay(r: Run, player: Player, m: Man, pos: Vector3, worth: { number
 	m.lastAt, m.lastPos, m.got = now(), pos, m.got + added
 	r.any = true
 	player:SetAttribute("BankLoot", true)
-	what.kind, what.amount, what.total, what.full = "took", added, total, total >= Config.Bank.MaxLoot
+	what.kind, what.amount, what.total, what.full = "took", added, total, total >= Rob.cap(player)
 	push:FireClient(player, what)
 end
 
@@ -140,6 +140,13 @@ local function locks(r: Run, player: Player, x: number, z: number, pos: Vector3)
 			if not r.key then
 				r.key, r.keyAt = k, now()
 				workspace:SetAttribute("LightsOutKey", k .. "," .. now() + D.KeyTime)
+			elseif now() < r.keyAt + D.BoltTime then
+				continue
+			elseif person(m, pos) and r.bolts + 1 < D.Bolts then
+				r.bolts += 1 -- (one bolt is out; the clock for the way back runs)
+				r.key, r.keyAt = k, now()
+				workspace:SetAttribute("LightsOutBolts", r.bolts)
+				workspace:SetAttribute("LightsOutKey", k .. "," .. now() + D.KeyTime)
 			elseif person(m, pos) then
 				r.open = r.t0 + D.swing(r.plan, now() - r.t0)
 				workspace:SetAttribute("LightsOutKey", nil)
@@ -156,16 +163,17 @@ local function locks(r: Run, player: Player, x: number, z: number, pos: Vector3)
 end
 
 local function take(r: Run, player: Player, x: number, z: number, pos: Vector3)
-	if (player:GetAttribute("Loot") or 0) >= Config.Bank.MaxLoot then
+	if (player:GetAttribute("Loot") or 0) >= Rob.cap(player) then
 		return
 	end
 	local m = r.men[player]
 	for i, at in r.plan.trays do
-		if D.near(at, x, z, D.TrayR) and not (m and m.trays[i]) then
+		local deep = i > D.HallTrays -- behind the round door
+		if D.near(at, x, z, D.TrayR) and not (m and m.trays[i]) and not (deep and (not r.open or now() < r.open + D.Swing)) then
 			m = join(r, player, x, z, pos)
 			if m and not m.trays[i] and person(m, pos) then
 				m.trays[i] = true
-				pay(r, player, m, pos, D.TrayPay, { tray = i })
+				pay(r, player, m, pos, if deep then D.VaultPay else D.TrayPay, { tray = i })
 			end
 			return
 		end
@@ -264,7 +272,7 @@ local function finish(r: Run)
 			(player.Character :: Model):PivotTo(bank.front) -- (nobody is locked in, robber or not)
 		end
 	end
-	for _, name in { "LightsOut", "LightsOutLit", "LightsOutVault", "LightsOutKey" } do
+	for _, name in { "LightsOut", "LightsOutLit", "LightsOutVault", "LightsOutKey", "LightsOutBolts" } do
 		workspace:SetAttribute(name, nil)
 	end
 	-- (it opens as often as before: OpenSeconds + CooldownSeconds from one start to the next)
@@ -282,7 +290,7 @@ local function start(player: Player)
 	if run or not prompt.Enabled or not root or player:GetAttribute("Guide") or not Police.mayRob(player) then
 		return
 	end
-	if (player:GetAttribute("Loot") or 0) >= Config.Bank.MaxLoot then
+	if (player:GetAttribute("Loot") or 0) >= Rob.cap(player) then
 		push:FireClient(player, { kind = "full" })
 		return
 	end
@@ -290,7 +298,7 @@ local function start(player: Player)
 		return
 	end
 	local seed = rng:NextInteger(1, 2 ^ 30)
-	local r: Run = { plan = D.plan(seed), t0 = now(), men = {}, extra = 0, key = nil, keyAt = 0, open = nil, empty = now(), any = false, last = now(), had = {} }
+	local r: Run = { plan = D.plan(seed), t0 = now(), men = {}, extra = 0, bolts = 0, key = nil, keyAt = 0, open = nil, empty = now(), any = false, last = now(), had = {} }
 	run = r
 	seats(false)
 	prompt.Enabled = false

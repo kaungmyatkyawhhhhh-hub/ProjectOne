@@ -12,6 +12,7 @@ local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 local UI = require(script.Parent:WaitForChild("UI")) :: any
 local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
 local Pads = require(script.Parent:WaitForChild("WorkPads2")) :: any
+local Poses = require(script.Parent:WaitForChild("Poses")) :: any -- (1 Jan 2027) what the body does
 
 local Flames = {}
 local player = Players.LocalPlayer
@@ -27,6 +28,8 @@ local jetPart: BasePart? = nil
 local jet: ParticleEmitter? = nil
 local hiss: Sound? = nil
 local aim: any = nil
+local gas: BasePart? = nil
+local hose: { Instance } = {}
 local sendAt, flareAt, lastHp = 0, 0, {} :: { number }
 
 local function emitter(at: Attachment, picture: string, props: { [string]: any }): ParticleEmitter
@@ -57,6 +60,53 @@ local function dry()
 	jetPart, jet, hiss = nil, nil, nil
 end
 
+-- the hose: from the van to his hands, as long as he has the water (a beam that hangs to the ground)
+local function hoseAway()
+	for _, x in hose do
+		x:Destroy()
+	end
+	table.clear(hose)
+end
+local function hoseTo(r: BasePart)
+	if #hose > 0 then
+		return
+	end
+	local car: Model? = nil
+	local cars = workspace:FindFirstChild("PlayerCars")
+	for _, m in if cars then cars:GetChildren() else {} do
+		if m:IsA("Model") and m:GetAttribute("Owner") == player.UserId and m:GetAttribute("JobCar") == "fire" then
+			car = m
+		end
+	end
+	local from = car and car.PrimaryPart
+	if not from or (from.Position - r.Position).Magnitude > 120 then
+		return
+	end
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	a.CFrame, b.CFrame = CFrame.new(0, 0.2, from.Size.Z / 2) * CFrame.Angles(0, 0, math.rad(-90)), CFrame.new(0.9, -0.3, 0.6) * CFrame.Angles(0, 0, math.rad(-90))
+	a.Parent, b.Parent = from, r
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = a, b
+	beam.Width0, beam.Width1, beam.FaceCamera, beam.Segments = 0.3, 0.3, true, 24
+	beam.CurveSize0, beam.CurveSize1 = 4, -4
+	beam.Color, beam.LightInfluence, beam.Transparency = ColorSequence.new(Color3.fromRGB(196, 168, 112)), 1, NumberSequence.new(0)
+	beam.Parent = r
+	hose = { beam, a, b }
+end
+
+-- the gas bottle went off: a flash, smoke, no harm to anybody
+function Flames.bang()
+	local g = gas
+	gas = nil
+	if g then
+		local e = Instance.new("Explosion")
+		e.Position, e.BlastPressure, e.BlastRadius, e.DestroyJointRadiusPercent, e.ExplosionType = g.Position, 0, 6, 0, Enum.ExplosionType.NoCraters
+		e.Parent = workspace
+		g:Destroy()
+	end
+	Pad.hit("WorkGasBang", 1)
+end
+
 function Flames.clear()
 	dry()
 	if roar then
@@ -67,6 +117,11 @@ function Flames.clear()
 	end
 	if aim then
 		aim:Destroy()
+	end
+	hoseAway()
+	if gas then
+		gas:Destroy()
+		gas = nil
 	end
 	box, key, lamp, smoke, roar, aim = nil, nil, nil, nil, nil, nil
 	table.clear(list)
@@ -136,6 +191,17 @@ function Flames.show(v: any)
 		Flames.clear()
 		key = k
 		light(at, v.what)
+		local src = if v.gas then Pad.kitPart("Bottle") else nil
+		if src then
+			local p = src:Clone()
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+			p.CFrame = CFrame.new(v.gas + Vector3.new(0, p.Size.Y / 2, 0))
+			p.Parent = workspace
+			gas = p
+		end
+	end
+	if v.tool ~= "water" then
+		hoseAway()
 	end
 end
 
@@ -157,10 +223,14 @@ function Flames.hear(m: any)
 	end
 	local k = sum / math.max(1, #m.hp)
 	if lamp then
-		lamp.Brightness = 0.4 + 3 * k
+		lamp.Brightness = 0.25 + 1.3 * k
 	end
 	if roar then
 		roar.Volume = 0.2 + 0.8 * k
+	end
+	if gas and m.heat then -- (blue, then glowing red)
+		gas.Color = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(255, 90, 60), m.heat / 100)
+		gas.Material = if m.heat > 55 and os.clock() % 0.5 < 0.25 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	end
 	if m.wrong and os.clock() > flareAt then
 		flareAt = os.clock() + 0.5
@@ -206,6 +276,10 @@ function Flames.step(_dt: number, view: any, spray: (Vector3?) -> ())
 	elseif not aim.Visible then
 		aim.Visible = true
 	end
+	if view.tool == "water" then
+		hoseTo(r)
+	end
+	Poses.aim(player, target(view))
 	if not Pads.hose then
 		dry()
 		return
@@ -231,7 +305,8 @@ function Flames.step(_dt: number, view: any, spray: (Vector3?) -> ())
 		hiss = Pad.loop(if water then "WorkHose" else "WorkPowder", 0.8, p)
 	end
 	if jetPart then
-		jetPart.CFrame = CFrame.lookAt(from + dir * 2.4, from + dir * 10)
+		local tip = Poses.tip(player) or from + dir * 2.4 -- (out of the nozzle in his hands)
+		jetPart.CFrame = CFrame.lookAt(tip, tip + dir * 10)
 	end
 end
 

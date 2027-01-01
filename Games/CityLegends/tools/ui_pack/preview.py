@@ -19,7 +19,7 @@ import luau
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = os.path.join(HERE, "..", "..", "src")
+SRC = os.environ.get("SRC") or os.path.join(HERE, "..", "..", "src")  # (SRC=folder: an older copy, for a before picture)
 ART = os.path.join(HERE, "..", "..", "imports", "ui_pack")
 VAULT = os.path.join(HERE, "..", "..", "..", "..", "City Legends")
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
@@ -88,6 +88,15 @@ for k, f in {"79615918582344": "kite", "99610315466436": "monsoon", "95040903749
     pics["rbxassetid://" + k] = url(ART + "/../sync/guns28/icon_" + f + ".png")
 for p in glob.glob(HERE + "/../jobs/work_kit/cut/*.png"):  # (1 Jan 2027, the things of the hands-on jobs)
     pics["kit:" + os.path.basename(p)[:-4]] = url(p)
+import re
+for kind, part in zip("do", open(os.path.join(SRC, "client", "YangonMapArt.lua"), encoding="utf-8").read().split("overview = {")):  # (1 Jan 2027: the map's own tiles)
+    for c, r, i in re.findall(r'col = (\d+), row = (\d+), image = "(rbxassetid://\d+)"', part):
+        p = ART + "/../sync/minimap_1to1/%s_%s_%s.png" % (kind, c, r)
+        if os.path.exists(p):
+            pics[i] = url(p)
+pics["rbxassetid://116063914182490"] = url(ART + "/../sync/map_signs.png")
+pics["rbxassetid://102645247545400"] = url(ART + "/../sync/map_icons.png")
+SHARP = "1" if only.startswith("map") else "2"  # (Chrome paints nothing past 4096 px of a big sheet: the map at 2x lost its east)
 back = url(VAULT + "/2026-11-18 rebuild P3 - Strand Road - after.jpg")
 
 
@@ -96,13 +105,13 @@ def shoot(f):
     w, h, inset, phone = sizes[name.split("_")[0]]
     html = out + "/" + name + ".html"
     open(html, "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><style>%s body{margin:0;width:%dpx;height:%dpx;overflow:hidden;background:#567 url('%s') center/cover}</style><body><script>SW=%d;SH=%d;INSET=%d;PHONE=%d;PICS=%s;TREE=%s</script><script src='%s'></script>" % (face, w, h, back, w, h, inset, phone, json.dumps(pics), open(f, encoding="utf-8").read(), url(HERE + "/view.js")))
-    args = [CHROME, "--headless=new", "--user-data-dir=" + own_tmp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=" + ("2" if phone else "1"), "--virtual-time-budget=4000"]
-    dom = subprocess.run(args + ["--dump-dom", "--screenshot=" + out + "/" + name + ".png", url(html)], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
+    args = [CHROME, "--headless=new", "--user-data-dir=" + own_tmp(), "--disable-gpu", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=%d,%d" % (w, h + 150), "--force-device-scale-factor=" + (SHARP if phone else "1"), "--virtual-time-budget=4000"]
+    dom = subprocess.run(args + ["--dump-dom", "--screenshot=" + out + "/" + name + ".png", url(html)], capture_output=True, timeout=100).stdout.decode("utf-8", "replace")
     a = dom.find('id="checks"')
     from PIL import Image
     p = out + "/" + name + ".png"
     im = Image.open(p).convert("RGB")
-    s = 2 if phone else 1
+    s = int(SHARP) if phone else 1
     im.crop((0, 0, w * s, h * s)).save(p)
     return name, dom[dom.find(">", a) + 1:dom.find("</pre>", a)].strip() if a > 0 else "PAGE FAILED"
 

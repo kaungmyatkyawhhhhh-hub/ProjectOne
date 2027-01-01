@@ -33,6 +33,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local RadioData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RadioData"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Cars = require(Shared:WaitForChild("Cars"))
@@ -265,102 +266,78 @@ end
 -- One-shots
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
--- Music: the radio (owner, 2026-10-30: stations by genre, Config.Radio), M to mute
+-- Music: the radio (owner, 2026-10-30: stations by genre, shared/RadioData), M to mute
 ---------------------------------------------------------------------
-local musicSound: Sound? = nil
-local musicTween: Tween? = nil -- (a big moment is turning the music down or up)
-local musicMuted = false
+-- (1 Jan 2027) the radio belongs to the car and plays from it (client/CarRadio, shared/RadioData). Only the start screen has
+-- music of its own; it goes out when your first car or your character is there. All music runs through this group: the
+-- menu's music slider and the big moments turn it
+local CarRadio = require(script.Parent:WaitForChild("CarRadio"))
 local musicLevel = 1 -- the menu's music slider (0..1)
+local musicTween: Tween? = nil -- (a big moment is turning the music down or up)
+local musicGroup = Instance.new("SoundGroup")
+musicGroup.Name = "MusicGroup"
+musicGroup.Volume = 1
+musicGroup.Parent = SoundService
+local musicOn = false
+local lastStation = 1
 
--- the music's volume now: the slider and the mute win over a tween that is still running
 local function setMusic()
 	if musicTween then
 		musicTween:Cancel()
 		musicTween = nil
 	end
-	if musicSound then
-		musicSound.Volume = if musicMuted then 0 else (Config.Sounds.MusicVolume or 0.22) * musicLevel
-	end
-end
-local station = 1
-local order: { string } = {}
-local index = 1
-
-local function stationTracks(i: number): { string }
-	if i == 1 then
-		return Config.Sounds.Music or {}
-	end
-	local st = Config.Radio.Stations[i]
-	return if st then st.tracks else {}
-end
-
--- the next track (a track that won't load is skipped)
-local function playIndex(m: Sound)
-	if #order == 0 then
-		m:Stop()
-		return
-	end
-	local id = order[index]
-	m.SoundId = id
-	m.TimePosition = 0
-	m:Play()
-	task.delay(30, function() -- (a slow phone: the tracks are not loaded before)
-		if m.SoundId == id and not m.IsLoaded and #order > 1 then
-			index = index % #order + 1
-			playIndex(m)
-		end
-	end)
-end
-
-local function tune(i: number)
-	station = i
-	order = table.clone(stationTracks(i))
-	for k = #order, 2, -1 do
-		local j = math.random(1, k)
-		order[k], order[j] = order[j], order[k]
-	end
-	index = 1
-	if musicSound then
-		playIndex(musicSound)
-	end
+	musicGroup.Volume = musicLevel
 end
 
 function Audio.stationName(): string
-	if musicMuted then
-		return "OFF"
-	end
-	local st = Config.Radio.Stations[station]
+	local st = RadioData.Stations[CarRadio.station()]
 	return if st then st.name else "OFF"
 end
+-- the Sound your car's radio plays now (client/CarScreens' bars)
+function Audio.radioSound(): Sound?
+	return CarRadio.sound()
+end
+Audio.CarRadio = CarRadio
 
 -- the next station (after the last: off; then the first again)
 function Audio.nextStation(): string
-	if musicMuted then
-		musicMuted = false
-		setMusic()
-		tune(1)
-	elseif station >= #Config.Radio.Stations then
-		Audio.toggleMusic()
-	else
-		tune(station + 1)
-	end
+	CarRadio.choose((CarRadio.station() + 1) % (#RadioData.Stations + 1))
 	return Audio.stationName()
 end
 
 function Audio.startMusic()
-	if musicSound then
+	if musicOn then
 		return
 	end
-	local m = newSound("", SoundService, (Config.Sounds.MusicVolume or 0.22) * musicLevel)
-	m.Name = "Music"
-	musicSound = m
-	m.Ended:Connect(function()
-		if #order > 0 then
-			index = index % #order + 1
-			playIndex(m)
-		end
-	end)
-	tune(1)
+	musicOn = true
+	task.spawn(CarRadio.start, Config.Sounds.MusicVolume or 0.22, musicGroup)
+	-- the start screen's music
+	local me = Players.LocalPlayer
+	local cars = workspace:FindFirstChild("PlayerCars")
+	local function out(): boolean
+		return me.Character ~= nil or (cars ~= nil and cars:FindFirstChild(me.Name) ~= nil)
+	end
+	local song = RadioData.Stations[1].songs[math.random(1, 4)]
+	if not out() then
+		task.spawn(function()
+			local m = Instance.new("Sound")
+			m.Name = "Music"
+			m.SoundId = "rbxassetid://" .. string.format("%d", song[1])
+			m.Looped = true
+			m.SoundGroup = musicGroup
+			m.Volume = (Config.Sounds.MusicVolume or 0.22) * RadioData.gain(song)
+			m.Parent = SoundService
+			m:Play()
+			repeat
+				task.wait(0.25)
+			until out()
+			for _ = 1, 20 do
+				m.Volume *= 0.8
+				task.wait(0.06)
+			end
+			m:Destroy()
+		end)
+	end
 	UserInputService.InputBegan:Connect(function(input, processed)
 		-- in a car M switches the gearbox instead (Audio.musicKeyBlocked, set by Main)
 		if not processed and input.KeyCode == Enum.KeyCode.M and not (Audio.musicKeyBlocked and Audio.musicKeyBlocked()) then
@@ -369,11 +346,15 @@ function Audio.startMusic()
 	end)
 end
 
--- the main menu's sliders (2026-11-02): music and sound effects apart (Playbook), 0..1
+-- the radio off, and on again where it was
 function Audio.toggleMusic()
-	musicMuted = not musicMuted
-	setMusic()
+	local now = CarRadio.station()
+	if now ~= 0 then
+		lastStation = now
+	end
+	CarRadio.choose(if now ~= 0 then 0 else lastStation)
 end
+-- the main menu's sliders (2026-11-02): music and sound effects apart (Playbook), 0..1
 function Audio.setMusicLevel(k: number)
 	musicLevel = math.clamp(k, 0, 1)
 	setMusic()
@@ -388,7 +369,7 @@ function Audio.setSfxLevel(k: number)
 		sfxGroup = g
 		bed.Parent = g -- (a group in a group: the slider turns the bed down too)
 		local function adopt(d: Instance)
-			if d:IsA("Sound") and d ~= musicSound and d.Name ~= "Music" and d.SoundGroup == nil then
+			if d:IsA("Sound") and d.Name ~= "Music" and d.SoundGroup == nil then
 				d.SoundGroup = g
 			end
 		end
@@ -454,12 +435,9 @@ local TweenService = game:GetService("TweenService")
 local duckUntil, duckDepth = 0, 1
 local function stepBack(depth: number, seconds: number)
 	TweenService:Create(bed, TweenInfo.new(seconds), { Volume = depth }):Play()
-	local m = musicSound
-	if m and not musicMuted then
-		local t = TweenService:Create(m, TweenInfo.new(seconds), { Volume = (Config.Sounds.MusicVolume or 0.22) * musicLevel * depth })
-		musicTween = t
-		t:Play()
-	end
+	local t = TweenService:Create(musicGroup, TweenInfo.new(seconds), { Volume = musicLevel * depth })
+	musicTween = t
+	t:Play()
 end
 local function duck(depth: number, hold: number)
 	local now = os.clock()

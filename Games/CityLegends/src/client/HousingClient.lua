@@ -151,7 +151,7 @@ local function ownedSet(): { [string]: boolean }
 end
 
 -- (2026-11-04) the way to a lot: the map's waypoint on the nearest free FOR SALE sign of a tier
-local function findLot(tier: number)
+function HousingClient.findLot(tier: number)
 	local r = invoke("findLot", tier)
 	local lot = if r.ok then lotsById[r.lot] else nil
 	if not lot then
@@ -263,7 +263,7 @@ function HousingClient.openCatalog(focus: string?)
 	end
 	close()
 	if not data.ok then
-		UI.toast(data.message or "Legends Realty is closed: try again", Theme.Danger)
+		UI.toast(data.message or "The house catalogue is closed: try again", Theme.Danger)
 		return
 	end
 	local owned: { [string]: boolean } = {}
@@ -553,7 +553,7 @@ function HousingClient.openCatalog(focus: string?)
 		local d = H.ById[selected]
 		if owned[d.id] then
 			close()
-			findLot(d.tier)
+			HousingClient.findLot(d.tier)
 			return
 		end
 		if level < d.level or cash < d.price then
@@ -633,7 +633,7 @@ function HousingClient.openClaim(lotId: string, options: { string }, last: strin
 	local tier = lot.tier
 	if #options == 0 then
 		local f, body = panel("LOT " .. lot.number .. "  ·  " .. TIER_NAME[tier] .. " TIER", "FOR SALE", 440, 214)
-		say(body, "You don't own a " .. TIER_NAME[tier] .. " house yet. Buy one at Legends Realty, then come back and claim this lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 66) })
+		say(body, "You don't own a " .. TIER_NAME[tier] .. " house yet. Buy one in Menu > Houses, then come back and claim this lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 66) })
 		local open = bar(body, 76, 50, "go", "plan", "SEE THE HOUSES")
 		open.Activated:Connect(function()
 			HousingClient.openCatalog(nil)
@@ -714,7 +714,7 @@ function HousingClient.openMenu(lotId: string?)
 		local top = if n > 0 then 62 else 46
 		local f, body = panel("YOUR HOUSE", if n > 0 then "NOTHING STANDING IN THIS SERVER YET" else "", 440, 88 + top + 50 + (if n > 0 then 58 else 0) + (if hasHome then 58 else 0))
 		-- (no grey line over it: the words move up)
-		say(body, if n == 0 then "You don't own a house yet. Pick one at Legends Realty, then claim a lot." else "Put your last house back on its lot, or walk up to any FOR SALE sign of its tier to claim a new lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(0, if n > 0 then 0 else -18), Size = UDim2.new(1, 0, 0, 56) })
+		say(body, if n == 0 then "You don't own a house yet. Pick one in the house catalogue, then claim a lot." else "Put your last house back on its lot, or walk up to any FOR SALE sign of its tier to claim a new lot.", 15, { TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(0, if n > 0 then 0 else -18), Size = UDim2.new(1, 0, 0, 56) })
 		local y = top
 		local function nextBar(style: string, icon: string, words: string): any
 			local b = bar(body, y, 50, style, icon, words)
@@ -731,7 +731,7 @@ function HousingClient.openMenu(lotId: string?)
 					-- (its lot is taken or gone: the way to another one)
 					if type(r.tier) == "number" then
 						close()
-						findLot(r.tier)
+						HousingClient.findLot(r.tier)
 					end
 				end
 			end)

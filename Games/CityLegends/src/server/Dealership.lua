@@ -74,6 +74,11 @@ local function displayCar(parent: Instance, carId: string, cf: CFrame, still: bo
 		end
 	end
 	car.Name = "DisplayCar"
+	for _, d in car:GetDescendants() do -- (1 Jan 2027: full beams, 80 studs, whitened the street and the trees in front of the shop)
+		if d:IsA("SpotLight") and d.Parent and d.Parent.Name == "Headlight" then
+			d.Range, d.Brightness = 14, 0.8
+		end
+	end
 	if still then
 		car:SetAttribute("NoSpin", true)
 	end

@@ -92,7 +92,7 @@ function CarCare.clean(raw: any, id: string): Care
 	c.m = num("m", 0, 9999999, c.m)
 	c.s = num("s", 0, c.m, math.min(c.s, c.m))
 	c.last = num("last", 0, c.m, math.min(c.last, c.m))
-	c.e, c.t, c.b, c.h = num("e", 0, 100, 100), num("t", 0, 100, 100), num("b", 0, 100, 100), num("h", 0, 100, 100)
+	c.e, c.t, c.b, c.h = num("e", 0, 100, 100), 100, num("b", 0, 100, 100), num("h", 0, 100, 100)
 	c.f, c.d = num("f", 0, 1, 1), num("d", 0, 1, 0)
 	c.late = if raw.late == true then true else nil
 	if type(raw.book) == "table" then

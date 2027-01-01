@@ -27,7 +27,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "19"
+Check.VERSION = "20"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -326,6 +326,11 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolea
 		b.note(back .. " scripts")
 		for _, l in left do b.fail(l) end
 		local n = 0
+		local twice = {}
+		for _, e in scripts() do
+			b.want(not twice[e.name], "two scripts with the name " .. e.name .. ": delete the one that is not in src/")
+			twice[e.name] = true
+		end
 		for _, e in scripts() do
 			n += 1
 			b.want(before[e.name] == e.s.Source, e.name .. " is not as it was before the check")
@@ -632,9 +637,10 @@ function Check.Full(block, ask, data, player: Player, wait)
 		pcall(function() player:RequestStreamAroundAsync(at, 8) end)
 		player.Character:PivotTo(CFrame.lookAt(at, Vector3.new(box.Position.X, at.Y, box.Position.Z)))
 		b.at = "holding the ATM's button"
-		local held = ask(25, "hold", (box :: BasePart).Parent.Name, "RobAtm")
+		-- (1 Jan 2027: players have the red pack now: the loud button, the notes fly out and some land on him; the alarm is the star)
+		local held = ask(25, "hold", (box :: BasePart).Parent.Name, if (box :: BasePart):FindFirstChild("RipAtm") then "RipAtm" else "RobAtm")
 		b.want(held == true, "the ATM's button: " .. tostring(held))
-		b.want(wait(3, function() return (tonumber(player:GetAttribute("Loot")) or 0) > 0 end), "the ATM gave no loot")
+		b.want(wait(14, function() return (tonumber(player:GetAttribute("Loot")) or 0) > 0 end), "the ATM gave no loot")
 		b.want((tonumber(player:GetAttribute("Wanted")) or 0) > 0, "no star after a robbery")
 		b.note("loot $" .. tostring(player:GetAttribute("Loot")))
 		b.at = "the officer"

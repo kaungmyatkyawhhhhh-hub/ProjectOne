@@ -120,15 +120,158 @@ local function waiting(st: any): { [string]: number }
 	return n
 end
 
+-- (1 Jan 2027: one question at a time; the server refuses two within 0.35 s)
+local asking, lastAsk = false, -9
 local function invoke(what: string, arg: any?): any
-	return Ask.any(call, what, arg)
+	if what == "state" then
+		return Ask.any(call, what, arg)
+	end
+	while asking or os.clock() - lastAsk < 0.45 do
+		task.wait()
+	end
+	asking, lastAsk = true, os.clock()
+	local result = Ask.any(call, what, arg)
+	asking = false
+	return result
 end
 
 local setState: (any) -> ()
+local redraw: () -> ()
+local shownKey: (any) -> string
+
+local function cheer(title: string, amount: number, big: boolean?)
+	UI.popup(title, amount, WIN)
+	Audio.cutUp(if big then 12 else 6, "REWARD")
+	if big then
+		UI.flash(GOLD)
+	end
+end
+
+-- (1 Jan 2027, owner: "claiming things ... takes time") the gifts whose amount the state already tells: FAST marks one as taken in a state
+-- and says what it pays (nil: it isn't waiting there). Only what is shown: the server alone pays, and its answer puts it right
+local FAST: { [string]: (any, any) -> (number?, string?, boolean?) } = {
+	play = function(st, i)
+		local p = st.gifts.play[i]
+		if not p or p.got or p.readyIn > 0 then
+			return nil -- (our own clock ran out: the server has to say it)
+		end
+		p.got = true
+		return p.cash, p.minutes .. " MINUTE GIFT"
+	end,
+	weekly = function(st)
+		if st.gifts.weeklyIn > 0 then
+			return nil
+		end
+		st.gifts.weeklyIn = Config.Rewards.WeeklyEvery + os.clock() - stateAt
+		return st.gifts.weekly, "WEEKLY GIFT"
+	end,
+	welcome = function(st)
+		if not st.gifts.returnReady then
+			return nil
+		end
+		st.gifts.returnReady = false
+		return st.gifts.returnCash, "WELCOME BACK"
+	end,
+	levels = function(st)
+		local lv, chest = st.levels, false
+		if #lv.list == 0 then
+			return nil
+		end
+		for _, l in lv.list do
+			chest = chest or l.chest > 0
+		end
+		local total = lv.total
+		lv.list, lv.total = {}, 0
+		return total, if chest then "LEVEL CHEST" else "LEVEL REWARDS", chest
+	end,
+	friend = function(st)
+		local f = st.friends
+		if not f.friendReady or f.friendTaken then
+			return nil
+		end
+		f.friendReady, f.friendTaken = false, true
+		return f.friendCash, "FRIEND BONUS"
+	end,
+	invite = function(st)
+		local f = st.friends
+		local n = f.invites
+		if n <= 0 then
+			return nil
+		end
+		f.invites = 0
+		return f.inviteCash * n, "INVITE GIFT"
+	end,
+	group = function(st)
+		local f = st.friends
+		if not f.groupReady or f.groupGot then
+			return nil
+		end
+		f.groupReady, f.groupGot = false, true
+		return f.groupCash, "GROUP GIFT"
+	end,
+}
+local pending: { { what: string, arg: any } } = {} -- (asked for, not answered yet: a state from the server meanwhile still has them waiting)
+local function applied(st: any): any
+	for _, p in pending do
+		if FAST[p.what](st, p.arg) then
+			st.ready = math.max(0, (st.ready or 0) - 1)
+		end
+	end
+	return st
+end
+local function quick(what: string, arg: any?): boolean
+	local st = state :: any
+	local amount, title, big = nil, nil, nil
+	if st then
+		amount, title, big = FAST[what](st, arg)
+	end
+	if not amount then
+		return false
+	end
+	st.ready = math.max(0, (st.ready or 0) - 1)
+	local mine = { what = what, arg = arg }
+	table.insert(pending, mine)
+	redraw()
+	cheer(title :: string, amount, big)
+	task.spawn(function()
+		local result: any = nil
+		for _ = 1, 4 do
+			result = invoke(what, arg)
+			if type(result) ~= "table" or result.ok or result.state then
+				break
+			end
+			task.wait(0.5) -- ("One moment...")
+		end
+		local ok = type(result) == "table" and result.ok
+		local now = if type(result) == "table" then result.state else nil
+		if type(now) ~= "table" then
+			local r = invoke("state")
+			now = if type(r) == "table" then r.state else nil
+		end
+		table.remove(pending, table.find(pending, mine) or 0)
+		if type(now) == "table" and not (ok and screen and shownKey(applied(now)) == shownKey(state)) then -- (as shown already: not drawn twice)
+			setState(now)
+		end
+		if not ok then
+			UI.toast(if type(result) == "table" then tostring(result.message or "Not ready yet") else "Couldn't reach the server: try again", if type(result) == "table" then Theme.Warning else Theme.Danger)
+		end
+	end)
+	return true
+end
 
 -- a claim: ask, then a popup, a sound and the amount (or why not)
+local slow = false
 local function claim(what: string, arg: any?): any
+	if FAST[what] and quick(what, arg) then
+		return nil
+	end
+	if slow then
+		UI.toast("One moment...", Theme.Warning)
+		return nil
+	end
+	slow = true
 	local result = invoke(what, arg)
+	slow = false
 	if type(result) ~= "table" then
 		UI.toast("Couldn't reach the server: try again", Theme.Danger)
 		return nil
@@ -146,7 +289,8 @@ local function claim(what: string, arg: any?): any
 			UI.popup(title, 0, WIN)
 			UI.toast("The " .. result.car .. " is yours! It's in your CARS", GOLD)
 		else
-			UI.popup(title, tonumber(result.amount) or 0, WIN)
+			cheer(title, tonumber(result.amount) or 0, result.big)
+			return result
 		end
 		Audio.cutUp(if result.big then 12 else 6, "REWARD")
 		if result.big then
@@ -154,6 +298,15 @@ local function claim(what: string, arg: any?): any
 		end
 	end
 	return result
+end
+-- (1 Jan 2027) a button whose answer only the server knows: "..." on it from the press on
+local function during(word: any, ask: () -> ())
+	local was = word.Text
+	word.Text = "..."
+	ask()
+	if word.Parent then
+		word.Text = was
+	end
 end
 
 ---------------------------------------------------------------------
@@ -559,10 +712,12 @@ local function pageCodes(body: Frame): (() -> ())?
 			return
 		end
 		busy = true
-		local r = claim("code", box.Text)
-		if type(r) == "table" and r.ok then
-			box.Text = ""
-		end
+		during(word, function()
+			local r = claim("code", box.Text)
+			if type(r) == "table" and r.ok then
+				box.Text = ""
+			end
+		end)
 		busy = false
 	end)
 	return nil
@@ -591,10 +746,12 @@ local function pageProperty(body: Frame): (() -> ())?
 			table.insert(ticks, tick)
 		end
 	end
-	local b = wide(body, if anyReady then "COLLECT RENT" else "NO SAFE READY", anyReady)
+	local b, word = wide(body, if anyReady then "COLLECT RENT" else "NO SAFE READY", anyReady)
 	if anyReady then
 		b.Activated:Connect(function()
-			claim("rent")
+			during(word, function()
+				claim("rent")
+			end)
 		end)
 	end
 	return together(ticks)
@@ -609,15 +766,21 @@ local function pageAchievements(body: Frame): (() -> ())?
 	local list = scroller(body, q(40, 23), 0, #a.path * (LINE_H + LINE_GAP) - LINE_GAP)
 	local first: number? = nil
 	for i, g in a.path do
-		local r = listRow(list, i, if g.done then "check" else "flag", g.text, "+" .. UI.formatCash(g.cash), g.done)
-		if not g.done and not first then
+		if not g.done then
 			first = i
-			mark(r)
+			break
 		end
 	end
 	if first then
 		list.CanvasPosition = Vector2.new(0, math.max(0, (first - 2) * (LINE_H + LINE_GAP)) * screenK)
 	end
+	Pack.rows(list, #a.path, LINE_H + LINE_GAP, bodyH, screenK, function(i)
+		local g = a.path[i]
+		local r = listRow(list, i, if g.done then "check" else "flag", g.text, "+" .. UI.formatCash(g.cash), g.done)
+		if i == first then
+			mark(r)
+		end
+	end)
 	return nil
 end
 
@@ -754,30 +917,43 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	local function offsetFor(i: number): number
 		return (colH - 2 * edge) / 2 - ((i - 1) * (CARD_H + CARD_GAP) + CARD_H / 2)
 	end
-	-- fill a strip with random cards, the given prize (if any) at slot `at`; returns the prize card
-	local function fill(r: number, at: number?, prize: any?): Frame?
-		local strip = strips[r]
-		strip:ClearAllChildren()
-		local won: Frame? = nil
-		for i = 1, STRIP do
-			local y = (i - 1) * (CARD_H + CARD_GAP)
-			if at and i == at and prize then
-				local o = w.odds[prize.index] or randomOdd(w.odds)
-				local shown = if prize.car then { car = true } elseif prize.flex then { flex = true } elseif prize.part then { part = prize.part } elseif prize.spin then { spin = true } else { cash = prize.cash, percent = o.percent }
-				won = card(strip, y, shown, prize.car or prize.flex or prize.part, o == best, cardW)
-			else
-				local o = randomOdd(w.odds)
-				card(strip, y, o, nil, o == best, cardW)
+	-- (1 Jan 2027) one card of a strip: a random one, or the given prize. The cards in sight are made with the page, the others over the
+	-- next frames (it was 34 a reel at once, and all of them again at every spin)
+	local made: { { any } } = {}
+	local function put(r: number, i: number, prize: any?): any
+		local strip, y = strips[r], (i - 1) * (CARD_H + CARD_GAP)
+		if made[r][i] then
+			made[r][i]:Destroy()
+		end
+		local o = prize and w.odds[prize.index] or randomOdd(w.odds)
+		local shown = if not prize then o elseif prize.car then { car = true } elseif prize.flex then { flex = true } elseif prize.part then { part = prize.part } elseif prize.spin then { spin = true } else { cash = prize.cash, percent = o.percent }
+		made[r][i] = card(strip, y, shown, if prize then prize.car or prize.flex or prize.part else nil, o == best, cardW)
+		return made[r][i]
+	end
+	local function rest(r: number, i: number)
+		if not made[r][i] then
+			put(r, i)
+		end
+	end
+	local seen = math.min(STRIP, 3 + math.ceil(colH / 2 / (CARD_H + CARD_GAP)))
+	for r = 1, n do
+		made[r] = {}
+		local prize = if lastReels[id] then lastReels[id][r] else nil
+		for i = 1, seen do
+			local c = put(r, i, if i == 3 then prize else nil)
+			if i == 3 and prize and not c:FindFirstChild("Mark") then
+				mark(c)
 			end
 		end
-		return won
-	end
-	for r = 1, n do
-		local won = fill(r, 3, if lastReels[id] then lastReels[id][r] else nil)
-		if won and not won:FindFirstChild("Mark") then
-			mark(won)
-		end
 		strips[r].Position = UDim2.fromOffset(0, offsetFor(3))
+	end
+	local later = Pack.later(body)
+	for i = seen + 1, STRIP do
+		for r = 1, n do
+			later(function()
+				rest(r, i)
+			end)
+		end
 	end
 	-- the odds (Roblox's rule: shown before you spin)
 	local oddsPanel: any = nil
@@ -860,12 +1036,17 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 	-- (one green button: SPIN; buying is the second choice, and the green one when no spin is left)
 	local buyFirst: any = nil
 	if w.canBuy and (hasRobux or hasCash) then
-		local buyCash = if not hasCash then nil else press("dark", "BUY 1  ·  " .. cashText(w.cashPrice), q(27, 14.5), { Name = "BuyCash", Size = UDim2.new(if hasRobux then 0.5 else 1, if hasRobux then -gap / 2 else 0, 1, 0), Parent = buyRow })
+		local buyCash: any, buyCashWord: any = nil, nil
+		if hasCash then
+			buyCash, buyCashWord = press("dark", "BUY 1  ·  " .. cashText(w.cashPrice), q(27, 14.5), { Name = "BuyCash", Size = UDim2.new(if hasRobux then 0.5 else 1, if hasRobux then -gap / 2 else 0, 1, 0), Parent = buyRow })
+		end
 		buyFirst = buyCash
 		if buyCash then
 			buyCash.Activated:Connect(function()
 				if not spinning then
-					claim("buy", id)
+					during(buyCashWord, function()
+						claim("buy", id)
+					end)
 				end
 			end)
 		end
@@ -945,7 +1126,10 @@ local function pageWheel(body: Frame, id: string): (() -> ())?
 		local done = 0
 		for r = 1, n do
 			local prize = result.reels[r]
-			local won = fill(r, stopAt, prize)
+			for i = seen + 1, STRIP do
+				rest(r, i)
+			end
+			local won = put(r, stopAt, prize)
 			local strip = strips[r]
 			strip.Position = UDim2.fromOffset(0, offsetFor(3))
 			local last = 3
@@ -1024,7 +1208,7 @@ end
 -- typed, the odds open. The server's push every 30 s leaves these as they are, unless what they show
 -- changed. It keeps the old state, clocks included, so their countdowns stay right
 local KEEP_PAGE = { codes = true, gifts = true, levels = true, achievements = true, wheel = true, super = true }
-local function shownKey(st: any): string
+shownKey = function(st: any): string
 	local w = st.wheels or {}
 	local taken = 0 -- (a new day opens the playtime gifts again)
 	for _, p in if st.gifts then st.gifts.play else {} do
@@ -1144,8 +1328,11 @@ function RewardsClient.open(tab: string?)
 end
 
 setState = function(st: any)
-	state = st
 	stateAt = os.clock()
+	state = applied(st)
+	redraw()
+end
+redraw = function()
 	refreshPill()
 	if refreshScreen and screen then
 		refreshScreen()

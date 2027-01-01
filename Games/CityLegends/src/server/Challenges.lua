@@ -538,7 +538,9 @@ function Challenges.buildWorld(kit: any, parent: Instance)
 	for _, r in ChallengeData.ramps do
 		ramp(kit, folder, r)
 	end
-	leaderboard(kit, folder)
+	if ChallengeData.hasBoard() then
+		leaderboard(kit, folder)
+	end
 end
 
 ---------------------------------------------------------------------

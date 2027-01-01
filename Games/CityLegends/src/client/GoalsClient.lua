@@ -227,16 +227,19 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 		CanvasSize = UDim2.fromOffset(0, math.ceil(#entries / 2) * (h + gap) - gap),
 		Parent = body,
 	})
-	local nextOne: number? = nil
+	local nextAt: number? = nil -- (path: the server knows which one)
 	for i, g in entries do
+		if (if items then not g.done else g.next == true) then
+			nextAt = i
+			break
+		end
+	end
+	local function goal(i: number)
+		local g = entries[i]
 		local col, r = (i - 1) % 2, (i - 1) // 2
 		local cell = new("Frame", { Name = "Goal" .. i, BackgroundTransparency = 1, Position = UDim2.new(col / 2, if col == 1 then -q(4, 2) else 0, 0, r * (h + gap)), Size = UDim2.new(0.5, -gap / 2 - q(8, 4), 0, h), Parent = list })
-		local isNext = not nextOne and (if items then not g.done else g.next == true) -- (path: the server knows which one)
-		if isNext then
-			nextOne = r
-		end
 		Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ImageTransparency = if g.done then 0.5 else 0, Parent = cell })
-		if isNext then
+		if i == nextAt then
 			GoalsClient.mark(cell)
 		end
 		local dim = if g.done then 0.45 else 0
@@ -262,9 +265,14 @@ local function buildPath(win: any, body: Frame, items: { any }?)
 		Pack.text(pays(g), q(26, 14), if g.done then 0 else q(6, 3.4), { TextTransparency = dim, TextColor3 = if g.done then Pack.WHITE else Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 9), 0, low), Size = UDim2.fromOffset(q(186, 100), q(32, 16)), ZIndex = 3, Parent = cell })
 	end
 	-- the next goal's row near the top (CanvasPosition counts screen px)
-	if nextOne then
-		list.CanvasPosition = Vector2.new(0, math.max(0, nextOne - 1) * (h + gap) * win.scale.Scale)
+	if nextAt then
+		list.CanvasPosition = Vector2.new(0, math.max(0, (nextAt - 1) // 2 - 1) * (h + gap) * win.scale.Scale)
 	end
+	Pack.rows(list, math.ceil(#entries / 2), h + gap, win.h, win.scale.Scale, function(r)
+		for i = 2 * r - 1, math.min(2 * r, #entries) do
+			goal(i)
+		end
+	end)
 end
 
 -- today's three tasks: three tall cards, a studio photo of what to do on each (found by its words), a done one quiet

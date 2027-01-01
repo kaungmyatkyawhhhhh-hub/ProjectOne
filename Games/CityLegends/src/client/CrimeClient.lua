@@ -12,6 +12,7 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
+local RobClient = require(script.Parent:WaitForChild("RobClient"))
 local JailClient = require(script.Parent:WaitForChild("JailClient"))
 local StreetLife = require(script.Parent:WaitForChild("YangonStreetLife"))
 
@@ -24,15 +25,26 @@ local function onEvent(info: any)
 		return
 	end
 	if info.kind == "atm" then
-		UI.gotLoot(tonumber(info.amount) or 0)
-		if info.quiet then
-			UI.popup("NO ALARM", 0, Theme.Money)
+		-- (1 Jan 2027) it is in his cash already: the sum once, and then the way to the next one (client/RoundClient)
+		local sum = tonumber(info.amount) or 0
+		if sum > 0 then
+			UI.popup(if info.quiet then "NO ALARM" else "ATM EMPTY", sum, Theme.Money)
+			Audio.cutUp(2, "CASH")
+			if RobClient.onPaid then
+				RobClient.onPaid()
+			end
 		end
-		Audio.cutUp(2, "CASH")
 	elseif info.kind == "alarm" then
 		-- (26 Dec) an ATM's alarm: the people near it run
 		if typeof(info.pos) == "Vector3" and (workspace.CurrentCamera.CFrame.Position - info.pos).Magnitude < 300 then
 			pcall(StreetLife.scare, info.pos, 90, Vector3.xAxis)
+		end
+	elseif info.kind == "seen" then
+		-- (1 Jan 2027, server/Heat) a street camera caught a robber: police players hear where
+		UI.toast("CAMERA: " .. tostring(info.name) .. " is on this road", Theme.Warning)
+		SoundPlay.play("Spotted", 0.7)
+		if typeof(info.pos) == "Vector3" then
+			Minimap.setWaypoint(info.pos, true)
 		end
 	elseif info.kind == "robbery" then
 		UI.toast("ROBBERY: " .. tostring(info.name), Theme.Danger)

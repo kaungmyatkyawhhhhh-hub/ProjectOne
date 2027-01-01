@@ -2,11 +2,14 @@
 --[[
 	WorkPeople (client, 1 Jan 2027): the guests of the hands-on jobs (cafe, car dealer): ordinary Roblox characters, R15 blocky,
 	clothes and hair colour by chance from their number, only on this player's machine. They stand, look at you, walk to a place,
-	nod or are glad; our own poses on the joints (as client/FirstCustomer). At most three at once.
+	nod or are glad, say something in a bubble, sit down, ride along; our own poses on the joints (as client/FirstCustomer). At most
+	three at once.
 	  local p = WorkPeople.new(seed, CFrame on the ground)   p.go(Vector3)   p.glad()   p.leave(Vector3)   WorkPeople.step(dt)
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 
 local People = {}
 
@@ -17,7 +20,7 @@ local LEGS = { rgb(38, 44, 60), rgb(74, 92, 70), rgb(96, 62, 58), rgb(52, 52, 56
 local HAIR = { rgb(28, 24, 22), rgb(48, 34, 26), rgb(20, 20, 24) }
 local WALK = 9
 
-export type Person = { model: Model, root: BasePart, go: (Vector3) -> (), glad: () -> (), leave: (Vector3) -> (), look: (Vector3) -> (), gone: boolean }
+export type Person = { model: Model, root: BasePart, go: (Vector3, { Vector3 }?) -> (), glad: () -> (), leave: (Vector3) -> (), look: (Vector3) -> (), say: (string) -> (), sit: (Vector3, number) -> (), ride: (Model?) -> (), gone: boolean }
 local all: { any } = {}
 
 local function build(seed: number): (Model, BasePart, { [string]: Motor6D }, number)
@@ -91,8 +94,8 @@ function People.new(seed: number, at: CFrame): Person?
 		return nil
 	end
 	local p: any = { model = m, root = root, joints = joints, up = up, at = at.Position, face = at.LookVector, t = 0, gladAt = -9, gone = false, walk = 0 }
-	p.go = function(to: Vector3)
-		p.to = to
+	p.go = function(to: Vector3, after: { Vector3 }?) -- (and from there to the next ones)
+		p.to, p.after, p.seat = to, after, nil
 	end
 	p.look = function(to: Vector3)
 		p.see = to
@@ -101,7 +104,27 @@ function People.new(seed: number, at: CFrame): Person?
 		p.gladAt = p.t
 	end
 	p.leave = function(to: Vector3)
-		p.to, p.ends = to, p.t + 5
+		p.to, p.after, p.ends, p.seat, p.car = to, nil, p.t + 5, nil, nil
+	end
+	-- what he says, over his head, for a few seconds
+	p.say = function(words: string)
+		if p.bubble then
+			p.bubble:Destroy()
+		end
+		local b = Instance.new("BillboardGui")
+		b.Name, b.LightInfluence, b.AlwaysOnTop, b.MaxDistance = "Says", 0, true, 90
+		b.Size, b.StudsOffsetWorldSpace = UDim2.fromScale(7, 1.7), Vector3.new(0, 2.6, 0)
+		b.Adornee, b.Parent = root, root
+		local f = Pack.card(Pack.LOOK.dark, { Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = b })
+		Pack.text(words, 22, 2, { TextWrapped = true, TextScaled = true, Position = UDim2.fromScale(0.05, 0.1), Size = UDim2.fromScale(0.9, 0.8), ZIndex = 4, Parent = f })
+		p.bubble, p.saidAt = b, p.t
+	end
+	-- he goes there and sits (high = the seat over the floor; 0 = he stands)
+	p.sit = function(to: Vector3, high: number)
+		p.to, p.seat = to, if high > 0 then high else nil
+	end
+	p.ride = function(car: Model?)
+		p.car = car
 	end
 	table.insert(all, p)
 	root.CFrame = at * CFrame.new(0, up, 0)
@@ -135,6 +158,26 @@ function People.step(dt: number)
 			People.drop(p)
 			continue
 		end
+		if p.bubble and p.t - p.saidAt > 5 then
+			p.bubble:Destroy()
+			p.bubble = nil
+		end
+		-- beside the driver, as a real passenger sits (server/OnFoot.seatSpots: the eye mirrored)
+		local inCar = p.car and p.car.Parent and p.car.PrimaryPart
+		if inCar then
+			local eye = p.car:GetAttribute("Eye")
+			if typeof(eye) == "Vector3" then
+				p.at = inCar.Position - Vector3.new(0, p.up, 0)
+				p.root.CFrame = inCar.CFrame * CFrame.new(-eye.X, eye.Y - 2, eye.Z + 0.35)
+				for _, side in { "Right", "Left" } do
+					turn(p, side .. "Hip", 1.45)
+					turn(p, side .. "Knee", -1.2)
+					turn(p, side .. "Shoulder", 0.5)
+					turn(p, side .. "Elbow", 0.7)
+				end
+				continue
+			end
+		end
 		local way = if p.to then Vector3.new(p.to.X - p.at.X, 0, p.to.Z - p.at.Z) else Vector3.zero
 		local moving = way.Magnitude > 0.4
 		if moving then
@@ -142,7 +185,7 @@ function People.step(dt: number)
 			p.at = Vector3.new(p.at.X, if p.to then p.at.Y + (p.to.Y - p.at.Y) * math.min(1, dt * 3) else p.at.Y, p.at.Z)
 			p.face = p.face:Lerp(way.Unit, math.min(1, dt * 8))
 		else
-			p.to = nil
+			p.to = if p.after and #p.after > 0 then table.remove(p.after, 1) else nil
 			if p.see then
 				local f = Vector3.new(p.see.X - p.at.X, 0, p.see.Z - p.at.Z)
 				if f.Magnitude > 0.5 then
@@ -164,6 +207,16 @@ function People.step(dt: number)
 		turn(p, "Neck", math.sin(p.t * 1.1) * 0.05)
 		turn(p, "Waist", math.sin(p.t * 1.7) * 0.02)
 		local lift = glad * math.abs(math.sin(p.t * 7)) * 0.6
+		if p.seat and not moving then
+			p.down = math.min(1, (p.down or 0) + dt * 2.5)
+			for _, side in { "Right", "Left" } do
+				turn(p, side .. "Hip", 1.5 * p.down)
+				turn(p, side .. "Knee", -1.5 * p.down)
+			end
+			lift += (p.seat + p.root.Size.Y / 2 - p.up) * p.down
+		else
+			p.down = 0
+		end
 		local f = Vector3.new(p.face.X, 0, p.face.Z)
 		local foot = p.at + Vector3.new(0, p.up + lift, 0)
 		p.root.CFrame = CFrame.lookAt(foot, foot + (if f.Magnitude > 0.01 then f else Vector3.zAxis))

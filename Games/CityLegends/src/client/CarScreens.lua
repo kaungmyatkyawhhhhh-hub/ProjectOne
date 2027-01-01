@@ -2002,7 +2002,7 @@ local function mirror(car: any, side: string, row: any)
 	end
 	local H = if side == "I" then 120 else 160
 	local W = floor(H * row.w / row.h + 0.5)
-	local p = plate(car, "MirrorView", row.at, row.face, row.w + 0.0015, row.h + 0.0015, row.roll, row.push + 0.0016 + LivePush(car.id, "MirrorView " .. side), holder, rest)
+	local p = plate(car, "MirrorView", row.at, row.face, row.w + 0.0015, row.h + 0.0015, row.roll, row.push + (if side == "I" then 0.0016 else 0.0066) + LivePush(car.id, "MirrorView " .. side), holder, rest)
 	local gui = surface(p, W, H, 30)
 	local M: any = { side = side, W = W, H = H, gui = gui, part = p, strips = {}, o = {} }
 	local v = VIEW[side]
@@ -2239,6 +2239,7 @@ end
 -- ------------------------------------------------------------------ the car
 local cur: any = nil
 local Audio: any, Config: any, DayCycle: any, Weather: any, EngineSim: any, SoundBank: any, Cars: any = nil, nil, nil, nil, nil, nil, nil
+local Radio: any = nil -- (shared/RadioData)
 local loaded = false
 -- (on first use: some of these modules load Driving, which loads this one)
 local function load()
@@ -2251,6 +2252,7 @@ local function load()
 		return if ok then r else nil
 	end
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
+	Radio = get(shared, "RadioData")
 	Config, SoundBank, Cars = get(shared, "Config"), get(shared, "SoundBank"), get(shared, "Cars")
 	Audio, DayCycle, Weather, EngineSim, LowEnd, Traffic = get(script.Parent, "Audio"), get(script.Parent, "DayCycle"), get(script.Parent, "Weather"), get(script.Parent, "EngineSim"), get(script.Parent, "LowEnd"), get(script.Parent, "Traffic")
 end
@@ -2311,8 +2313,8 @@ local function build(model: Model): any
 	car.root, car.mount = model.PrimaryPart, mount.Position
 	car.skin = model:FindFirstChild("Skin")
 	local names = {}
-	if Config and Config.Radio then
-		for i, s in Config.Radio.Stations do
+	if Radio then
+		for i, s in Radio.Stations do
 			names[i] = s.name
 		end
 	end
@@ -2366,8 +2368,8 @@ local function readWorld()
 	local station = if Audio and Audio.stationName then Audio.stationName() else "OFF"
 	if station ~= C.station then
 		C.station, C.idx, C.freq = station, 0, "--"
-		if Config and Config.Radio then
-			for i, s in Config.Radio.Stations do
+		if Radio then
+			for i, s in Radio.Stations do
 				if s.name == station then
 					C.idx, C.freq = i, FREQ[i] or "--"
 				end
@@ -2479,7 +2481,7 @@ local function readBehind(car: any, dt: number)
 end
 
 local function levels(now: number)
-	local m = SoundService:FindFirstChild("Music")
+	local m = if Audio and Audio.radioSound then Audio.radioSound() else nil
 	local l = if m and m:IsA("Sound") and m.IsPlaying and C.idx > 0 then clamp(m.PlaybackLoudness / 420, 0, 1) else 0
 	C.loud += (l - C.loud) * 0.5
 	for i = 1, 16 do

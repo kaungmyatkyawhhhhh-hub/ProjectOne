@@ -194,6 +194,9 @@ function WestLayout.places(): { Place }
 	local bankSd = WestLayout.siteData("bank")
 	add("bank", "CB Bank", if bankRiv then WestLayout.kerbFor(bankRiv, (bankSd and bankSd.kerbDepth) or LOT) else onLane(bx, CityLayout.roadCoord(bank[2]), Vector3.new(1, 0, 0)))
 	for _, t in Config.Towers.List do
+		if t.id == "skyline" and not Config.MadeUpVenues then
+			continue -- (a floor of the Lotte tower now: one lobby, one sign)
+		end
 		local tx = (CityLayout.roadCoord(t.block[1]) + CityLayout.roadCoord(t.block[1] + 1)) / 2
 		local riv = WestLayout.rivieraSite("tower_" .. t.id)
 		local tsd = WestLayout.siteData("tower_" .. t.id)
@@ -209,7 +212,7 @@ function WestLayout.places(): { Place }
 	local customsFrame, customsLot = WestLayout.customs()
 	add("customs", "Optima Werkz", WestLayout.kerbFor(customsFrame, customsLot))
 	-- Downtown
-	for _, name in { "hotel", "rewards", "gems" } do
+	for _, name in if Config.MadeUpVenues then { "hotel", "rewards", "gems" } else { "hotel", "gems" } do
 		local frame, lot = WestLayout.site(name)
 		local label = if name == "hotel" then "Novotel Yangon Max" elseif name == "rewards" then "Legends Rewards" else "Gems Museum"
 		-- (a venue inside a real building gives its own distance to the road and the road's height)
@@ -257,7 +260,7 @@ function WestLayout.places(): { Place }
 		list = keep
 	end
 	-- (2026-11-17) GG Gaming Fest at the Yangon Convention Centre (1:1 map): on the forecourt by the middle door
-	if workspace:FindFirstChild("Yangon1to1") then
+	if workspace:FindFirstChild("Yangon1to1") and (Config.MadeUpVenues or Config.ggLive()) then -- (1 Jan 2027: only while it is on)
 		table.insert(list, { id = "ggfest", name = "GGFest @ YCC", cf = Config.GGFest.Arrive })
 	end
 	return list

@@ -168,6 +168,9 @@ function RobClient.paid(cash: number, lines: any)
 		}
 	end
 	RobCards.pay("BAG DELIVERED", rows, cash, step)
+	if lines.full then
+		(require(script.Parent:WaitForChild("OffersClient")) :: any).bagFull()
+	end
 end
 
 local function onPush(m: any)

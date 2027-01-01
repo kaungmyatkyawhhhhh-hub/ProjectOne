@@ -46,6 +46,17 @@ Shop.Launch = {
 -- a pass for somebody else: the same price as the pass, as a product
 Shop.Gifts = { Cash2x = 3751844493, DoublePay = 3751844513, Vip = 3751844530 } :: { [string]: number }
 
+-- (1 Jan 2027, owner: "there should be monetization for the robberies like in jailbreak too") passes round the robberies. Everybody can do
+-- and win every robbery without them. Planned prices (build/swarm34/crime/OFFERS.md): Bigger Bag 299, Most Wanted 149
+Shop.BagMore = 0.2 -- the Bigger Bag holds this much more; the limit of an hour (RobData.Hour) is the same
+Shop.Robber = {
+	{ key = "bigbag", id = 0, pass = "BigBag", name = "Bigger Bag" },
+	{ key = "mostwanted", id = 0, pass = "MostWanted", name = "Most Wanted" }, -- looks only: his price in gold, read from further away
+}
+
+-- the cash truck comes at once, for the whole server (planned: 49). A call that is paid for waits in the save until a truck can start
+Shop.Truck = { key = "calltruck", id = 0, name = "Call the cash truck" }
+
 function Shop.launchOpen(now: number): boolean
 	return Shop.Launch.id ~= 0 and now < Shop.Launch.ends
 end

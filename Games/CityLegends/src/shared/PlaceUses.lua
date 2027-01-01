@@ -31,8 +31,8 @@ P.List = {
 	{ id = "teahouse", name = "TEA HOUSE", pos = Vector3.new(35007.8, 45.35, 25238.4), use = "eat", label = "Milk tea", price = 70, look = "Tea" },
 	{ id = "gelato", name = "GELATO", pos = Vector3.new(35047.2, 45.35, 25171.9), use = "eat", label = "Gelato", price = 100, look = "Cone" },
 	{ id = "noodle", name = "NOODLE BAR", pos = Vector3.new(35050.9, 45.35, 25145.2), use = "eat", label = "Mohinga", price = 80, look = "Bowl" },
-	{ id = "terrace", name = "JUICE CO", pos = Vector3.new(34952.5, 45.35, 25419.6), use = "work" },
-	{ id = "living", name = "HOME & LIVING", pos = Vector3.new(34949.9, 45.35, 25444.7), use = "homes" },
+	{ id = "terrace", name = "ORIGIN COFFEE", pos = Vector3.new(34968.3, 46.05, 25454.3), use = "work" },
+	{ id = "juice", name = "JUICE CO", pos = Vector3.new(34952.5, 45.35, 25419.6), use = "eat", label = "Orange juice", price = 110, look = "Glass" },
 	{ id = "origin", name = "ORIGIN CAFE", pos = Vector3.new(34997.9, 45.47, 25110.6), use = "eat", label = "Flat white", price = 140, look = "Coffee" },
 } :: { Place }
 P.ById = {} :: { [string]: Place }

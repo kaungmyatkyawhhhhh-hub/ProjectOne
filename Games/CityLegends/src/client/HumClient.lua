@@ -14,6 +14,7 @@ local D = require(Shared:WaitForChild("HumData"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 
 local HumClient = {}
 
@@ -151,6 +152,11 @@ local function frame(dt: number)
 end
 
 local function told(m: any)
+	if m.kind == "locked" then
+		Audio.play("RobSlip", 0.9)
+		say("THE DOME IS LOCKED: OPEN FOUR CASES FIRST", AMBER, 3)
+		return
+	end
 	if m.kind == "cut" then
 		mine = true
 		Audio.play(if m.dome then "HumDome" else "RobStart", 1)
@@ -186,6 +192,7 @@ function HumClient.init()
 	end
 	local box = Pack.scaled({ Name = "HumTitle", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.23), Size = UDim2.fromOffset(if touch then 460 else 1000, if touch then 34 else 60), ZIndex = 3, Parent = UI.screen() })
 	title = Pack.text("", if touch then 21 else 40, if touch then 4 else 7, { Name = "Title", ZIndex = 20, Visible = false, Parent = box })
+	TopRow.add("Title", box, title)
 	local event = push :: RemoteEvent
 	event.OnClientEvent:Connect(told)
 	RunService:BindToRenderStep("Hum", Enum.RenderPriority.Camera.Value + 6, frame)

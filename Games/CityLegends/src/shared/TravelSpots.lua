@@ -78,7 +78,7 @@ function TravelSpots.list(): { Spot }
 		local icon = iconFor(pl.id)
 		table.insert(list, { id = pl.id, name = pl.name, icon = icon, info = INFO[pl.id] or INFO[icon] or "", cf = pl.cf, big = icon == "pagoda" or icon == "mall" })
 	end
-	local realty = WestLayout.rivieraSite("realty")
+	local realty = if Config.MadeUpVenues then WestLayout.rivieraSite("realty") else nil
 	if realty then
 		-- (the pavilion's own lot is smaller than a venue's: its size from the site)
 		local site = WestLayout.siteData("realty")
@@ -104,9 +104,19 @@ function TravelSpots.list(): { Spot }
 		table.insert(list, { id = "highway", name = "Riviera Highway", icon = "lookout", info = INFO.highway, cf = CFrame.lookAt(hw.spot.at + Vector3.new(0, 3, 0), hw.spot.at + Vector3.new(0, 3, 0) + hw.spot.dir) })
 	end
 	-- (2026-11-06) all the races start from the Racing Hub
-	table.insert(list, { id = "racing_hub", name = Config.Activities.Hub.Name, icon = "race", info = INFO.race, cf = ActivityData.hubSpot or Config.Activities.Hub.Spot })
+	if Config.MadeUpVenues or Config.activeMap() ~= "Yangon" then
+		table.insert(list, { id = "racing_hub", name = Config.Activities.Hub.Name, icon = "race", info = INFO.race, cf = ActivityData.hubSpot or Config.Activities.Hub.Spot })
+	else
+		-- (1 Jan 2027) each race starts on its own street: 25 studs before its ring, facing it
+		for _, r in ActivityData.races do
+			local at = r.ring - r.startDir * 25 + Vector3.new(0, 3, 0)
+			table.insert(list, { id = "race_" .. r.id, name = r.name, icon = "race", info = INFO.race, cf = CFrame.lookAt(at, at + r.startDir) })
+		end
+	end
 	-- (2026-11-07) Legends Service and the Riviera Fuel stations
-	table.insert(list, { id = "service", name = "Legends Service", icon = "service", info = INFO.service, cf = (Config :: any).Service.Arrive })
+	for _, w in (Config :: any).Service.Places do -- (1 Jan 2027: the real workshops)
+		table.insert(list, { id = w.id, name = w.name, icon = "service", info = INFO.service, cf = w.arrive })
+	end
 	for _, st in (Config :: any).Fuel.Stations do
 		-- (only the stations of a map in the place: Monaco's are kept in ServerStorage since Yangon step 11)
 		local here = workspace:FindFirstChild(Config.mapAt(st.arrive.Position))

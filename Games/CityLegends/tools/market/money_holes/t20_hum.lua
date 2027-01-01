@@ -62,8 +62,8 @@ local function play(b, o)
 		while open == nil and not over() do R.run(dt) s.top = math.max(s.top, level()) end
 		if open then s.cases = s.cases + 1 if dome then s.dome = true end end
 	end
-	if o.dome then cut(DOME, true) end
 	while #left > 0 and s.cases < (o.most or 99) and not over() do
+		if o.dome and not s.dome and s.cases >= D.DomeAfter + (o.after or 0) then cut(DOME, true) end
 		table.sort(left, function(p, q) return (p[1] - b.x) ^ 2 + (p[2] - b.z) ^ 2 < (q[1] - b.x) ^ 2 + (q[2] - b.z) ^ 2 end)
 		cut(table.remove(left, 1))
 	end
@@ -81,16 +81,18 @@ local function many(words, o)
 	for k in pairs(r) do r[k] = r[k] / 25 end
 	info(string.format("%s: %.1f cases, bag about %s, %.0f s, alarm in %d%% of the rounds", words, r.cases, money(r.pay), r.time, r.loud * 100)) return r
 end
-local walk = many("walks, five cases", { run = "never", most = 5 })
-local smart = many("runs beside the machine, dome and five", { run = "smart", most = 6, dome = true, wait = .4 })
+local walk = many("walks, seven cases", { run = "never", most = 7, wait = .6 })
+local smart = many("runs beside the machine, dome and seven", { run = "smart", most = 8, dome = true, wait = .35 })
 local greedy = many("...and then everything", { run = "smart", dome = true, wait = .7 })
 local mad = many("runs all the time", { run = "always", dome = true })
-check("honest", "walking and stopping in time: no alarm", walk.loud < .1 and walk.cases == 5, walk.loud)
-check("honest", "who uses the machine: dome and five cases, rarely heard", smart.loud < .25, smart.loud)
+check("honest", "walking and stopping in time: no alarm", walk.loud < .1 and walk.cases == 7, walk.loud)
+check("honest", "who uses the machine: dome and seven cases, rarely heard", smart.loud < .25, smart.loud)
 check("honest", "nobody empties the hall quietly", greedy.loud > .7, greedy.loud)
 check("honest", "running all the time: heard, with fewer cases", mad.loud > .9 and mad.cases < greedy.cases, string.format("%.1f", mad.cases))
-check("honest", "a round: 20 to 100 s", walk.time > 20 and greedy.time < 100, string.format("%.0f %.0f", walk.time, smart.time))
+check("honest", "a round: 35 (no dome) to 130 s", walk.time > 34 and smart.time > 55 and greedy.time < 130, string.format("%.0f %.0f", walk.time, smart.time))
 -- cheats
+b.put(0, 47) got = {} check("honest", "the dome is locked until four cases are open", H.cut(b.p, D.world(0, 3, 52), true, function() end, function() end) == false and got[b.p].locked == 1)
+D.DomeAfter = 0
 b.put(0, 47) got = {} local opened = 0
 H.cut(b.p, D.world(0, 3, 52), true, function() opened = opened + 1 end, function() opened = opened - 100 end) R.run(1) b.put(0, 20) R.run(.4)
 check("honest", "walks away from the dome: it shuts again, nothing taken", opened == -100)

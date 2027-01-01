@@ -128,7 +128,7 @@ local function take(player: Player, r: Run, i: number, pos: Vector3)
 	r.lastAt, r.lastPos = now(), pos
 	local total, added = Rob.addLoot(player, if thing.star then Luxe.levelBoost(player, D.StarPay) else r.worth, Config.Bank.MaxLoot, r.alarm ~= nil, "sedona")
 	r.got += added
-	push:FireClient(player, { kind = "took", i = i, amount = added, total = total, full = total >= Config.Bank.MaxLoot })
+	push:FireClient(player, { kind = "took", i = i, amount = added, total = total, full = total >= Rob.cap(player) })
 	if thing.star then
 		alarm(player, r, "star")
 	end
@@ -175,6 +175,8 @@ local function step(player: Player, r: Run, dt: number)
 				r.hold = 0
 			end
 		end
+	else
+		r.hold = 0 -- (1 Jan: passing the star twice, kicked off the wall between, was counted as standing there)
 	end
 	if not r.alarm then
 		local i = if d < D.See then D.before(u, y) else nil
@@ -209,7 +211,7 @@ local function start(player: Player)
 	if player:GetAttribute("Guide") or not Police.mayRob(player) then
 		return
 	end
-	if ((player:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
+	if ((player:GetAttribute("Loot") :: number?) or 0) >= Rob.cap(player) then
 		Luxe.fire(player, { kind = "full" })
 		return
 	end

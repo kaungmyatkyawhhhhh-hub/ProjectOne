@@ -2,6 +2,8 @@
 # A new silent event: give it a sound first. Only when it needs none, write it under "quiet on purpose", with the reason.
 
 [quiet on purpose]
+client/HeatClient event.red | the camera already flashed with its own sound (StreetCamFlash) the moment the car passed it
+client/HeatClient event.clean | the camera already gave its own sound (StreetCamClean) the moment the car passed it
 client/Activities RacePush.lobbies | an offer to everybody in town, a sound each time would nag
 client/Activities RacePush.finished | another racer came in; your own finish has its sound
 client/Activities RacePush.duelNo | he said no: nothing won or lost

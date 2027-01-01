@@ -16,12 +16,13 @@ D.Hall = { x0 = -42.4, x1 = 42.4, z0 = -40, z1 = 62 }
 
 D.Walk = 18 -- studs/s: faster is running
 D.Run = 0.2 -- of the hum, each second
-D.Cut = 0.05 -- ...while you cut a case
+D.Cut = 0.065 -- ...while you cut a case
 D.Dome = 0.09 -- ...while the dome lifts
-D.Calm = 0.1 -- it falls so much a second when nobody runs or cuts
-D.Open = 0.06 -- a case is open: at once
-D.Base = 0.013 -- every open case: so much less calm a second
+D.Calm = 0.06 -- it falls so much a second when nobody runs or cuts
+D.Open = 0.05 -- a case is open: at once
+D.Base = 0.0045 -- every open case: so much less calm a second
 D.CutTime, D.DomeTime = 2.4, 6
+D.DomeAfter = 4 -- (1 Jan, owner: too fast) the dome's lock hangs on the same line as the cases: so many must be open first
 D.Stay = 8 -- studs: further away the cutter stops
 D.Cover = 17 -- this close to the machine nobody hears you
 D.MachineSpeed = 9

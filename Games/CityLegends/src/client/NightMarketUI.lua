@@ -17,6 +17,7 @@ local S = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local K = require(script.Parent:WaitForChild("MarketKit"))
+local Pack = require(script.Parent:WaitForChild("PackKit"))
 local ShortCash = require(script.Parent:WaitForChild("ShortCash"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -422,16 +423,7 @@ function NightMarketUI.open(under, still, bought, gone)
 	if NightMarketUI.isOpen() then
 		return true
 	end
-	local r = ask("state")
-	if not (r and r.ok) then
-		return false
-	end
-	if still and not still() then
-		return true -- (closed while the server answered)
-	end
-	state, onBought, leave, busy, picked = r, bought, gone, false, nil
-	listen()
-	win = K.window({
+	local mine = K.window({ -- (1 Jan 2027: the window in the press's own frame, the cards with the server's answer)
 		name = "NightMarket",
 		title = S.get("nm.title"),
 		accent = "purple",
@@ -441,9 +433,22 @@ function NightMarketUI.open(under, still, bought, gone)
 		still = still,
 		foot = { S.get("nm.foot1", NightRules.Hours), S.get("nm.foot2") },
 	})
+	local r = ask("state")
+	if mine.alive and still and not still() then
+		mine.close()
+	end
+	if not mine.alive then
+		return true -- (closed while the server answered)
+	end
+	if not (r and r.ok) then
+		mine.close()
+		return false
+	end
+	state, onBought, leave, busy, picked, win = r, bought, gone, false, nil, mine
+	listen()
 	win.cash(state.cash)
+	Pack.fresh() -- (its cards come in one after the other)
 	build()
-	local mine = win
 	table.insert(mine.conns, UI.cashChanged.Event:Connect(function()
 		mine.cash(UI.getCash())
 		if not busy then

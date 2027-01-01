@@ -3276,6 +3276,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 			end
 		end
 		local long = hi.Z - lo.Z
+		require(script.Parent:WaitForChild("CarWords")).add(skin, root, id, lo, hi, height) -- (1 Jan 2027: model words, key signs, seat emblems: shared/CarWordSpots)
 		for _, side in { -1, 1 } do
 			local spot = badges and spec and (badges :: any)[if side < 0 then "front" else "rear"]
 			local p = if spot and long > 4 and long < 80 then badgePart((spec :: any).Name, spot[4] * long) else nil
@@ -3483,7 +3484,7 @@ function CarSkin.apply(model: Model, destroyReplaced: boolean?, lite: boolean?):
 	-- hide the part bodywork (and, under an imported model, our whole cabin)
 	local ownInterior = generic ~= nil
 	local function hide(d: Instance)
-		if not d:IsA("BasePart") or d == root or d:IsDescendantOf(skin) or d.Name == "Underglow" or d.Name == "OwnDial" then -- (OwnDial: the small dials and lamps of client/OwnDials)
+		if not d:IsA("BasePart") or d == root or d:IsDescendantOf(skin) or d.Name == "Underglow" or d.Name == "OwnDial" or d.Name == "HopKey" or string.sub(d.Name, 1, 4) == "Hop_" then -- (OwnDial: the small dials and lamps of client/OwnDials; HopKey: the bounce button)
 			return
 		end
 		if not (d:GetAttribute("Ext") or ownInterior) then

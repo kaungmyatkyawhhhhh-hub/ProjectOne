@@ -95,6 +95,14 @@ function Police.mayRob(player: Player): boolean
 	return player:GetAttribute("Lockup") == nil
 end
 
+-- (1 Jan 2027, server/Heat) clean past a street camera: the stars run out so many seconds sooner
+function Police.cool(player: Player, seconds: number)
+	local t = tracks[player]
+	if t and Police.getWanted(player) > 0 then
+		t.left = math.max(0.5, t.left - seconds)
+	end
+end
+
 -- a police player is close enough to see this wanted player: no getting away now (server/Crime.lua)
 function Police.officerSaw(player: Player)
 	local t = track(player)

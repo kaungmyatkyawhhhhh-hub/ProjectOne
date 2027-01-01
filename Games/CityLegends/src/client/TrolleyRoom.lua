@@ -2,6 +2,7 @@
 	TrolleyRoom (client, 1 Jan 2027): what moves in "The last shutter": the six steel shutters and their lamps, the blocks of money with
 	their price, the red case, the way he leans into the trolley or slides under a shutter. It only draws and blocks his own way:
 	TrolleyClient tells it what is true, server/Trolley decides. The room itself is a part of the map (tools/yangon/CentralBank33.luau).
+	The cameras' circles and the lines on the floor too (Room.eyes).
 	Used pieces: ReplicatedStorage.HandKit (Bundle, Dye, Lamp). Everything here goes with Room.stop().
 ]]
 
@@ -75,13 +76,38 @@ function Room.start(plan: any, had: { [number]: boolean })
 	Room.stop()
 	local folder = Instance.new("Folder")
 	folder.Name = "Trolley"
-	me = { plan = plan, folder = folder, doors = {}, blocks = {}, lean = 0 }
+	me = { plan = plan, folder = folder, doors = {}, blocks = {}, eyes = {}, lean = 0 }
 	folder.Parent = workspace.CurrentCamera
 	for line = 0, 5 do
 		local x, z, half, byX = D.gate(plan, line)
 		table.insert(me.doors, shutter(line, x, z, half, byX, false))
 		if line > 0 and line < 5 then
 			table.insert(me.doors, shutter(line, x, if z == D.Rows[1] then D.Rows[2] else D.Rows[1], half, byX, true))
+		end
+	end
+	for _, e in plan.eyes do
+		if e.kind == "cam" then
+			local p = part("Seen", Vector3.new(0.04, D.See * 2, D.See * 2), at(e.lo, 0.14, e.z), RED, Enum.Material.Neon)
+			p.Shape = Enum.PartType.Cylinder
+			p.Transparency = 0.5
+			local x = (e.lo + e.hi) / 2
+			local body = part("Camera", Vector3.new(0.8, 0.8, 1.7), at(x, D.Room.high - 1.2, e.z), Color3.fromRGB(44, 48, 54), Enum.Material.Metal)
+			local eye = part("Lens", Vector3.new(0.5, 0.5, 0.2), body.CFrame, RED, Enum.Material.Neon)
+			local l = Instance.new("SpotLight")
+			l.Color, l.Range, l.Brightness, l.Face, l.Shadows = RED, 30, 5, Enum.NormalId.Front, false
+			l.Angle = math.deg(2 * math.atan(D.See / (D.Room.high - 1)))
+			l.Parent = eye
+			table.insert(me.eyes, { e = e, p = p, body = body, eye = eye, l = l })
+		else
+			local long = e.hi - e.lo
+			local p = part("Line", Vector3.new(0.18, 0.18, long), at(e.x, D.LineHigh - 0.5, (e.lo + e.hi) / 2), RED, Enum.Material.Neon)
+			for _, z in { e.lo + 0.35, e.hi - 0.35 } do
+				part("Post", Vector3.new(0.5, D.LineHigh + 0.3, 0.5), at(e.x, (D.LineHigh + 0.3) / 2, z), Color3.fromRGB(44, 48, 54), Enum.Material.Metal)
+			end
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness, l.Shadows = RED, 10, 2, false
+			l.Parent = p
+			table.insert(me.eyes, { e = e, p = p, l = l, on = false })
 		end
 	end
 	for i, b in plan.blocks do
@@ -132,6 +158,30 @@ function Room.shutters(t: number?, cart: boolean): { any }
 		end
 	end
 	return news
+end
+
+-- t = s since the run began; calm = he was just seen: they are pale for him. Says which room's line begins to burn
+function Room.eyes(t: number, calm: boolean): number?
+	local burns = nil
+	for _, v in me.eyes do
+		local e = v.e
+		if e.kind == "cam" then
+			local x = D.looks(e, t)
+			v.p.CFrame = at(x, 0.14, e.z) * CFrame.Angles(0, 0, math.pi / 2)
+			v.p.Transparency = if calm then 0.85 else 0.5
+			v.body.CFrame = CFrame.lookAt(v.body.Position, at(x, 0, e.z).Position)
+			v.eye.CFrame = v.body.CFrame * CFrame.new(0, 0, -0.96)
+		else
+			local on, soon = D.burns(e, t)
+			if on and not v.on then
+				burns = e.room
+			end
+			v.on = on
+			v.p.Transparency = if calm then 0.85 elseif on then 0 elseif soon < D.Warn and soon * 10 % 1 < 0.5 then 0.45 else 1
+			v.l.Enabled = on
+		end
+	end
+	return burns
 end
 
 function Room.took(i: number, root: BasePart?)

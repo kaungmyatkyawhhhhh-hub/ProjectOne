@@ -1,7 +1,8 @@
 --!strict
 --[[
 	WorkDealer (server, 1 Jan 2027): selling a car (numbers: shared/WorkData.dealer). A guest says what he wants; walk to the car in
-	the hall that fits and show it. Then the price: every time you ask for more the commission grows, and nobody tells you how
+	the hall that fits and show it. Half of them want to drive it first: the car stands on the street, he says what he wants to
+	feel (go, brake, home again), every knock makes him less patient. Then the price: every time you ask for more the commission grows, and nobody tells you how
 	often he puts up with it (his face gives a hint). Works in every showroom with cars, for one player alone.
 ]]
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -110,8 +111,13 @@ local function face(t: any, e: any): number -- 3 glad, 2 thinking, 1 looks at th
 	return if e.roll(1, 4) == 1 then math.clamp(f + (if e.roll(1, 2) == 1 then 1 else -1), 1, 3) else f
 end
 
+local function toDeal(t: any, e: any)
+	t.phase = "deal"
+	t.face = face(t, e)
+end
+
 local function sum(t: any): number
-	local s = D.Pay.base
+	local s = D.Pay.base + (t.drove or 0)
 	for i = 1, t.asks do
 		s += D.Pay.push[math.min(i, #D.Pay.push)]
 	end
@@ -120,7 +126,9 @@ end
 
 function Dealer.act(w: any, e: any, what: any, _arg: any): any
 	local t = w.task
-	if not e.pos or Showrooms.near(e.pos, 20) ~= w.room then
+	if t.phase == "drive" or t.phase == "rest" then
+		return { ok = false }
+	elseif not e.pos or Showrooms.near(e.pos, 20) ~= w.room then
 		return { ok = false, say = "work.dealer.back" }
 	end
 	if what == "show" and t.phase == "find" then
@@ -142,8 +150,13 @@ function Dealer.act(w: any, e: any, what: any, _arg: any): any
 			end
 			return { ok = false, wrong = true }
 		end
-		t.phase, t.car, t.took = "deal", spec.Id, e.now - t.t0
-		t.face = face(t, e)
+		t.car, t.took = spec.Id, e.now - t.t0
+		if w.room.arrive and e.roll(1, 10) <= D.Drive.inTen then
+			t.phase, t.goal, t.driveAt, t.bumps = "drive", "in", e.now, 0
+			e.spawn(spec.Id, w.room.arrive)
+		else
+			toDeal(t, e)
+		end
 		return { ok = true }
 	elseif what == "ask" and t.phase == "deal" and e.now > (t.askAt or 0) then
 		t.askAt = e.now + 0.6
@@ -164,13 +177,82 @@ function Dealer.act(w: any, e: any, what: any, _arg: any): any
 	return { ok = false }
 end
 
-function Dealer.step(_w: any, _e: any): boolean
+function Dealer.drives(w: any): boolean
+	return w.task ~= nil and w.task.phase == "drive"
+end
+
+-- the test drive: in -> fast -> brake -> home
+function Dealer.step(w: any, e: any): boolean
+	local t = w.task
+	if t.phase ~= "drive" then
+		return false
+	end
+	local G = D.Drive
+	local car = e.ride
+	local home = Dealer.home(w.room)
+	if not car then
+		if e.spawning or e.now - t.driveAt < 12 then
+			return false -- (it is coming)
+		end
+		toDeal(t, e) -- (no place for it on the street: then without)
+		return true
+	elseif e.now - t.driveAt > G.time then
+		e.drop(home)
+		e.send({ kind = "walked" })
+		w.task = { phase = "rest", untilAt = e.now + 4, lost = true }
+		return true
+	end
+	local speed = (car.PrimaryPart :: BasePart).AssemblyLinearVelocity.Magnitude
+	local was = t.speed or speed
+	t.speed = speed
+	if not e.inside then
+		if t.goal ~= "in" and t.goal ~= "walk" then
+			t.goal = "walk"
+			return true
+		end
+		return false
+	elseif t.goal == "in" or t.goal == "walk" then
+		t.goal = if t.braked then "home" elseif t.fast then "brake" else "fast"
+		return true
+	end
+	if was - speed > G.bump then
+		t.bumps += 1
+		t.patience = math.max(1, t.patience - 1)
+		e.send({ kind = "bump" })
+	end
+	if t.goal == "fast" and speed > G.fast then
+		t.fast, t.goal = true, "brake"
+		return true
+	elseif t.goal == "brake" then
+		if speed > G.fast * 0.8 then
+			t.slowFrom = e.now
+		elseif speed < G.slow and t.slowFrom then
+			if e.now - t.slowFrom < G.brake then
+				t.braked, t.goal = true, "home"
+				return true
+			end
+			t.slowFrom = nil
+		end
+	elseif t.goal == "home" and speed < G.slow and Rules.flat(e.car, w.room.arrive.Position) < G.home then
+		t.drove = G.pay + (if t.bumps == 0 then G.clean else 0)
+		toDeal(t, e)
+		t.askAt = e.now + 2
+		e.drop(home)
+		return true
+	end
 	return false
+end
+
+-- just inside the door, looking in
+function Dealer.home(r: any): CFrame
+	return r.at * CFrame.new(r.door.X, 3.2, -r.size.Y / 2 + 7) * CFrame.Angles(0, math.pi, 0)
 end
 
 function Dealer.view(w: any): any
 	local t = w.task
-	if not t.clues then
+	if t.phase == "drive" then
+		return { phase = t.phase, room = w.room.id, guest = t.guest, goal = t.goal, car = t.car, pos = if t.goal == "home" then w.room.arrive.Position else nil, ends = t.driveAt + D.Drive.time }
+	elseif not t.clues then
 		return { phase = t.phase, lost = t.lost, room = w.room.id }
 	end
 	return { phase = t.phase, room = w.room.id, clues = t.clues, specs = t.specs, car = t.car, sum = if t.phase == "deal" then sum(t) else nil, more = D.Pay.push[math.min(t.asks + 1, #D.Pay.push)], face = t.face, guest = t.guest, wrong = t.wrong }

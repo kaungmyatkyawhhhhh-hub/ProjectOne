@@ -21,9 +21,11 @@ local Config = require(Shared:WaitForChild("Config"))
 local CD = require(Shared:WaitForChild("CrimeData"))
 local RD = require(Shared:WaitForChild("RobData"))
 local HandData = require(Shared:WaitForChild("HandData"))
+local RedPackData = require(Shared:WaitForChild("RedPackData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Jail = require(script.Parent:WaitForChild("Jail"))
 local RedPack = require(script.Parent:WaitForChild("RedPack"))
+local Heat = require(script.Parent:WaitForChild("Heat"))
 
 local DT = 0.2
 
@@ -71,6 +73,7 @@ local function arrest(robber: Player, near: { Near })
 	end
 	-- one share of the bag for all the officers there (each had 25%: five of them got more than the bag held)
 	local share = math.floor(((robber:GetAttribute("Loot") :: number?) or 0) * CD.BagShare / #near)
+	local head = math.floor(Heat.caught(robber) / #near) -- (1 Jan 2027) the bounty: shared, and only to who hasn't caught him within the hour
 	local now = os.clock()
 	for key, at in paidFor do
 		if now - at > PAIR_SECONDS then
@@ -83,7 +86,7 @@ local function arrest(robber: Player, near: { Near })
 		if fresh then
 			paidFor[key] = now
 		end
-		ctx.jobs.officerPay(o.player, if fresh then CD.ArrestPay[stars] else 0, share, if fresh then CD.ArrestXp * stars else 0, robber.DisplayName)
+		ctx.jobs.officerPay(o.player, if fresh then CD.ArrestPay[stars] else 0, share + (if fresh then head else 0), if fresh then CD.ArrestXp * stars else 0, robber.DisplayName)
 	end
 	Police.bust(robber, near[1].player)
 end
@@ -176,6 +179,7 @@ local function robbed(id: string, who: Player, name: string?, pos: Vector3?)
 			name, pos = p.name, p.pos
 		end
 	end
+	Heat.live(id)
 	for _, player in Players:GetPlayers() do
 		if player ~= who and player:GetAttribute("Officer") then
 			CrimeEvent:FireClient(player, { kind = "robbery", id = id, name = name, pos = pos, by = who.DisplayName })
@@ -301,6 +305,12 @@ local function buildAtms()
 		local user: Player? = nil -- at its slot now
 		local share = 1 -- of the money that is still in it
 		local heard: { [Player]: boolean } = {} -- who made the noise: a star each, once
+		-- (1 Jan 2027) into his cash the moment he has it in his hand: no bag, no drop-off. The hour's limit counts as for a bag
+		local function pay(who: Player, worth: number): number
+			local cash = Rob.pocket(who, math.ceil(worth))
+			PlayerData.addCash(who, cash)
+			return cash
+		end
 		local lastNoise = 0
 		local function calm()
 			task.delay(RD.Quiet, function()
@@ -333,6 +343,18 @@ local function buildAtms()
 				alarm:Stop()
 			end)
 		end
+		-- his robbery is over: what it did besides the cash, once
+		local function robbedIt(who: Player, sum: number)
+			if sum <= 0 or not who.Parent then
+				return
+			end
+			who:SetAttribute("Criminal", true) -- (quiet ones too: who robbed stays one)
+			ctx.grantXp(who, CD.Atm.Xp, "bank")
+			ctx.note(who, "heists", 1)
+			Rob.pocketed(who, sum, "atm")
+			PlayerData.saveSoon(who)
+			CrimeEvent:FireClient(who, { kind = "atm", amount = sum, quiet = not heard[who] })
+		end
 		-- mine = what he took out by hand already (nil: shot open, all that is left in it falls out)
 		local function broken(who: Player, mine: number?)
 			if closed then
@@ -345,12 +367,12 @@ local function buildAtms()
 			end
 			light(false)
 			workspace:SetAttribute("Rob_" .. a.id, workspace:GetServerTimeNow() + CD.Atm.Closed)
-			local total, added = (who:GetAttribute("Loot") :: number?) or 0, mine or 0
-			if not mine then
+			local sum = mine
+			if not sum then
 				local worth = math.random(CD.Atm.Min, CD.Atm.Max) * (if loud and Rob.on("Locks") then RD.LoudPay else 1) * share
-				total, added = Rob.addLoot(who, Luxe.levelBoost(who, worth), Config.Bank.MaxLoot, loud, "atm")
+				sum = pay(who, Luxe.levelBoost(who, worth))
 			end
-			CrimeEvent:FireClient(who, { kind = "atm", amount = added, total = total, quiet = not loud })
+			robbedIt(who, sum)
 			task.delay(CD.Atm.Closed, function()
 				workspace:SetAttribute("Rob_" .. a.id, nil)
 				light(true)
@@ -360,14 +382,7 @@ local function buildAtms()
 			end)
 		end
 		local function may(who: Player): boolean
-			if closed or not Police.mayRob(who) then
-				return false
-			end
-			if ((who:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
-				Luxe.fire(who, { kind = "full" })
-				return false
-			end
-			return true
+			return not closed and Police.mayRob(who)
 		end
 		if Rob.on("Locks") then
 			prompt.HoldDuration = 0
@@ -392,18 +407,22 @@ local function buildAtms()
 				at = at,
 				face = a.face,
 				loud = hard,
-				pay = function(part: number): boolean
+				pay = function(part: number): (boolean, number?)
 					if closed or not Police.mayRob(who) then
-						return false
+						return false, mine
 					end
 					share = math.max(0, share - part) -- (somebody may shoot the rest out of it)
-					local total, added = Rob.addLoot(who, math.ceil(all * part), Config.Bank.MaxLoot, loud, "atm")
-					mine += added
-					return total < Config.Bank.MaxLoot
+					mine += pay(who, all * part)
+					return true, mine
+				end,
+				painted = function()
+					all *= 1 - RedPackData.Cost -- (what he has is his: the notes that still fly are worth less)
 				end,
 				done = function()
 					user = nil
-					if not closed then
+					if closed then -- (somebody shot the rest out of it)
+						robbedIt(who, mine)
+					else
 						broken(who, mine)
 					end
 				end,
@@ -448,7 +467,9 @@ local function buildAtms()
 			local each, mine = Luxe.levelBoost(who, math.random(CD.Atm.Min, CD.Atm.Max)) / HandData.Notes, 0
 			local function stops()
 				user = nil
-				if mine > 0 then
+				if closed then
+					robbedIt(who, mine)
+				elseif mine > 0 then
 					broken(who, mine)
 				else
 					prompt.Enabled = not closed
@@ -463,10 +484,9 @@ local function buildAtms()
 					if closed or not Police.mayRob(who) then
 						return false
 					end
-					local total, added = Rob.addLoot(who, math.ceil(each * (if loud then RD.LoudPay else 1)), Config.Bank.MaxLoot, loud, "atm")
-					mine += added
+					mine += pay(who, each * (if loud then RD.LoudPay else 1))
 					share -= 1 / HandData.Notes
-					return total < Config.Bank.MaxLoot
+					return true
 				end,
 				miss = function()
 					noise(who)
@@ -486,7 +506,7 @@ local function buildAtms()
 			range = 170, -- (the rifle reaches 300: too far to see an ATM)
 			model = m,
 			may = function(who: Player): boolean
-				return not who:GetAttribute("Officer") and ((who:GetAttribute("Loot") :: number?) or 0) < Config.Bank.MaxLoot
+				return not who:GetAttribute("Officer")
 			end,
 			hit = function(who: Player, power: number): (number, number)
 				if not may(who) then
@@ -527,9 +547,11 @@ function Crime.init(c: any, police: any)
 	call.OnServerInvoke = Jail.call
 	Jail.init(ctx, Police, CrimeEvent)
 	RedPack.init(ctx)
+	Heat.init(ctx, Police, CrimeEvent)
 	buildAtms()
 	Police.lock = Jail.lock
 	Police.robbed = robbed
+	require(script.Parent:WaitForChild("RobStates")).init() -- (1 Jan 2027) ReplicatedStorage.RobStates, for the maps
 	Players.PlayerRemoving:Connect(function(player)
 		catch[player] = nil
 	end)

@@ -132,6 +132,15 @@ return function(Config)
 		WorkBin = { "rbxassetid://9120256647", "rbxassetid://9117636171" }, -- into the bin: Trash Can Kick 9, Plastic Trash Can 3
 		WorkScrape = { "rbxassetid://9116190959", "rbxassetid://9116814072" }, -- the scraper: Knife Fast Scraping 17, Metal Scrape 4
 		WorkPaper = { "rbxassetid://9125722225", "rbxassetid://9125722939" }, -- papers to the guest: Paper Movement
+		WorkClock = { "rbxassetid://9116728376" }, -- the shift begins: the time clock: Metal Latches 2
+		WorkSlip = { "rbxassetid://9113728639", "rbxassetid://9113728758" }, -- the pay slip: Cash Register 2, 4
+		WorkRadio = { "rbxassetid://9118026930", "rbxassetid://9118027489", "rbxassetid://9118027872" }, -- a call comes in: Radio Static 5, 11, 12
+		WorkLamp = { "rbxassetid://9119717286", "rbxassetid://9125609612", "rbxassetid://9125609743" }, -- a street lamp comes back: Switch Circuit Breaker Clicks 9, Hotel Light Switch 1, 2
+		WorkKick = { "rbxassetid://9116767882", "rbxassetid://9116766066", "rbxassetid://9116766399" }, -- the lamp post hit: Metal Pole Impact With Wrench 1, 2, 7
+		WorkBell = { "rbxassetid://9114059123", "rbxassetid://9114133866" }, -- the hotel calls: Desk Bell Rings 11, Door Chime Single Dings 5
+		Keys = { "rbxassetid://9116170825", "rbxassetid://9116172108" }, -- a car key given into the hand: Keys Grab Set Down 14, 28
+		WorkFall = { "rbxassetid://9114186811", "rbxassetid://9114186692", "rbxassetid://9114186969" }, -- the cases fall: Drop Suitcase 2, 3, 4
+		WorkGasBang = { "rbxassetid://9113551773", "rbxassetid://9113551901" }, -- the gas bottle: Boom Thump Rattling Impacts 1, 3
 		WorkDrink = { "rbxassetid://9114171849", "rbxassetid://9114171855", "rbxassetid://9114171955" }, -- a sip: Drinking Gulping 1, 2, 3
 		WorkBite = { "rbxassetid://9113138343" }, -- a bite: Apple Chew 1
 		-- (1 Jan 2027) "The last shutter" (client/TrolleyClient), all Pro Sound Effects recordings, picked by title: not heard by a person.
@@ -145,6 +154,23 @@ return function(Config)
 		TrolleyLeft = "rbxassetid://9118064969", -- he lets go: Rattling Banging Metal Cart 2
 		TrolleyStuck = "rbxassetid://9116532624", -- a shutter comes down on it: Metal Bump Rattle 5
 		TrolleyCar = "rbxassetid://9116362731", -- loaded: Mack Truck 1 (rear cargo door, close)
+		TrolleyLine = { "rbxassetid://9119717089", "rbxassetid://9119717268" }, -- the red line burns again: Switch Circuit Breaker Clicks 7, 8
+		TrolleySeen = { "rbxassetid://9119583974", "rbxassetid://9119583983" }, -- it touched him: Static Bursts 23, 24
+		TrolleyDrop = { "rbxassetid://9114200812", "rbxassetid://9113245457" }, -- two blocks fall off: Duffel Bag 7, Bag Drop Slide 5
+		TrolleyGhost = "rbxassetid://9119207871", -- out, and nobody saw him: Sliding Metal Door 1
+		TrolleyPolice = "rbxassetid://9117797611", -- a police player runs in: Police Radio Dispatcher
+		-- after every robbery (client/HeatClient): the same, not heard by a person
+		StreetCamUp = { "rbxassetid://9118941667", "rbxassetid://9118941971" }, -- a street camera wakes up ahead: a servo
+		StreetCamTurn = { "rbxassetid://9118958278", "rbxassetid://9118941971" }, -- it swings to the other side: a servo
+		StreetCamFlash = "rbxassetid://9113669552", -- it has you: Camera Flash 4
+		StreetCamClean = { "rbxassetid://9114373678", "rbxassetid://9114374050" }, -- past it: Fast Pass By Airy Whoosh
+		BountyUp = "rbxassetid://9117796078", -- a price on your head: Police Radio Dispatcher
+		RobOpen = "rbxassetid://9119081659", -- a place is open again: Shop Door Bell Small Ceramic Teapot 1
+		-- the cash truck without a gun (client/TruckClient)
+		TruckHook = "rbxassetid://9113761569", -- the cable is on: Chain Off Metal Hook
+		TruckStrain = { "rbxassetid://9126282474", "rbxassetid://9126282061" }, -- the doors give way: metal strain
+		TruckTorn = "rbxassetid://9113762168", -- it tears: Chain Off Metal Hook
+		TruckDoorsOff = "rbxassetid://9114205110", -- the doors are off: Dumpster Impact
 		-- "The red pack" (client/RedPackClient) and "The hum" (client/HumClient): the same, not heard by a person
 		RedPackRip = "rbxassetid://9116523283", -- the ATM ripped open: Metal Bangs 6
 		RedPackLast = "rbxassetid://9117079088", -- the big bundle flies: Newspaper Flutter 7

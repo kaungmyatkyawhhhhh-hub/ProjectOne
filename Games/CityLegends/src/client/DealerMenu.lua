@@ -1340,6 +1340,20 @@ function DealerMenu.close()
 	end
 end
 
+-- (1 Jan 2027) the server's own list, a moment after the screen opened with ours
+function DealerMenu.fresh(data: any)
+	local s = st
+	if not (open and s) or s.busy then
+		return
+	end
+	s.data = data
+	table.clear(s.owned)
+	for _, id in data.Owned or {} do
+		s.owned[id] = true
+	end
+	refreshAll()
+end
+
 function DealerMenu.open(data: any, callbacks: Callbacks, focus: string?)
 	if open then
 		DealerMenu.close()

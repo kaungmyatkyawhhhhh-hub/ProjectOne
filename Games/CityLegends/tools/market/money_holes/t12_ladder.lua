@@ -300,7 +300,7 @@ check("honest", "he runs: too fast for the handcuffs", thief:GetAttribute("Cuffe
 R.run(0.5) gun(cop, "out", "stungun") R.run(0.3) fire(cop, thief) R.run(0.3) gun(cop, "out", "cuffs") R.run(0.2) n = #busts fire(cop, thief) R.run(1.1)
 check("honest", "stun gun, then handcuffs: arrested", #busts == n + 1)
 meet(18) fire(cop, thief) R.run(0.1) check("cheat", "from too far", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo.why == "far")
-meet(6) drive(thief, Vector3.new(6, 0, 0)) fire(cop, E1) R.run(0.1) check("honest", "in a car: no (the old way works there)", got[cop].cuffNo ~= nil and got[cop].cuffNo.why == "far")
+meet(6) drive(thief, Vector3.new(6, 0, 0)) fire(cop, E1) R.run(0.1) check("honest", "in a car that stands: pulled out first (1 Jan)", got[cop].pulling ~= nil)
 meet(6) cop:SetAttribute("Dazed", true) fire(cop, thief) R.run(0.1) check("honest", "his shield is down: no", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo.why == "dazed") cop:SetAttribute("Dazed", nil)
 meet(6) wanted[thief] = 0 fire(cop, thief) R.run(0.1) check("cheat", "somebody nobody is after", thief:GetAttribute("Cuffed") == nil)
 meet(6) local ray = workspace.p.Raycast workspace.p.Raycast = function(_, a, d) return { Position = a + d * 0.5, Instance = workspace } end fire(cop, thief) R.run(0.1) workspace.p.Raycast = ray

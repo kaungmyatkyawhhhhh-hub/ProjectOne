@@ -4,6 +4,7 @@ debug.info = function() return "", 0 end
 local Shop = require("Shop")
 for i, p in ipairs(Shop.Cash) do p.id = 100 + i end
 Shop.Boost.id, Shop.Bundle.id, Shop.Launch.id = 201, 202, 203
+Shop.Truck.id, Shop.Robber[1].id, Shop.Robber[2].id = 204, 401, 402
 Shop.Gifts.Cash2x, Shop.Gifts.DoublePay, Shop.Gifts.Vip = 301, 302, 303
 local function copy(v) if type(v) ~= "table" then return v end local o = {} for k, x in pairs(v) do o[k] = copy(x) end return o end
 local disk = {}
@@ -119,4 +120,15 @@ local e1 = nil task.spawn(function() e1 = giftCall(h, "send", "Cash2x", 51) end)
 local e2 = nil task.spawn(function() e2 = giftCall(h, "send", "DoublePay", 51) end) R.run(3)
 os.time = t
 info("E send ok: " .. tostring(e1 and e1.ok) .. " " .. tostring(e2 and e2.ok) .. "; friend has 2x Cash " .. tostring(k:GetAttribute("Cash2x")) .. ", Double Pay " .. tostring(k:GetAttribute("DoublePay")) .. "; credits left " .. tostring(Rewards.data(PD.get(h)).GiftCredit.DoublePay))
+-- the robbers' offers (1 Jan): one truck for one payment, the two passes
+do
+	failKey = nil local p = join(151)
+	check("honest", "before: no bigger bag, no gold price", not p:GetAttribute("BigBag") and not p:GetAttribute("MostWanted"))
+	local a = receipt(p, 204, "TRUCK_ONE") R.run(4)
+	local b2 = receipt(p, 204, "TRUCK_ONE") R.run(4)
+	check("honest", "call the cash truck: paid once, one call, also when Roblox asks twice", a.d == GRANTED and b2.d == GRANTED and PD.get(p).Rewards.TruckCalls == 1, PD.get(p).Rewards.TruckCalls)
+	owns[401], owns[402] = true, true
+	local q = join(152) R.run(6)
+	check("honest", "who has the passes: the bigger bag and the gold price", q:GetAttribute("BigBag") == true and q:GetAttribute("MostWanted") == true)
+end
 finish()

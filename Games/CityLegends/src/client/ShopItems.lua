@@ -46,6 +46,12 @@ ShopItems.ART = {
 	job_taxi = "rbxassetid://77769673624323",
 	job_police = "rbxassetid://98011042938036",
 	job_tea = "rbxassetid://76624245243600",
+	jobshot_cafe = "rbxassetid://93006337420530",
+	jobshot_valet = "rbxassetid://117070156159795",
+	jobshot_janitor = "rbxassetid://84714185085792",
+	jobshot_dealer = "rbxassetid://84655268699083",
+	jobshot_fire = "rbxassetid://103845236522301",
+	jobshot_epc = "rbxassetid://135447178537762",
 	menu_garage = "rbxassetid://94568067290806",
 	menu_house = "rbxassetid://97732416986202",
 	-- (tools/ui_pack/menu_photos.py: HOUSES and the daily tasks)
@@ -75,6 +81,10 @@ add("launch", Shop.Launch.id, "Product", "LAUNCH EDITION")
 for _, p in require(Shared:WaitForChild("SkyfreightRules")).Packs do
 	add(p.key, p.id, "Product", "Skyfreight Crate " .. p.count .. "x") -- (sold on the crates' screen)
 end
+for _, r in Shop.Robber do
+	add(r.key, r.id, "Pass", r.name, nil, r.pass)
+end
+add(Shop.Truck.key, Shop.Truck.id, "Product", Shop.Truck.name)
 for key, pass in ShopItems.PASS do
 	add("gift_" .. key, Shop.Gifts[pass], "Product", if items[key] then items[key].name else pass, nil, pass)
 end
@@ -114,6 +124,14 @@ function ShopItems.price(item: Item, fn: (number?) -> ())
 	end)
 end
 
+-- (1 Jan 2027) every price is asked for quietly a while after the start: the shop opens with them on it, not with "..."
+task.delay(25, function()
+	for _, item in items do
+		ShopItems.price(item, function() end)
+		task.wait(0.4)
+	end
+end)
+
 function ShopItems.owns(key: string): boolean
 	return player:GetAttribute(ShopItems.PASS[key]) == true
 end
@@ -125,6 +143,8 @@ function ShopItems.state(item: Item): string?
 	local key = item.key
 	if ShopItems.PASS[key] then
 		return if ShopItems.owns(key) then "OWNED" else nil
+	elseif item.kind == "Pass" and item.pass then -- (the robbers' passes)
+		return if player:GetAttribute(item.pass) == true then "OWNED" else nil
 	elseif key == "starter" then
 		return if player:GetAttribute("StarterPick") == true then "PICK YOUR CAR" elseif player:GetAttribute("StarterPack") == true then "OWNED" else nil
 	elseif key == "garage" then
@@ -137,7 +157,7 @@ function ShopItems.state(item: Item): string?
 	return nil
 end
 -- the attributes that change what an item says
-ShopItems.WATCH = { "Cash2x", "DoublePay", "Vip", "StarterPick", "StarterPack", "StarterNoCar", "BayRoom", "Launch", "BoostLeft", "GiftCreditCash2x", "GiftCreditDoublePay", "GiftCreditVip" }
+ShopItems.WATCH = { "Cash2x", "DoublePay", "Vip", "StarterPick", "StarterPack", "StarterNoCar", "BayRoom", "Launch", "BoostLeft", "GiftCreditCash2x", "GiftCreditDoublePay", "GiftCreditVip", "BigBag", "MostWanted" }
 
 -- on sale for this player right now
 function ShopItems.offered(key: string): Item?
@@ -146,6 +166,8 @@ function ShopItems.offered(key: string): Item?
 		return nil
 	elseif key == "launch" then
 		return if Shop.launchOpen(Workspace:GetServerTimeNow()) or player:GetAttribute("Launch") == true then item else nil
+	elseif key == Shop.Truck.key then
+		return if Workspace:GetAttribute("TruckNext") and not Workspace:GetAttribute("TruckStart") then item else nil -- (only where it drives, and not while it does)
 	elseif key == "passes3" then
 		return if ShopItems.ownsAnyPass() then nil else item
 	elseif key == "boost" then

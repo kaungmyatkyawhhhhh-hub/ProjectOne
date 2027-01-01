@@ -9,15 +9,33 @@ local HopData = {}
 HopData.Rate = 1.5 -- a second
 HopData.Nose, HopData.Tail, HopData.Lead = 0.129, 0.1, 0.07 -- studs, studs, seconds
 HopData.Long = 10.2 -- studs between the axles
-HopData.Seconds = 9 -- it stops by itself
-HopData.Still = 3 -- studs a second: faster than this, no bounce
+-- (owner, 1 Jan: "i want the bounce to keep going even when im still driving": it goes on, at any speed, until the button is pressed again)
 HopData.Gap = 0.6 -- seconds between two presses
-HopData.Key = Enum.KeyCode.Zero -- (every letter is taken; J = the leaderboard)
+-- (owner, 1 Jan: "i want them to physically press them inside the car": no key on the keyboard, only the button itself)
+HopData.Touch = 0.16 -- seconds until the driver's finger is on the button
 
--- the key in the cabin: at = studs from the middle of the steering wheel, face = the way it looks
+-- the driver's right hand on its way to the button: where (the car's space) and since when
+HopData.hand = nil :: { at: Vector3, t0: number }?
+-- 0 = on the wheel, 1 = on the button
+function HopData.reach(): (number, Vector3)
+	local h = HopData.hand
+	if not h then
+		return 0, Vector3.zero
+	end
+	local t = os.clock() - h.t0
+	local k = if t < HopData.Touch then t / HopData.Touch elseif t < 0.3 then 1 else 1 - (t - 0.3) / 0.28
+	if k <= 0 then
+		HopData.hand = nil
+		return 0, Vector3.zero
+	end
+	return k * k * (3 - 2 * k), h.at
+end
+
+-- the key in the cabin: at = studs from the middle of the steering wheel to the top of the button's frame, face = the way it looks
+-- (its shape: client/HopKey, made for exactly these places by build/swarm35/hopbutton/spec.py)
 HopData.Cars = {
-	bentz_s680 = { at = Vector3.new(1.94, 0.02, -0.66), face = Vector3.new(0, 0.919, 0.394) },
-	bentz_gls = { at = Vector3.new(1.84, -0.11, -0.39), face = Vector3.new(0, 0.824, 0.566) },
+	bentz_s680 = { at = Vector3.new(0.7851, 0.0664, -0.6872), face = Vector3.new(0, 0.877, 0.48) },
+	bentz_gls = { at = Vector3.new(0.9945, -0.0252, -0.4482), face = Vector3.new(0, 0.5, 0.866) },
 } :: { [string]: { at: Vector3, face: Vector3 } }
 
 -- t = seconds since it began: the body's lift (studs), how fast it moves (studs a second), nose up (radians)
@@ -31,7 +49,7 @@ end
 -- the driver's own car, once a frame (client/Driving/Step). s keeps hopK (how much of it, 0..1) and hopT
 function HopData.step(s: any, dt: number): (number, number, number)
 	local t0 = s.model:GetAttribute("Hop")
-	local on = type(t0) == "number" and s.vel.Magnitude < HopData.Still
+	local on = type(t0) == "number"
 	local k = s.hopK or 0
 	if not on and k < 0.01 then
 		s.hopK, s.hopT = 0, nil

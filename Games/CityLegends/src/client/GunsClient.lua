@@ -169,6 +169,14 @@ local function pick(inCar: boolean): Aim?
 				best = { pos = r.Position, radius = 2, key = p, part = r }
 			end
 		end
+		if not best then -- (1 Jan: a wanted driver whose car stands: out of it)
+			for _, p in Players:GetPlayers() do
+				local r = if p ~= player and not p.Character and not officer(p) and wanted(p) then rootOf(p) else nil
+				if r and (r.Position - root.Position).Magnitude < gun.pull and r.AssemblyLinearVelocity.Magnitude < gun.pullUnder then
+					best = { pos = r.Position, radius = 4, key = p, part = r }
+				end
+			end
+		end
 		return best
 	end
 	local list: { { a: Aim, off: number } } = {}
@@ -915,6 +923,21 @@ local function onPush(m: any)
 	elseif m.kind == "cuffed" then
 		Audio.play("CuffsClick", 0.7)
 		UI.toast("HANDCUFFS!", Config.Theme.Danger)
+	elseif m.kind == "pulling" then
+		Audio.play("CuffsDraw", 0.6)
+		UI.toast("Pulling him out of the car", Config.Theme.Warning)
+	elseif m.kind == "pulled" then
+		Audio.play("TrolleyPolice", 0.9)
+		UI.toast("They pull you out: DRIVE!", Config.Theme.Danger)
+	elseif m.kind == "pullDone" then
+		Audio.play("TruckDoorsOff", 0.5, 1.4)
+	elseif m.kind == "out" then
+		Audio.play("TruckDoorsOff", 0.5, 1.4)
+		UI.toast("Out of the car: RUN!", Config.Theme.Danger)
+		task.spawn(OnFoot.getOut)
+	elseif m.kind == "pullLost" then
+		Audio.play("CuffsSlip", 0.5)
+		UI.toast(if officer(player) then "He drove off" else "Away from them: go!", if officer(player) then Config.Theme.Warning else Config.Theme.Money)
 	elseif m.kind == "cuffDone" then
 		Audio.play("CuffsLock", 0.8)
 	elseif m.kind == "cuffLost" then

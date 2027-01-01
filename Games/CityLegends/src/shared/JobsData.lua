@@ -14,11 +14,12 @@ return {
 		police = "Catch wanted players: stay close until the bar is full.",
 		tea = "Stand at the counter. Serve customers for tips.",
 		fuel = "Work the pumps. Fill customers' tanks for tips.",
-		cafe = "Mix the order, pour to the line, carry it to the table.",
-		epc = "Find the dead fuse. Main switch off first!",
-		fire = "Water or powder? Put the fire out before it all burns.",
+		cafe = "Hear the order, mix it, pour to the line, carry it to the table.",
+		epc = "Dark street! Find the dead fuse, bring the lamps back.",
+		fire = "Take a call, aim the hose, save what burns.",
+		valet = "Park the guests' cars without a scratch. Carry bags.",
 		janitor = "Mop, throw, scrape: clean the floor before the inspector.",
-		dealer = "Find the car the guest wants. Ask for more, but not too much.",
+		dealer = "Find his car, take him for a drive, make the deal.",
 		mall = "Work the boutique counter. Serve shoppers for tips.",
 	},
 	-- the same in a few words, for the tall cards (4 jobs or fewer)
@@ -32,6 +33,7 @@ return {
 		fire = "Put the fires out",
 		janitor = "Mop, throw, scrape",
 		dealer = "Find his car, make the deal",
+		valet = "Park cars, carry bags",
 	},
 	-- field jobs' vehicles: an existing car re-painted (fictional livery, no logos), driven only by the
 	-- job holder (it is their car slot), gone when they quit. The car's model must have Customs paint
@@ -42,7 +44,7 @@ return {
 		taxi = { car = "toyoka_chaser", label = "TAXI", look = { paint = { 236, 186, 34 }, accent = { 24, 24, 26 }, finish = "gloss", plate = "TAXI" } },
 		epc = { car = "toyoka_alfard", label = "EPC VAN", look = { paint = { 232, 234, 232 }, accent = { 30, 92, 168 }, finish = "gloss", plate = "EPC" } },
 		-- (no fire engine exists yet: a red van)
-		fire = { car = "toyoka_alfard", label = "FIRE VAN", look = { paint = { 78, 0, 1 }, accent = { 240, 240, 236 }, finish = "gloss", plate = "FIRE" } },
+		fire = { car = "toyoka_alfard", label = "FIRE VAN", look = { paint = { 186, 12, 12 }, accent = { 240, 240, 236 }, finish = "gloss", plate = "FIRE" } },
 		police = { car = "toyoka_chaser", label = "PATROL CAR", look = { paint = { 244, 246, 250 }, accent = { 28, 56, 138 }, finish = "gloss", plate = "POLICE" } },
 	},
 	VehicleCooldown = 10, -- seconds between two job vehicle spawns

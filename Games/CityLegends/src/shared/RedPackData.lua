@@ -9,9 +9,10 @@
 
 local D = {}
 
-D.Quiet = { notes = 9, every = 0.55, near = 4, far = 16, wide = 17, share = 0.75 }
-D.Loud = { notes = 13, every = 0.12, near = 7, far = 34, wide = 42, share = 1 }
-D.Reds = 3
+-- (1 Jan, owner: too fast: 9 to 13 s before.) It coughs them out in waves, wait = s between two: you can always run off with what you have
+D.Quiet = { notes = 21, waves = 3, every = 0.95, wait = 2.4, near = 4, far = 16, wide = 19, share = 0.75 }
+D.Loud = { notes = 30, waves = 3, every = 0.16, wait = 8.2, near = 7, far = 32, wide = 36, share = 1 }
+D.Reds = 6 -- two in every wave
 D.Air = 1.1 -- s a note is in the air
 D.Life = { 7, 12 } -- s it lies and slides in the wind, then it is gone
 D.Wind = { 0.8, 2.2 } -- studs/s
@@ -23,7 +24,7 @@ D.Fuse = 0.8 -- ...this long
 D.Burst = 8.5 -- and paints everybody this close
 D.Kick = 2.8 -- this close while it ticks: kicked away...
 D.KickFar = 17 -- ...so far
-D.Cost = 0.15 -- of the bag, when it paints you
+D.Cost = 0.15 -- of what the rest of the notes is worth, when it paints you
 D.Fastest = 34
 D.Leash = 80
 
@@ -38,7 +39,7 @@ function D.plan(seed: number, loud: boolean): any
 	local each = K.share / (K.notes - 1 + D.Last)
 	local reds = {}
 	for i = 1, D.Reds do
-		reds[math.floor((i - 0.4) * K.notes / D.Reds)] = true -- (one in every third, never the first or the last)
+		reds[math.floor((i - 0.4) * K.notes / D.Reds)] = true -- (spread out, never the first or the last)
 	end
 	local t = 0.35
 	for i = 1, K.notes do
@@ -58,7 +59,7 @@ function D.plan(seed: number, loud: boolean): any
 			local n = notes[#notes]
 			table.insert(notes, { t = t + 0.15, x = n.x + rng:NextNumber(-2.5, 2.5), z = math.max(3, n.z + rng:NextNumber(-2, 2)), life = 30, pay = 0, red = true })
 		end
-		t += K.every
+		t += if i % (K.notes // K.waves) == 0 then K.wait else K.every
 	end
 	local ends = 0
 	for _, n in notes do

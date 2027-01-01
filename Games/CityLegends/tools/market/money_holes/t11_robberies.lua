@@ -30,7 +30,7 @@ ctx.playerCars = Instance.new("Folder")
 ctx.goals = { feature = function() end }
 local got, wanted, told = {}, {}, 0
 local function remote(name) remotes[name] = { FireClient = function(_, p, m) got[p] = got[p] or {} if type(m) == "table" and rawget(m, "kind") then got[p][m.kind] = m got[p].n = (got[p].n or 0) + 1 end end, FireAllClients = function() end, OnServerEvent = R.signal() } end
-for _, n in ipairs({ "RobPush", "GunPush", "GunFx", "TruckPush", "GunShot" }) do remote(n) end
+for _, n in ipairs({ "RobPush", "GunPush", "GunFx", "TruckPush", "GunShot", "TruckCall" }) do remote(n) end
 local Police = { onBusted = {}, getWanted = function(p) return wanted[p] or 0 end, setWanted = function(p, n) wanted[p] = n p:SetAttribute("Wanted", n) end,
 	mayRob = function(p) return p:GetAttribute("Officer") == nil and p:GetAttribute("Lockup") == nil end, robbed = function() told = told + 1 end }
 workspace:SetAttribute("Dropoff", Vector3.new(0, 0, 0))
@@ -389,19 +389,88 @@ do
 	C.Robberies.Jump = nil
 end
 
+---------------- the truck without a gun: the cable (1 Jan)
+local hookOn = function(q) remotes.TruckCall.OnServerEvent:Fire(q) end
+local way = Path.way(1)
+info(string.format("the truck's ways: %.0f s and %.0f s of road", way.length / D.Truck.Sps, Path.way(2).length / D.Truck.Sps))
+local function behind(q, back, side) -- side 0 = in the lane of its lock, 1 = the other side of the doors
+	local t = 1e9 + R.now
+	local pos, dir = Path.now(t)
+	if not pos then return false end
+	local p0 = Path.lane(t, back)
+	if side ~= 0 then p0 = pos - dir * back + dir:Cross(Vector3.yAxis) * (Path.spot(t) == 0 and side * 7 or -Path.spot(t) * 5) end
+	drive(q, Vector3.new(p0.X, p0.Y, p0.Z), 78)
+	return true
+end
+local function fresh(id)
+	waitTruck()
+	local q = person(id)
+	R.run(math.max(0, workspace:GetAttribute("TruckStart") - (1e9 + R.now)) + 1)
+	return q
+end
+local function pulls(q, side, most, slow) -- slow = s until he follows when the lock slides
+	local since, at0, want = R.now, Path.spot(1e9 + R.now), R.now
+	while not workspace:GetAttribute("TruckOpen") and R.now < since + most do
+		local spot = Path.spot(1e9 + R.now)
+		if spot ~= at0 then at0, want = spot, R.now + (slow or 0) end
+		if not behind(q, 25, R.now < want and 1 or side) then break end
+		R.run(0.1)
+	end
+	return R.now - since
+end
+p = fresh(21) behind(p, 25, 0) R.run(0.1)
+check("honest", "behind the truck without touching anything: no star", wanted[p] == nil and not p:GetAttribute("Hooked"))
+R.run(2) behind(p, 70, 0) hookOn(p) check("cheat", "throws the hook from too far", not p:GetAttribute("Hooked"))
+behind(p, 25, 0) hookOn(p)
+check("honest", "the hook holds: stars, and the police hear it", p:GetAttribute("Hooked") == true and wanted[p] == D.Truck.Stars)
+local quickest = pulls(p, 0, 90, 0.5)
+check("honest", "alone, half a second late every time: open in 18 to 30 s, its way is longer than that", workspace:GetAttribute("TruckOpen") ~= nil and quickest >= 17 and quickest <= 30 and Path.way(1).length / D.Truck.Run > 120, string.format("%.0f s", quickest))
+check("honest", "the cable is off again", p:GetAttribute("Hooked") == nil)
+chase({ p }, D.Truck.Bags * D.Truck.BagEvery + 4, false)
+check("honest", "all the bags fall before the truck is gone", (p:GetAttribute("Loot") or 0) >= D.Truck.Bags * D.Truck.Min * boost * 0.99, money(p:GetAttribute("Loot") or 0))
+cars[p] = nil p:SetAttribute("Loot", nil)
+p = fresh(22) behind(p, 25, 0) hookOn(p) local plain = pulls(p, 1, 60)
+check("honest", "1 Jan: never in the light, only close behind it: it opens too, slower", workspace:GetAttribute("TruckOpen") ~= nil and plain > quickest * 1.3 and plain < 42, string.format("%.0f s", plain))
+chase({ p }, D.Truck.Bags * D.Truck.BagEvery + 4, false) cars[p] = nil p:SetAttribute("Loot", nil)
+p = fresh(24) behind(p, 25, 0) hookOn(p)
+local function far(back, side, s) local stop = R.now + s while R.now < stop do local pos, dir = Path.now(1e9 + R.now) local q = pos - dir * back + dir:Cross(Vector3.yAxis) * side drive(p, Vector3.new(q.X, q.Y, q.Z), 78) R.run(0.1) end end
+far(25, 14, 20) check("honest", "two lanes beside it, or next to it: nothing moves", (workspace:GetAttribute("TruckDoors") or 1) > 0.95, workspace:GetAttribute("TruckDoors"))
+far(95, 0, 0.8) far(40, 0, 0.5) check("honest", "1 Jan: one moment too far: the cable holds", p:GetAttribute("Hooked") == true)
+far(95, 0, 2)
+check("honest", "falls back too far: the cable tears", p:GetAttribute("Hooked") == nil and got[p].torn ~= nil)
+cars[p] = nil
+p = fresh(23) p:SetAttribute("Officer", true) behind(p, 25, 0) hookOn(p)
+check("cheat", "a police player hooks it", p:GetAttribute("Hooked") == nil) p:SetAttribute("Officer", nil)
+p:SetAttribute("Loot", C.Bank.MaxLoot) hookOn(p) check("cheat", "with a full bag", p:GetAttribute("Hooked") == nil) p:SetAttribute("Loot", nil)
+cars[p] = nil hookOn(p) check("cheat", "without a car", p:GetAttribute("Hooked") == nil)
+-- a truck somebody paid for
+while workspace:GetAttribute("TruckStart") do R.run(1) end R.run(40)
+PD.get(p).Loaded, PD.get(p).Rewards = true, { TruckCalls = 1 }
+R.run(8)
+check("honest", "a truck he called: it comes now, and is used up", workspace:GetAttribute("TruckStart") ~= nil and PD.get(p).Rewards.TruckCalls == 0)
+R.run(200) check("honest", "...only one", PD.get(p).Rewards.TruckCalls == 0)
+
+-- a robber with more room in the bag
+p = person(24) p:SetAttribute("BigBag", true) local plain = person(25)
+check("honest", "the bigger bag: a fifth more room, for the others as before", Rob.cap(p) == math.floor(C.Bank.MaxLoot * 1.2 + 0.5) and Rob.cap(plain) == C.Bank.MaxLoot, money(Rob.cap(p)))
+local sums = {}
+for i, q in ipairs({ p, plain }) do local sum = 0 for _ = 1, 40 do q:SetAttribute("Loot", Rob.cap(q)) sum = sum + Rob.payout(q, Rob.cap(q)) q:SetAttribute("Loot", nil) R.run(60) end sums[i] = sum end
+check("cheat", "the bigger bag, forty full ones in an hour: the same limit, past it a tenth", sums[1] <= sums[2] * 1.08, money(sums[1]) .. " / " .. money(sums[2]))
+
+
 ---------------- what a good player makes a minute (level 20, average luck): the pay of a visit / the time it takes
 boost = 1.4
 local mean = function(k, v) return (k + v) / 2 * boost end
 local B, S, cd = C.Bank, C.Luxe.Showcase, require("CrimeData")
 local mid = D.Streak[3]
 local rows = {
-	{ "two ATMs by the plaza, quiet", 2 * mean(cd.Atm.Min, cd.Atm.Max), 2 * 25 + 60 + 40 },
+	{ "one ATM after another, loud, every note", mean(cd.Atm.Min, cd.Atm.Max), 5 + 30 + 35, 1 }, -- (1 Jan: cash at once, so no drop-off and no streak)
 	{ "the bank, quiet, out in time", math.min(B.MaxLoot, 12 * mean(B.GrabMin, B.GrabMax)), 12 + 60 + 20 + 80 + 150 }, -- (vault, carts, out, to the river, the way there)
-	{ "the Gems Museum, seven cases", math.min(S.MaxLoot, 7 * mean(S.CaseMin, S.CaseMax)), 7 * 6 + 20 + 110 + 110 },
-	{ "the cash truck, six bags", math.min(B.MaxLoot, 6 * mean(D.Truck.Min, D.Truck.Max)), 40 + 45 + 60 + 60 },
+	{ "the Gems Museum, ten cases", math.min(S.MaxLoot, 10 * mean(S.CaseMin, S.CaseMax)), 10 * 6 + 20 + 110 + 110 },
+	{ "the cash truck, eleven bags", math.min(B.MaxLoot, 11 * mean(D.Truck.Min, D.Truck.Max)), 40 + 45 + 60 + 60 },
 }
 for _, r in ipairs(rows) do
-	local per = r[2] * mid / (r[3] / 60)
+	local per = r[2] * (r[4] or mid) / (r[3] / 60)
 	info(string.format("%-34s %s a bag, %s a minute with a streak of 3", r[1], money(r[2]), money(per)))
 	check("honest", "worth it next to a delivery ($1,370), not twice the bank", per > 900 and per < 5000)
 end

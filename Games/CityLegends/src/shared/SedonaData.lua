@@ -55,19 +55,19 @@ local D = {
 	SeeTime = 0.3, -- s in the light until you are seen
 	Lag = 0.12, -- s the server sees you later than you are there
 
-	Quiet = 75, -- s until the alarm goes by itself
+	Quiet = 125, -- s until the alarm goes by itself
 	ChaseWait = 1.6, -- s from the alarm to the first floor
-	ChaseFloor = 0.85, -- s a floor
+	ChaseFloor = 1.25, -- s a floor
 	ChaseEvery = 0.5, -- each so many s in that light...
 	ChaseShare = 0.06, -- ...this share of the bag falls out (never under RobData.Floor)
-	Most = 40, -- s after the alarm the winch lets you down by itself
+	Most = 50, -- s after the alarm the winch lets you down by itself
 
 	-- what there is to take
-	Small = 8,
-	SmallPay = { 260, 340 },
+	Small = 17, -- (1 Jan, owner: too fast: 8 bigger ones before)
+	SmallPay = { 150, 200 },
 	StarPay = 1800, -- the star of the house: on one of the two highest floors
 	Reach = 4.6,
-	StarHold = 0.9, -- s in front of the star until it is his (it wakes the hotel: never by just passing it)
+	StarHold = 1.3, -- s in front of the star until it is his (it wakes the hotel: never by just passing it)
 	Stars = 2,
 	Closed = 300, -- s until it can be robbed again
 	Again = 15, -- ...for somebody who came down with nothing
@@ -117,13 +117,21 @@ function D.plan(seed: number): Plan
 			plan.rooms[i] = { at = at, dark = dark }
 		end
 	end
+	local used: { [number]: boolean } = {} -- (one thing a room, and nothing right beside the star: you would wake the hotel by mistake)
 	local function put(row: number, last: number?, star: boolean?): number
 		local bay = 0
-		for _ = 1, 60 do
+		for _ = 1, 120 do
 			bay = rng:NextInteger(0, D.Bays - 1)
 			-- (never in a room that is always lit, never straight below the one before; the star not where the winch stops)
-			if not D.Always[bay + row * D.Bays] and (if last then math.abs(bay - last) >= 2 else math.abs(bay - 5.5) > 2) then
+			local i = bay + row * D.Bays
+			if not D.Always[i] and not used[i] and (if last then math.abs(bay - last) >= 2 else math.abs(bay - 5.5) > 2) then
 				break
+			end
+		end
+		used[bay + row * D.Bays] = true
+		if star then
+			for k = -1, 1 do
+				used[bay + k + row * D.Bays], used[bay + k + (row - 1) * D.Bays] = true, true
 			end
 		end
 		table.insert(plan.things, { u = (bay + 0.5) * D.Bay, y = D.Base + row * D.Floor + 5.2, room = bay + row * D.Bays, star = star })

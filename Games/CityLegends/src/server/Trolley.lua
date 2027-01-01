@@ -6,7 +6,8 @@
 	One run for the branch, blocks for each player of his own: a friend takes nothing away from you.
 	Attributes on workspace: Trolley = "seed,start,alarm" while it runs (alarm 0 = still silent). On the player: InTrolley (in the
 	rooms), Push = share of his speed behind the trolley (client/Sprint), Blocks = "n/cap" on it.
-	Remotes: TrolleyPush { kind = "in" | "took" | "out" | "car" | "left" | "stuck" | "lost" | "full" }, TrolleyCall (let go of it).
+	Remotes: TrolleyPush { kind = "in" | "took" | "out" | "car" | "left" | "stuck" | "lost" | "full"
+	| "seen" (by a camera or the line: amount = what the blocks he lost were worth) | "slipped" (out, and nobody had seen him) | "police" }, TrolleyCall (let go of it).
 	The room: workspace.CentralBank, made by tools/yangon/CentralBank33.luau. Without it this stays off. Off: Config.Robberies.Trolley.
 ]]
 
@@ -22,8 +23,8 @@ local Rob = require(script.Parent:WaitForChild("Rob"))
 
 local Trolley = {}
 
-type Cart = { character: Model, model: Model?, n: number, cap: number, worth: number, out: boolean }
-type Man = { character: Model, room: number, x: number, z: number, nextAt: number, lastAt: number, lastPos: Vector3, had: { [number]: boolean } }
+type Cart = { character: Model, model: Model?, n: number, cap: number, worth: number, out: boolean, pays: { number } }
+type Man = { character: Model, room: number, x: number, z: number, nextAt: number, lastAt: number, lastPos: Vector3, had: { [number]: boolean }, calm: number }
 type Run = { seed: number, plan: any, t0: number, alarm: number?, by: Player, men: { [Player]: Man }, had: { [number]: any }, any: boolean, empty: number }
 
 local ctx: any
@@ -89,9 +90,26 @@ local function stack(c: Cart, root: BasePart)
 		m.Parent = c.character
 		return
 	end
-	local i = c.n - 1 -- four on a layer
+	if c.n % 2 == 0 then
+		return -- (two blocks are one bundle on it)
+	end
+	local i = c.n // 2 -- four on a layer
 	local b = kit("Bundle", Vector3.new(2.28, 0.53, 1.06))
 	weld(m, root, b, CART * CFrame.new(-1.25 + 2.5 * (i % 2), 0.3 + 0.55 * (i // 4), -0.6 + 1.2 * (i // 2 % 2)))
+end
+
+-- the block on top falls off
+local function unstack(c: Cart)
+	local m = c.model
+	local top: any = nil
+	for _, p in if m then m:GetChildren() else {} do
+		if p.Name == "Bundle" then
+			top = p
+		end
+	end
+	if top then
+		top:Destroy()
+	end
 end
 
 local function shows(player: Player, c: Cart)
@@ -170,12 +188,12 @@ local function goIn(r: Run, player: Player, line: number)
 	local x, z = D.own(at.Position)
 	drop(player)
 	r.men[player] = {
-		character = player.Character :: Model, room = D.section(x), x = x, z = z, nextAt = now() + 0.6, lastAt = now(), lastPos = at.Position, had = {},
+		character = player.Character :: Model, room = D.section(x), x = x, z = z, nextAt = now() + 0.6, lastAt = now(), lastPos = at.Position, had = {}, calm = now() + 1.5,
 	}
 	r.had[player.UserId] = true
 	player:SetAttribute("InTrolley", true)
 	place(player, at)
-	local c: Cart = { character = player.Character :: Model, model = nil, n = 0, cap = cap, worth = 0, out = false }
+	local c: Cart = { character = player.Character :: Model, model = nil, n = 0, cap = cap, worth = 0, out = false, pays = {} }
 	carts[player] = c
 	local root = Who.foot(player)
 	if root then
@@ -204,6 +222,9 @@ local function pressed(player: Player, line: number)
 		if player:GetAttribute("Officer") then
 			place(player, doors[line].into) -- (police: in after them, nothing else)
 			push:FireClient(player, { kind = "cop" })
+			for robber in r.men do
+				push:FireClient(robber, { kind = "police" })
+			end
 			return
 		end
 		if r.had[player.UserId] then
@@ -213,7 +234,7 @@ local function pressed(player: Player, line: number)
 	if not Police.mayRob(player) then
 		return
 	end
-	if ((player:GetAttribute("Loot") :: number?) or 0) >= Config.Bank.MaxLoot then
+	if ((player:GetAttribute("Loot") :: number?) or 0) >= Rob.cap(player) then
 		push:FireClient(player, { kind = "full" })
 		return
 	end
@@ -232,7 +253,7 @@ end
 ---------------------------------------------------------------------
 local function take(r: Run, player: Player, m: Man, c: Cart, x: number, z: number, pos: Vector3)
 	local loot = (player:GetAttribute("Loot") :: number?) or 0
-	if now() < m.nextAt or c.n >= c.cap or loot >= Config.Bank.MaxLoot then
+	if now() < m.nextAt or c.n >= c.cap or loot >= Rob.cap(player) then
 		return
 	end
 	for i, b in r.plan.blocks do
@@ -245,21 +266,56 @@ local function take(r: Run, player: Player, m: Man, c: Cart, x: number, z: numbe
 			end
 			m.had[i] = true
 			m.nextAt, m.lastAt, m.lastPos = now() + D.Every, now(), pos
-			alarm(r, player) -- (the first one, when it was still silent)
-			local total, added = Rob.addLoot(player, b.pay, Config.Bank.MaxLoot, true, "bank")
+			local total, added = Rob.addLoot(player, b.pay, Config.Bank.MaxLoot, r.alarm ~= nil, "bank")
 			player:SetAttribute("BankLoot", true)
 			c.n += 1
 			c.worth += added
+			table.insert(c.pays, added)
 			r.any = true
 			local root = Who.foot(player)
 			if root then
 				stack(c, root)
 			end
 			shows(player, c)
-			push:FireClient(player, { kind = "took", i = i, n = c.n, cap = c.cap, red = b.red, amount = added, total = total, full = c.n >= c.cap or total >= Config.Bank.MaxLoot })
+			push:FireClient(player, { kind = "took", i = i, n = c.n, cap = c.cap, red = b.red, amount = added, total = total, full = c.n >= c.cap or total >= Rob.cap(player) })
 			return
 		end
 	end
+end
+
+-- the camera's circle or the line on the floor touched him: the alarm; when it rings already, the blocks on top
+local function seen(r: Run, player: Player, m: Man, x: number, z: number, y: number)
+	local at = now()
+	local t = at - r.t0
+	local feet = y - D.Stand
+	if at < m.calm or not D.touch(r.plan, x, z, feet, t - D.Late[1]) then
+		return
+	end
+	local e = D.touch(r.plan, x, z, feet, t - D.Late[2])
+	if not e then
+		return
+	end
+	m.calm = at + D.Calm
+	local lost = 0
+	local c = carts[player]
+	if r.alarm and c and c.n > 0 then
+		local pay = 0
+		for _ = 1, math.min(D.Cost, c.n) do
+			pay += table.remove(c.pays) or 0
+			c.n -= 1
+			if c.n % 2 == 0 then
+				unstack(c)
+			end
+		end
+		local was = (player:GetAttribute("Loot") :: number?) or 0
+		Rob.take(player, pay)
+		lost = was - ((player:GetAttribute("Loot") :: number?) or 0)
+		c.worth = math.max(0, c.worth - lost)
+		shows(player, c)
+	end
+	local first = not r.alarm
+	alarm(r, player)
+	push:FireClient(player, { kind = "seen", by = e.kind, lost = lost, first = first })
 end
 
 -- through a line: only through its free opening, and only as far as it was still open a moment ago. false = that was no way
@@ -302,7 +358,11 @@ local function step(r: Run, player: Player, m: Man, t: number?)
 		m.room = room
 	end
 	m.x, m.z = x, z
+	seen(r, player, m, x, z, y)
 	local c = carts[player]
+	if r.alarm and ((player:GetAttribute("WantedLeft") :: number?) or 0) < D.HoldStars then
+		wanted(player, if c then c.cap else D.Goods.cap) -- (the alarm rings: the stars don't run out while he is still in the bank)
+	end
 	if c then
 		take(r, player, m, c, x, z, pos)
 	end
@@ -317,10 +377,20 @@ local function step(r: Run, player: Player, m: Man, t: number?)
 			c.out = true
 		end
 		leave(r, player, "out")
+		place(player, doors[door].out)
 		if r.alarm then
 			Rob.loud(player) -- (from here on the way back counts)
+		elseif player:GetAttribute("Loot") and c and c.n > 0 then
+			-- nobody saw him: two stars, a moment later. There is always a way home to win
+			task.delay(4, function()
+				if player.Parent and player:GetAttribute("Loot") and not player:GetAttribute("Lockup") then
+					Police.setWanted(player, math.max(Police.getWanted(player), D.SlipStars), "central")
+					Rob.loud(player)
+					Police.robbed("central", player, "CB Bank, The Central", D.Pos)
+				end
+			end)
+			push:FireClient(player, { kind = "slipped" })
 		end
-		place(player, doors[door].out)
 	end
 end
 
@@ -440,6 +510,14 @@ local function door(line: number, words: string, name: string, x: number, z: num
 	p.Triggered:Connect(function(player: Player)
 		pressed(player, line)
 	end)
+end
+
+-- (only for the offline test: he stands in that room)
+function Trolley.test(player: Player, room: number)
+	local m = run and run.men[player]
+	if m then
+		m.room = room
+	end
 end
 
 function Trolley.isIn(player: Player): boolean

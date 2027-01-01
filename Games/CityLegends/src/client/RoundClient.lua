@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
@@ -55,7 +56,7 @@ local function free(): boolean
 end
 
 local function say(words: string, small: string, color: string)
-	Pack.band(UI.screen(), words, small, color, if UI.isTouch then 0.365 else 0.285, 2.4)
+	TopRow.add("Band", Pack.band(UI.screen(), words, small, color, if UI.isTouch then 0.365 else 0.285, 2.4))
 	SidePage.sound("RoundGoal", 0.6, function()
 		Audio.ui("Tab", 1.26)
 	end)

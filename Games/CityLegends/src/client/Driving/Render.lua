@@ -5,6 +5,7 @@
 	through getters, so this sees their live values exactly as before.
 ]]
 
+local HopData = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("HopData")) -- (the hand on the bounce button)
 local CarScreens = require(script.Parent.Parent:WaitForChild("CarScreens")) -- the screens, dash clocks and mirrors of your own car
 
 local TyreSound = require(script.Parent.Parent:WaitForChild("TyreSound"))
@@ -229,6 +230,10 @@ return function(E: any)
 				local wheelCF = s.steerMount * CFrame.Angles(0, 0, s.handRot)
 				for _, arm in s.localArms do
 					local handPos = (wheelCF * CFrame.new(arm.grip)).Position
+					if arm.shoulder.X > s.steerMount.Position.X then -- (the right hand presses the bounce button)
+						local k, at = HopData.reach()
+						handPos = handPos:Lerp(at, k)
+					end
 					local fore, glove = arm.fore, arm.glove
 					if fore then
 						local upperCF, foreCF = CarBuilder.solveArm(arm.shoulder, handPos, arm.upperLen, arm.foreLen, arm.pole)
@@ -562,7 +567,7 @@ return function(E: any)
 		s.blurPulse = math.max(0, s.blurPulse - dt * 14)
 		-- (owner, 2026-11-03: "the shaking at top speed is too much ... unrealistic") a real camera at
 		-- speed rumbles slowly and a little; it was a fast jitter. Smaller and about 9 times a second now
-		local speedShake = 0.008 * math.min(fx * 6, 1) + math.max(0, fx - 0.3) * 0.05
+		local speedShake = math.max(0, fx - 0.5) * 0.02 -- (1 Jan 2027, owner: "vibrating a bit": nothing below half speed)
 		local shakeAmt = (speedShake + s.shake * 0.5) * cfx.shake
 		local shakeOffset = Vector3.new(math.noise(t * 9, 0, 1), math.noise(0, t * 8, 2), 0) * shakeAmt
 		local function setBlur(size: number)
@@ -609,15 +614,23 @@ return function(E: any)
 		CameraLook.update(dt, mphNow)
 		local lookK = if interior then 0 else CameraLook.amount()
 		local function orbit(camPos: Vector3, lookAt: Vector3): (Vector3, Vector3)
-			if interior or not CameraLook.active() then
+			if interior or not (CameraLook.active() or CameraLook.zoom ~= 0) then
 				return camPos, lookAt
 			end
 			local pivot = root.Position + Vector3.new(0, 1.8, 0)
 			local turnY = CFrame.Angles(0, CameraLook.yaw, 0)
 			local off = turnY:VectorToWorldSpace(camPos - pivot)
 			local flatOff = Vector3.new(off.X, 0, off.Z)
+			-- (1 Jan 2027, zoom) closest: two studs off the car's tail, so never inside it from any side; the
+			-- height stays while the camera comes in, to look over the roof
+			local far = flatOff.Magnitude
+			if CameraLook.zoom ~= 0 and far > 1e-3 then
+				local now = CameraLook.zoomed(far, rearOf(s) + 2)
+				off = flatOff.Unit * now + Vector3.new(0, off.Y * math.max(now / far, 1), 0)
+				flatOff = Vector3.new(off.X, 0, off.Z)
+			end
 			local dist = off.Magnitude
-			if flatOff.Magnitude > 1e-3 and dist > 1e-3 then
+			if flatOff.Magnitude > 1e-3 and dist > 1e-3 and CameraLook.active() then
 				local e = math.clamp(math.atan2(off.Y, flatOff.Magnitude) + CameraLook.pitch, -0.2, 1.35)
 				off = flatOff.Unit * math.cos(e) * dist + Vector3.new(0, math.sin(e) * dist, 0)
 			end
@@ -639,14 +652,14 @@ return function(E: any)
 			targetFov = C.InteriorFov + C.MaxFovBoost * C.InteriorFovBoost * speedFrac ^ 1.5 * spd
 			local H = C.Head
 			local hk = cfx.head
-			local mouseLook = 0
-			if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
-				local vp = camera.ViewportSize
-				local mp = UserInputService:GetMouseLocation()
-				mouseLook = -((mp.X / vp.X) - 0.5) * math.rad(160)
-			end
-			local lookInto = -s.steer * math.rad(H.LookInto) * hk
-			local eyeCF = rootCF * CFrame.new(s.eye) * CFrame.Angles(0, lookInto + mouseLook, 0) * CFrame.Angles(-math.rad(C.InteriorDown), 0, 0)
+			-- (1 Jan 2027, owner: up, down and "all the way to the backseat") past the shoulder the driver leans to the
+			-- middle and off the seat, or his own headrest fills the picture
+			local turned = math.clamp((math.abs(CameraLook.yaw) - 1.2) / 1.3, 0, 1)
+			turned = turned * turned * (3 - 2 * turned)
+			local ahead = 1 - math.clamp(math.abs(CameraLook.yaw) / 1.2, 0, 1)
+			local lookInto = -s.steer * math.rad(H.LookInto) * hk * ahead
+			local lean = Vector3.new(-s.eye.X * 0.8, 0.1, -0.45) * turned
+			local eyeCF = rootCF * CFrame.new(s.eye + lean) * CFrame.Angles(0, lookInto + CameraLook.yaw, 0) * CFrame.Angles(-math.rad(C.InteriorDown) * ahead - CameraLook.pitch, 0, 0)
 			-- the driver's head on a spring, from the real g: slides to the outside of a turn and tilts
 			-- the horizon, dips forward and down braking, is pushed back pulling away; a crash jolts it
 			local brakeK = math.clamp(-lonG / 0.8, 0, 1)
@@ -680,7 +693,7 @@ return function(E: any)
 			local camPos = (base * CFrame.Angles(0, s.camSwing + s.towTurn, 0) * CFrame.new(side, up, back)).Position
 			-- road buzz: fine fast shake that grows with speed, plus a slow float
 			s.camBob += dt * (4 + fx * 8)
-			local buzz = (0.01 + fx ^ 2 * IC.Buzz + s.shake * 0.4) * cfx.shake
+			local buzz = (fx ^ 2 * IC.Buzz + s.shake * 0.4) * cfx.shake
 			local shake = Vector3.new(math.noise(t * 9, 0, 3), math.noise(0, t * 8, 4), 0) * buzz
 				+ Vector3.new(0, math.sin(s.camBob) * 0.012 * fx * cfx.shake, 0)
 			local ahead = if low then CFrame.new(-LC.Side * 0.3, LC.LookHeight, -LC.LookAhead) else CFrame.new(0, IC.LookHeight, -IC.LookAhead)

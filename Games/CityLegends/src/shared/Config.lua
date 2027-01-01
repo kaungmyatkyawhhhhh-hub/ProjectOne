@@ -134,10 +134,11 @@ Config.Robberies = {
 	CrashCost = false, -- (28 Dec, owner: "remove losing money when crashing")
 	Streak = true, -- one bag after the other without being caught pays more
 	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
-	LightsOut = game:GetService("RunService"):IsStudio(), -- (31 Dec, in Studio only until the owner said yes) the CB Bank in the dark: shared/LightsOutData; false = the vault's wheel and the carts as before
-	Trolley = game:GetService("RunService"):IsStudio(), -- (1 Jan 2027, in Studio only until the owner said yes) "The last shutter": the CB Bank in The Central (shared/TrolleyData, needs the map part CentralBank)
-	RedPack = game:GetService("RunService"):IsStudio(), -- (1 Jan 2027, Studio only) ATMs: the notes fly into the street, run after them (shared/RedPackData)
-	Hum = game:GetService("RunService"):IsStudio(), -- (1 Jan 2027, Studio only) the Gems Museum: the floor hums when you run (shared/HumData)
+	LightsOut = true, -- (31 Dec; 1 Jan 2027 for everybody: the owner said yes) the CB Bank in the dark: shared/LightsOutData; false = the vault's wheel and the carts as before
+	Trolley = true, -- (1 Jan 2027, the owner said yes) "The last shutter": the CB Bank in The Central (shared/TrolleyData, needs the map part CentralBank)
+	RedPack = true, -- (1 Jan 2027, the owner said yes) ATMs: the notes fly into the street, run after them (shared/RedPackData)
+	Hum = true, -- (1 Jan 2027, the owner said yes) the Gems Museum: the floor hums when you run (shared/HumData)
+	Heat = true, -- (1 Jan 2027) after every robbery: street cameras in the chase, a bounty on your head, signs over the open places (shared/HeatData)
 	Sedona = true, -- (30 Dec) the Sedona Drop: on a rope down the front of the hotel (shared/SedonaData)
 	Jump = game:GetService("RunService"):IsStudio(), -- (27 Dec, a test: in Studio only) NEXT on the pay card brings you and your car to the next robbery: you only drive with a full bag
 }
@@ -517,42 +518,7 @@ if script then
 	require(script.Parent:WaitForChild("ConfigSounds"))(Config)
 end
 
--- Radio stations (owner, 2026-10-30, from the research: Midnight Racing's stations by genre). The
--- first plays Sounds.Music; the others are Roblox's licensed music library (DistroKid / APM).
--- Settings > Radio (or the HUD's toast) switches; M turns the radio off and on
-Config.Radio = {
-	Stations = {
-		{ name = "MIDNIGHT FM", tracks = {} }, -- (Sounds.Music)
-		{
-			name = "LO-FI CITY",
-			tracks = {
-				"rbxassetid://100001805913571", -- Lofi Jazz Hip Hop Abstract Chill Beat
-				"rbxassetid://119721983234750", -- Neon Sidewalks with Chillhop and Midnight Lofi
-				"rbxassetid://136228570470406", -- Apartment Windows with Modern Chill Jazz
-				"rbxassetid://89402602954424", -- Pastel Corner Life
-			},
-		},
-		{
-			name = "DRIFT PHONK",
-			tracks = {
-				"rbxassetid://85735197482652", -- Drift Night Phonk
-				"rbxassetid://78571301330361", -- Nightmare (Drift Phonk)
-				"rbxassetid://114152684566510", -- Dead Yesterdays (Drift Phonk)
-				"rbxassetid://128825897988432", -- Pieces (Drift Phonk)
-				"rbxassetid://83420704049320", -- Everything Nothing (Drift Phonk)
-			},
-		},
-		{
-			name = "CLUB RUSH",
-			tracks = {
-				"rbxassetid://9042578586", -- Night To Remember (APM)
-				"rbxassetid://9042581323", -- Neon Nights (APM)
-				"rbxassetid://9041811979", -- Born A Winner (APM)
-				"rbxassetid://1841526682", -- Flashing Lights (APM)
-			},
-		},
-	},
-}
+-- (the radio's stations: shared/RadioData)
 
 ---------------------------------------------------------------------
 -- Police and speed cameras (owner, 2026-10-22: limit 120 km/h, the police chase you)
@@ -1043,8 +1009,8 @@ Config.Luxe = {
 		GrabSeconds = 1.2,
 		Stars = 3,
 		ShowpieceStars = 4,
-		CaseMin = 9000,
-		CaseMax = 18000,
+		CaseMin = 6500, -- (1 Jan: were 9,000 to 18,000: more cases in one visit, server/Hum)
+		CaseMax = 13000,
 		ShowpieceLoot = 75000,
 		ShowpieceSeconds = 5,
 		MaxLoot = 180000,
@@ -1059,7 +1025,7 @@ Config.Luxe = {
 -- the owner's to fill in.
 ---------------------------------------------------------------------
 Config.Rewards = {
-	Name = "LEGENDS REWARDS",
+	Name = "REWARDS",
 	-- playtime gifts: minutes played today (UTC) -> cash; they start again each day
 	Playtime = {
 		{ minutes = 5, cash = 6000 },
@@ -1410,11 +1376,11 @@ Config.Goals = {
 		{ id = "mile1", text = "Drive your first mile", stat = "miles", need = 1, pay = 1500, xp = 50 },
 		{ id = "cut10", text = "Cut up 10 cars", stat = "cuts", need = 10, pay = 2000, xp = 60 },
 		{ id = "gun1", text = "Take your gun at the gun store", stat = "guns", need = 1, pay = 2000, xp = 80 }, -- (26 Dec: a robbery in the first minutes, not after eleven other goals)
-		{ id = "heist1", text = "Rob an ATM and reach the drop-off", stat = "heists", need = 1, pay = 10000, xp = 150 },
+		{ id = "heist1", text = "Rob an ATM", stat = "heists", need = 1, pay = 10000, xp = 150 },
 		{ id = "combo5", text = "Hit a x5 combo", stat = "combo", need = 5, pay = 2500, xp = 80 },
 		{ id = "job1", text = "Finish a delivery job", stat = "jobs", need = 1, pay = 5000, xp = 100 },
 		{ id = "lvl3", text = "Reach level 3", stat = "level", need = 3, pay = 4000, xp = 0 },
-		{ id = "bags3", text = "Bring in 3 bags of loot", stat = "heists", need = 3, pay = 8000, xp = 150 },
+		{ id = "bags3", text = "Finish 3 robberies", stat = "heists", need = 3, pay = 8000, xp = 150 },
 		{ id = "trap1", text = "Get a medal at a speed trap", stat = "traps", need = 1, cash = 3000, xp = 80 },
 		{ id = "race1", text = "Finish a race", stat = "races", need = 1, pay = 4000, xp = 100 },
 		{ id = "drift1", text = "Land a drift", stat = "drifts", need = 1, pay = 3000, xp = 80 },
@@ -1431,7 +1397,7 @@ Config.Goals = {
 		{ id = "trapgold", text = "Get gold at a speed trap", stat = "trapgold", need = 1, cash = 8000, xp = 200 },
 		{ id = "gold1", text = "Win gold in a race", stat = "gold", need = 1, pay = 6000, xp = 200 },
 		{ id = "combo12", text = "Hit a x12 combo", stat = "combo", need = 12, pay = 5000, xp = 250 },
-		{ id = "bags10", text = "Bring in 10 bags of loot", stat = "heists", need = 10, pay = 15000, xp = 300 },
+		{ id = "bags10", text = "Finish 10 robberies", stat = "heists", need = 10, pay = 15000, xp = 300 },
 		{ id = "paid30", text = "Earn 30 job paychecks", stat = "paychecks", need = 30, pay = 10000, xp = 200, way = "job" },
 		{ id = "car5", text = "Own 5 cars", stat = "cars", need = 5, pay = 25000, xp = 300 },
 		{ id = "lvl10", text = "Reach level 10", stat = "level", need = 10, pay = 15000, xp = 0 },
@@ -1798,7 +1764,8 @@ Config.Wear = {
 	-- (owner, 2026-11-13: "the more u drive or do burnout or drift the tires wore out and lose alot of traction
 	-- causing u to replace tires at the repair shop") about 4 times faster than before: a set lasts about 3.5 hours
 	-- of normal driving, 2 minutes of drifting, or 50 seconds of burnouts and donuts (was 0.03, 0.2, 0.5)
-	Tyres = { PerMile = 0.12, DriftPerSecond = 0.8, BurnPerSecond = 2 },
+	-- (1 Jan 2027, owner: "tires are gonna have infinite durability") no tyre wear; old cars read as 100% (shared/CarCare)
+	Tyres = { PerMile = 0, DriftPerSecond = 0, BurnPerSecond = 0 },
 	Brakes = { PerMile = 0.015, HardPerSecond = 0.04 },
 	Tow = 1.25, -- a trailer on: wear and fuel times this (fuel: Config.Fuel.Tow)
 	-- what it does to the car
@@ -1826,15 +1793,57 @@ Config.Value = {
 	SellShare = 0.6, -- what Rider Auto pays of a car's value
 }
 
-Config.Service = {
-	Name = "LEGENDS SERVICE",
+-- (1 Jan 2027, owner: "remove the places that arent in real life") the switch: true brings back Legends Rewards, Legends Realty,
+-- Legends Service, the Racing Hub with its board, the tower SKYLINE ONE and the two dispatch huts (the map's own parts: venues_edit.luau).
+-- Nobody loses anything: what those places did is on the menu's pages, and the penthouse of SKYLINE ONE is a floor of the
+-- Lotte apartment tower (server/Towers; the save's id stays "skyline")
+Config.MadeUpVenues = (function()
+	local on = false
+	for _, t in Config.Towers.List do
+		if t.id == "skyline" and not on then
+			t.name = "LOTTE APARTMENT, 23RD FLOOR"
+		end
+	end
+	return on
+end)()
+
+Config.Service = (function()
+	local function spot(id: string, name: string, bay: Vector3, arrive: Vector3)
+		return { id = id, name = name, bay = bay, arrive = CFrame.lookAt(arrive, Vector3.new(bay.X, arrive.Y, bay.Z)) }
+	end
+	-- the real workshops (sources: City Legends, real places note of 1 Jan 2027). The bay = the middle of the open bay, the
+	-- arrive spot = out on the forecourt facing it. The first one is also Name, Bay and Arrive below
+	local places = {
+		spot("service", "TTAS Service", Vector3.new(35126.0, 91.1, 30722.0), Vector3.new(35170.0, 90.7, 30722.0)),
+		spot("service_jy", "JY's Auto Repair", Vector3.new(41546.3, 24.8, 24875.6), Vector3.new(41505.0, 24.4, 24890.6)),
+		spot("service_apex", "Apex Auto Service", Vector3.new(47800.0, 28.5, 25126.0), Vector3.new(47762.0, 28.1, 25120.0)),
+		spot("service_icon", "Icon Autocar", Vector3.new(40390.4, 35.5, 29708.2), Vector3.new(40345.5, 35.1, 29712.2)),
+	}
+	local made = Config.MadeUpVenues
+	if made then
+		places = { spot("service", "Legends Service", Vector3.new(35688.5, 48.7, 25286.9), Vector3.new(35703.4, 48.7, 25343.0)) }
+	end
+	return {
+	Places = places,
+	Name = string.upper(places[1].name),
 	-- (Yangon step 11, 2026-11-14: the workshop on New Road by the Racing Hub, built by CareVenues.service on a
 	-- YangonSites lot; Monaco's was Bay (15244.7, 3.7, 1082.7), Arrive from (15240, 4.7, 1036))
 	-- (1:1, 2026-11-17: on Kabar Aye Pagoda Road's east side, the venue row; CareVenues.service on its YangonSites lot)
 	-- (24 Nov: the workshop moved with its lot off a road that ran through it, to the lot at (35671.1, 25260.5) facing (0.259, 0.966); was Bay (35140.3, 42.7, 24410.4))
-	Bay = Vector3.new(35688.5, 48.7, 25286.9), -- the middle of the workshop's middle bay (tools/riviera/CareVenues.luau)
-	Arrive = CFrame.lookAt(Vector3.new(35703.4, 48.7, 25343.0), Vector3.new(35688.5, 48.7, 25286.9)), -- fast travel: on the forecourt, facing the bay
-	BayRadius = 22,
+	Bay = places[1].bay,
+	Arrive = places[1].arrive,
+	BayRadius = if made then 22 else 14,
+	-- the workshop nearest to a place, and how far it is over the ground
+	near = function(pos: Vector3): (any, number)
+		local best, bestD = places[1], math.huge
+		for _, p in places do
+			local d = Vector3.new(pos.X - p.bay.X, 0, pos.Z - p.bay.Z).Magnitude
+			if d < bestD then
+				best, bestD = p, d
+			end
+		end
+		return best, bestD
+	end,
 	LiftSeconds = 4,
 	-- real-world prices; times Economy.PartPriceMult, times PriceK of the car (1 to MaxCarK)
 	Oil = { 100, 220 },
@@ -1847,7 +1856,8 @@ Config.Service = {
 	MaxCarK = 1.5,
 	FullDiscount = 0.1,
 	Wash = 40,
-}
+	}
+end)()
 
 -- Scissor doors cut from the cars' own models (owner, 2026-11-08, `Prompts/Scissor doors on the SVJ and SVJ 63 (cut
 -- properly).md`). To go back: set a car's switch to false and the game uses its old model with no doors, exactly as
@@ -1945,7 +1955,7 @@ Config.Fuel = {
 		{ id = "fuel_corniche", name = "Riviera Fuel Corniche", pumps = { Vector3.new(14337.4, 448.6, -1681.8), Vector3.new(14351.3, 448.6, -1680.2), Vector3.new(14335.5, 448.6, -1664.9), Vector3.new(14349.4, 448.6, -1663.3) }, chargers = { Vector3.new(14376.8, 448.6, -1678.3), Vector3.new(14375.7, 448.6, -1669.3), Vector3.new(14374.7, 448.6, -1660.4) }, arrive = CFrame.new(14336.4, 451.2, -1673.3, -0.1130, 0.0000, -0.9936, 0.0000, 1.0000, 0.0000, 0.9936, 0.0000, -0.1130) },
 		-- Yangon (build step 9, 2026-11-13): on New Road by Optima Werkz (tools/yangon/YangonSites.luau S.fuel)
 		-- (1:1, 2026-11-17) the real Myawady station on Kabar Aye Pagoda Road by the flyover (places_1to1.py, Data_P1P): its 8 pumps
-		{ id = "fuel_yangon", name = "Kabar Aye Fuel", pumps = { Vector3.new(34609.54, 62.91, 29154.71), Vector3.new(34606.4, 62.91, 29147.57), Vector3.new(34624.54, 62.91, 29148.12), Vector3.new(34621.4, 62.91, 29140.98), Vector3.new(34598.76, 62.91, 29130.15), Vector3.new(34595.62, 62.91, 29123.01), Vector3.new(34613.75, 62.91, 29123.57), Vector3.new(34610.62, 62.91, 29116.42) }, chargers = { Vector3.new(34598.76, 62.91, 29130.15), Vector3.new(34595.62, 62.91, 29123.01), Vector3.new(34613.75, 62.91, 29123.57), Vector3.new(34610.62, 62.91, 29116.42) }, arrive = CFrame.lookAt(Vector3.new(34599.22, 65.2, 29172.33), Vector3.new(34610.12, 65.2, 29135.53)) },
+		{ id = "fuel_yangon", name = "Myawady Fuel", pumps = { Vector3.new(34609.54, 62.91, 29154.71), Vector3.new(34606.4, 62.91, 29147.57), Vector3.new(34624.54, 62.91, 29148.12), Vector3.new(34621.4, 62.91, 29140.98), Vector3.new(34598.76, 62.91, 29130.15), Vector3.new(34595.62, 62.91, 29123.01), Vector3.new(34613.75, 62.91, 29123.57), Vector3.new(34610.62, 62.91, 29116.42) }, chargers = { Vector3.new(34598.76, 62.91, 29130.15), Vector3.new(34595.62, 62.91, 29123.01), Vector3.new(34613.75, 62.91, 29123.57), Vector3.new(34610.62, 62.91, 29116.42) }, arrive = CFrame.lookAt(Vector3.new(34599.22, 65.2, 29172.33), Vector3.new(34610.12, 65.2, 29135.53)) },
 		-- (31 Dec) the station at the crossing behind the Dala bridge (build/swarm31/dala): its 8 pumps, four of them charge electric cars
 		{ id = "fuel_dala", name = "Dala Fuel", pumps = { Vector3.new(30835.21, 15.26, 50690.49), Vector3.new(30842.98, 15.26, 50691.17), Vector3.new(30833.12, 15.26, 50714.39), Vector3.new(30840.89, 15.26, 50715.07), Vector3.new(30863.11, 15.26, 50692.93), Vector3.new(30870.88, 15.26, 50693.61), Vector3.new(30861.02, 15.26, 50716.83), Vector3.new(30868.79, 15.26, 50717.51) }, chargers = { Vector3.new(30835.21, 15.26, 50690.49), Vector3.new(30842.98, 15.26, 50691.17), Vector3.new(30833.12, 15.26, 50714.39), Vector3.new(30840.89, 15.26, 50715.07) }, arrive = CFrame.lookAt(Vector3.new(30849.04, 17.20, 50737.87), Vector3.new(30852.00, 17.20, 50704.00)) },
 		-- (31 Dec) ten more real stations (tools/yangon/Fuel31.luau, build/swarm31/fuel): half of the pumps charge electric cars too
@@ -2041,6 +2051,7 @@ Config.Jobs = (function()
 		Ticket = { Range = 90, Pay = 250, Xp = 10, Cooldown = 45 }, -- police: a real player speeding past (Police.SpeedLimitKmh)
 		Taxi = { PickupMin = 250, PickupMax = 1400, FareMin = 900 }, -- studs
 		Patrol = { Min = 600, Max = 1800 },
+		Alarm = { Chance = 0.45, Base = 10, Sps = 62, Way = 1.4, InTime = 1.4, Late = 0.6 }, -- (1 Jan 2027) police: so many patrol points are alarms against the clock: s, studs/s, how much longer the road is; the pay in time and late
 		List = {
 			{ id = "delivery", name = "Delivery", kind = "active", where = "Myanmar Plaza, Kabar Aye", paycheck = 100, taskXp = 25,
 				ranks = { "Parcel Runner", "Van Driver", "Senior Courier", "Route Boss", "Express Chief" } },
@@ -2052,10 +2063,10 @@ Config.Jobs = (function()
 				ranks = { "Cadet", "Constable", "Sergeant", "Inspector", "Chief" } },
 			{ id = "tea", name = "Tea Shop", kind = "post", where = "Shwe Lahpet Tea Shop, Inya Lake", post = v(35553.1, 36.92, 27386.1), paycheck = 200,
 				ranks = { "Table Boy", "Tea Maker", "Head Brewer", "Shop Manager", "Tea House Owner" } },
-			{ id = "fuel", name = "Fuel Station", kind = "post", where = "Kabar Aye Fuel (the flyover station)", post = v(34603.22, 62.31, 29138.33), paycheck = 200,
+			{ id = "fuel", name = "Fuel Station", kind = "post", where = "Myawady Fuel (the flyover station)", post = v(34603.22, 62.31, 29138.33), paycheck = 200,
 				ranks = { "Pump Attendant", "Cashier", "Shift Lead", "Station Manager", "Station Owner" } },
 			-- (1 Jan 2027) kind "work": done with the hands, numbers and places in shared/WorkData; xpPer = job XP for a dollar of work
-			{ id = "cafe", name = "Cafe", kind = "work", where = "Cafe terrace, The Central", paycheck = 100, xpPer = 0.025,
+			{ id = "cafe", name = "Cafe", kind = "work", where = "The cafe in The Central", paycheck = 100, xpPer = 0.025,
 				ranks = { "Dishwasher", "Waiter", "Barista", "Head Barista", "Cafe Owner" } },
 			{ id = "epc", name = "EPC Electrician", kind = "work", where = "Power boxes round Inya Lake", paycheck = 100, xpPer = 0.025,
 				ranks = { "Cable Carrier", "Apprentice", "Electrician", "Line Chief", "Grid Engineer" } },
@@ -2065,6 +2076,8 @@ Config.Jobs = (function()
 				ranks = { "New Cleaner", "Floor Cleaner", "Shift Cleaner", "Floor Chief", "Building Manager" } },
 			{ id = "dealer", name = "Car Dealer", kind = "work", where = "TTAS showroom", paycheck = 100, xpPer = 0.025,
 				ranks = { "Car Washer", "Sales Associate", "Senior Sales", "Sales Manager", "General Manager" } },
+			{ id = "valet", name = "Hotel Valet", kind = "work", where = "Meliá and Sedona hotels", paycheck = 100, xpPer = 0.025,
+				ranks = { "Bag Carrier", "Porter", "Valet", "Head Valet", "Hotel Manager" } },
 			{ id = "mall", name = "Mall Shop", kind = "post", where = "Golden Thread Boutique, Myanmar Plaza", post = v(34778, 40.5, 27640), paycheck = 200,
 				ranks = { "Shop Helper", "Sales Clerk", "Senior Clerk", "Floor Manager", "Boutique Owner" } },
 		},
@@ -2074,7 +2087,7 @@ Config.Jobs = (function()
 		-- by JobRules (an unknown cur). Delivery = the new-player guide's job, Taxi = the Yangon car job, Tea Shop = the AFK post.
 		-- (24 Dec, owner: cops and robbers) City Police = the other side of the robberies (server/Crime.lua)
 		-- (1 Jan 2027, owner: "we need to add the jobs from southwest florida") five more; the cafe takes the tea shop's place
-		Live = { delivery = true, taxi = true, police = true, cafe = true, epc = true, fire = true, janitor = true, dealer = true },
+		Live = { delivery = true, taxi = true, police = true, cafe = true, epc = true, fire = true, janitor = true, dealer = true, valet = true },
 		BusStops = {
 			{ name = "Myanmar Plaza", pos = v(34538.1, 40.36, 27663.0) },
 			{ name = "Inya Lake", pos = v(34598.9, 45.33, 27203.8) },

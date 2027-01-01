@@ -95,9 +95,17 @@ local function member(player: Player)
 	player:SetAttribute("Premium", player.MembershipType == Enum.MembershipType.Premium or (ok and plus == true))
 end
 
+-- every pass: the three of the shop, and the robbers' (shared/Shop.Robber; id 0 = not on Roblox yet)
+local PASSES: { [string]: number } = table.clone(Config.Passes)
+for _, r in Shop.Robber do
+	if r.id ~= 0 then
+		PASSES[r.pass] = r.id
+	end
+end
+
 local function checkPasses(player: Player)
 	member(player)
-	for name, id in Config.Passes do
+	for name, id in PASSES do
 		for try = 1, 5 do -- (24 Dec audit) Roblox didn't answer: asked again, or somebody who paid goes without all visit
 			if player:GetAttribute(name) == true or not player.Parent then
 				break
@@ -226,6 +234,18 @@ if Shop.Boost.id ~= 0 then
 		end, function()
 			paintBoost(player, d)
 			deps.notify(player, "2X CASH is on")
+		end
+	end
+end
+
+-- the cash truck for everybody here (server/CashTruck takes the call out of the save when the truck really starts)
+if Shop.Truck.id ~= 0 then
+	grants[Shop.Truck.id] = function(player, _profile, d)
+		d.TruckCalls = (d.TruckCalls or 0) + 1
+		return function()
+			d.TruckCalls = math.max(0, d.TruckCalls - 1)
+		end, function()
+			deps.notify(player, "The cash truck is on its way")
 		end
 	end
 end
@@ -607,7 +627,7 @@ function Store.init(ctx: any, d: any)
 		if not bought then
 			return
 		end
-		for name, id in Config.Passes do
+		for name, id in PASSES do
 			local key = player.UserId .. name
 			if id == passId and player:GetAttribute(name) ~= true and not confirming[key] then
 				confirming[key] = true

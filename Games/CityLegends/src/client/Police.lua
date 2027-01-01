@@ -24,6 +24,7 @@ local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 
 local Theme = Config.Theme
 local player = Players.LocalPlayer
@@ -98,7 +99,11 @@ local function buildHud()
 
 	-- the big words (wanted, caught, away, a speed camera), under whatever is up at the top
 	local touch = UI.isTouch
-	banner = Pack.scaled({ Name = "Banner", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = if touch then UDim2.fromOffset(420, 66) else UDim2.fromOffset(900, 150), Visible = false, Parent = gui })
+	banner = Pack.scaled({ Name = "Banner", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if touch then 100 else 190), Size = if touch then UDim2.fromOffset(420, 66) else UDim2.fromOffset(900, 150), Visible = false, Parent = gui })
+	TopRow.add("Stars", row)
+	TopRow.add("Timer", chaseLabel, chaseLabel)
+	TopRow.add("Catch", bustBar)
+	TopRow.add("Banner", banner)
 	local words = Pack.new("Frame", { Name = "Words", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = banner })
 	bannerPop = Pack.new("UIScale", { Parent = words })
 	bannerTitle = Pack.text("", if touch then 34 else 76, if touch then 7 else 14, { Size = UDim2.new(1, 0, 0.64, 0), Parent = words })
@@ -126,9 +131,6 @@ local function showBanner(title: string, sub: string, color: Color3, seconds: nu
 	bannerTitle.Text = title
 	bannerTitle.TextColor3 = color
 	bannerSub.Text = sub
-	-- (a phone: the stars end at 62, the catch bar at 98, the loot card at 140; never down on the road)
-	local loot = (tonumber(player:GetAttribute("Loot")) or 0) > 0
-	banner.Position = UDim2.new(0.5, 0, 0, (if UI.isTouch then (if loot then 142 else 100) else (if loot then 250 else 190)) * Pack.scaleNow())
 	UI.setBigWords(true)
 	banner.Visible = true
 	bannerPop.Scale = 1.2
@@ -409,13 +411,15 @@ local function onEvent(info: any)
 		if old == 0 and level > 0 then
 			SoundPlay.play("Wanted", 1)
 		end
-		if level > old and level > 0 then
+		if level > old and level > 0 and info.reason ~= "eye" then -- (a street camera: client/HeatClient says it)
 			local why = if info.reason == "camera" then "SPEED CAMERA"
 				elseif info.reason == "bank" then "BANK ROBBERY"
 				elseif info.reason == "atm" then "ATM BROKEN OPEN"
 				elseif info.reason == "breakout" then "YOU BROKE OUT"
 				elseif info.reason == "gems" then "GEM ROBBERY"
 				elseif info.reason == "sedona" then "HOTEL ROBBERY"
+				elseif info.reason == "central" then "BANK ROBBERY"
+				elseif info.reason == "truck" then "CASH TRUCK"
 				elseif info.reason == "car theft" then "CAR STOLEN"
 				else ""
 			showBanner("YOU ARE A CRIMINAL", why, STAR_ON, 2.5) -- (how many stars: they are at the top)

@@ -5,6 +5,9 @@
 	Two ways in: FRONT = big trolley, alarm at once, 4 stars. BACK (goods door) = small one, silence until the first block, 3 stars.
 	Every number and place of it, read by server/Trolley (decides), client/TrolleyClient + TrolleyRoom (draw), the map tool
 	tools/yangon/CentralBank33.luau (builds the room from Solid) and tools/market/money_holes/t18_trolley.lua.
+	(1 Jan, second version) the three middle rooms are watched: a camera's red circle goes up and down one corridor, a red line on the
+	floor blinks across the other. By the goods door it stays silent as long as nothing red touches you (QuietMost at most): then out
+	with the money before anybody knows. After the alarm a touch costs the two blocks on top.
 	D.plan(seed) gives everybody the same round: which end closes first, which opening of each wall is free, where the money lies.
 	Room numbers: x along the street (+ south), z into the building, y over the floor. Off: Config.Robberies.Trolley.
 	Real: the branch and its corner (owner's photo, 20 Nov 2026). Its inside: NO photo exists; the back rooms are our own.
@@ -30,22 +33,36 @@ D.Stand = 3 -- a body's middle over the floor
 D.WithCart = 4.4 -- studs a trolley needs...
 D.Slide = 1.5 -- ...and a person on his back
 D.Fall = 4.5 -- s one shutter takes
-D.First, D.Gap, D.Last = 9, 6, 4 -- s after the alarm: the first line, from one to the next, the last one waits longer
-D.QuietMost = 30 -- s of silence at most
+-- (1 Jan, owner: "the time to rob those stuffs are too fast": 38 s before, about 90 now: more and smaller blocks, two trips through every room)
+D.First, D.Gap, D.Last = 14, 12.5, 5 -- s after the alarm: the first line, from one to the next, the last one waits longer
+D.QuietMost = 60 -- s of silence at most
+D.SlipStars = 2 -- out with money and nobody saw you: they count the shelves a moment later
 D.Lag = 0.6 -- s the server forgives under a shutter
 
-D.Front.cap, D.Front.stars = 14, 4
-D.Goods.cap, D.Goods.stars = 9, 3
-D.Pay = { 850, 700, 560, 430, 300 } -- one block, by how soon its room shuts: the best lies where it is most dangerous
-D.Red = 2100 -- the red case, in the room that shuts first
+D.Front.cap, D.Front.stars = 42, 4
+D.HoldStars = 60 -- seconds the stars have left at least while he is inside
+D.Goods.cap, D.Goods.stars = 28, 3
+D.PerRoom = 9
+D.Pay = { 340, 290, 235, 185, 135 } -- one block, by how soon its room shuts: the best lies where it is most dangerous
+D.Red = 1700 -- the red case, in the room that shuts first
 D.Spread = 0.05
 D.Reach = 4.6 -- studs: walk past it
-D.Every = 0.45 -- s from one block to the next
-D.Heavy = 0.04 -- of your speed, each block
+D.Every = 0.7 -- s from one block to the next
+D.Heavy = 0.0135 -- of your speed, each block
 D.Light = 0.96 -- the empty trolley
 D.Keep = 0.4 -- what you can carry in your hands when you let the trolley go
 D.Fastest = 34 -- studs/s: faster is no person
 D.Again = 20 -- s shut when nobody took anything
+
+-- what watches the rooms 2, 3 and 4
+D.See = 4.2 -- a camera's circle on the floor: half of it
+D.Sweep = { 5.2, 6.4 } -- s there and back
+D.On, D.Off = 1.5, 1.9 -- s the line on the floor burns, and is dark...
+D.Warn = 0.5 -- ...the last bit of it blinks
+D.LineHalf, D.LineHigh = 0.7, 1.4 -- without the trolley you can jump over it
+D.Cost = 4 -- blocks fall off for a touch after the alarm
+D.Calm = 1.8 -- s after a touch nothing touches you
+D.Late = { 0.05, 0.22 } -- the server sees you this much later: it only counts if it is a hit at both ends
 
 -- what stands in the rooms: name, x0, x1, z0, z1, how high. The map tool builds them, the test walks round them
 D.Solid = {
@@ -61,13 +78,13 @@ D.Solid = {
 	{ "Cage", 120, 126, 25, 33.5, 6.6 },
 }
 
--- where a block can lie (four of eight in every room)
+-- where a block can lie (nine of eleven to fourteen in every room)
 local SPOTS = {
-	{ { -26, 14 }, { 1, 12 }, { -22, 26 }, { -1, 31 }, { -26, 47 }, { -14, 47 }, { 2, 47 }, { -18, 37 } },
+	{ { -26, 14 }, { 1, 12 }, { -22, 26 }, { -1, 31 }, { -26, 47 }, { -14, 47 }, { 2, 47 }, { -18, 37 }, { -10, 25 }, { 3, 22 }, { -7, 41 } },
 }
 for i = 2, 5 do
 	local x = D.Walls[i - 1]
-	SPOTS[i] = { { x + 6, 12 }, { x + 16, 12 }, { x + 25, 12 }, { x + 4, 29 }, { x + 26, 29 }, { x + 6, 47 }, { x + 16, 47 }, { x + (if i == 5 then 27 else 25), if i == 5 then 38 else 47 } }
+	SPOTS[i] = { { x + 6, 12 }, { x + 16, 12 }, { x + 25, 12 }, { x + 4, 29 }, { x + 26, 29 }, { x + 6, 47 }, { x + 16, 47 }, { x + (if i == 5 then 27 else 25), if i == 5 then 38 else 47 }, { x + 4, 20.5 }, { x + 11, 20.5 }, { x + 21, 20.5 }, { x + 28, 20.5 }, { x + 11, 38.5 }, { x + 21, 38.5 } }
 end
 D.Spots = SPOTS
 
@@ -111,14 +128,51 @@ function D.plan(seed: number): any
 	for room = 1, 5 do
 		local rank = if dir == 1 then room else 6 - room
 		local free = table.clone(SPOTS[room])
-		for k = 1, if rank == 1 then 5 else 4 do
+		for k = 1, if rank == 1 then D.PerRoom + 1 else D.PerRoom do
 			local at = table.remove(free, rng:NextInteger(1, #free)) :: any
-			local red = rank == 1 and k == 5
+			local red = k > D.PerRoom
 			local pay = if red then D.Red else D.Pay[rank]
 			table.insert(blocks, { x = at[1], z = at[2], room = room, red = red, pay = math.floor(pay * rng:NextNumber(1 - D.Spread, 1 + D.Spread)) })
 		end
 	end
-	return { dir = dir, open = open, blocks = blocks, close = D.First + 5 * D.Gap + D.Last + D.Fall }
+	-- one corridor of each room has the camera, the other one the line
+	local eyes: { Eye } = {}
+	for room = 2, 4 do
+		local x0, x1 = D.Walls[room - 1], D.Walls[room]
+		local camLow = rng:NextInteger(0, 1) == 0
+		local z = D.Rows[if camLow then 1 else 2]
+		table.insert(eyes, { kind = "cam", room = room, z = z, lo = x0 + 8, hi = x1 - 8, turn = rng:NextNumber(D.Sweep[1], D.Sweep[2]), at = rng:NextNumber(0, 6) })
+		table.insert(eyes, { kind = "line", room = room, x = x0 + (if rng:NextInteger(0, 1) == 0 then 11 else 20.5), lo = if camLow then 34.2 else D.Room.z0, hi = if camLow then D.Room.z1 else 24.3, at = rng:NextNumber(0, D.On + D.Off) })
+	end
+	return { dir = dir, open = open, blocks = blocks, eyes = eyes, close = D.First + 5 * D.Gap + D.Last + D.Fall }
+end
+
+export type Eye = { kind: string, room: number, at: number, lo: number, hi: number, x: number?, z: number?, turn: number? }
+
+-- where a camera looks; t = s since the run began
+function D.looks(e: any, t: number): number
+	local k = ((t + e.at) / e.turn) % 1
+	return e.lo + (e.hi - e.lo) * (0.5 - 0.5 * math.cos(k * 2 * math.pi))
+end
+
+-- the line on the floor: does it burn, and how long still until it does
+function D.burns(e: any, t: number): (boolean, number)
+	local k = (t + e.at) % (D.On + D.Off)
+	return k < D.On, D.On + D.Off - k
+end
+
+-- what touches somebody there: nil, or the eye. feet = how high his feet are over the floor
+function D.touch(plan: any, x: number, z: number, feet: number, t: number): any
+	for _, e in plan.eyes do
+		if e.kind == "cam" then
+			if (x - D.looks(e, t)) ^ 2 + (z - e.z) ^ 2 < D.See ^ 2 then
+				return e
+			end
+		elseif math.abs(x - e.x) < D.LineHalf and z > e.lo and z < e.hi and feet < D.LineHigh and D.burns(e, t) then
+			return e
+		end
+	end
+	return nil
 end
 
 -- when a line begins to fall, s after the alarm

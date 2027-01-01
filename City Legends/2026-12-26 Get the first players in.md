@@ -33,11 +33,11 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 |---|---|---|
 | Age-restricted content | **No** | no alcohol, realistic blood, strong language, romance or gambling |
 | Type of app | **Game** | |
-| Violence | **Yes** | a car can knock people over, and you can kick Cortion |
+| Violence | **Yes** | you can kick Cortion and punch players; with guns: police and wanted players (nobody walks the streets since 28 Dec) |
 | ... against | **Humans + Non-humans** | also ATMs and glass cases get broken |
 | ... where | **Realistic world** | a real city |
 | ... style | **Animated** | they are Roblox characters |
-| ... how they react | **Realistic** | they say "ouch", and Cortion holds where it hurts. No blood or wounds |
+| ... how they react | **Realistic** | Cortion holds where it hurts. No blood or wounds |
 | ... how it is shown | **Often and far away + Rarely and close up** | Roblox says to pick these two with a normal camera |
 | ... how you know | **Direct violence** | you see the hit |
 | Blood, gore, fear, sexual content, bad language, crude humour | **No** | |
@@ -45,7 +45,7 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 | Alcohol | **No** | the hotel bars serve juice and coffee (from version 2921 on) |
 | Tobacco, drugs | **No** | |
 | Buying digital things | **Yes** | passes, cash, cars |
-| **Paid random items** | **Yes** | crates and wheel spins |
+| **Paid random items** | **Yes** | crates and wheel spins. Showing the odds does not change this: Roblox asks for the odds *because* they count (its example is a prize wheel) |
 | Things worth real money, NFTs | **No** | |
 | Players can talk to each other | **Yes** | |
 | Block, report, chat moderation | **Yes** to all three | built into Roblox |
@@ -60,7 +60,7 @@ Say what is really in the game, at its strongest. A question that isn't here: do
 
 **With guns the answers stay the same.** The table already names the strongest of everything: against humans, direct, often. If the form asks about weapons by name: send a picture.
 
-**"How they react" stays Realistic, also with guns.** Roblox's own example for Realistic is "Characters react to pain". Ours tumble and say "ouch" when a car hits them, and Cortion holds where it hurts. The form asks about the whole game, not only the guns. "Realistic" gave other developers 18+ ([[2026-12-26 Guns and robberies - the design]]). So look at Preview first. **If it says 18+: don't send it.** Then we change the game (no "ouch", a funny reaction), and only after that the answer.
+**"How they react" stays Realistic, also with guns.** Roblox's own example for Realistic is "Characters react to pain". Cortion holds where it hurts. The form asks about the whole game, not only the guns. "Realistic" gave other developers 18+ ([[2026-12-26 Guns and robberies - the design]]). So look at Preview first. **If it says 18+: don't send it.** Then we change the game (no "ouch", a funny reaction), and only after that the answer.
 
 **Careful, the crime question:** *"realistic descriptions of crimes (e.g., robbery, kidnapping) or techniques that can be used in criminal offenses"*. It doesn't ask "is there a robbery?". It asks whether we show how a real one is done. **Answer: No.** The robberies are hand games: notes fly out of an ATM and you tap them, a lamp turns green when the vault wheel is right, you follow a line on a glass case. Nobody can learn a real break-in from that. The vault wheel and the glass cutter come closest: compare those two with the example next to the question. The same for the next one, *"detailed descriptions of techniques"*: **No**. (With Yes, Roblox doesn't let you send the form.) Read the example next to it first. If it describes our game, stop and send a picture. Never press No just to get through.
 

@@ -12,12 +12,11 @@
 	    refresh and the key listener only live while the menu is open.
 
 	It opens from the HUD's Menu tile (no extra key, owner) and as the start screen. While it's open the game runs on and
-	your car is braked and held (Driving.menuHold); the other screens under it are hidden and come back when it closes.
+	your car is braked and held (Driving.menuHold), but not behind the map: that is a small window of its own (MainMenu.map); the other screens under it are hidden and come back when it closes.
 	Keys inside it: Enter select, arrows move, Q / E the next page, Backspace back; gamepad A / B / LB / RB.
 ]]
 
 local GuiService = game:GetService("GuiService")
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -28,22 +27,19 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Strings = require(Shared:WaitForChild("Strings"))
 local Cars = require(Shared:WaitForChild("Cars"))
-local TravelSpots = require(Shared:WaitForChild("TravelSpots"))
-local MapPlaces = require(Shared:WaitForChild("MapPlaces"))
-local IsleLayout = require(Shared:WaitForChild("IsleLayout"))
 
 local UI = require(script.Parent:WaitForChild("UI"))
 local Windows = require(script.Parent:WaitForChild("Windows"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
-local Activities = require(script.Parent:WaitForChild("Activities"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
+local MapSigns = require(script.Parent:WaitForChild("MapSigns"))
+local MapIcons = require(script.Parent:WaitForChild("MapIcons"))
+local RouteLine = require(script.Parent:WaitForChild("RouteLine"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
-local Weather = require(script.Parent:WaitForChild("Weather"))
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
-local MenuArt = require(script.Parent:WaitForChild("MenuArt"))
 local CarUpgrades = require(script.Parent:WaitForChild("CarUpgrades"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local MenuPages = require(script.Parent:WaitForChild("MenuPages")) :: any
@@ -114,10 +110,12 @@ local root: Frame
 local front: Frame? = nil -- the logo and the bars
 local win: any = nil -- the open window (PackKit.window), on top of the front
 local winBack: (() -> ())? = nil -- where its X goes, if not to the front
+local asked = "" -- the page MainMenu.show was asked for last (MainMenu.look)
 local winName = "" -- JOBS, HOUSES or STORE: the pages Q / E step through
 local winTab: ((number) -> ())? = nil -- Q / E inside a window (the settings)
 local direct = false -- opened straight from the HUD's Shop or Jobs tile: the X closes the menu
 local isOpen = false
+local mapWin: any = nil -- (1 Jan 2027) the map over the driving screen: not the menu, the car keeps driving (MainMenu.map)
 local startMode = false -- the start screen: no car yet (nothing to go back to)
 local openedAt = 0
 local TAB_PITCH = { JOBS = 1.12, HOUSES = 1.26, STORE = 1.5 } -- (A minor pentatonic steps over CL_Tab's E)
@@ -219,7 +217,7 @@ end
 local function press(b: GuiButton, activate: () -> (), again: number?)
 	local lastPress = 0
 	b.Activated:Connect(function()
-		if not isOpen or os.clock() - lastPress < (again or 0.35) then
+		if not (isOpen or mapWin) or os.clock() - lastPress < (again or 0.35) then
 			return
 		end
 		lastPress = os.clock()
@@ -379,360 +377,314 @@ end
 -- Monaco's middle (world x, z); Yangon's when it is in the place (build step 9)
 local MAP_CENTRE = if Config.activeMap() == "Yangon" then Vector2.new(34500, 31000) else Vector2.new(14300, 250)
 
-local ICON_COLOR: { [string]: Color3 } = {
-	dealership = GOLD,
-	customs = Color3.fromRGB(255, 140, 60),
-	bank = Color3.fromRGB(80, 220, 130),
-	tower = Color3.fromRGB(170, 140, 255),
-	hotel = Color3.fromRGB(255, 196, 120),
-	rewards = Color3.fromRGB(255, 200, 90),
-	gems = Color3.fromRGB(110, 205, 255),
-	realty = Color3.fromRGB(255, 214, 120),
-	home = Color3.fromRGB(120, 255, 200),
-	race = Color3.fromRGB(255, 110, 60),
-	delivery = Color3.fromRGB(226, 186, 120),
-	beach = Color3.fromRGB(255, 220, 100),
-	stadium = Color3.fromRGB(140, 220, 140),
-	palace = Color3.fromRGB(214, 196, 255),
-	harbour = Color3.fromRGB(110, 186, 255),
-	lookout = Color3.fromRGB(190, 210, 170),
-	fuel = Color3.fromRGB(120, 200, 255),
-	service = Color3.fromRGB(255, 170, 90),
-	police = Color3.fromRGB(70, 130, 255),
-	taxi = Color3.fromRGB(240, 190, 60),
-}
-local function venueIcon(parent: Instance, kind: string, size: number): ImageButton
-	local k2 = table.find(MenuArt.venues2, kind)
-	local k = k2 or table.find(MenuArt.venues, kind) or 1
-	local b: ImageButton = new("ImageButton", {
-		AutoButtonColor = false,
-		BackgroundColor3 = (ICON_COLOR[kind] or MapPlaces.COLOR[kind] or Color3.fromRGB(110, 116, 124)):Lerp(Pack.DARK, 0.5), -- (dull: the white sign reads, the map stays calm)
-		BorderSizePixel = 0,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(size, size),
-		Image = "",
-		Parent = parent,
-	})
-	new("UIStroke", { Color = INK, Thickness = q(4, 2), LineJoinMode = Enum.LineJoinMode.Miter, Parent = b })
-	new("ImageLabel", {
-		Name = "Sign",
-		BackgroundTransparency = 1,
-		Image = if k2 then MenuArt.menu_venues2 else MenuArt.menu_venues,
-		ImageRectOffset = Vector2.new((k - 1) * 64, 0),
-		ImageRectSize = Vector2.new(64, 64),
-		ImageColor3 = WHITE,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.86, 0.86),
-		Parent = b,
-	})
-	local own = ({ police = "shield", taxi = "cars" } :: any)[kind] or MapPlaces.ICON[kind] -- (26 Dec: signs from the kit, the picture row has none)
-	if own then
-		b.Sign:Destroy()
-		Pack.icon(own, size * 0.72, { Name = "Sign", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = b })
-	end
-	local cell = MapPlaces.CELL[kind] -- (1 Jan 2027: pagoda, bridge, hall, park)
-	if cell then
-		b.Sign.Image = MapPlaces.SHEET
-		b.Sign.ImageRectOffset = Vector2.new(cell * 128, 0)
-		b.Sign.ImageRectSize = Vector2.new(128, 128)
-	end
-	return b
-end
-
-local function timeOfDay(): string
-	local h = Lighting.ClockTime
-	if h >= 5 and h < 10.5 then
-		return "Morning"
-	elseif h >= 10.5 and h < 16 then
-		return "Noon"
-	elseif h >= 16 and h < 19.6 then
-		return "Evening"
-	end
-	return "Night"
-end
-
-local function district(): string
-	local p = here()
-	local best, bestD = if Config.activeMap() == "Yangon" then "Yangon" else "Riviera Bay", math.huge
-	for _, s in TravelSpots.list() do
-		if s.icon ~= "race" and s.icon ~= "delivery" and s.icon ~= "fuel" and s.icon ~= "service" then
-			local d = (Vector3.new(s.cf.Position.X, 0, s.cf.Position.Z) - Vector3.new(p.X, 0, p.Z)).Magnitude
-			if d < bestD then
-				best, bestD = s.name, d
-			end
-		end
-	end
-	return best
-end
-
--- the page: symbols, a card, fast travel and waypoints
-local function openWorldMap()
-	local w = openWindow("MAP")
+-- the page (1 Jan 2027, owner: "the map is so complicated rn ... it should be like jailbreak map icons", "show what
+-- robberies are available"): the map fills the window. Few signs (client/MapSigns); petrol, ATMs, malls, showrooms and
+-- sights when you zoom in or press their picture. A touch on a sign opens a small card, and its one green button draws the way
+-- along the roads (client/RouteLine). Fast travel only home
+-- host: the small window you drive with (MainMenu.map); nil = a page of the start menu
+local function openWorldMap(host: any?)
+	local slim = host ~= nil
+	local w = host or openWindow("MAP")
 	local page = w.page
-	local gap, cardW = q(16, 8), q(380, 216)
-	local paneW, paneH = w.w - cardW - gap, w.h
-	-- when, the weather, the nearest place
-	local when = text("", q(26, 12.5), q(7, 3.4), { Name = "When", TextXAlignment = RIGHT, TextTruncate = Enum.TextTruncate.AtEnd, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(36, 15)), Size = UDim2.new(1, -w.free - q(112, 60), 0, q(36, 18)), ZIndex = 3, Parent = w.frame })
+	local paneW, paneH = w.w, w.h
+	local cop = player:GetAttribute("Officer") ~= nil
+	local pct = if slim then nil else text("", q(26, 12.5), q(7, 3.4), { Name = "Explored", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(112, 60), 0, q(36, 15)), Size = UDim2.new(1, -w.free - q(112, 60), 0, q(36, 18)), ZIndex = 3, Parent = w.frame })
 	local pane = new("Frame", { Name = "Pane", BackgroundColor3 = Color3.fromRGB(14, 34, 58), BorderSizePixel = 0, Active = true, Size = UDim2.fromOffset(paneW, paneH), ClipsDescendants = true, Parent = page })
 	-- the drawing goes with the page
 	local map = new("Frame", { Name = "MapDrawing", BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = pane })
 	local zoom = new("UIScale", { Name = "Zoom", Parent = map })
 	pcall(Minimap.drawWhole, map)
+	local wayLayer = new("Frame", { Name = "Way", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 18, Parent = pane })
 	local layer = new("Frame", { Name = "Symbols", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = pane })
 	Pack.piece("edge", nil, { Name = "Edge", Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = pane })
 	new("UIStroke", { Color = Pack.INK, Thickness = 1, LineJoinMode = Enum.LineJoinMode.Miter, Parent = pane }) -- (the pane's own colour peeped out on a turned window)
-	local cx, cz = MAP_CENTRE.X, MAP_CENTRE.Y
+
+	local X0, X1, Z0, Z1 = 16273, 55554, 15108, 50948 -- (the drawing's box)
+	local least, most = if slim then math.max(paneW / (X1 - X0), paneH / (Z1 - Z0)) else paneW / (X1 - X0), q(0.9, 0.6)
+	local NEAR, NAMES = q(0.16, 0.11), q(0.26, 0.17) -- px per stud: from here on the small signs, and the names
+	local ART, GAP, WORDS = q(50, 34), q(68, 50), q(15, 11) -- a sign, and the room it has (a finger needs 44)
+	-- it opens as wide as the city, round you; a robbery further away waits at the edge (MapSigns.lay)
+	local scale = if slim then math.max(least, q(0.024, 0.017)) else least -- (the small window: the robberies round you, not the whole city)
 	local p0 = here()
-	if p0.X > 10000 then
-		cx, cz = p0.X, p0.Z
+	local cx, cz = if p0.X > X0 then p0.X else MAP_CENTRE.X, if p0.X > X0 then p0.Z else MAP_CENTRE.Y
+	local function hold() -- (never off the map)
+		scale = math.clamp(scale, least, most)
+		local hx, hz = paneW / 2 / scale, paneH / 2 / scale
+		cx, cz = math.clamp(cx, X0 + hx, math.max(X1 - hx, X0 + hx)), math.clamp(cz, Z0 + hz, math.max(Z1 - hz, Z0 + hz))
 	end
-	local scale = q(0.08, 0.055) -- (24 Dec: about 3 km across: 0.18 / 0.12 opened on a map with one sign on it)
-	local maxScale = q(0.9, 0.6)
-	-- filters
-	local show = { venue = true, race = true, job = true }
-	local function groupOf(s: TravelSpots.Spot): string
-		return if s.icon == "race" then "race" elseif s.icon == "delivery" then "job" else "venue"
-	end
-	local spots = table.clone(TravelSpots.list())
-	local homeLot = player:GetAttribute("HouseLot")
-	if homeLot then
-		-- your house (the server knows where) (2026-11-04: from the lot list; it looked for a "Houses"
-		-- folder that isn't there, and the house itself may not be streamed in)
-		for _, lot in IsleLayout.lots() do
-			if lot.id == homeLot then
-				table.insert(spots, { id = "home", name = "Your House", icon = "home", info = TravelSpots.INFO.home, cf = lot.frame })
-				break
-			end
-		end
-	end
-	local icons: { { b: ImageButton, s: TravelSpots.Spot, f: Focus, tag: any } } = {}
-	local you = Pack.icon("up", q(38, 22), { Name = "You", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 25, Parent = layer })
-	local youTag = text("You are here", q(20, 11.5), q(6, 3.2), { Name = "YouTag", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(200, 120), q(26, 15)), ZIndex = 25, Parent = layer })
+	local group: string? = nil
+	local follow, lastP = slim, p0 -- (the small window goes along with you until you move it; the arrow button: again)
+	local filterBar: any = nil
+	local picked: string? = nil -- the touched sign's id
+	local turn = 0 -- (signs that never come apart: each touch shows the next one)
+	local draw = RouteLine.big(wayLayer, q(8, 5))
+	local redraw: () -> ()
+	local taken: { [string]: { number } } = {} -- (no sign under the buttons and the card)
 
-	-- where you're going (a parcel, a race gate, your waypoint) and what is on now (a vault open, a race, the meet, a wanted
-	-- player): off the edge they wait on the rim, so you see which way
-	local goal = Pack.icon("pin", q(52, 32), { Name = "Goal", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 1), ZIndex = 27, Visible = false, Parent = layer })
-	local LIVE = { ["$"] = "coin", R = "flag", M = "cars", G = "star", ["★"] = "star" }
-	local live: { any } = {}
-	local pct = text("", q(22, 12.5), q(6, 3.4), { Name = "Explored", TextXAlignment = LEFT, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(16, 9), 1, -q(12, 6)), Size = UDim2.fromOffset(q(340, 190), q(30, 18)), ZIndex = 41, Parent = pane })
+	local you = Pack.icon("up", q(40, 25), { Name = "You", ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 30, Parent = layer })
+	local goal = Pack.icon("pin", q(56, 36), { Name = "Goal", ImageColor3 = RouteLine.COLOR, AnchorPoint = Vector2.new(0.5, 1), ZIndex = 29, Visible = false, Parent = layer })
+	local goalFar = text("", q(24, 13), q(6, 3.4), { Name = "Left", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(160, 90), q(28, 16)), ZIndex = 30, Visible = false, Parent = layer })
 
-	-- the card on the right
-	local card = Pack.card(Pack.LOOK.blue, { Name = "Card", Position = UDim2.fromOffset(paneW + gap, 0), Size = UDim2.fromOffset(cardW, paneH), Parent = page })
-	local pad = q(20, 10)
-	local fill: Frame? = nil
-	local function fillCard(s: TravelSpots.Spot?)
-		if fill then
-			fill:Destroy()
-		end
-		-- (the last card's buttons leave the arrow keys' list)
-		for i = #focusList, 1, -1 do
-			if not focusList[i].button.Parent then
-				table.remove(focusList, i)
+	-- the card of the touched sign, in the lower left corner
+	local cardW, cardH = math.min(q(430, 238), paneW - q(32, 16)), q(176, 98)
+	local card = Pack.card(Pack.LOOK.grey, { Name = "Card", Active = true, Visible = false, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(16, 8), 1, -q(16, 8)), Size = UDim2.fromOffset(cardW, cardH), ZIndex = 42, Parent = pane })
+	local pad = q(16, 8)
+	local face = MapSigns.make(card, q(64, 36), 44)
+	face.box.AnchorPoint, face.box.Position, face.box.Visible = Vector2.zero, UDim2.fromOffset(pad, pad), true
+	local nameX = pad * 2 + q(64, 36)
+	local nameWord = text("", q(28, 15), q(7, 3.6), { Name = "Title", TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(nameX, pad), Size = UDim2.fromOffset(cardW - nameX - q(56, 44), q(34, 19)), ZIndex = 44, Parent = card })
+	local stateWord = text("", q(21, 12), q(5, 2.8), { Name = "State", TextXAlignment = LEFT, TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(nameX, pad + q(36, 19)), Size = UDim2.fromOffset(cardW - nameX - pad, q(28, 16)), ZIndex = 44, Parent = card })
+	local route, routeWord = Pack.button("go", "SET ROUTE", q(27, 15), { Name = "Route", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, pad, 1, -pad), Size = UDim2.fromOffset(cardW - 2 * pad, q(62, 44)), ZIndex = 44, Parent = card })
+	local home, homeWord = Pack.button("dark", "GO HOME", q(25, 13.5), { Name = "GoHome", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -pad, 1, -pad), Size = UDim2.fromOffset((cardW - 3 * pad) / 2, q(62, 44)), ZIndex = 44, Visible = false, Parent = card })
+
+	local shown: { MapSigns.Spot } = {}
+	local signs: { MapSigns.Sign } = {}
+	local function flat(a: Vector3, b: Vector3): number
+		return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+	end
+	local function touched(): MapSigns.Sign?
+		for _, s in signs do
+			if s.id == picked then
+				return s
 			end
 		end
-		local f = new("Frame", { Name = "Fill", BackgroundTransparency = 1, Position = UDim2.fromOffset(pad, pad), Size = UDim2.new(1, -2 * pad, 1, -2 * pad), ZIndex = 3, Parent = card })
-		fill = f
-		local function words(t: string, y: number, h: number, size: number, props: { [string]: any }?): any
-			local l = text(t, size, size * 0.27, { TextXAlignment = LEFT, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
-			for k, v in props or {} do
-				l[k] = v
-			end
-			return l
-		end
+		return nil
+	end
+	local function leads(s: MapSigns.Sign): boolean
+		local to = Minimap.getWaypoint()
+		return to ~= nil and flat(to, s.to) < 60
+	end
+	local function fill()
+		local s = touched()
 		if not s then
-			words("Pick a place", 0, q(44, 24), q(34, 18))
-			words("Tap a sign on the map: see what's there, travel to it or set a waypoint.\n\nDrag to move, + and - to zoom.", q(56, 30), q(300, 170), q(22, 13))
+			picked = nil
+			card.Visible, route.Visible, home.Visible = false, false, false
+			taken.card = nil
 			return
 		end
-		local ic = venueIcon(f, s.icon, q(76, 38))
-		ic.AnchorPoint = Vector2.zero
-		ic.Position = UDim2.fromOffset(q(4, 2), q(4, 2))
-		ic.Active = false
-		ic.Selectable = false
-		ic.ZIndex = 4
-		ic.Sign.ZIndex = 5
-		words(s.name, 0, q(84, 42), q(30, 16), { Position = UDim2.fromOffset(q(96, 49), 0), Size = UDim2.new(1, -q(96, 49), 0, q(84, 42)), TextYAlignment = Enum.TextYAlignment.Center })
-		words(s.info, q(100, 50), q(110, 48), q(21, 12.5))
-		local d = (Vector3.new(s.cf.Position.X, 0, s.cf.Position.Z) - Vector3.new(here().X, 0, here().Z)).Magnitude
-		words(UI.distText(d) .. " away", q(220, 100), q(32, 18), q(24, 14), { TextColor3 = Color3.fromRGB(200, 210, 232) })
-		local status = words("", q(262, 120), q(70, 34), q(21, 12), { TextColor3 = Color3.fromRGB(255, 138, 138) })
-		if ((player:GetAttribute("Wanted") :: number?) or 0) > 0 then
-			status.Text = "Lose the police first"
+		card.Visible, route.Visible = true, true
+		local on = leads(s)
+		MapSigns.paint(face, s, { cop = cop })
+		if nameWord:GetAttribute("Says") ~= s.name then
+			nameWord:SetAttribute("Says", s.name)
+			nameWord.Text = s.name
 		end
-		local h = q(76, 46)
-		if s.look then -- (a sight: drive there)
-			local way, wayWord = Pack.button("gold", "SET WAYPOINT", q(28, 15), { Name = "Way", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
-			focusable(way, function()
-				Minimap.setWaypoint(s.cf.Position)
-				UI.toast("Waypoint: " .. s.name .. " (on your map)", GOLD)
-				wayWord.Text = "WAYPOINT SET"
-			end)
+		-- (one line: what matters first. A closed place says when, everything else how far)
+		local far = UI.distText(if on then RouteLine.left() or flat(s.to, here()) else flat(s.to, here()))
+		local left = if s.opens then s.opens - workspace:GetServerTimeNow() else 0
+		local line, color = far, Color3.fromRGB(200, 206, 214)
+		if s.rob == "busy" then
+			line, color = Strings.get("map.busy") .. "  ·  " .. far, Color3.fromRGB(255, 138, 138)
+		elseif s.rob == "closed" then
+			line = if left > 0 then Strings.get("heat.soon", math.max(1, math.ceil(left / 60))) else Strings.get("map.closed")
+		elseif s.rob == "open" then
+			line, color = Strings.get("heat.open") .. "  ·  " .. far, Pack.MONEY
+		end
+		if stateWord:GetAttribute("Says") ~= line then
+			stateWord:SetAttribute("Says", line)
+			stateWord.Text = line
+		end
+		stateWord.TextColor3 = color
+		local house = s.id == "home"
+		home.Visible = house
+		route.Size = UDim2.fromOffset(if house then (cardW - 3 * pad) / 2 else cardW - 2 * pad, q(62, 44))
+		if route:GetAttribute("On") ~= on then
+			route:SetAttribute("On", on)
+			Pack.paint(route, if on then "dark" else "go")
+			routeWord.Text = if on then "STOP ROUTE" else "SET ROUTE"
+		end
+	end
+	focusable(route, function()
+		local s = touched()
+		if not s then
 			return
 		end
-		local go, goWord = Pack.button("gold", "FAST TRAVEL", q(32, 17), { Name = "Go", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -h - q(12, 7)), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
-		local way, wayWord = Pack.button("dark", "SET WAYPOINT", q(28, 15), { Name = "Way", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h), ZIndex = 4, Parent = f })
-		focusable(go, function()
-			if not api then
-				return
-			end
-			goWord.Text = "TRAVELLING..."
-			local result = api.travel(s.id)
-			if result.ok then
+		if leads(s) then
+			Minimap.setWaypoint(nil)
+			Audio.ui("Close")
+		else
+			Minimap.setWaypoint(s.to, false, s.live)
+			Audio.ui("Confirm")
+		end
+		redraw()
+	end)
+	focusable(home, function()
+		if not api then
+			return
+		end
+		homeWord.Text = "..."
+		local result = api.travel("home")
+		if result.ok then
+			if host then
+				host.shut()
+			else
 				closeMenu()
-			elseif f.Parent then
-				goWord.Text = "FAST TRAVEL"
-				status.Text = result.message or "Can't travel now"
-				Audio.ui("Error")
 			end
-		end)
-		focusable(way, function()
-			Minimap.setWaypoint(s.cf.Position)
-			UI.toast("Waypoint: " .. s.name .. " (on your map)", GOLD)
-			wayWord.Text = "WAYPOINT SET"
-		end)
-	end
-	fillCard(nil)
+		elseif home.Parent then
+			homeWord.Text = "GO HOME"
+			UI.toast(result.message or "Can't travel now", Color3.fromRGB(255, 138, 138))
+			Audio.ui("Error")
+		end
+	end)
+	local shut = new("TextButton", { Name = "Shut", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(q(52, 44), q(52, 44)), ZIndex = 45, Parent = card })
+	Pack.piece("x", nil, { Name = "Cross", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(q(30, 20), q(30, 20)), ZIndex = 46, Parent = shut })
+	press(shut, function()
+		picked = nil
+		Audio.ui("Close")
+		redraw()
+	end, 0.05)
 
-	local iconSize = q(46, 30)
-	for _, s in spots do
-		local b = venueIcon(layer, s.icon, iconSize)
-		b.ZIndex = 21
-		b.Sign.ZIndex = 22
-		-- (keyboard and gamepad move between the signs too)
-		local f = focusable(b, function()
-			fillCard(s)
-		end, function(on: boolean)
-			b.ZIndex = if on then 23 else 21
-			b.Sign.ZIndex = b.ZIndex + 1
-			tween(b, 0.1, { Size = UDim2.fromOffset(iconSize * (if on then 1.3 else 1), iconSize * (if on then 1.3 else 1)) })
-		end)
-		-- (1 Jan 2027) a landmark's or mall's name under its sign, where there is room
-		local tag: any = nil
-		if s.big ~= nil then
-			tag = text(s.name, q(17, 10.5), q(5, 2.8), { Name = "Name", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(q(230, 130), q(22, 13)), ZIndex = 20, Visible = false, Parent = layer })
-		end
-		table.insert(icons, { b = b, s = s, f = f, tag = tag })
-	end
-	local ranked = {} -- (your house, the landmarks, what you do there, the jobs, the small sights)
-	for rank = 1, 4 do
-		for _, it in icons do
-			local r = if it.s.big or it.s.id == "home" or it.s.icon == "police" then 1 elseif it.s.look then 4 elseif it.s.icon == "delivery" then 3 else 2
-			if r == rank then
-				table.insert(ranked, it)
-			end
-		end
-	end
-	local named = {} -- (the big names first)
-	for _, big in { true, false } do
-		for _, it in icons do
-			if it.tag and it.s.big == big then
-				table.insert(named, it)
-			end
-		end
-	end
-
-	local function redraw()
-		if not pane.Parent then
+	-- a touch on a sign: some lie under it -> nearer, until they stand apart; else its card
+	local function touch(a: MapSigns.Spot)
+		follow = false
+		if a.away then -- (it waited at the edge)
+			cx, cz = a.s.at.X, a.s.at.Z
+			picked = a.s.id
+			redraw()
 			return
 		end
-		zoom.Scale = scale
-		map.Position = UDim2.fromOffset(-cx * scale + paneW / 2, -cz * scale + paneH / 2)
-		Minimap.sharpen(map, cx, cz, paneW / scale) -- (2026-11-19) sharp tiles when zoomed in
-		local function put(g: GuiObject, p: Vector3): boolean
-			local x, y = (p.X - cx) * scale + paneW / 2, (p.Z - cz) * scale + paneH / 2
-			g.Position = UDim2.fromOffset(x, y)
-			return x > -20 and x < paneW + 20 and y > -20 and y < paneH + 20
+		local need = if #a.under > 0 then MapSigns.opensAt(a, GAP) else math.huge
+		if need <= most then
+			scale = math.clamp(need, scale * 1.5, most)
+			cx, cz = a.s.at.X, a.s.at.Z
+			picked = a.s.id
+		elseif #a.under > 0 then -- (one building, two things in it)
+			turn = (turn + 1) % (#a.under + 1)
+			picked = if turn == 0 then a.s.id else a.under[turn].id
+		else
+			picked = a.s.id
 		end
-		for _, it in icons do
-			local on = put(it.b, it.s.at or it.s.cf.Position)
-			it.b.Visible = on and show[groupOf(it.s)] ~= false
-		end
-		-- (1 Jan 2027) signs never lie on each other: the first in `ranked` stays, the next comes when you zoom in
-		for i, it in ranked do
-			local a = it.b.Position
-			for k = 1, if it.b.Visible then i - 1 else 0 do
-				local o = ranked[k].b
-				if o.Visible and math.abs(o.Position.X.Offset - a.X.Offset) < iconSize * 1.08 and math.abs(o.Position.Y.Offset - a.Y.Offset) < iconSize * 1.08 then
-					it.b.Visible = false
-					break
+		redraw()
+	end
+
+	-- a sign's button and its name are made when it first shows, and kept
+	local buttons: { [string]: any } = {}
+	local function button(id: string): any
+		local it = buttons[id]
+		if not it then
+			local b = new("TextButton", { Name = "Touch", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(GAP, GAP), ZIndex = 23, Parent = layer })
+			local mark = MapSigns.make(layer, ART, 21)
+			it = { b = b, mark = mark, spot = nil, name = nil }
+			it.f = focusable(b, function()
+				if it.spot then
+					touch(it.spot)
 				end
-			end
+			end, function(on: boolean)
+				local k = if on then 1.2 else mark.rest
+				tween(mark.sign, 0.1, { Size = UDim2.fromScale(k, k) })
+			end)
+			buttons[id] = it
 		end
-		-- names: only where no other sign or name lies
-		local laid: { Rect } = {}
-		for _, it in named do
-			local x, y = it.b.Position.X.Offset, it.b.Position.Y.Offset + iconSize / 2 + q(3, 1.5)
-			local w2, h2 = #it.s.name * q(4.9, 2.9) + q(4, 2), q(22, 13)
-			local free = it.b.Visible and x - w2 > 0 and x + w2 < paneW and y + h2 < paneH
-			if free then
-				for _, o in icons do
-					local at = o.b.Position
-					if o ~= it and o.b.Visible and math.abs(at.X.Offset - x) < w2 + iconSize / 2 and at.Y.Offset + iconSize / 2 > y and at.Y.Offset - iconSize / 2 < y + h2 then
-						free = false
-						break
-					end
-				end
-			end
-			if free then
-				for _, r in laid do
-					if x - w2 < r.Max.X and x + w2 > r.Min.X and y < r.Max.Y and y + h2 > r.Min.Y then
-						free = false
-						break
-					end
-				end
-			end
-			it.tag.Visible = free
-			if free then
-				it.tag.Position = UDim2.fromOffset(x, y)
-				table.insert(laid, Rect.new(x - w2, y, x + w2, y + h2))
-			end
-		end
-		local p = here()
-		local onYou = put(you, p)
-		you.Visible = onYou
-		-- (24 Dec) under your arrow, or over it when a sign lies there, or not at all: never on a sign
-		local yx, yy, tall = you.Position.X.Offset, you.Position.Y.Offset, q(26, 15)
-		local function free(y: number): boolean
-			for _, it in icons do
-				local at = it.b.Position
-				if it.b.Visible and math.abs(at.X.Offset - yx) < q(66, 38) + iconSize / 2 and math.abs(at.Y.Offset - y) < (tall + iconSize) / 2 then
-					return false
-				end
-			end
-			return true
-		end
-		local under, over = yy + q(18, 11) + tall / 2, yy - q(18, 11) - tall / 2
-		local tagY = if free(under) then under elseif free(over) then over else nil
-		youTag.Visible = onYou and tagY ~= nil
-		youTag.Position = UDim2.fromOffset(yx, (tagY or under) - tall / 2)
+		return it
+	end
+	local lastX, lastZ, lastScale = 0, 0, 0
+	local function youThere(p: Vector3)
+		local x, y = (p.X - cx) * scale + paneW / 2, (p.Z - cz) * scale + paneH / 2
+		you.Visible = x > 0 and y > 0 and x < paneW and y < paneH
+		you.Position = UDim2.fromOffset(x, y)
 		local look = workspace.CurrentCamera.CFrame.LookVector
 		local model = Driving.getModel()
 		if model and model.PrimaryPart then
 			look = model.PrimaryPart.CFrame.LookVector
 		end
 		you.Rotation = math.deg(math.atan2(look.X, -look.Z))
-		local function rim(g: GuiObject, at: Vector3)
-			put(g, at)
-			local m = q(26, 16)
-			g.Position = UDim2.fromOffset(math.clamp(g.Position.X.Offset, m, paneW - m), math.clamp(g.Position.Y.Offset, m * 2, paneH - m))
-			g.Visible = true
+		-- (what drives moves on between two redraws: the cash truck)
+		for _, a in shown do
+			local at = if a.s.live and not a.away then a.s.live() else nil
+			local it = if at then buttons[a.s.id] else nil
+			if at and it and it.spot == a then
+				local on = UDim2.fromOffset((at.X - cx) * scale + paneW / 2, (at.Z - cz) * scale + paneH / 2)
+				it.b.Position, it.mark.box.Position = on, on
+			end
 		end
-		local to = Activities.getTarget() or Minimap.getWaypoint()
+	end
+	function redraw()
+		if not pane.Parent then
+			return
+		end
+		hold()
+		if scale ~= lastScale or cx ~= lastX or cz ~= lastZ then
+			lastX, lastZ, lastScale = cx, cz, scale
+			zoom.Scale = scale
+			map.Position = UDim2.fromOffset(-cx * scale + paneW / 2, -cz * scale + paneH / 2)
+			Minimap.sharpen(map, cx, cz, paneW / scale) -- (2026-11-19) sharp tiles when zoomed in
+		end
+		signs = MapSigns.list()
+		fill()
+		taken.card = if card.Visible then { q(16, 8), paneH - q(16, 8) - cardH, cardW, cardH } else nil
+		if slim and filterBar then -- (the card takes the filter's place in the small window)
+			filterBar.Visible = not card.Visible
+			taken.filter = if card.Visible then nil else { q(16, 8), paneH - q(16, 8) - q(60, 46), #MapSigns.GROUPS * q(70, 51) - q(10, 5), q(60, 46) }
+		end
+		local to, mine = Minimap.goal()
+		shown = MapSigns.lay(signs, { scale = scale, cx = cx, cz = cz, w = paneW, h = paneH, gap = GAP, near = scale >= NEAR, wait = scale < q(0.04, 0.03), group = group, goal = to, taken = taken })
+		local stays: { [string]: boolean } = {}
+		local ends = false -- (a sign stands where the route ends: no pin on it)
+		local laid = {}
+		for _, a in shown do
+			local it = button(a.s.id)
+			stays[a.s.id] = true
+			it.spot = a
+			local at = UDim2.fromOffset(a.x, a.y)
+			it.b.Position, it.mark.box.Position = at, at
+			it.b.Visible, it.mark.box.Visible = true, true
+			local isGoal = to ~= nil and flat(a.s.to, to) < 60
+			ends = ends or isGoal
+			MapSigns.paint(it.mark, a.s, { cop = cop, goal = isGoal, picked = a.s.id == picked, more = #a.under, away = a.away, words = if scale < NAMES then WORDS else nil })
+			-- names: only zoomed in, and only where nothing else lies
+			local tagged = scale >= NAMES and a.s.id ~= picked and #a.under == 0
+			if tagged then
+				local half, top, high = math.min(#a.s.name * q(4.9, 2.9) + q(4, 2), q(115, 65)), a.y + GAP / 2 - q(3, 3), q(22, 14)
+				tagged = a.x - half > 0 and a.x + half < paneW and top + high < paneH and not (card.Visible and a.x - half < cardW + 20 and top + high > paneH - cardH - 20)
+				for _, o in shown do
+					if tagged and o ~= a and math.abs(o.x - a.x) < half + ART / 2 and o.y + ART / 2 > top and o.y - ART / 2 < top + high then
+						tagged = false
+					end
+				end
+				for _, o in laid do
+					if tagged and math.abs(o[1] - a.x) < o[3] + half and math.abs(o[2] - top) < high then
+						tagged = false
+					end
+				end
+				if tagged then
+					table.insert(laid, { a.x, top, half })
+					if not it.name then
+						it.name = text(a.s.name, q(18, 11.5), q(5, 3), { Name = "Name", AnchorPoint = Vector2.new(0.5, 0), TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(q(230, 130), high), ZIndex = 20, Parent = layer })
+					end
+					it.name.Position = UDim2.fromOffset(a.x, top)
+				end
+			end
+			if it.name then
+				it.name.Visible = tagged
+			end
+		end
+		for id, it in buttons do
+			if not stays[id] and it.b.Visible then
+				it.b.Visible, it.mark.box.Visible, it.spot = false, false, nil
+				if it.name then
+					it.name.Visible = false
+				end
+			end
+		end
+		-- you, and the way from you to the goal
+		local p = here()
+		youThere(p)
+		draw(scale, paneW / 2 - cx * scale, paneH / 2 - cz * scale, paneW, paneH)
+		goal.Visible = to ~= nil and not ends
+		goalFar.Visible = to ~= nil
 		if to then
-			rim(goal, to)
-		else
-			goal.Visible = false
-		end
-		for _, g in live do
-			g:Destroy()
-		end
-		table.clear(live)
-		for i, e in Minimap.liveEvents() do
-			if i <= 10 then
-				local g = Pack.icon(LIVE[e.glyph] or "flag", q(36, 22), { Name = "Live", ImageColor3 = e.color, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 26, Parent = layer })
-				rim(g, e.pos)
-				table.insert(live, g)
+			local gx, gy = (to.X - cx) * scale + paneW / 2, (to.Z - cz) * scale + paneH / 2
+			local m = q(34, 22)
+			gx, gy = math.clamp(gx, m, paneW - m), math.clamp(gy, m * 1.6, paneH - m)
+			goal.Position = UDim2.fromOffset(gx, gy)
+			goalFar.Position = UDim2.fromOffset(gx, gy + (if ends then GAP / 2 - q(4, 3) else 0))
+			local far = UI.distText(RouteLine.left() or flat(to, p))
+			if picked and mine and leads(touched() or signs[1]) then
+				far = "" -- (the card says it)
+			end
+			if goalFar:GetAttribute("Says") ~= far then
+				goalFar:SetAttribute("Says", far)
+				goalFar.Text = far
 			end
 		end
 	end
@@ -744,14 +696,9 @@ local function openWorldMap()
 		end
 	end)
 	local dragging: Vector2? = nil
-	local from: Vector2?, far = nil, 0
 	Pack.drag(pane, function(p: Vector2, first: boolean)
-		if first then
-			from, far = p, 0
-		elseif from then
-			far = math.max(far, (p - from).Magnitude)
-		end
 		if dragging and not first then
+			follow = false
 			local d = (p - dragging) / (w.scale.Scale * scale)
 			cx -= d.X
 			cz -= d.Y
@@ -760,32 +707,21 @@ local function openWorldMap()
 		dragging = if first or dragging then p else nil
 	end, function()
 		dragging = nil
-		-- (24 Dec) phones: the signs are 29 px, a finger needs 44: a tap beside one takes the nearest sign within 23 px
-		if PHONE and from and far < 8 then
-			local k = w.scale.Scale
-			local at = (from - pane.AbsolutePosition) / k
-			local best: any, bestD = nil, 23 / k
-			for _, it in icons do
-				local d = (Vector2.new(it.b.Position.X.Offset, it.b.Position.Y.Offset) - at).Magnitude
-				if it.b.Visible and d < bestD then
-					best, bestD = it, d
-				end
-			end
-			if best then
-				setFocus(best.f, true)
-				selectSound()
-				best.f.activate()
-			end
-		end
-		from = nil
 	end)
+	local function zoomBy(k: number)
+		scale *= k
+		if follow then -- (far out the map's edge pushed you off the middle)
+			local p = here()
+			cx, cz = p.X, p.Z
+		end
+		redraw()
+	end
 	table.insert(conns, UserInputService.InputChanged:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseWheel then
 			local m = Pack.at(pane, UserInputService:GetMouseLocation())
 			local a, s = pane.AbsolutePosition, pane.AbsoluteSize
 			if m.X >= a.X and m.Y >= a.Y and m.X <= a.X + s.X and m.Y <= a.Y + s.Y then
-				scale = math.clamp(scale * (if input.Position.Z > 0 then 1.2 else 1 / 1.2), Minimap.fitScale(paneW), maxScale)
-				redraw()
+				zoomBy(if input.Position.Z > 0 then 1.25 else 1 / 1.25)
 			end
 		end
 	end))
@@ -796,42 +732,84 @@ local function openWorldMap()
 		if state == Enum.UserInputState.Begin then
 			pinch = scale
 		end
-		scale = math.clamp(pinch * by, Minimap.fitScale(paneW), maxScale)
+		scale = pinch * by
 		redraw()
 	end)
-	local side = q(64, 46)
+	local side, edge, gap = q(60, 46), q(16, 8), q(10, 5)
+	local high = if slim then edge + side + gap else edge -- (the small window has its X over the zoom buttons)
 	for k, name in { "+", "-", "me" } do
-		local b = Pack.button("dark", if k == 3 then "" else name, q(44, 25), { Name = "Zoom" .. k, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -q(16, 8), 0, q(16, 8) + (k - 1) * (side + q(10, 6))), Size = UDim2.fromOffset(side, side), ZIndex = 41, Parent = pane })
+		local b = Pack.button("dark", if k == 3 then "" else name, q(44, 25), { Name = "Zoom" .. k, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -edge, 0, high + (k - 1) * (side + gap)), Size = UDim2.fromOffset(side, side), ZIndex = 41, Parent = pane })
 		if k == 3 then
-			Pack.icon("up", q(34, 20), { ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 42, Parent = b })
+			Pack.icon("up", q(34, 22), { ImageColor3 = GOLD, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 42, Parent = b })
 		end
 		press(b, function()
 			if k == 3 then
 				local p = here()
 				cx, cz = p.X, p.Z
+				follow, lastP = slim, p
+				zoomBy(1)
 			else
-				scale = math.clamp(scale * (if k == 1 then 1.3 else 1 / 1.3), Minimap.fitScale(paneW), maxScale)
+				zoomBy(if k == 1 then 1.5 else 1 / 1.5)
+			end
+		end, 0.05)
+	end
+	taken.zoom = { paneW - edge - side, edge, side, high - edge + side * 3 + gap * 2 }
+	-- the filter: the same pictures on one strip of dark glass, one at a time
+	local picks = {}
+	local barW = #MapSigns.GROUPS * (side + gap) - gap
+	local barY = if slim then paneH - edge - side else edge
+	filterBar = Pack.piece("dark", nil, { Name = "Filter", Position = UDim2.fromOffset(edge, barY), Size = UDim2.fromOffset(barW, side), ZIndex = 41, Parent = pane })
+	for k, g in MapSigns.GROUPS do
+		local b = new("TextButton", { Name = "Show_" .. g.id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset((k - 1) * (side + gap), 0), Size = UDim2.fromOffset(side, side), ZIndex = 42, Parent = filterBar })
+		local glow = new("ImageLabel", { Name = "Glow", BackgroundTransparency = 1, Image = Pack.IDS.soft, ImageTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.7, 1.7), Visible = false, ZIndex = 42, Parent = b })
+		local sign = new("ImageLabel", { Name = "Drawing", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(q(36, 26), q(36, 26)), ZIndex = 43, Parent = b })
+		MapIcons.set(sign, g.icon)
+		Pack.text(Strings.get(g.word), q(13, 10), q(3, 2), { Name = "Word", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(3, 2)), Size = UDim2.new(1, gap, 0, q(17, 13)), ZIndex = 44, Parent = b })
+		picks[g.id] = { sign = sign, glow = glow }
+		press(b, function()
+			group = if group == g.id then nil else g.id
+			for id, p in picks do
+				local on = id == group
+				local d = if on then q(42, 31) else q(36, 26)
+				p.glow.Visible = on
+				p.sign.ImageTransparency = if group and not on then 0.5 else 0
+				p.sign.Size = UDim2.fromOffset(d, d)
 			end
 			redraw()
 		end, 0.05)
 	end
-	-- the filters: gold = shown
-	local fw = q(150, 74)
-	for k, f in { { "venue", "Places" }, { "race", "Races" }, { "job", "Jobs" } } do
-		local key = f[1]
-		local b, word = Pack.button("pick", f[2], q(25, 13.5), { Name = f[2], Position = UDim2.fromOffset(q(16, 8) + (k - 1) * (fw + q(10, 5)), q(16, 8)), Size = UDim2.fromOffset(fw, q(56, 46)), ZIndex = 41, Parent = pane })
-		press(b, function()
-			show[key] = not show[key]
-			Pack.paint(b, if show[key] then "pick" else "dark")
-			word.TextColor3 = if show[key] then WHITE else Color3.fromRGB(176, 181, 188)
-			redraw()
-		end, 0.05)
+	taken.filter = { edge, barY, barW, side }
+	if host and host.corner then
+		taken.corner = host.corner -- (Roblox's own buttons lie over it)
 	end
+	taken.card = nil
 	task.defer(redraw)
+	if host then
+		-- twice a second everything; ten times a second you, and the map with you once you have gone far enough to see it
+		host.full = function()
+			if not dragging then
+				redraw()
+			end
+		end
+		host.step = function()
+			local p = here()
+			if follow and not dragging and math.max(math.abs(p.X - lastP.X), math.abs(p.Z - lastP.Z)) * scale > q(10, 6) then
+				cx, cz, lastP = p.X, p.Z, p
+				redraw()
+			else
+				youThere(p)
+			end
+		end
+		host.over = function(): boolean -- (is the mouse on it? Then the wheel is the map's)
+			local m = Pack.at(pane, UserInputService:GetMouseLocation())
+			local a, s = pane.AbsolutePosition, pane.AbsoluteSize
+			return m.X >= a.X and m.Y >= a.Y and m.X <= a.X + s.X and m.Y <= a.Y + s.Y
+		end
+		return
+	end
 	onRefresh(function()
 		local seen = Minimap.exploredPct()
 		pct.Text = if seen then string.format("EXPLORED %.1f%%", seen) else ""
-		when.Text = timeOfDay() .. "  ·  " .. (if Weather.isRaining() then "Rain" else "Clear") .. "  ·  " .. district()
 		if not dragging then
 			redraw()
 		end
@@ -1502,6 +1480,9 @@ M.enter = function(b: GuiObject, i: number, home: UDim2)
 	end
 	b.Position = home - UDim2.fromOffset(q(120, 60), 0)
 	task.delay((i - 1) * 0.035, function()
+		if not b.Parent then
+			return
+		end
 		tween(b, 0.24, { Position = home }, Enum.EasingStyle.Quint)
 	end)
 end
@@ -1545,7 +1526,13 @@ M.side = function(side: string)
 	end
 end
 M.out = outOfMenu
-M.openMap = openWorldMap
+M.openMap = function()
+	if startMode then
+		openWorldMap()
+	else
+		MainMenu.map(true)
+	end
+end
 M.openSettings = openSettings
 M.openClaim = openClaim
 -- (25 Dec) the language page: kept with the settings, like the row in Settings > Language
@@ -1572,6 +1559,10 @@ M.drive = function(id: string)
 end
 M.travel = function(id: string): any
 	return if api then api.travel(id) else nil
+end
+-- (1 Jan 2027) take a job: the server takes you to its place
+M.job = function(id: string): any
+	return if api and api.job then api.job(id) else nil
 end
 M.claimCar = function(id: string): any
 	return if api then api.claim(id) else { ok = false }
@@ -1711,6 +1702,140 @@ closeMenu = function()
 	end
 end
 
+---------------------------------------------------------------------
+-- The map while you drive (1 Jan 2027, owner: "also dont make the car stop when map is expanded"): a window over the left part of
+-- the screen, above a phone's steering arrows and beside a PC's tiles. The road, the pedals, the dial and the round map stay free. It is
+-- not the menu: no hold on the car, no Windows.hold, MainMenu.isOpen() stays false. One touch on the round map opens and shuts it,
+-- also the X, M, Backspace and a gamepad's B (those keys do nothing else meanwhile)
+---------------------------------------------------------------------
+local ContextActionService = game:GetService("ContextActionService")
+local function shutMap(quiet: boolean?)
+	local m = mapWin
+	if not m then
+		return
+	end
+	mapWin = nil
+	local D: any = Driving
+	D.mapHas = nil
+	ContextActionService:UnbindAction("MapKeys")
+	ContextActionService:UnbindAction("MapWheel")
+	if m.turned then
+		m.turned:Disconnect()
+	end
+	setFocus(nil)
+	m.gui:Destroy()
+	if not quiet then
+		Audio.ui("Close")
+	end
+end
+
+-- something else has the screen: the map goes
+local function mapInTheWay(): boolean
+	local hud = UI.screen():FindFirstChild("HUD", true)
+	return isOpen or UI.modalOpen or Pack.isUp() or Driving.loadHold == true or not UI.screen().Enabled or (hud ~= nil and not (hud :: any).Visible) or UI.screen():FindFirstChild("HandGame") ~= nil
+end
+
+-- again = it stays open if it is open (a menu's button); else the same press shuts it
+function MainMenu.map(again: boolean?)
+	if mapWin then
+		if not again then
+			shutMap()
+		end
+		return
+	end
+	local fromMenu = isOpen
+	if isOpen then
+		if startMode then
+			return
+		end
+		closeMenu()
+	elseif mapInTheWay() then
+		return
+	end
+	local k = Pack.scaleNow()
+	local sg = new("ScreenGui", { Name = "MapWindow", ResetOnSpawn = false, DisplayOrder = 30, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
+	local cam = workspace.CurrentCamera
+	local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
+	local size: Vector2 = sg.AbsoluteSize
+	if size.X < 100 or size.Y < 100 or size.X > vp.X + 1 then
+		size = vp
+	end
+	local wide, tall = size.X / k, size.Y / k
+	local W = math.floor(if PHONE then math.clamp(wide * 0.4, 272, 360) else math.min(500, wide * 0.31))
+	local H = math.floor(if PHONE then tall - 108 else math.min(600, tall - 200))
+	local x, y = q(146, 10), q(90, 4)
+	local frame = new("Frame", { Name = "Window", BackgroundTransparency = 1, Active = true, Position = UDim2.fromOffset(x * k, y * k), Size = UDim2.fromOffset(W, H), Parent = sg })
+	local fit = new("UIScale", { Name = "Fit", Scale = k, Parent = frame })
+	Pack.piece("panel", nil, { Name = "Body", Active = true, Size = UDim2.fromScale(1, 1), Parent = frame })
+	local rim = q(8, 5)
+	local sheet = new("Frame", { Name = "Page", BackgroundTransparency = 1, Position = UDim2.fromOffset(rim, rim), Size = UDim2.new(1, -2 * rim, 1, -2 * rim), ZIndex = 2, Parent = frame })
+	local side, edge = q(60, 46), q(16, 8)
+	local m: any = { gui = sg, frame = frame, page = sheet, scale = fit, w = W - 2 * rim, h = H - 2 * rim, shut = shutMap }
+	local left = (Pack.freeLeft() - x * k) / k - rim
+	if PHONE and left > 0 then
+		m.corner = { 0, 0, left, math.max(0, Pack.topInset() / k - y - rim) }
+	end
+	mapWin = m
+	local built, err = pcall(openWorldMap, m)
+	if not built then
+		warn("[CityLegends] the map failed:", err)
+		shutMap(true)
+		UI.toast("Try again", Color3.fromRGB(255, 138, 138))
+		return
+	end
+	local shut = new("ImageButton", { Name = "Close", BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -rim - edge, 0, rim + edge), Size = UDim2.fromOffset(side, side), ZIndex = 5, Parent = frame })
+	Pack.piece("x", nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(q(50, 36), q(50, 36)), Parent = shut })
+	shut.Activated:Connect(function()
+		shutMap()
+	end)
+	Audio.ui("Open")
+	if not calm then
+		fit.Scale = k * 0.94
+		tween(fit, 0.16, { Scale = k }, Enum.EasingStyle.Back)
+	end
+	-- (caught before the car gets them: M is also the gearbox, Backspace puts the car back on the road)
+	ContextActionService:BindActionAtPriority("MapKeys", function(_, state: Enum.UserInputState)
+		if state == Enum.UserInputState.Begin then
+			shutMap()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, 3000, Enum.KeyCode.M, Enum.KeyCode.Backspace, Enum.KeyCode.ButtonB)
+	-- (over the map the wheel zooms the map, and a camera that looks at `processed` or at Driving.mapHas leaves it alone)
+	ContextActionService:BindActionAtPriority("MapWheel", function()
+		return if m.over() then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
+	end, false, 3000, Enum.UserInputType.MouseWheel)
+	local D: any = Driving
+	D.mapHas = m.over
+	if cam then
+		m.turned = cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			shutMap(true)
+		end)
+	end
+	task.spawn(function()
+		if fromMenu then
+			task.wait(0.3) -- (the menu lets go of the keys a beat later)
+		end
+		local n = 0
+		while mapWin == m do
+			if mapInTheWay() then
+				shutMap(true)
+				break
+			end
+			n += 1
+			local ok, why = pcall(if n % 5 == 0 then m.full else m.step)
+			if not ok then
+				warn("[CityLegends] the map stopped:", why)
+				shutMap(true)
+				break
+			end
+			task.wait(0.1)
+		end
+	end)
+end
+function MainMenu.mapOpen(): boolean
+	return mapWin ~= nil
+end
+
 function MainMenu.init(a: Api)
 	api = a
 	local pg = player:WaitForChild("PlayerGui")
@@ -1755,6 +1880,7 @@ function MainMenu.open(start: boolean?)
 	if not gui then
 		return
 	end
+	shutMap(true)
 	dropWindow()
 	dropFront()
 	startMode = start == true
@@ -1771,7 +1897,23 @@ function MainMenu.open(start: boolean?)
 	Audio.ui("Open")
 	openedAt = os.clock()
 	GuiService.SelectedObject = nil -- (the HUD's Menu tile may still hold the gamepad selection)
-	local f, first = MenuPages.front(M, root)
+	local built, f, first = pcall(MenuPages.front, M, root)
+	if not built then
+		-- (1 Jan 2027) never a blurred city with nothing on it: once more, straight on the screen; still not = the menu goes
+		warn("[CityLegends] the menu's front page failed:", f)
+		dropFront()
+		Pack.flat = true
+		built, f, first = pcall(MenuPages.front, M, root)
+		if not built then
+			warn("[CityLegends] ... and again:", f)
+			closeMenu()
+			UI.toast("Try again", Color3.fromRGB(255, 138, 138))
+			if start and api and claimed() then
+				api.drive(data().Selected)
+			end
+			return
+		end
+	end
 	front = f
 	frontFocus = focusList
 	gui.Enabled = true
@@ -1781,6 +1923,9 @@ function MainMenu.open(start: boolean?)
 	end
 	-- live bits once a second, for as long as this opening lasts
 	local mine = openedAt
+	task.delay(1.5, function()
+		MainMenu.look(mine)
+	end)
 	task.spawn(function()
 		-- (the server's latest numbers; the menu doesn't wait for them)
 		if api then
@@ -1812,6 +1957,31 @@ function MainMenu.close()
 	closeMenu()
 end
 
+-- (1 Jan 2027: a click on the small map once blurred the screen and hid the HUD, and no page could be found) 1.5 s after the
+-- menu opens: is its page, or a window, really in sight? If not, it is built again straight on the screen, without the glass;
+-- if that fails too the menu closes and the HUD is back. Says so in the log
+function MainMenu.look(mine: number)
+	if not isOpen or openedAt ~= mine or (win and Pack.shows(win.frame)) or (not win and front and Pack.shows(front)) then
+		return
+	end
+	if Pack.isUp() and not win then
+		return -- (a card of the shop or the language page stands over it)
+	end
+	warn("[CityLegends] the menu is open and nothing of it shows: " .. (if win then "window " .. winName else "front page") .. (if Pack.flat then " (flat): closed" else ": once more without the glass"))
+	if Pack.flat then
+		if not startMode then
+			closeMenu()
+		end
+		return
+	end
+	Pack.flat = true
+	local what, start = if not win then "" elseif winName ~= "" then winName else asked, startMode
+	MainMenu.open(start)
+	if what ~= "" then
+		MainMenu.show(what)
+	end
+end
+
 function MainMenu.isOpen(): boolean
 	return isOpen
 end
@@ -1827,15 +1997,11 @@ function MainMenu.toggle()
 end
 
 -- a page by name: the HUD's Shop and Jobs tiles (its X then closes the menu), screenshots, tests
-function MainMenu.show(what: string, tab: string?) -- (tab: the shop's, "CASH")
-	if not isOpen then
-		return
-	end
-	direct = not startMode and os.clock() - openedAt < 0.1
+local function page(what: string, tab: string?)
 	if table.find(TABS, what) or what == "CARS" then
 		go(what, tab)
 	elseif what == "MAP" then
-		openWorldMap()
+		M.openMap()
 	elseif what == "SETTINGS" then
 		openSettings()
 	elseif what == "MORE" then
@@ -1846,6 +2012,24 @@ function MainMenu.show(what: string, tab: string?) -- (tab: the shop's, "CASH")
 		SidePage.open(M, "more")
 	elseif what == "CLAIM" then
 		openClaim()
+	end
+end
+function MainMenu.show(what: string, tab: string?) -- (tab: the shop's, "CASH")
+	if not isOpen then
+		return
+	end
+	direct = not startMode and os.clock() - openedAt < 0.1
+	asked = what
+	local ok, err = pcall(page, what, tab)
+	if not ok then
+		-- (half a page is worse than none: back to the front page, or to the game when it was opened from there)
+		warn("[CityLegends] the page " .. what .. " failed:", err)
+		UI.toast("Try again", Color3.fromRGB(255, 138, 138))
+		if direct then
+			closeMenu()
+		else
+			closeWindow()
+		end
 	end
 end
 

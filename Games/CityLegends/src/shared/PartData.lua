@@ -299,7 +299,7 @@ add("boostctl", "Tachyon", {
 	{ "R", "bc_ctrl", "Boost Controller", "boost", 24000, { accel = 0.01, speed = 0.004 }, { needs = "turbo", desc = "More boost from a turbo" } },
 })
 add("nitrous", "Tachyon", {
-	{ "R", "nos_small", "Small Nitrous Bottle", "nos", 180000, { pi = 6, nitro = 0.6 }, { desc = "Hold the nitro key: a short boost, then it refills slowly" } },
+	{ "R", "nos_small", "Small Nitrous Bottle", "nos", 180000, { pi = 6, nitro = 0.6 }, { desc = "Hold left SHIFT: a short boost, then it refills slowly" } },
 	{ "L", "nos_big", "Nitrous Kit", "nos", 650000, { pi = 10, nitro = 1 }, { perk = "The big bottle: the longest boost" } },
 })
 
@@ -511,8 +511,8 @@ add("boostctl", "Tachyon", {
 	{ "E", "bc_ebc", "Electronic Boost Controller", "boost", 0, { accel = 0.014, speed = 0.006 }, { needs = "turbo", desc = "More boost from a turbo, held steady" } },
 })
 add("nitrous", "Tachyon", {
-	{ "U", "nos_mini", "Mini Nitrous Shot", "nos", 0, { pi = 4, nitro = 0.4 }, { desc = "Hold the nitro key: a quick boost, then it refills slowly" } },
-	{ "E", "nos_dual", "Dual Bottle Kit", "nos", 0, { pi = 8, nitro = 0.8 }, { desc = "Hold the nitro key: a long boost, then it refills slowly" } },
+	{ "U", "nos_mini", "Mini Nitrous Shot", "nos", 0, { pi = 4, nitro = 0.4 }, { desc = "Hold left SHIFT: a quick boost, then it refills slowly" } },
+	{ "E", "nos_dual", "Dual Bottle Kit", "nos", 0, { pi = 8, nitro = 0.8 }, { desc = "Hold left SHIFT: a long boost, then it refills slowly" } },
 })
 add("downpipe", "Nightcoil", {
 	{ "C", "dp_wrap", "Downpipe Heat Wrap", "down", 0, { accel = 0.001, turboAccel = 0.002, downpipe = true }, { desc = "A little more power with a turbo" } },

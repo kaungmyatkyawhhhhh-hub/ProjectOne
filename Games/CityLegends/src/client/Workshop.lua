@@ -682,25 +682,39 @@ end
 ---------------------------------------------------------------------
 local refreshAll: () -> ()
 
-local function act(what: string, arg: { [string]: any }, okText: string?): boolean
+-- after: the car's parts when it goes through. They show at once, with the sound; the server's no takes them back
+local function act(what: string, arg: { [string]: any }, okText: string?, after: CarStats.Parts?): boolean
 	if st.busy then
 		return false
 	end
 	st.busy = true
 	arg.car = arg.car or st.carId
 	local mine = st
-	local res = CarUpgrades.ask(what, arg)
-	mine.busy = false
-	if st ~= mine or not open then
-		return res.ok == true
-	end
-	if res.ok then
+	local undo = if after then CarUpgrades.guess(arg.car, after) else nil
+	local function done()
 		if okText then
 			showMsg(okText)
 		end
 		Audio.ui("Confirm") -- (26 Nov: the UI family's confirm; was the cut-up chime)
 		if okText == "Upgrade fitted" then
 			RewardFx.upgrade(car)
+		end
+	end
+	if undo then
+		done()
+		refreshAll()
+	end
+	local res = CarUpgrades.ask(what, arg)
+	if undo and not res.ok then
+		undo()
+	end
+	mine.busy = false
+	if st ~= mine or not open then
+		return res.ok == true
+	end
+	if res.ok then
+		if not undo then
+			done()
 		end
 	else
 		Audio.ui("Error")
@@ -839,17 +853,24 @@ local function buildUpgrade()
 			end
 			return
 		end
-		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted")
+		act("stage", { group = st.group, stage = s.stage + 1, pay = "cash" }, "Upgrade fitted", s.parts)
 	end)
 	-- (29 Dec) the way back: all parts of this group off, free, and on again
 	ui.revert, ui.revertWord = button("dark", "", 12, { Name = "Revert", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 43), ZIndex = 2, Visible = false, Parent = f }, function()
-		local off = CarStats.revert(st.carId, st.group, parts(), CarUpgrades.bag())
-		act("revert", { group = st.group, back = #off == 0 }, if #off > 0 then "Back to stock" else "Upgrade fitted")
+		local off, back = CarStats.revert(st.carId, st.group, parts(), CarUpgrades.bag())
+		local after = table.clone(parts())
+		for _, slot in off do
+			after[slot] = nil
+		end
+		for slot, id in if #off == 0 then back else {} do
+			after[slot] = id
+		end
+		act("revert", { group = st.group, back = #off == 0 }, if #off > 0 then "Back to stock" else "Upgrade fitted", after)
 	end)
 	ui.buyCp, ui.buyCpWord = button("dark", "", 12, { Name = "BuyCP", Position = UDim2.fromOffset(14, 267), Size = UDim2.fromOffset(W - 28, 43), ZIndex = 2, Parent = f }, function()
 		local s = stageOf(st.group)
 		if s.parts and s.cp then
-			act("stage", { group = st.group, stage = s.stage + 1, pay = "cp" }, "Upgrade fitted")
+			act("stage", { group = st.group, stage = s.stage + 1, pay = "cp" }, "Upgrade fitted", s.parts)
 		end
 	end)
 end
@@ -1126,10 +1147,15 @@ local function refreshExtras()
 		local on = def.id == fitted
 		local spare, fee = spareOf(def.id)
 		local cost = if spare then fee else p.cash
+		local function with(id: string?): CarStats.Parts
+			local after = table.clone(parts())
+			after[pick.key] = id :: any
+			return after
+		end
 		local acts
 		if on then
 			acts = { { "TAKE OFF", "dark", function()
-				act("uninstall", { slot = pick.key }, "Taken off")
+				act("uninstall", { slot = pick.key }, "Taken off", with(nil))
 			end, "Off" } }
 		else
 			acts = { { if spare then (if fee > 0 then "FIT  " .. short(fee) else "FIT") else money(cost), if cash >= cost then "go" else "off", function()
@@ -1139,15 +1165,15 @@ local function refreshExtras()
 						showMsg("Not enough cash", NO)
 					end
 				elseif spare then
-					act("install", { part = def.id }, "Upgrade fitted")
+					act("install", { part = def.id }, "Upgrade fitted", with(def.id))
 				else
-					act("buy", { part = def.id, pay = "cash", install = true }, "Upgrade fitted")
+					act("buy", { part = def.id, pay = "cash", install = true }, "Upgrade fitted", with(def.id))
 				end
 			end, "Buy" } }
 			local have = CarUpgrades.get(st.carId).cp
 			if not spare and p.cp and have >= p.cp then
 				table.insert(acts, { p.cp .. " CP", "dark", function()
-					act("buy", { part = def.id, pay = "cp", install = true }, "Upgrade fitted")
+					act("buy", { part = def.id, pay = "cp", install = true }, "Upgrade fitted", with(def.id))
 				end, "BuyCP" })
 			end
 		end

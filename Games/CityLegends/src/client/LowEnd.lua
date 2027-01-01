@@ -72,9 +72,20 @@ end
 
 -- (26 Dec) extras a weak phone does without (tag "LowHide": the tyre tracks, a see-through layer over every main road)
 local CollectionService = game:GetService("CollectionService")
+-- (1 Jan 2027, judge 5: "smoke on the road at night") the lamps turned the tyre tracks into black clouds: they go as the lamps come on
+local wearNight = false
 local function hideExtra(p: Instance)
 	if p:IsA("BasePart") then
-		p.LocalTransparencyModifier = if LowEnd.on then 1 else 0
+		p.Transparency = if LowEnd.on or wearNight then 1 else 0.02 -- (0.02: LaneWear.luau)
+	end
+end
+function LowEnd.wearAtNight(on: boolean)
+	if wearNight == on then
+		return
+	end
+	wearNight = on
+	for _, p in CollectionService:GetTagged("LowHide") do
+		hideExtra(p)
 	end
 end
 CollectionService:GetInstanceAddedSignal("LowHide"):Connect(hideExtra)

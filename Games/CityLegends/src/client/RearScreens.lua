@@ -23,6 +23,24 @@ RearScreens.Cars = {
 	bentz_gls = { w = 0.74, h = 0.4, at = { Vector3.new(0, 0.255, 2.898), Vector3.new(2.415, 0.255, 2.898) } },
 } :: { [string]: { w: number, h: number, at: { Vector3 } } }
 
+-- the glass between the seats (owner, 1 Jan 2027: "also the screen at the between the 2 front seats"): a tablet on the rear
+-- armrest and the strip under the rear vents. glass = the part it lies on (the page follows it, wherever the cabin sits)
+type Pad = { kind: string, w: number, h: number, glass: string, face: Vector3, up: Vector3, off: Vector3? }
+RearScreens.Pads = {
+	bentz_s680 = {
+		{ kind = "tablet", w = 0.43, h = 0.33, glass = "Body_Cabin_PadRear", face = Vector3.new(0, 1, 0), up = Vector3.new(0, 0, -1), off = Vector3.new(0, 0, -0.05) },
+	},
+	bentz_gls = {
+		{ kind = "tablet", w = 0.54, h = 0.335, glass = "Body_Cabin_PadRear", face = Vector3.new(0, 0.978, 0.208), up = Vector3.new(0, 0.208, -0.978) },
+		{ kind = "strip", w = 0.462, h = 0.088, glass = "Body_Cabin_PadConsole", face = Vector3.new(0, 0.452, 0.892), up = Vector3.new(0, 0.892, -0.452) },
+	},
+} :: { [string]: { Pad } }
+RearScreens.Colors = {
+	Color3.fromRGB(168, 64, 232), Color3.fromRGB(58, 120, 255), Color3.fromRGB(56, 208, 220),
+	Color3.fromRGB(255, 148, 52), Color3.fromRGB(238, 64, 64), Color3.fromRGB(240, 236, 228),
+}
+RearScreens.onColor = function(_c: Color3) end -- (CabinLife: the line of light takes it)
+
 local W = 800
 local BG, CARD, FG, DIM, ROSE = Color3.fromRGB(13, 12, 15), Color3.fromRGB(31, 28, 33), Color3.fromRGB(244, 240, 238), Color3.fromRGB(168, 160, 164), Color3.fromRGB(226, 164, 132)
 local ICON = { trip = 28, map = 2, radio = 0, hop = 43 } -- (client/CarScreens' sheet, 8 in a row, 128 px each)
@@ -165,7 +183,90 @@ local function build(part: Part, H: number, hop: boolean): Screen
 	return s
 end
 
+local pads: { { part: Part, gui: SurfaceGui } } = {}
+local temps = { 22, 23.5 } -- left, right; kept while you play
+local showTemp: { { TextLabel } } = { {}, {} }
+local clocks: { TextLabel } = {}
+local picked = 1
+local function warmer(side: number, by: number)
+	temps[side] = math.clamp(temps[side] + by, 16, 28)
+	for _, t in showTemp[side] do
+		t.Text = string.format("%.1f°", temps[side])
+	end
+end
+
+local function pad(c: Model, root: BasePart, row: Pad)
+	local glass: BasePart? = nil
+	for _, d in c:GetDescendants() do
+		if d:GetAttribute("SrcName") == row.glass and d:IsA("BasePart") then
+			glass = d
+			break
+		end
+	end
+	if not glass then
+		return
+	end
+	local part = Instance.new("Part")
+	part.Name, part.Size, part.Transparency = "RearGlass", Vector3.new(row.w, row.h, 0.004), 1
+	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow, part.Massless = false, false, false, false, true
+	local face = row.face.Unit
+	part.CFrame = root.CFrame * CFrame.lookAlong(root.CFrame:PointToObjectSpace(glass.Position) + face * 0.03 + (row.off or Vector3.zero), -face, row.up) -- (the back looks at the seats)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1, weld.Parent = root, part, part
+	part.Parent = c
+	local H = math.floor(W * row.h / row.w)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name, gui.Adornee, gui.Face = "RearPad", part, Enum.NormalId.Back
+	gui.SizingMode, gui.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(W, H)
+	gui.LightInfluence, gui.MaxDistance, gui.ResetOnSpawn, gui.ClipsDescendants = 0, 12, false, true
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local back = make("Frame", gui, 0, 0, W, H, BG)
+	local B, mid = Enum.FontWeight.Bold, Enum.TextXAlignment.Center
+	if row.kind == "strip" then
+		table.insert(showTemp[1], text(back, "", 50, 0, 230, H, 92, FG, B))
+		table.insert(showTemp[2], text(back, "", W - 280, 0, 230, H, 92, FG, B, Enum.TextXAlignment.Right))
+		table.insert(clocks, text(back, "", W / 2 - 110, 0, 220, H, 66, ROSE, nil, mid))
+	else
+		for side = 1, 2 do
+			local x = (side - 1) * W / 2
+			table.insert(showTemp[side], text(back, "", x, 34, W / 2, 130, 118, FG, B, mid))
+			for i, by in { -0.5, 0.5 } do
+				local b = make("TextButton", back, x + 46 + (i - 1) * 160, 180, 148, 100, CARD, 18)
+				b.FontFace, b.TextSize, b.TextColor3 = Font.new("rbxasset://fonts/families/BuilderSans.json", B), 84, ROSE
+				b.Text = if by < 0 then "−" else "+"
+				b.Activated:Connect(function()
+					Audio.play("HopKey", 0.25, 1.3)
+					warmer(side, by)
+				end)
+			end
+		end
+		local rings: { UIStroke } = {}
+		for i, color in RearScreens.Colors do
+			local b = make("TextButton", back, 52 + (i - 1) * 118, 344, 104, 104, color, 52)
+			b.Text, b.AutoButtonColor = "", false
+			local ring = Instance.new("UIStroke")
+			ring.Color, ring.Thickness, ring.Enabled = FG, 8, i == picked
+			ring.ApplyStrokeMode, ring.Parent = Enum.ApplyStrokeMode.Border, b
+			rings[i] = ring
+			b.Activated:Connect(function()
+				Audio.play("HopKey", 0.25, 1.15)
+				picked = i
+				for k, other in rings do
+					other.Enabled = k == i
+				end
+				RearScreens.onColor(color)
+			end)
+		end
+	end
+	table.insert(pads, { part = part, gui = gui })
+end
+
 function RearScreens.clear()
+	for _, p in pads do
+		p.gui:Destroy()
+		p.part:Destroy()
+	end
+	pads, showTemp, clocks = {}, { {}, {} }, {}
 	for _, s in screens do
 		s.gui:Destroy()
 		s.part:Destroy()
@@ -188,6 +289,12 @@ local function start(c: Model, root: BasePart, mount: Vector3, row: any)
 		open(s, if i == 1 then "trip" else "map")
 		table.insert(screens, s)
 	end
+	local id = c:GetAttribute("CarId")
+	for _, padRow in RearScreens.Pads[if type(id) == "string" then Cars.modelOf(id) else ""] or {} do
+		pad(c, root, padRow)
+	end
+	warmer(1, 0)
+	warmer(2, 0)
 end
 
 local function put(t: TextLabel, v: string)
@@ -221,6 +328,9 @@ function RearScreens.show(c: Model?, _seat: number)
 	local on, h = os.clock() - trip.t0, Lighting.ClockTime
 	local look = root.CFrame.LookVector
 	local head = math.deg(math.atan2(look.X, -look.Z))
+	for _, t in clocks do
+		put(t, string.format("%d:%02d", h // 1, h * 60 // 1 % 60))
+	end
 	for _, s in screens do
 		if s.page == "trip" then
 			put(s.set.speed, speed or "0")

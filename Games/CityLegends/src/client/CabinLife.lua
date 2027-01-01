@@ -60,11 +60,12 @@ local function findLine(car: Model?)
 	end
 end
 
+local chosen = false -- (a colour picked on the rear armrest's tablet: seen by day too)
 local function paint()
 	local n = CabinLife.night()
 	local hop = lineCar ~= nil and lineCar:GetAttribute("Hop") ~= nil
-	local c = if hop then Color3.fromHSV(os.clock() * 0.35 % 1, 0.75, 1) else CabinLife.Off:Lerp(CabinLife.Violet, math.max(n, 0.15))
-	local lit = hop or n > 0.25
+	local c = if hop then Color3.fromHSV(os.clock() * 0.35 % 1, 0.75, 1) else CabinLife.Off:Lerp(CabinLife.Violet, if chosen then 1 else math.max(n, 0.15))
+	local lit = hop or chosen or n > 0.25
 	for _, p in line do
 		p.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		p.Color = c
@@ -91,6 +92,9 @@ end
 
 function CabinLife.init()
 	SeatView.init()
+	RearScreens.onColor = function(c)
+		CabinLife.Violet, chosen = c, true
+	end
 	task.spawn(HopKey.init)
 	Driving.hopHang = HopKey.others
 	local wait = 0

@@ -6,7 +6,7 @@
 	    others. A friend has a thin gold edge. The signs are the kit's own (LOOK)
 	  * the round map's rim holds the police while you are wanted, and the wanted while you are police; the others leave it
 	  * the big map: a small arrow shows where he looks. Point at a dot (phone: tap it) for name, side and car; a tap on it
-	    also gives FOLLOW: the pin and the big arrow go with him until you are there, take another pin or he leaves
+	    also gives FOLLOW: the pin and the big arrow go with him until STOP, another pin or he leaves
 	  * a dot glides from one message to the next. The dots are made once and used again; nothing runs while no map shows
 	Minimap calls Minimap.dots every frame it shows and Minimap.onWhole when a whole map is drawn.
 ]]
@@ -37,7 +37,6 @@ local LOOK: { [number]: { icon: string, color: Color3, word: string } } = {
 	[DotData.PRISON] = { icon = "lock", color = rgb(255, 150, 50), word = "Prisoner" },
 	[DotData.FREE] = { icon = "player", color = Pack.WHITE, word = "Civilian" },
 }
-local ORDER = { DotData.POLICE, DotData.WANTED, DotData.PRISON, DotData.FREE }
 local FRIEND, EDGE = rgb(255, 204, 60), 1.28 -- (the gold edge: the same sign, this much bigger, behind it)
 
 local JUMP = 600 -- studs in one message: a fast travel, no gliding
@@ -147,24 +146,25 @@ end
 ---------------------------------------------------------------------
 local followed: Player? = nil
 local pin: Vector3? = nil
+local tie: (() -> Vector3?)? = nil -- (client/Minimap: the pin is tied to him)
+local glide: (Dot, number) -> ()
 
 local function unfollow(keepPin: boolean?)
 	if pin then
 		if Activities.guideTo == pin then
 			Activities.guideTo = nil
 		end
-		if Minimap.getWaypoint() == pin and not keepPin then
+		if Minimap.tiedTo() == tie and not keepPin then
 			Minimap.setWaypoint(nil)
 		end
 	end
-	followed, pin = nil, nil
+	followed, pin, tie = nil, nil, nil
 end
 
 local function movePin(d: Dot)
 	local to = Vector3.new(d.x, 0, d.z)
 	local free = Activities.guideTo == nil or Activities.guideTo == pin
 	pin = to
-	Minimap.setWaypoint(to, true)
 	if free and not Activities.getTarget() then -- (a delivery or a race has the arrow for itself)
 		Activities.guideTo = to
 	end
@@ -172,7 +172,17 @@ end
 
 local function follow(d: Dot)
 	unfollow()
-	followed = d.p
+	local p = d.p
+	followed = p
+	tie = function(): Vector3?
+		local now = dots[p]
+		if not now or now.gone or not p.Parent then
+			return nil
+		end
+		glide(now, os.clock())
+		return Vector3.new(now.sx, 0, now.sz)
+	end
+	Minimap.setWaypoint(Vector3.new(d.sx, 0, d.sz), true, tie)
 	movePin(d)
 end
 
@@ -182,8 +192,8 @@ local function stepFollow()
 		return
 	end
 	local d = dots[followed]
-	if Minimap.getWaypoint() ~= pin then
-		unfollow(true) -- (he is there, or took another pin)
+	if Minimap.tiedTo() ~= tie then
+		unfollow(true) -- (he took another pin)
 	elseif not d or d.gone then
 		unfollow()
 	elseif pin and math.abs(pin.X - d.x) + math.abs(pin.Z - d.z) > FOLLOW_STEP then
@@ -205,7 +215,7 @@ end
 -- The dots
 ---------------------------------------------------------------------
 -- where he is shown at `now`
-local function glide(d: Dot, now: number)
+function glide(d: Dot, now: number)
 	local dt = now - d.seen
 	if dt <= 0 then
 		return
@@ -333,30 +343,6 @@ local function fillCard(c: any, d: Dot, full: boolean)
 	c.box.Size = UDim2.fromOffset(c.w, if full then c.high else c.low)
 end
 
--- what the colours mean; made with the first dot, the friends' row with the first friend
-local function newLegend(pane: Frame): any
-	local row, pad, w = q(29, 17), q(12, 6), q(158, 84)
-	local tile = Pack.piece("tile", nil, { Name = "Legend", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -q(16, 8), 1, -q(16, 8)), Size = UDim2.fromOffset(w, #ORDER * row + 2 * pad), ZIndex = 41, Parent = pane })
-	local function line(i: number, icon: string, color: Color3, word: string): (any, any)
-		local y = pad + (i - 0.5) * row
-		local sign = Pack.icon(icon, q(20, 12), { ImageColor3 = color, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(pad + q(12, 7), y), ZIndex = 43, Parent = tile })
-		local x = pad + q(32, 18)
-		local t = Pack.text(word, q(19, 11.5), 0, { TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w - x - q(8, 4), row), ZIndex = 43, Parent = tile })
-		return sign, t
-	end
-	for i, side in ORDER do
-		line(i, LOOK[side].icon, LOOK[side].color, LOOK[side].word)
-	end
-	return {
-		box = tile,
-		friend = function()
-			tile.Size = UDim2.fromOffset(w, (#ORDER + 1) * row + 2 * pad)
-			local sign = line(#ORDER + 1, "player", Pack.WHITE, "Friend")
-			Pack.icon("player", q(20, 12) * EDGE, { ImageColor3 = FRIEND, AnchorPoint = Vector2.new(0.5, 0.5), Position = sign.Position, ZIndex = 42, Parent = tile })
-		end,
-	}
-end
-
 local function openBig(map: Frame)
 	local pane = map.Parent
 	if map.Name ~= "MapDrawing" or not (pane and pane:IsA("Frame")) then
@@ -368,10 +354,9 @@ local function openBig(map: Frame)
 		return
 	end
 	call:FireServer(true)
-	local size = q(26, 17)
-	local layer = Pack.new("Frame", { Name = "Players", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 21, Parent = pane })
-	local card: any, legend: any = nil, nil
-	local friendRow = false
+	local size = q(20, 14) -- (1 Jan 2027: small dots, and no list of colours: a touch says who it is)
+	local layer = Pack.new("Frame", { Name = "Players", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 19, Parent = pane }) -- (under the signs)
+	local card: any = nil
 	local picked: Dot? = nil
 
 	local function nearest(at: Vector2, reach: number): Dot?
@@ -438,16 +423,11 @@ local function openBig(map: Frame)
 	local frame = RunService.RenderStepped:Connect(function()
 		local s = zoom.Scale
 		if count == 0 or s == 1 then -- (alone, or the page has not placed its map yet)
-			if legend then
-				legend.box.Visible = false
-			end
 			if card then
 				card.box.Visible = false
 			end
 			return
 		end
-		legend = legend or newLegend(pane)
-		legend.box.Visible = true
 		local now = os.clock()
 		local ox, oy = map.Position.X.Offset, map.Position.Y.Offset
 		local edge = size * 0.5
@@ -467,10 +447,6 @@ local function openBig(map: Frame)
 			if on then
 				paint(m, d)
 				place(m, d, x, y)
-			end
-			if d.friend and not friendRow then
-				friendRow = true
-				legend.friend()
 			end
 		end
 		-- the card: the dot that was tapped, else the one under the cursor

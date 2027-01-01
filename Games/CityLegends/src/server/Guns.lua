@@ -514,6 +514,49 @@ end
 ---------------------------------------------------------------------
 -- The handcuffs
 ---------------------------------------------------------------------
+-- (1 Jan 2027) a wanted driver whose car stands: out of it. He has pullTime s to drive off. Then he stands beside his car and can run:
+-- it is no arrest yet. His own game gets him out (client/OnFoot); one that doesn't obey is arrested where he sits
+local function pullOut(officer: Player, root: BasePart): boolean
+	local C = G.Guns.cuffs
+	local function sits(p: Player): BasePart?
+		local car = if p.Character then nil else ctx.getCar(p)
+		local seat = car and not car:GetAttribute("Parked") and car.PrimaryPart
+		if not seat or not Guns.foes(officer, p) or p:GetAttribute("Lockup") or (seat.Position - root.Position).Magnitude > C.pull then
+			return nil
+		end
+		local v = seat.AssemblyLinearVelocity
+		return if Vector3.new(v.X, 0, v.Z).Magnitude < C.pullUnder then seat else nil
+	end
+	for _, p in Players:GetPlayers() do
+		if not cuffing[p] and sits(p) then
+			cuffing[p] = officer
+			push:FireClient(officer, { kind = "pulling" })
+			push:FireClient(p, { kind = "pulled" })
+			task.delay(C.pullTime, function()
+				local here = footRoot(officer)
+				if not here or not sits(p) or not officer:GetAttribute("Officer") or officer:GetAttribute("Dazed") then
+					cuffing[p] = nil
+					push:FireClient(officer, { kind = "pullLost" })
+					push:FireClient(p, { kind = "pullLost" })
+					return
+				end
+				push:FireClient(officer, { kind = "pullDone" })
+				push:FireClient(p, { kind = "out" })
+				local till = os.clock() + C.pullWait
+				while os.clock() < till and p.Parent and not p.Character do
+					task.wait(0.1)
+				end
+				cuffing[p] = nil
+				if p.Parent and officer.Parent and footRoot(officer) and sits(p) and Guns.onCuffed then
+					Guns.onCuffed(officer, p)
+				end
+			end)
+			return true
+		end
+	end
+	return false
+end
+
 local function cuff(officer: Player, root: BasePart)
 	local C = G.Guns.cuffs
 	if officer:GetAttribute("Dazed") or officer:GetAttribute("OffGuard") then
@@ -540,6 +583,9 @@ local function cuff(officer: Player, root: BasePart)
 	end
 	local who = best
 	if not who then
+		if pullOut(officer, root) then
+			return
+		end
 		push:FireClient(officer, { kind = "cuffNo", why = if fast then "fast" else "far" })
 		return
 	end

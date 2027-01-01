@@ -21,6 +21,7 @@ local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
+local SoundPlay = require(script.Parent:WaitForChild("SoundPlay"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Minimap = require(script.Parent:WaitForChild("Minimap"))
 local Activities = require(script.Parent:WaitForChild("Activities"))
@@ -131,6 +132,9 @@ local function target(): (Vector3?, string?)
 	end
 	local t = state.task
 	if type(t) == "table" and typeof(t.pos) == "Vector3" then
+		if t.by then
+			return t.pos, "ALARM · " .. tostring(t.name)
+		end
 		local what = if t.kind == "stop" then "BUS STOP" elseif t.kind == "pickup" then "PICK UP" elseif t.kind == "fare" then "DROP OFF" else "PATROL · stop for radar"
 		return t.pos, what .. " · " .. tostring(t.name)
 	end
@@ -213,12 +217,20 @@ local function refreshTarget()
 	Minimap.setWaypoint(pos, job ~= nil and job.id == "delivery")
 end
 
+local alarmBy: number? = nil
+local alarmSaid = -1
 local function setState(st: any)
 	if type(st) ~= "table" then
 		return
 	end
 	state = st
 	stateAt = os.clock()
+	local alarm = type(st.task) == "table" and st.task.by
+	if alarm and alarm ~= alarmBy then -- (1 Jan) the police radio: an alarm against the clock
+		UI.toast(string.format("ALARM! You have %d seconds", math.max(1, math.floor(alarm - workspace:GetServerTimeNow()))), Theme.Danger)
+		SoundPlay.play("Spotted", 0.8)
+	end
+	alarmBy = alarm or nil
 	Activities.showDispatch(st.job == "delivery")
 	refreshBar()
 	refreshTarget()
@@ -229,6 +241,16 @@ end
 local function update(dt: number)
 	local t = state.task
 	local root = Driving.getRoot()
+	if ringLabel and type(t) == "table" and t.by then
+		local left = math.max(0, math.ceil(t.by - workspace:GetServerTimeNow()))
+		if left ~= alarmSaid then
+			alarmSaid = left
+			ringLabel.Text = if left > 0 then string.format("ALARM · %d s", left) else "TOO LATE · come all the same"
+			if left > 0 and left <= 5 then
+				Audio.play("RobTick", 0.6, 1.3)
+			end
+		end
+	end
 	if asking or type(t) ~= "table" or typeof(t.pos) ~= "Vector3" or not root or not Driving.isDriving() then
 		held = 0
 		return
@@ -239,7 +261,7 @@ local function update(dt: number)
 		return
 	end
 	held += dt
-	if held < (if t.kind == "patrol" then J.RadarSeconds else 0.5) then
+	if held < (if t.kind == "patrol" and not t.by then J.RadarSeconds else 0.5) then
 		return
 	end
 	held = 0
@@ -330,6 +352,9 @@ end
 function JobsClient.init()
 	if not (J.On and Config.activeMap() == "Yangon") then
 		return
+	end
+	require(script.Parent:WaitForChild("MapSigns")).jobNow = function(): string? -- (the maps show your job's place)
+		return state.job
 	end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	call = remotes:WaitForChild("JobCall", 30) :: RemoteFunction?

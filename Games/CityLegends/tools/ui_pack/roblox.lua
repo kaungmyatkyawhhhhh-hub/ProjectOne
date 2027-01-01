@@ -216,7 +216,7 @@ local DEF = {
 	ImageColor3 = function() return Color3.new(1, 1, 1) end, Color = function() return Color3.new(0, 0, 0) end, Scale = function() return 1 end, Thickness = function() return 1 end, LayoutOrder = function() return 0 end, TextScaled = function() return false end,
 	RichText = function() return false end, TextWrapped = function() return false end, Font = function() return Enum.Font.SourceSans end, TextXAlignment = function() return Enum.TextXAlignment.Center end, TextYAlignment = function() return Enum.TextYAlignment.Center end,
 	AutomaticSize = function() return Enum.AutomaticSize.None end, Image = function() return "" end, CanvasPosition = function() return Vector2.new(0, 0) end, Offset = function() return Vector2.new(0, 0) end, Value = function() return 0 end, ClipsDescendants = function() return false end, TextStrokeTransparency = function() return 1 end,
-	Selectable = function() return true end, Active = function() return false end, Volume = function() return 0 end,
+	IsLoaded = function() return true end, Selectable = function() return true end, Active = function() return false end, Volume = function() return 0 end,
 }
 local M, mt = {}, {}
 local function abs(o)

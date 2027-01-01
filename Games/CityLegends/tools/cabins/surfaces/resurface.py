@@ -9,7 +9,7 @@ from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_
 OUT = R+'imports/sync/cabins33/'; OLD = R+'imports/sync/cabin/'
 # kind: MaterialVariant, files, tile in metres
 KINDS = dict(Nappa=('CL_LuxNappa', OUT+'lux_nappa', .20), Holes=('CL_LuxHoles', OUT+'lux_holes', .12), Lining=('CL_LuxLining', OUT+'lux_lining', .20), Pile=('CL_LuxPile', OUT+'lux_pile', .16), Satin=('CL_LuxSatin', OUT+'lux_satin', .20), Twill=('CL_LuxTwill', OUT+'lux_twill', .128),
-    Oak=('CL_LuxOak', OUT+'lux_oak', .24), DarkNappa=('CL_LuxNappa', OUT+'lux_nappa', .20), Piano=('CL_CabinPiano', OLD+'piano', .2), Hard=('CL_CabinHard', OLD+'hard', .2), Detail=('', None, 0), Ambient=('', None, 0))
+    Oak=('CL_LuxOak', OUT+'lux_oak', .24), DarkNappa=('CL_LuxNappa', OUT+'lux_nappa', .20), Piano=('CL_CabinPiano', OLD+'piano', .2), Hard=('CL_CabinHard', OLD+'hard', .2), Detail=('', None, 0), Seat=('', None, 0), Ambient=('', None, 0))
 
 def triangles(car):
     L = [l for l in before.parts(car.ID) if l['name'] in car.PARTS]; p0 = np.concatenate([l['p'] for l in L]); f = R+'build/swarm31/cabins/lifts/'+car.ID+'.npz'
@@ -51,11 +51,13 @@ def ribbon(pts, out, w, lift):
 
 def build(cid, out, export=False):
     car = importlib.import_module('cars.'+cid); A = car.picture(); L, p, n, uv, name = triangles(car); R_ = {}
-    if getattr(car, 'BYNAME', False): k, uv, kind, group = car.surfaces(p, n, uv, name)
+    if getattr(car, 'BYNAME', False): k, p, n, uv, kind, group = car.surfaces(p, n, uv, name)
     else:
         k = sort(A, uv); strip = car.swatches(uv); k[strip] = flat(A, uv[strip]); k, j = squares.spread(p, uv, k); print('triangles that joined their square:', j); q = car.plain(uv); k[q] = 'x'; p, n, uv, name, k = squares.cut(p, n, uv, name, k, abs(A.astype(int)-np.array(car.BEHIND)).max(2) < 9, car.wood(uv)); kind, group = car.surfaces(p, n, uv, name, k, lambda m: pieces(p, m)); W = ('Lining', 'Nappa'); g2, j = squares.thin(p, uv, k, group, lambda m: pieces(p, m), W, car.THIN, car.shell(p, name)); print('dark splinters closed:', j); kind = np.where(g2 != group, g2, kind); group = g2
+        if hasattr(car, 'extra'): k, p, n, uv, kind, group = car.extra(k, p, n, uv, kind, group)
     import build as kit, geo
-    solid = np.concatenate([p]+[l['p'] for l in before.parts(cid) if l['name'].startswith(('Body_Paint', 'Body_Trim'))])/3
+    # k 'T' = thin thread strips: they get shade but give none
+    solid = np.concatenate([p[k != 'T']]+[l['p'] for l in before.parts(cid) if l['name'].startswith(('Body_Paint', 'Body_Trim'))])/3
     S = kit.shade((p/3+(p.mean(1, keepdims=True)-p)/3*.06).reshape(-1, 3), n.reshape(-1, 3), geo.Tree(solid), .30, 64).reshape(-1, 3); S = np.clip(.42+.66*S, 0, 1); S[group == 'Holes'] = .55+.45*S[group == 'Holes']                       # (few big triangles there: full shade makes spots)
     bi, bp = squares.backing(p, n, group, getattr(car, 'BACKED', ('Lining', 'Nappa', 'Holes', 'Pile')), .012); print('backing behind borders:', len(bi), 'triangles'); bi = np.array(bi, int); bi = bi.astype(int); p = np.concatenate([p, bp.reshape(-1, 3, 3)]); n, uv, S = (np.concatenate([x, x[bi]]) for x in (n, uv, S)); group, kind = (np.concatenate([x, x[bi]]) for x in (group, kind)); k = np.concatenate([k, np.full(len(bi), '-')])
     for g in dict.fromkeys(group):
@@ -65,7 +67,8 @@ def build(cid, out, export=False):
     for g, q in R_.items():
         v, f, tile = KINDS[q['kind']]; d = dict(key=g, name=g, p=q['p']*3, n=q['n'], uv=q['uv'], col=q['c']*q['color']/255)
         if f: d['uv'] = boxuv(q['p'], tile); d['kind'] = 'tex|c=%s_c.png|n=%s_n.png|r=%s_r.png%s|two' % (f, f, f, '|m=1' if q['kind'] == 'Satin' else '')
-        elif q['kind'] == 'Detail': d['kind'] = 'tex|c=%s|r=%s|mm=%s|n=%s|two' % tuple(pics)
+        elif q['kind'] == 'Detail': d['kind'] = 'tex|c=%s|r=%s|mm=%s|n=%s|two' % tuple(pics[:4])
+        elif q['kind'] == 'Seat': d['kind'] = 'tex|c=%s|r=%s|mm=%s|n=%s|two' % tuple(pics[4:8])                                # a second picture (GLS: backs, headrests, panel)
         else: d['kind'] = 'tex|c=%s|e=%s|two' % (glowpic(out, car.COLOURS['Ambient']), os.environ.get('GLOW', '0'))
         rows.append(d)
     for j, l in enumerate(before.parts(cid)):

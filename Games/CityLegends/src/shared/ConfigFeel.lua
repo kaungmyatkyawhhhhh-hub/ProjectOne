@@ -37,7 +37,7 @@ return function(Config)
 			Lag = 4.5, -- the car pulls away on a hard launch, comes closer braking (studs per g)...
 			LagResponse = 2.2, -- ...and how fast the camera catches up (per second; lower = more lag)
 			Swing = 0.3, -- looks into turns (radians at full lock)
-			Buzz = 0.035, -- road shake at top speed (2026-11-03: was 0.09, too much)
+			Buzz = 0.008, -- (1 Jan 2027: was 0.035) road shake at top speed (2026-11-03: was 0.09, too much)
 			LookAhead = 22,
 			LookHeight = 1.6,
 			Blur = 4, -- motion blur at top speed (Settings: Motion blur Off turns it off). Lighter since
@@ -92,7 +92,7 @@ return function(Config)
 			Roll = 0.02, -- up to about 1 degree of slow roll (2026-11-03: was 0.045)...
 			Bob = 0.06, -- ...and this many studs up and down (was 0.12)...
 			Rate = 0.4, -- ...about every 2.5 s
-			Buzz = 0.012, -- the fine vibration (studs; was 0.03)
+			Buzz = 0, -- the fine vibration (studs; was 0.03, then 0.012; off since 1 Jan 2027)
 		},
 	}
 
@@ -179,7 +179,7 @@ return function(Config)
 			Hypercar = { spring = 620, damp = 14, bump = 0.3, droop = 0.35 },
 		} :: { [string]: { spring: number, damp: number, bump: number, droop: number } },
 		HullLift = 1.3, -- the collision box's bottom over the car's (a small step slides under it; was 0.9)
-		RoadTexture = 0.004, -- fine body shimmy at speed (radians)
+		RoadTexture = 0, -- fine body shimmy at speed (radians; was 0.004. 1 Jan 2027, owner: "our car is like vibrating a bit")
 		BodyRoll = 3.4, -- body lean in a corner (degrees per g, times the class's roll)
 		BodyPitch = 3.0, -- nose dive braking / squat pulling away (degrees per g, times the class's pitch)
 		-- the steering wheel turns further at parking speeds (degrees each way) and the car's own lock
@@ -218,7 +218,7 @@ return function(Config)
 		BurnArmMph = 30,
 		NearMissFov = 2.5, -- a close pass on traffic
 		RoadRoar = 0.45, -- tyre and road roar at full rush (volume)
-		CabinBuzz = 0.025, -- the driver's head buzzes with the road at speed (studs)
+		CabinBuzz = 0, -- (1 Jan 2027: was 0.025) the driver's head buzzes with the road at speed (studs)
 
 		-- physics v2 (owner, 2026-10-23: "the car driving physics improve it"): weight and handling by
 		-- class. roll / pitch: body lean; understeer: the nose pushes wide at speed (front-heavy);
@@ -263,7 +263,7 @@ return function(Config)
 		ScrapeMinMph = 15, -- rubbing a wall faster than this throws sparks
 		ScrapeDrag = 0.6, -- speed lost per second while scraping (share)
 		LandKick = 0.03, -- body pitch per stud/s of falling speed on landing
-		-- nitro (hold Left Ctrl or B, R1 on a gamepad, the N2O button on a phone); owner (2026-10-23):
+		-- nitro (hold Left Shift or B, R1 on a gamepad, the N2O button on a phone); owner (2026-10-23):
 		-- "remove nitro", so it's off: no bar, no boost
 		NitroEnabled = false,
 		NitroTop = 1.15, -- boost pushes the top speed this much past the car's own

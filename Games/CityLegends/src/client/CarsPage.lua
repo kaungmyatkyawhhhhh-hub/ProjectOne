@@ -94,8 +94,11 @@ function CarsPage.close(keysAfter: number?)
 end
 
 -- data = { Cash, Owned, Selected }
-function CarsPage.show(data: any, callbacks: Callbacks)
-	Audio.ui("Open")
+-- quiet: the same page again, the server had other cars (Main.client)
+function CarsPage.show(data: any, callbacks: Callbacks, quiet: boolean?)
+	if not quiet then
+		Audio.ui("Open")
+	end
 	CarsPage.close()
 	local screen = UI.screen()
 	local page: any = nil

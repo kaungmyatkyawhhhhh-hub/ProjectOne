@@ -307,7 +307,6 @@ end
 -- CarLevels with stubs
 ---------------------------------------------------------------------
 local profiles = {}
-local saveOk = true
 local PlayerData = {}
 function PlayerData.get(p)
 	return profiles[p]
@@ -316,9 +315,7 @@ function PlayerData.addCash(p, n)
 	local pr = profiles[p]
 	pr.Cash = math.max(0, math.floor(pr.Cash + n))
 end
-function PlayerData.save()
-	return saveOk
-end
+function PlayerData.saveSoon() end
 local created = {}
 local env = table.clone(baseEnv)
 env.game = {
@@ -451,14 +448,6 @@ r = ask("buy", { car = "toyoka_chaser", part = "bl_stroker", pay = "cp" })
 check(not r.ok, "Legendary parts are cash only")
 r = ask("buy", { car = "toyoka_chaser", part = "bov_std", pay = "cash", install = true })
 check(not r.ok, "a blow-off valve needs a turbo first")
-saveOk = false
-cash0 = pr0.Cash
-local bag0 = #(pr0.PartBag.in_cold or {})
-r = ask("buy", { car = "toyoka_chaser", part = "tb_ball", pay = "cash", install = true })
-check(not r.ok and pr0.Cash == cash0 and CarLevels.partsOf(player, "toyoka_chaser").induction == nil, "a failed save puts the purchase back")
-r = ask("install", { car = "toyoka_chaser", part = "in_cold" })
-check(not r.ok and CarLevels.partsOf(player, "toyoka_chaser").intake == "in_short" and #(pr0.PartBag.in_cold or {}) == bag0, "a failed save puts an install back")
-saveOk = true
 check(noted >= 3, "parts count for the goals")
 -- moving a part: off one car, onto another; a dearer car pays the difference, once
 pr0.Owned.lambrini_countach = true

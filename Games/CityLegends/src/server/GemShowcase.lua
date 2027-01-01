@@ -703,7 +703,7 @@ function GemShowcase.init(ctx: any, Police: any, Luxe: any)
 	-- the stones into the bag (false: it is full)
 	local function take(c: Case, who: Player): boolean
 		local carried = (who:GetAttribute("Loot") :: number?) or 0
-		if carried >= S.MaxLoot then
+		if carried >= Rob.cap(who, S.MaxLoot) then
 			Luxe.fire(who, { kind = "full" })
 			return false
 		end
@@ -773,7 +773,7 @@ function GemShowcase.init(ctx: any, Police: any, Luxe: any)
 				return
 			end
 			if locks then
-				if ((who:GetAttribute("Loot") :: number?) or 0) >= S.MaxLoot then
+				if ((who:GetAttribute("Loot") :: number?) or 0) >= Rob.cap(who, S.MaxLoot) then
 					Luxe.fire(who, { kind = "full" })
 					return
 				end
@@ -851,7 +851,7 @@ function GemShowcase.init(ctx: any, Police: any, Luxe: any)
 			end
 			if locks then
 				-- shot open: stuff the stones into the bag as fast as you can
-				if ((who:GetAttribute("Loot") :: number?) or 0) >= S.MaxLoot then
+				if ((who:GetAttribute("Loot") :: number?) or 0) >= Rob.cap(who, S.MaxLoot) then
 					Luxe.fire(who, { kind = "full" })
 					return
 				end

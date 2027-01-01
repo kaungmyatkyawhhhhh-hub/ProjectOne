@@ -11,9 +11,9 @@
 	one pivot frame; each frame only that pivot turns and one container moves, and a UIScale zooms.
 	A CanvasGroup with round corners clips it (ClipsDescendants doesn't clip turned frames).
 
-	Blips (kept upright, on a layer above): the other players (client/PlayerDots), the bank drop-off while you carry loot,
-	the race checkpoint or delivery drop (held on the rim when far), and the landmarks (bank,
-	towers, hotel, Legends Rewards, gem showcase, chauffeur stands, Downtown, the beach and the islands).
+	Signs (kept upright, on a layer above): the other players (client/PlayerDots), ONE goal (held on the rim when far) with
+	the way to it along the roads (client/RouteLine) and the distance left, and the few signs of client/MapSigns: the
+	robberies, the police station, the hideout, your home, your job, the car dealer, petrol, ATMs that are open.
 	The rim flashes red and blue while you're wanted. N or its X hides it (a MAP pill brings it
 	back); a click or tap on it opens the full map (owner, 2026-10-23): north up, centred on you,
 	scroll or + / - to zoom, drag to move, X or a click outside it to close.
@@ -38,6 +38,9 @@ local Activities = require(script.Parent:WaitForChild("Activities"))
 local GoalLight = require(script.Parent:WaitForChild("GoalLight"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local MapSigns = require(script.Parent:WaitForChild("MapSigns"))
+local RouteLine = require(script.Parent:WaitForChild("RouteLine"))
+local Audio = require(script.Parent:WaitForChild("Audio"))
 
 local Minimap = {}
 
@@ -459,10 +462,7 @@ function Minimap.drawWhole(frame: Frame): (Vector2, Vector2)
 	end
 	-- Yangon (build step 9): its own frame
 	if YArt and Config.activeMap() == "Yangon" then
-		local m = YArt.map
-		name("INYA LAKE", 31500, 22600) -- (1:1, 2026-11-18)
-		name("KANDAWGYI", 37960, 37300)
-		name("DOWNTOWN", 36000, 41700)
+		local m = YArt.map -- (1 Jan 2027: no names of its own, a sign's name shows on a touch)
 		return Vector2.new((m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2), Vector2.new(m.x1 - m.x0, m.z1 - m.z0)
 	end
 	local z0 = CityLayout.roadCoord(0)
@@ -549,24 +549,6 @@ local function makeBlip(parent: Instance, glyph: string, color: Color3, size: nu
 	return f
 end
 
--- the landmarks (fixed): sign (a drawing of the kit, or a glyph) and colour per place
-local LANDMARKS: { [string]: { glyph: string, color: Color3, kind: string? } } = {
-	bank = { glyph = "", kind = "cash", color = Color3.fromRGB(80, 230, 130) },
-	hotel = { glyph = "", kind = "key", color = Color3.fromRGB(255, 200, 120) },
-	rewards = { glyph = "", kind = "gift", color = Color3.fromRGB(255, 200, 90) },
-	gems = { glyph = "", kind = "gem", color = Color3.fromRGB(120, 210, 255) },
-	beach = { glyph = "", kind = "pin", color = Color3.fromRGB(255, 220, 110) },
-	downtown = { glyph = "D", color = Color3.fromRGB(200, 200, 210) },
-	ggfest = { glyph = "G", color = Color3.fromRGB(236, 38, 150) }, -- (2026-11-17) GG Gaming Fest at YCC
-	-- the 1:1 Yangon landmarks (2026-11-18): pagodas gold, markets / malls pink, the roundabout white
-	y1_mmplaza = { glyph = "", kind = "bag", color = Color3.fromRGB(255, 130, 200) },
-	y1_bogyoke = { glyph = "", kind = "bag", color = Color3.fromRGB(255, 130, 200) },
-	y1_sule = { glyph = "", kind = "pagoda", color = Color3.fromRGB(255, 205, 80) },
-	y1_kabaaye = { glyph = "", kind = "pagoda", color = Color3.fromRGB(255, 205, 80) },
-	y1_botataung = { glyph = "", kind = "pagoda", color = Color3.fromRGB(255, 205, 80) },
-	y1_roundabout = { glyph = "○", color = Color3.fromRGB(230, 230, 240) },
-}
-
 ---------------------------------------------------------------------
 -- Start
 ---------------------------------------------------------------------
@@ -594,10 +576,14 @@ end
 
 -- the world map's SET WAYPOINT: a mint blip (held on the rim when far) and a light beam at the
 -- spot, until you get there or set another (nil clears it)
+-- (1 Jan 2027) live = the thing drives (the cash truck, a player): the pin is tied to it and goes with it, no beam, until live()
+-- says nil (robbed, gone)
 local waypoint: Vector3? = nil
+local tied: (() -> Vector3?)? = nil
 local beacon: Part? = nil
-function Minimap.setWaypoint(pos: Vector3?, noBeam: boolean?)
-	waypoint = pos
+function Minimap.setWaypoint(pos: Vector3?, noBeam: boolean?, live: (() -> Vector3?)?)
+	waypoint, tied = pos, if pos then live else nil
+	noBeam = noBeam or tied ~= nil
 	if beacon then
 		beacon:Destroy()
 		beacon = nil
@@ -630,9 +616,38 @@ Minimap.onOpen = nil :: (() -> ())?
 Minimap.liveEvents = function(): { { pos: Vector3, glyph: string, color: Color3 } }
 	return {}
 end
-Minimap.truckAt = nil :: (() -> Vector3?)? -- (26 Dec) where the cash truck is, nil = it isn't on the road
-function Minimap.getWaypoint(): Vector3?
+local function moved(): Vector3?
+	local live = tied
+	if live then
+		local at = live()
+		if at then
+			waypoint = at
+		else
+			Minimap.setWaypoint(nil)
+		end
+	end
 	return waypoint
+end
+function Minimap.getWaypoint(): Vector3?
+	return moved()
+end
+-- what the pin is tied to (the function it was given), nil = a place, or no pin
+function Minimap.tiedTo(): (() -> Vector3?)?
+	return tied
+end
+-- where you are going now, the one place the line leads to: a bag's drop-off, your job's place, your waypoint. A race shows
+-- its own gates. The second value: it is the waypoint
+function Minimap.goal(): (Vector3?, boolean)
+	local drop = UI.dropAt -- (26 Dec: the nearer of the two, client/BankClient)
+	if typeof(drop) == "Vector3" then
+		return drop, false
+	end
+	local target = Activities.getTarget()
+	if target then
+		return target, false
+	end
+	local at = moved()
+	return at, at ~= nil
 end
 
 function Minimap.start()
@@ -697,118 +712,11 @@ function Minimap.start()
 	layer.ZIndex = 20
 	layer.Parent = clip
 
-	local fixed: { Blip } = {}
-	for _, pl in WestLayout.places() do
-		local style = LANDMARKS[pl.id]
-		if not style and string.sub(pl.id, 1, 6) == "tower_" then
-			style = { glyph = "⌂", color = Color3.fromRGB(190, 150, 255) }
-		elseif not style and string.sub(pl.id, 1, 7) == "island_" then
-			style = { glyph = "◉", color = Color3.fromRGB(110, 220, 170) }
-		end
-		if style then
-			table.insert(fixed, { frame = makeBlip(layer, style.glyph, style.color, 14, 21, style.kind), pos = pl.cf.Position, edge = false })
-		end
-	end
-	if YArt and YArt.detail then
-		for _, m in MapPlaces.List do -- (landmarks and malls)
-			table.insert(fixed, { frame = makeBlip(layer, "", MapPlaces.COLOR[m.kind], 14, 21, MapPlaces.ICON[m.kind] or m.kind), pos = m.at, edge = false })
-		end
-	end
-	-- Legends Service and the Riviera Fuel stations
-	table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 170, 90), 14, 21, "hammer"), pos = (Config :: any).Service.Bay, edge = false })
-	for _, st in (Config :: any).Fuel.Stations do
-		-- (a station's map must be in the place: Monaco's are kept in ServerStorage since Yangon step 11)
-		local here = workspace:FindFirstChild(Config.mapAt(st.pumps[1]))
-		if here then
-			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(120, 200, 255), 14, 21, "fuel"), pos = st.pumps[1], edge = false })
-		end
-	end
-	-- (1 Jan 2027) the showrooms: cars to buy in each
-	if Config.activeMap() == "Yangon" then
-		for _, room in require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Showrooms")).List do
-			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(246, 200, 96), 14, 21, "cars"), pos = room.at.Position, edge = false })
-		end
-	end
-	-- chauffeur stands (city corners, as Chauffeur.lua places them; not built in Monaco or Yangon)
-	local CH = (Config :: any).Chauffeur
-	if CH and CH.Stands and not Config.monacoOnly() then
-		for _, st in CH.Stands do
-			if CityLayout.inGrid(st[1], st[2]) then
-				local p = ActivityData.corner(st[1], st[2], st[3], st[4]) + Vector3.new(st[3] * 34, 0, 0)
-				table.insert(fixed, { frame = makeBlip(layer, "C", Color3.fromRGB(240, 200, 90), 12, 21), pos = p, edge = false })
-			end
-		end
-	end
-	-- challenges: speed traps, jump ramps, the leaderboard board
-	local okCh, ChallengeData = pcall(function()
-		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ChallengeData")) :: any
-	end)
-	if okCh and ChallengeData then
-		local kinds = { trap = "camera", ramp = "rocket", board = "trophy" }
-		for _, pt in ChallengeData.points() do
-			table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 204, 60), 13, 21, kinds[pt.kind] or "flag"), pos = pt.pos, edge = false })
-		end
-	end
-	-- (24 Dec) what can be robbed: green when open, grey while closed (attribute Rob_<id>: server/Crime.lua). The bank
-	-- and the gems have their own marks above
-	local crateAt = workspace:GetAttribute("GunCrate")
-	if typeof(crateAt) == "Vector3" then
-		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 170, 90), 13, 21, "parcel"), pos = crateAt, edge = false })
-	end
-	local okCrime, CrimeData = pcall(function()
-		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrimeData")) :: any
-	end)
-	if okCrime and Config.activeMap() == "Yangon" then
-		for _, a in CrimeData.Atms do
-			local f = makeBlip(layer, "", Color3.fromRGB(80, 230, 130), 12, 21, "coin")
-			local open = f.BackgroundColor3
-			table.insert(fixed, { frame = f, pos = a.pos, edge = false })
-			local function paint()
-				f.BackgroundColor3 = if workspace:GetAttribute("Rob_" .. a.id) then Pack.DARK else open
-			end
-			paint()
-			workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
-		end
-	end
-	-- (30 Dec) the Sedona Drop: the same green coin as an ATM, a size bigger
-	if okCrime and Config.activeMap() == "Yangon" then
-		for _, a in CrimeData.Places do
-			if (a.id == "sedona" and Config.Robberies.Sedona) or a.id == "central" then -- (1 Jan: the CB Bank in The Central)
-				local f = makeBlip(layer, "", Color3.fromRGB(80, 230, 130), 15, 22, "coin")
-				local open = f.BackgroundColor3
-				table.insert(fixed, { frame = f, pos = a.pos, edge = false })
-				local function paint()
-					f.BackgroundColor3 = if workspace:GetAttribute("Rob_" .. a.id) then Pack.DARK else open
-				end
-				paint()
-				workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
-			end
-		end
-	end
-	-- (26 Dec) the City Police station with the jail (shared/JailData)
-	local okJail, JailData = pcall(function()
-		return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("JailData")) :: any
-	end)
-	if okJail and JailData.On and Config.activeMap() == "Yangon" then
-		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(70, 130, 255), 15, 21, "shield"), pos = JailData.Center, edge = false })
-	end
-	-- the LEGENDS MEET car park behind Legends Motors
-	local meetAt = workspace:GetAttribute("MeetSpot")
-	if typeof(meetAt) == "Vector3" then
-		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(255, 110, 220), 14, 21, "cars"), pos = meetAt, edge = false })
-	end
-	-- (2026-11-19) the Plate Office
-	local plateAt = workspace:GetAttribute("PlateOffice")
-	if typeof(plateAt) == "Vector3" then
-		table.insert(fixed, { frame = makeBlip(layer, "", Color3.fromRGB(70, 130, 255), 14, 21, "plate"), pos = plateAt, edge = false })
-	end
-	local dropBlip = makeBlip(layer, "$", Color3.fromRGB(80, 255, 140), 16, 23, nil, true)
-	-- (24 Dec: pins, as on the menu's map; the waypoint was a "W" on the rim and read as west beside the N)
-	local function pin(color: Color3): any
-		return Pack.icon("pin", 19 * SIGN, { ImageColor3 = color, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 24, Visible = false, Parent = layer })
-	end
-	local wayBlip = pin(GoalLight.COLOR)
-	local targetBlip = pin(GoalLight.COLOR) -- (green = where the goal light stands; the other one is white)
+	-- the signs: looked at twice a second, see pickNearby
+	local marks: { [string]: any } = {}
+	local signSize = if isTouch then 26 else 38 -- (1 Jan 2027: pictures without a tile)
+	-- (green = where the goal light stands)
+	local goalPin = Pack.icon("pin", 21 * SIGN, { Name = "Goal", ImageColor3 = GoalLight.COLOR, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 24, Visible = false, Parent = layer })
 	local policePool: { Frame } = {}
 	for _ = 1, 8 do
 		local f = makeBlip(layer, "", Color3.fromRGB(255, 40, 40), 9, 25, nil, true)
@@ -816,23 +724,14 @@ function Minimap.start()
 		table.insert(policePool, f)
 	end
 
-	-- live markers (owner, 2026-10-30, from the research: Jailbreak's flashing robbery icons, Driving
-	-- Empire's race counts): an open vault, a race forming or on, another player the police are
-	-- after. They pulse, and hang on the rim when far, so you know which way to go
+	-- live markers (owner, 2026-10-30): a race forming or on, the meet, another player the police are after. They pulse,
+	-- and hang on the rim when far, so you know which way to go. The robberies have their own signs (MapSigns)
 	local landmarkPos: { [string]: Vector3 } = {}
 	for _, pl in WestLayout.places() do
 		landmarkPos[pl.id] = pl.cf.Position
 	end
 	local function liveEvents(): { { pos: Vector3, glyph: string, color: Color3 } }
 		local list = {}
-		if workspace:GetAttribute("LiveBank") == true and landmarkPos.bank then
-			table.insert(list, { pos = landmarkPos.bank, glyph = "$", color = Color3.fromRGB(80, 255, 140) })
-		end
-		-- (26 Dec) the cash truck, for everybody (client/TruckClient)
-		local truck = Minimap.truckAt and Minimap.truckAt()
-		if truck then
-			table.insert(list, { pos = truck, glyph = "$", color = Color3.fromRGB(80, 255, 140) })
-		end
 		-- (2026-11-17) GG Gaming Fest is on: YCC pulses
 		if workspace:GetAttribute("GGFestLive") == true and landmarkPos.ggfest then
 			table.insert(list, { pos = landmarkPos.ggfest, glyph = "G", color = Color3.fromRGB(236, 38, 150) })
@@ -929,6 +828,8 @@ function Minimap.start()
 		rimImg.Parent = holder
 	end
 	local north = Pack.text("N", if isTouch then 13 else 22, if isTouch then 3.6 else 6, { Name = "North", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(26, 26), ZIndex = 41, Parent = holder })
+	-- how far it still is, along the road: on the rim's lower edge
+	local leftWord = Pack.text("", if isTouch then 13 else 22, if isTouch then 3.6 else 6, { Name = "Left", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.97), Size = UDim2.fromOffset(if isTouch then 80 else 150, if isTouch then 16 else 28), ZIndex = 42, Visible = false, Parent = holder })
 
 	-- size and place: top right, under Roblox's top bar (owner, 2026-10-23). The gui's "Bottom"
 	-- attribute tells the cards that sit under it where the map ends.
@@ -1067,17 +968,56 @@ function Minimap.start()
 		end
 		f.Position = UDim2.new(0.5, sx, 0.5, sy)
 	end
-	-- the signs that can come into view before the next look (twice a second); the others are hidden and left alone
+	-- the signs that can come into view before the next look (twice a second); the others are hidden and left alone. Two that
+	-- would lie on each other: the more important one stays
 	local nearby: { Blip } = {}
 	local function pickNearby(here: Vector3)
 		local reach = radius / math.min(MM.ZoomFar, MM.ZoomNear) + 400
+		local cop = player:GetAttribute("Officer") ~= nil
+		local goal = Minimap.goal()
+		local apart = signSize * 1.05 / math.max(mapScale, 0.02)
+		local list = MapSigns.list()
+		table.sort(list, function(a, b)
+			return if a.rank ~= b.rank then a.rank < b.rank else a.id < b.id
+		end)
 		table.clear(nearby)
-		for _, b in fixed do
-			local dx, dz = b.pos.X - here.X, b.pos.Z - here.Z
-			if dx * dx + dz * dz < reach * reach then
-				table.insert(nearby, b)
-			else
-				hide(b.frame)
+		local stays: { [string]: boolean } = {}
+		for _, s in list do
+			if s.main or s.group == "fuel" or s.group == "atm" or s.id == "guncrate" then
+				local dx, dz = s.at.X - here.X, s.at.Z - here.Z
+				local edge = cop and s.rob == "busy" -- (a robbery going on is the police's business wherever it is)
+				if edge or dx * dx + dz * dz < reach * reach then
+					local free = true
+					-- (the gun store in the hideout's yard: next to its sign, not under it)
+					local at = s.at
+					for _, b in if s.beside then nearby else {} do
+						if (b :: any).id == s.beside and math.abs(b.pos.X - at.X) < apart and math.abs(b.pos.Z - at.Z) < apart then
+							at = Vector3.new(b.pos.X + (if at.X < b.pos.X then -1.02 else 1.02) * apart, at.Y, b.pos.Z)
+							break
+						end
+					end
+					for _, b in nearby do
+						if not edge and math.abs(b.pos.X - at.X) < apart and math.abs(b.pos.Z - at.Z) < apart then
+							free = false
+							break
+						end
+					end
+					if free then
+						local m = marks[s.id]
+						if not m then
+							m = MapSigns.make(layer, signSize, 21)
+							marks[s.id] = m
+						end
+						MapSigns.paint(m, s, { cop = cop, goal = goal ~= nil and math.abs(s.to.X - goal.X) + math.abs(s.to.Z - goal.Z) < 60 })
+						stays[s.id] = true
+						table.insert(nearby, { frame = m.box, pos = at, edge = edge, id = s.id, live = s.live } :: any)
+					end
+				end
+			end
+		end
+		for id, m in marks do
+			if not stays[id] then
+				hide(m.box)
 			end
 		end
 	end
@@ -1094,6 +1034,31 @@ function Minimap.start()
 	end
 	local COP_RED, COP_BLUE = Color3.fromRGB(255, 40, 40), Color3.fromRGB(60, 120, 255)
 	local NOBODY: { Vector3 } = {}
+	local hereNow, facingNow, walking = Vector3.zero, Vector3.new(0, 0, -1), false
+	local leftIn = 0
+	-- the line along the roads (a race: its whole way, client/RouteLine). None when the place is right there
+	RouteLine.start({
+		map = map,
+		width = if isTouch then 4 else 7,
+		radius = function(): number
+			return radius
+		end,
+		scale = function(): number
+			return if mapScale > 0 then mapScale else 0
+		end,
+		here = function(): (Vector3, Vector3, boolean)
+			return hereNow, facingNow, walking
+		end,
+		race = Activities.getRace,
+		goal = function(): Vector3?
+			local goal = Minimap.goal()
+			if not goal or hereNow == Vector3.zero or (goal == Activities.getTarget() and goal ~= Activities.getGoal()) then
+				return nil
+			end
+			local dx, dz, near = goal.X - hereNow.X, goal.Z - hereNow.Z, if walking then 300 else 90
+			return if dx * dx + dz * dz < near * near then nil else goal
+		end,
+	})
 	RunService.RenderStepped:Connect(function(dt)
 		local hud = hudVisible()
 		local on = shown and hud
@@ -1129,6 +1094,7 @@ function Minimap.start()
 			here = cam.Focus.Position
 			facing = cam.CFrame.LookVector
 		end
+		hereNow, facingNow, walking = here, facing, model == nil
 		local look = cam.CFrame.LookVector
 		-- 0 = north, clockwise; smoothed, so the camera's shake and sway don't jiggle the map
 		local wantHeading = math.atan2(look.X, -look.Z)
@@ -1149,18 +1115,18 @@ function Minimap.start()
 		local mph = Config.spsToMph(Driving.getSpeed())
 		local want = MM.ZoomNear + (MM.ZoomFar - MM.ZoomNear) * math.clamp(mph / MM.FarMph, 0, 1)
 		scale += (want - scale) * math.min(1, dt * 2.5)
-		local moved = false
+		local turned = false
 		if math.abs(scale - mapScale) > 0.0002 then
-			mapScale, moved = scale, true
+			mapScale, turned = scale, true
 			zoom.Scale = scale
 		end
 		if math.abs(here.X - mapX) > 0.25 or math.abs(here.Z - mapZ) > 0.25 then
-			mapX, mapZ, moved = here.X, here.Z, true
+			mapX, mapZ, turned = here.X, here.Z, true
 			map.Position = UDim2.fromOffset(-mapX, -mapZ)
 		end
 		local angle = math.deg(heading)
 		if math.abs(angle - mapAngle) > 0.05 or radiusNew then
-			mapAngle, moved, radiusNew = angle, true, false
+			mapAngle, turned, radiusNew = angle, true, false
 			pivot.Rotation = -angle
 			cosH, sinH = math.cos(heading), math.sin(heading)
 			-- north on the rim
@@ -1173,43 +1139,47 @@ function Minimap.start()
 			arrowAngle = carAngle
 			arrow.Rotation = carAngle
 		end
-		if moved then
-			for _, b in nearby do
+		for _, b in nearby do
+			local live = (b :: any).live
+			if live then
+				b.pos = live() or b.pos
+			end
+			if turned or live then
 				place(b.frame, b.pos, b.edge)
 			end
 		end
-		-- the bank drop-off while you carry loot
-		local drop = UI.dropAt -- (26 Dec: the nearer of the two, client/BankClient)
-		if typeof(drop) == "Vector3" then
-			place(dropBlip, drop, true)
-		else
-			hide(dropBlip)
-		end
-		-- the race checkpoint or the delivery drop
-		local target = Activities.getTarget()
-		if target then
-			place(targetBlip, target, true)
-		else
-			hide(targetBlip)
-		end
 		-- the menu's waypoint: gone once you're there
-		local wp = waypoint
-		if wp and Vector3.new(wp.X - here.X, 0, wp.Z - here.Z).Magnitude < 40 then
+		local wp = moved()
+		if wp and not tied and Vector3.new(wp.X - here.X, 0, wp.Z - here.Z).Magnitude < 40 then
 			Minimap.setWaypoint(nil)
 			if not player:GetAttribute("Guide") then -- (it hid the guide's "Stop next to the DELIVERY sign")
+				Audio.ui("Confirm", 1.15)
 				UI.toast("You've arrived", Color3.fromRGB(74, 234, 172))
 			end
-			wp = nil
 		end
-		if wp then
-			local white = targetBlip.Visible or dropBlip.Visible
-			if wayBlip:GetAttribute("White") ~= white then
-				wayBlip:SetAttribute("White", white)
-				wayBlip.ImageColor3 = if white then Pack.WHITE else GoalLight.COLOR
-			end
-			place(wayBlip, wp, true)
+		-- the goal: a bag's drop-off, the race's gate, the delivery, or the waypoint
+		local goal = Minimap.goal()
+		if goal then
+			place(goalPin, goal, true)
 		else
-			hide(wayBlip)
+			hide(goalPin)
+		end
+		leftIn -= dt
+		if leftIn <= 0 then
+			leftIn = 0.25
+			local far = if goal then RouteLine.left() or Vector3.new(goal.X - here.X, 0, goal.Z - here.Z).Magnitude else 0
+			local words = if goal and Activities.getTarget() == Activities.getGoal() then UI.distText(far) else ""
+			-- (never on the N: driving south it stands at the top)
+			local low = northY < 0 or math.abs(northX) > radius * 0.55
+			if leftWord:GetAttribute("Low") ~= low then
+				leftWord:SetAttribute("Low", low)
+				leftWord.Position = UDim2.fromScale(0.5, if low then 0.97 else 0.05)
+			end
+			if leftWord:GetAttribute("Says") ~= words then
+				leftWord:SetAttribute("Says", words)
+				leftWord.Text = words
+				leftWord.Visible = words ~= ""
+			end
 		end
 		-- live markers: far ones on the rim
 		eventsIn -= dt

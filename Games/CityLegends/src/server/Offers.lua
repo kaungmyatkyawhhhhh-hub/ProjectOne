@@ -8,7 +8,7 @@
 	  * Measuring (24 Dec, through Track): the Shop funnel (one try per opening), the Offer funnel (one per
 	    card / link shown), OfferPrompted / OfferBought per item and place: "store", "card", "paylink", "gift",
 	    "short" (the "to go" card, client/ShortCash: it steps the ShortCash funnel, `slot` = the wish it was shown for),
-	    "wheel" (spins), "roblox" (bought in Roblox's own Shop or outside the game: no window of ours).
+	    "wheel" (spins), "robbery" (the line after a full bag), "roblox" (bought in Roblox's own Shop or outside the game: no window of ours).
 	Saved in profile.Activities.offers = { seen = { [key] = true }, shown = n, closed = n }.
 	Remote OfferCall(what, key?, where?, slot?): "seen", "prompted", "closed" (the card), "storeSeen".
 	Remote OfferPush: { kind = "starter" }.
@@ -28,7 +28,7 @@ local Track = require(script.Parent:WaitForChild("Track")) :: any
 local Offers = {}
 
 local MAX_CLOSED = 2 -- the card never comes back after it was closed this many times
-local WHERE = { store = true, card = true, paylink = true, wheel = true, gift = true, short = true, crates = true }
+local WHERE = { store = true, card = true, paylink = true, wheel = true, gift = true, short = true, crates = true, robbery = true }
 
 local items: { [string]: boolean } = {} -- the ones that count for the "!"
 local known: { [string]: boolean } = {} -- everything we sell
@@ -50,6 +50,10 @@ for _, p in Shop.Cash do
 end
 sold(Shop.Boost.key, Shop.Boost.id)
 sold("spin", Config.Products.Spin)
+for _, r in Shop.Robber do -- (1 Jan 2027)
+	sold(r.key, r.id)
+end
+sold(Shop.Truck.key, Shop.Truck.id)
 for _, p in require(ReplicatedStorage.Shared:WaitForChild("SkyfreightRules")).Packs do
 	sold(p.key, p.id)
 end

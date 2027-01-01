@@ -104,7 +104,7 @@ for seed = 1, 400 do
 	local n = 0 for _ in pairs(plan.rooms) do n = n + 1 end
 	if n < 30 or n > 65 then wide = wide + 1 end
 end
-check("honest", "400 evenings: 9 things each, none in a room that is always lit", bad == 0, bad)
+check("honest", "400 evenings: 18 things each, none in a room that is always lit", bad == 0, bad)
 check("honest", "...and a third to a half of the rooms go on and off", wide < 8, wide)
 local plan = D.plan(77)
 for i, r in pairs(plan.rooms) do

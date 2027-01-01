@@ -24,6 +24,7 @@ local Audio = require(script.Parent:WaitForChild("Audio"))
 local GuiService = game:GetService("GuiService")
 local HudSpeedo = require(script.Parent:WaitForChild("HudSpeedo"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) -- (24 Dec) the Myanmar City look: outlines, tiles, slants
+local TopRow = require(script.Parent:WaitForChild("TopRow"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
 local Windows = require(script.Parent:WaitForChild("Windows"))
 local RewardFx = require(script.Parent:WaitForChild("RewardFx")) -- (24 Dec) money jumps up at your car when it is paid
@@ -267,8 +268,7 @@ local function formatClock(seconds: number): string
 end
 
 local function musicOn(): boolean
-	local m = game:GetService("SoundService"):FindFirstChild("Music")
-	return not (m and m:IsA("Sound") and m.Volume <= 0)
+	return Audio.stationName() ~= "OFF"
 end
 
 ---------------------------------------------------------------------
@@ -320,8 +320,6 @@ function UI.toast(text: string, color: Color3?)
 	else
 		toastAt.Position = UDim2.new(0.5, 0, 0, TOAST_Y * Pack.scaleNow())
 	end
-	-- (under the LOOT card while one is up)
-	toast.Position = UDim2.fromOffset(0, if over or not Players.LocalPlayer:GetAttribute("Loot") then 0 elseif UI.isTouch then 36 else 48)
 	toast.Visible = true
 	toast.TextTransparency = 0
 	plateSize()
@@ -329,7 +327,15 @@ function UI.toast(text: string, color: Color3?)
 	local edge: any = toast:FindFirstChildOfClass("UIStroke")
 	edge.Transparency = 0
 	-- (24 Dec, kid check: long ones were gone before a 9-year-old had read them)
-	task.delay(math.clamp((utf8.len(text) or 30) / 12, 2.2, 5), function()
+	task.spawn(function()
+		local left, most = math.clamp((utf8.len(text) or 30) / 12, 2.2, 5), 12
+		while left > 0 and most > 0 and my == toastToken do
+			local dt = task.wait(0.1)
+			most -= dt
+			if not TopRow.waits("Toast") then -- (no room for it at the top just now: it comes after)
+				left -= dt
+			end
+		end
 		if my == toastToken then
 			tween(toast, 0.4, { TextTransparency = 1 })
 			tween(toastPlate, 0.4, { ImageTransparency = 1 })
@@ -1287,7 +1293,8 @@ local function buildWallet()
 		{ "F", if Config.Punch then "Get out / get in  ·  on foot: punch" else "Get out / get in" },
 		{ "SHIFT + F", "Scissor doors up / down (when parked)" },
 		{ "Q / E", "Shift down / up (manual)" },
-		{ "L SHIFT", "Clutch" },
+		{ "L SHIFT", "Nitro (hold, when fitted)" },
+		{ "L CTRL", "Clutch" },
 		{ "P", "Handbrake on / off" },
 		{ "SPACE", "Handbrake while held (drift)" },
 		{ "T", "Traction control on / off" },
@@ -1729,6 +1736,9 @@ function UI.init()
 	})
 	toastPlate = Pack.piece("panel", nil, { Name = "Plate", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 74, Parent = toast })
 	toast:GetPropertyChangedSignal("TextBounds"):Connect(plateSize)
+	TopRow.add("Toast", toastAt, toast, function() -- (over a window it stands on that window's title bar)
+		return toastPlate.Visible
+	end)
 
 	-- (24 Dec) Roblox's chat window opens over the four tiles and the money, on phones and PC: it starts closed. Its own
 	-- button (or "/") opens it. Asked again only until Roblox's chat answers and is closed, all behind the loading
@@ -2845,6 +2855,7 @@ showLevel = function(level: number, reward: number)
 	end
 	local pay = if reward > 0 then "+" .. formatCash(reward) else nil
 	levelUpFrame = Pack.band(gui, "LEVEL " .. level .. "!", pay, "grey", if UI.isTouch then 0.42 else 0.34, 2.2)
+	TopRow.add("Band", levelUpFrame)
 	levelUpFrame.Size = if UI.isTouch then UDim2.fromOffset(300, 58) else UDim2.fromOffset(740, 118) -- (clear of the goal under the map)
 	for _, w in levelUpFrame:GetChildren() do
 		if w:IsA("TextLabel") and w.Text == pay then

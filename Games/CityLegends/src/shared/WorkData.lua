@@ -19,17 +19,43 @@ local D = {
 	Early = 0.12,
 }
 
--- The Central, the round glass corner: a counter at the end of the terrace, the real tables (build/swarm33/jobs/central_spots.json)
+-- a shift: so many tasks, then the pay slip (server/Work.lua). Bonus = share of what the shift paid; Clean: none went wrong
+D.Shift = { cafe = 5, epc = 3, fire = 3, janitor = 2, dealer = 4, valet = 4 } :: { [string]: number }
+D.Bonus = { all = 0.06, clean = 0.12 }
+D.ClockWait = 12 -- seconds: then the shift begins by itself
+-- a call comes in: two to choose from, the far one is urgent and pays more when he is there in time
+D.Call = { wait = 12, far = 1.6, speed = 45, grace = 14, extra = 90 }
+
+-- the clothes on the worker (server/WorkWear): our own pictures (tools/jobs/work_wear.py), 0 = not uploaded, then plain colours;
+-- hat = a thing of ReplicatedStorage.WorkKit, at = its middle over the top of the head
+local rgb = Color3.fromRGB
+D.Wear = {
+	cafe = { shirt = 80702952387235, pants = 98726620764587, top = rgb(34, 92, 66), legs = rgb(44, 44, 50), hat = "Cap", at = v(0, -0.14, -0.19) },
+	epc = { shirt = 139737383746338, pants = 93604828902104, top = rgb(238, 104, 34), legs = rgb(52, 62, 82), hat = "HardHat", at = v(0, -0.12, 0) },
+	fire = { shirt = 88444501610534, pants = 126141260966530, top = rgb(62, 58, 52), legs = rgb(58, 54, 48), hat = "FireHelmet", at = v(0, -0.16, 0) },
+	janitor = { shirt = 101670913437667, pants = 136430617353433, top = rgb(92, 168, 172), legs = rgb(40, 78, 90) },
+	dealer = { shirt = 117770198151232, pants = 73719933147612, top = rgb(34, 42, 66), legs = rgb(34, 42, 66) },
+	valet = { shirt = 77878166351565, pants = 102841225470614, top = rgb(126, 24, 34), legs = rgb(34, 32, 38), hat = "BellCap", at = v(0, 0.16, 0) },
+} :: { [string]: any }
+
+-- the cafe of The Central: its places come from WorkSpots.Cafe (tools/jobs/make_spots.py takes them from the room's builder)
+local C = Spots.Cafe :: any
+local function spot(t: any): Vector3
+	return v(t[1], t[2], t[3])
+end
 D.cafe = {
-	Counter = CFrame.lookAt(v(34948.2, 45.35, 25424.2), v(34948.2, 45.35, 25424.2) + v(-0.99, 0, -0.11)), -- (looks to the guests, the street)
-	Work = v(34951.6, 45.35, 25424.6), -- behind it
-	Guest = v(34944, 45.35, 25423.7),
-	Reach = 9, -- studs from `Work`
-	Serve = 7.5, -- studs from a table
-	Tables = {
-		v(34942.9, 45.35, 25434.6), v(34942.4, 45.35, 25439.8), v(34941.8, 45.35, 25444.9), v(34941.3, 45.35, 25450.1), v(34940.7, 45.35, 25455.3),
-		v(34940.2, 45.35, 25460.4), v(34963, 45.56, 25493), v(34973, 45.6, 25495), v(34984, 45.48, 25489),
-	},
+	Work = spot(C.work), -- behind the counter
+	Face = spot(C.look), -- looked at from there
+	Bench = spot(C.bench), -- the middle of the free piece of worktop, its upper side
+	Guest = spot(C.guest), Door = spot(C.door), Out = spot(C.out), -- before the counter; the door; where he comes from
+	Ice = spot(C.ice), -- the sack of ice
+	Gate = spot(C.gate), Mid = spot(C.mid), -- the bar is a ring: the way in, and its middle
+	Close = 3.7, Reach = 5, -- studs from `Work`: for his hands, and for the server
+	Serve = 5, -- studs from a table
+	Tables = {} :: { Vector3 },
+	Seats = {} :: { Vector3 }, -- where the guest of this table sits (or stands), and how high the seat is
+	SeatHigh = {} :: { number },
+	Trouble = { mind = 5, ice = 6 }, -- one in so many: he changes his mind; the ice is empty
 	Parts = { "tea", "coffee", "milk", "ice", "lime", "cake" },
 	Menu = { -- in the order of the glass
 		{ id = "milktea", parts = { "tea", "milk" } },
@@ -45,6 +71,11 @@ D.cafe = {
 	Pay = { base = 24, part = 9, best = 25, tip = 32, far = 0.45, row = 0.1, rowMost = 5 },
 	Rest = 1.5, -- until the next guest
 }
+for i, s in C.tables :: { any } do
+	D.cafe.Tables[i] = spot(s)
+	D.cafe.Seats[i] = v(s[4] or s[1] + 2.6, s[5] or s[2], s[6] or s[3])
+	D.cafe.SeatHigh[i] = s[7] or 0
+end
 
 -- EPC, Yangon's power company man: grey boxes on the pavement
 D.epc = {
@@ -58,6 +89,8 @@ D.epc = {
 	Pay = { base = 150, far = 0.2, fuse = 110, wires = 130, clean = 80, quick = 90 },
 	Quick = 22, -- seconds at the box
 	Rest = 2,
+	Dark = 170, -- studs round the box: no lamp there is lit until the switch is on
+	Kick = { one = 3, lo = 14, hi = 130, reach = 8, time = 40, pay = 75 }, -- one in three: a lamp post stays dark, hit it
 }
 
 -- Central Fire Station (its front 35925.3, 44576.9): fires we light ourselves, nobody near them
@@ -76,6 +109,7 @@ D.fire = {
 	Right = { bin = "water", oil = "powder", cable = "powder" },
 	Pay = { base = 200, far = 0.25, saved = 3.6 }, -- saved: for each of 100 not burnt
 	Rest = 2,
+	Gas = { inTen = 4, heat = 0.035, cool = 0.5, grow = 0.4, burnt = 14 }, -- a gas bottle beside it: hot = a bang, the flames grow
 }
 
 -- the janitor: Myanmar Plaza, ground floor
@@ -92,8 +126,9 @@ D.janitor = {
 	Reach = 5.5,
 	Mop = 26, -- studs of walking in a spill
 	Throw = { far = 17, time = 1.5, half = 0.13 },
-	Gum = { hits = 3, time = 1.1, half = 0.15 },
-	Pay = { each = 48, round = 130, left = 3, clean = 60 }, -- left: for each second left; clean: no throw beside the bin
+	Gum = { hits = 4, gap = 0.28 }, -- taps on the gum itself
+	Fresh = { at = 0.45, more = 8 }, -- at this share of the time somebody drops something: a new spill, and seconds for it
+	Pay = { each = 42, round = 110, left = 3, clean = 45 }, -- left: for each second left; clean: no throw beside the bin
 	Rest = 4,
 }
 
@@ -106,6 +141,31 @@ D.dealer = {
 	Patience = { 1, 2, 2, 3, 3, 4, 5 }, -- how often he lets you ask for more (hidden)
 	Pay = { base = 110, push = { 40, 50, 60, 80, 105 }, quick = 55, walked = 35 },
 	Quick = 14, -- seconds to the right car
+	Rest = 1.5,
+	Drive = { inTen = 5, time = 110, fast = 62, slow = 6, brake = 2.6, home = 34, bump = 16, pay = 170, clean = 60, far = 1500 }, -- "I want to drive it first": studs/s, seconds
+}
+
+-- the hotels (owner, 1 Jan: "there could be a job in melia hotel and sedona hotel too"): valet and porter. The real car park of the
+-- Melia is under the house and not built: its bays here are beside its own drive (measured: build/swarm33/jobs/hotel). y = ground
+D.valet = {
+	Hotels = {
+		{
+			id = "melia", name = "MELIÁ YANGON", porch = CFrame.lookAt(v(34619, 39.9, 27825), v(34619, 39.9, 27860)), guest = v(34627, 40, 27819), door = v(34652, 40, 27797),
+			bays = { { v(34743, 40.1, 27995), 6 }, { v(34760, 40.1, 27996), 174 }, { v(34777, 40.1, 27995), 162 }, { v(34794, 40.1, 27992), 162 } },
+		},
+		{
+			id = "sedona", name = "SEDONA YANGON", porch = CFrame.lookAt(v(34820, 47, 26890), v(34820, 47, 26850)), guest = v(34832, 46.6, 26896), door = v(34868, 46.6, 26889),
+			bays = { { v(34772.5, 48.8, 26740), 0 }, { v(34774.3, 48.9, 26725), 0 }, { v(34778.3, 49.1, 26692), 0 }, { v(34785.5, 49.6, 26632), 0 } },
+		},
+	} :: { any },
+	Order = { "in", "bag", "out", "bag" }, -- round and round: park one, bags, bring one back, bags (the next car then comes out of his sight)
+	Far = 430, -- studs from the porch: the car is gone and the shift is over
+	Time = 150, -- seconds for a car, then the guest takes it back
+	In = 5.5, Straight = 0.9, -- how well it stands in the bay
+	Speed = 24, -- studs/s a careful driver makes here (the clock he is measured by)
+	Bump = 16, -- studs/s lost in a fifth of a second
+	Run = 21, -- behind the trolley: faster than this and the bags fall
+	Pay = { base = 110, quick = 95, clean = 90, bump = 50, dear = 50, bag = 110, dry = 60 }, -- dear: for every ten times the price over 20,000; dry: no bag fell
 	Rest = 1.5,
 }
 

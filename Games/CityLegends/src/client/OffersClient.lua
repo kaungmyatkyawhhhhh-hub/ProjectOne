@@ -154,6 +154,24 @@ local function onStarter()
 	end)
 end
 
+-- (1 Jan 2027) after a robbery: one quiet line to the Bigger Bag. Only when this visit's third bag was full, never in the first quarter
+-- of an hour, once a visit, never for who has it
+local BAG_AFTER, BAG_FULL = 900, 3
+local joined, fullBags, bagSaid = os.clock(), 0, false
+local showLink: (string, string, string) -> ()
+function OffersClient.bagFull()
+	fullBags += 1
+	if bagSaid or fullBags < BAG_FULL or os.clock() - joined < BAG_AFTER or player:GetAttribute("BigBag") == true or player:GetAttribute("Guide") or not Items.of("bigbag") then
+		return
+	end
+	bagSaid = true
+	task.delay(9, function() -- (the pay card has its moment first)
+		if not card and not UI.modalOpen and ((player:GetAttribute("Wanted") :: number?) or 0) == 0 and not player:GetAttribute("Loot") then
+			showLink("bigbag", "robbery", "Bigger Bag: +20% room  ›")
+		end
+	end)
+end
+
 local function showPayLink()
 	local it = Items.of("doublepay")
 	local hud = UI.screen():FindFirstChild("HUD")
@@ -161,6 +179,15 @@ local function showPayLink()
 		return
 	end
 	lastLink = os.clock()
+	showLink("doublepay", "paylink", "2x with Double Pay  ›")
+end
+
+showLink = function(key: string, where: string, words: string)
+	local it = Items.of(key)
+	local hud = UI.screen():FindFirstChild("HUD")
+	if not it or not hud then
+		return
+	end
 	local touch = UI.isTouch
 	local mid, w = Pack.mid(if touch then 280 else 380) -- (never under Pack.mid's own smallest: math.clamp stops the script there)
 	local f: Frame = Pack.scaled({
@@ -171,12 +198,12 @@ local function showPayLink()
 		ZIndex = 20,
 		Parent = hud,
 	})
-	local b, word = Pack.button("green", "2x with Double Pay  ›", if touch then 16 else 28, { Name = "Open", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
+	local b, word = Pack.button("green", words, if touch then 16 else 28, { Name = "Open", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
 	b.Activated:Connect(function()
-		Items.buy(it, "paylink")
+		Items.buy(it, where)
 		f:Destroy()
 	end)
-	Items.report("seen", "doublepay", "paylink")
+	Items.report("seen", key, where)
 	task.delay(6, function()
 		if f.Parent then
 			tween(b, 0.3, { ImageTransparency = 1, BackgroundTransparency = 1 })

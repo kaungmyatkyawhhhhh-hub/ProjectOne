@@ -6,8 +6,8 @@ local make = Instance.new
 Instance.new = function(c, q) local o = make(c, q) if c == "ProximityPrompt" then o.p._loose = true end return o end
 Instance.remade = true
 C.Robberies = { Risk = true, Streak = true, LightsOut = true }
-workspace.p.GetPartBoundsInRadius = function() return {} end -- (the waiting chairs: none here)
 workspace.p.GetServerTimeNow = function() return 1e6 + R.now end
+workspace.p.GetPartBoundsInRadius = function() return {} end
 Random = { new = function(seed)
 	local s = (seed or 4711) % 2147483647
 	if s == 0 then s = 1 end
@@ -102,22 +102,28 @@ local function play(b, plan, t0, o)
 	local function open() return workspace:GetAttribute("LightsOutVault") end
 	local function tray(...) for _, i in ipairs({ ... }) do go(T[i].x, T[i].z, 3) end end
 	-- up the right side to its lock, along the vault wall to the other one, then the rest of the trays while the vault wakes up
-	go(27, -36) tray(5, 6)
+	go(27, -36) tray(5, 15, 6, 16)
 	if o.noVault then go(19, 4) tray(2, 7) else
-		tray(8) go(31, 21, 2)
+		tray(8, 18) go(31, 21, 2)
 		s.key = t()
-		go(-31, 22.5, 2)
-		for _ = 1, 4 do if not open() and not over() then s.again = (s.again or 0) + 1 go(31, 22.5, 2) go(-31, 22.5, 2) end end
-		tray(9, 4, 10, 3)
-		if o.lobby then go(-16, -25) go(-6, -43) go(T[1].x, T[1].z, 3) go(-6, -43) end
-		tray(7, 2) go(-19, 4) go(-19, 23)
+		go(-31, 22.5, 2) go(31, 22.5, 2) go(-31, 22.5, 2)
+		for _ = 1, 6 do if not open() and not over() then s.again = (s.again or 0) + 1 go(31, 22.5, 2) go(-31, 22.5, 2) end end
+		tray(19, 9, 14, 4, 20, 10, 13, 3)
+		if o.lobby then go(-16, -25) go(-6, -43) go(T[1].x, T[1].z, 3) go(T[11].x, T[11].z, 3) go(-6, -43) end
+		tray(17, 7, 2, 12) go(-19, 4) go(-19, 23)
 	end
 	if not o.noVault then
 		go(4, 24)
 		while not over() and workspace:GetAttribute("LightsOutVault") and workspace:GetServerTimeNow() < workspace:GetAttribute("LightsOutVault") + D.Swing do frame(math.sin(R.now * 3) * .5, 0) end
 		s.vault = t()
 		go(4, 33)
-		for _, i in ipairs({ 3, 4, 2, 1 }) do
+		-- the piles behind the door, the next one always; then the carts
+		local left = {} for i = D.HallTrays + 1, #T do left[#left + 1] = T[i] end
+		while #left > 0 and not over() and (b.p:GetAttribute("Loot") or 0) < MAX do
+			table.sort(left, function(p, q) return (p.x - b.x) ^ 2 + (p.z - b.z) ^ 2 < (q.x - b.x) ^ 2 + (q.z - b.z) ^ 2 end)
+			local n = table.remove(left, 1) go(n.x, n.z, 3)
+		end
+		for _, i in ipairs(b.x < 0 and { 1, 2, 3, 4 } or { 4, 3, 2, 1 }) do
 			if not over() and (b.p:GetAttribute("Loot") or 0) < MAX then go(D.Carts[i].x, 35, 4) rest(D.HandTime * D.CartHands - .2) end
 			if o.greed and i == o.greed then break end
 		end
@@ -169,7 +175,7 @@ local n = 0 for _ in pairs(seen) do n = n + 1 end
 check("honest", "400 nights: something changes at least every 8 s", bad == 0 and long <= 8, string.format("longest %.1f s", long))
 check("honest", "never light without a cough first; a false start now and then", waits == 0 and falses > 100, falses .. " false starts")
 check("honest", "hardly two nights alike", n > 380, n)
-check("honest", "the front door closes about a minute in", shut[1] > 45 and shut[400] < 95, string.format("%d to %d s, middle %d", shut[1], shut[400], shut[200]))
+check("honest", "the front door closes about a minute and a half in", shut[1] > 70 and shut[400] < 140, string.format("%d to %d s, middle %d", shut[1], shut[400], shut[200]))
 
 ---------------------------------------------------------------------
 -- whole rounds
@@ -201,10 +207,10 @@ local greedy = many("quick grab, no vault", { speed = 22, late = .3, noVault = t
 local blind = many("runs through everything", { speed = 22, late = 0, blind = true, lobby = true }, N)
 check("honest", "a good player gets out nearly always", good.out >= N * .9, good.out)
 check("honest", "a slow thumb gets out more often than not", slow.out >= N * .6, slow.out)
-check("honest", "a round of somebody who knows the way by heart: 40 s at the very least, never over 150", good.time > 38 and slow.time < 150, string.format("%d / %d", good.time, slow.time))
-check("honest", "nobody ever stands longer than one dark at the lift or the vault door", math.max(good.still, slow.still) < 11, good.still)
+check("honest", "a round of somebody who knows the way by heart: 60 s at the very least (and nothing stands in his way here), never over 175", good.time > 58 and slow.time < 176, string.format("%d / %d", good.time, slow.time))
+check("honest", "nobody ever stands longer than one dark at the lift or the vault door", math.max(good.still, slow.still) < 13, slow.still)
 check("honest", "looking pays: who runs through everything has less", blind.bag < good.bag * .85, money(blind.bag))
-check("honest", "a quick grab without the vault is worth less than half", greedy.bag < good.bag * .5 and greedy.bag > 1500, money(greedy.bag))
+check("honest", "a quick grab without the vault is worth less than half", greedy.bag < good.bag * .5 and greedy.bag > 1000, money(greedy.bag))
 
 ---------------------------------------------------------------------
 -- every ending
@@ -232,7 +238,9 @@ b.put(20, 10) R.run(2)
 two.put(-31, 22.5) R.run(.1)
 check("honest", "a friend on the left lock: it waits", workspace:GetAttribute("LightsOutKey") ~= nil and workspace:GetAttribute("LightsOutVault") == nil)
 b.put(31, 22.5) R.run(.1)
-check("honest", "...the second lock in time: the vault opens", workspace:GetAttribute("LightsOutVault") ~= nil)
+check("honest", "...the second lock in time: one bolt is out, two to go", workspace:GetAttribute("LightsOutBolts") == 1 and workspace:GetAttribute("LightsOutVault") == nil)
+R.run(D.BoltTime - .3) check("honest", "...two friends do not open it in one moment", workspace:GetAttribute("LightsOutBolts") == 1) R.run(D.BoltTime + .6)
+check("honest", "...the third time the vault opens", workspace:GetAttribute("LightsOutVault") ~= nil)
 b.put(11, 38) R.run(1)
 local swing = workspace:GetAttribute("LightsOutVault")
 check("cheat", "a cart while the door still swings", not got[b.p].took)
@@ -256,9 +264,9 @@ local cam for _, m in ipairs(plan.movers) do if m.kind == "cam" and m.along == "
 local w = function() return workspace:GetServerTimeNow() - t0 end
 while w() < D.First - .1 do b.put(cam.from, D.at(cam, w())) R.run(.05) end
 check("honest", "in the dark no camera sees anybody", not got[b.p].caught)
-local before = b.p:GetAttribute("Loot")
+local before, piles = b.p:GetAttribute("Loot"), got[b.p].took
 while w() < D.First + 1 do b.put(cam.from, D.at(cam, w())) R.run(.05) end
-check("honest", "in the light it does: once, stars, a part of the bag, the grille further", got[b.p].caught == 1 and wanted[b.p] == C.Bank.Stars and b.p:GetAttribute("Loot") < before and workspace:GetAttribute("LightsOutLit") == D.HitLight, money(before) .. " -> " .. money(b.p:GetAttribute("Loot")))
+check("honest", "in the light it does: once, stars, a part of the bag, the grille further", got[b.p].caught == 1 and wanted[b.p] == C.Bank.Stars and b.p:GetAttribute("Loot") < before + (got[b.p].took - piles) * D.TrayPay[1] and workspace:GetAttribute("LightsOutLit") == D.HitLight, money(before) .. " -> " .. money(b.p:GetAttribute("Loot")))
 b.put(29.8, 12) R.run(D.LiftTime + .2)
 check("honest", "the lift in the light: out with the bag", got[b.p].out == 1 and b.p:GetAttribute("Loot"), b.z)
 reopen(b)

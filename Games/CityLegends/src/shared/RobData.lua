@@ -57,8 +57,14 @@ local D = {
 	Truck = {
 		First = 150, -- s after the server starts
 		Every = 480, -- s from one start to the next
-		Warn = 20, -- s it stands still before it goes, so that you can get there
-		Sps = 78, -- studs/s (95 km/h)
+		Warn = 30, -- s it stands still before it goes, so that you can get there
+		-- (1 Jan 2027, owner: "literally impossible to rob": it drove 98 km/h all the time) studs/s: on its way 65 km/h, with a cable on
+		-- it 85, with its doors open 50. Every car of the game does that; set with build/swarm35/crimefix/test/sim_truck.py
+		Sps = 52,
+		Run = 68,
+		Open = 40,
+		Turn = 12, -- studs/s it changes its speed by in a second
+		Stay = 45, -- s it stands at the end of its way while a robber is at it
 		-- on Kabar Aye Pagoda Road, past Myanmar Plaza: lane (counted from the middle of the road) and points of it
 		Road = "Kabar Aye Pagoda Road",
 		Routes = {
@@ -68,19 +74,23 @@ local D = {
 		Shots = 40, -- power until the back doors open
 		-- its lock slides along the doors: line your car up behind it and every shot counts three times
 		Spots = { -1, 1, 0, 1, -1, 0, -1, 0, 1 }, -- left, right, middle...
-		SpotTime = 2.6, -- s in each place
-		SpotOff = 3.4, -- studs from the middle of the van
-		SpotHalf = 2.4, -- your car's middle may be this far beside it
+		SpotTime = 4, -- s in each place
+		SpotOff = 3, -- studs from the middle of the van
+		SpotHalf = 3, -- your car's middle may be this far beside it
 		SpotPower = 3,
 		Range = 100, -- shots count from this close, behind it
-		Mend = 12, -- s without a hit: the doors get their strength back
-		Bags = 8,
-		BagEvery = 1.8, -- s between two bags on the road
+		-- (1 Jan 2027) without a gun: a cable from your car to its back doors. Behind the truck it pulls them open in Seconds, in the lane of
+		-- light Light times as fast: skill is time, not yes or no. Beside it (more than Side) or too far back it only hangs
+		-- studs: to throw it, close enough to pull, too long: after Slack s of that it tears
+		Hook = { Near = 46, Close = 62, Hold = 80, Slack = 1.5, Side = 7, Seconds = 38, Light = 2 },
+		Mend = 60, -- s without a hit: the doors get their strength back
+		Bags = 14, -- (1 Jan: were 8 bigger ones in 14 s)
+		BagEvery = 2, -- s between two bags on the road
 		BagLife = 30,
 		BagR = 11,
 		Near = 420, -- bags fall only while somebody who shot is this close
-		Min = 800,
-		Max = 1300,
+		Min = 460,
+		Max = 740,
 		Stars = 3,
 		Id = "hiace",
 	},

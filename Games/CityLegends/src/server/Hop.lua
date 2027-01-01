@@ -28,10 +28,10 @@ local function carOf(player: Player): Model?
 	return if car and car:IsA("Model") and car:GetAttribute("Owner") == player.UserId then car else nil
 end
 
-local function still(car: Model): boolean
+-- it stands or drives on its wheels, with somebody in it
+local function fit(car: Model): boolean
 	local root = car.PrimaryPart
-	return car.Parent == ctx.playerCars and root ~= nil and not root.Anchored and not car:GetAttribute("Parked")
-		and root.CFrame.UpVector.Y > 0.9 and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < HopData.Still
+	return car.Parent == ctx.playerCars and root ~= nil and not root.Anchored and not car:GetAttribute("Parked") and root.CFrame.UpVector.Y > 0.5
 end
 
 function Hop.ask(player: Player): boolean
@@ -50,15 +50,14 @@ function Hop.ask(player: Player): boolean
 		car:SetAttribute("Hop", nil)
 		return true
 	end
-	if not still(car) then
+	if not fit(car) then
 		return false
 	end
 	changedAt[car] = now
 	local t0 = workspace:GetServerTimeNow()
 	car:SetAttribute("Hop", t0)
 	task.spawn(function()
-		local stop = now + HopData.Seconds
-		while car:GetAttribute("Hop") == t0 and os.clock() < stop and still(car) do
+		while car:GetAttribute("Hop") == t0 and fit(car) do
 			task.wait(0.25)
 		end
 		if car:GetAttribute("Hop") == t0 then

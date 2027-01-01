@@ -25,6 +25,7 @@ local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
 local TrafficBodies = require(script.Parent:WaitForChild("TrafficBodies"))
 local TrafficLamps = require(script.Parent:WaitForChild("TrafficLamps")) :: any
 local TrafficMix = require(Shared:WaitForChild("TrafficMix"))
+local Gates = require(Shared:WaitForChild("Gates"))
 local ChauffeurRoute = require(Shared:WaitForChild("ChauffeurRoute"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
@@ -1775,6 +1776,7 @@ end
 -- is just a car rotated and it looks like there is none of our good car physics like the player car physics")
 ---------------------------------------------------------------------
 local pathOff: { [any]: number } = {}
+local gatesAhead: { number } = {} -- (the gates on this car's way: shared/Gates)
 local holds = 0 -- steps the no-overlap check refused (Traffic folder attribute Holds: should stay rare)
 local DF = Config.DrivingFeel
 
@@ -2115,6 +2117,19 @@ function Traffic.update(dt: number)
 		-- are ~24 studs: one piece of warning was a jolt)
 		table.clear(pathOff)
 		pathOff[seg] = -npc.s
+		-- (1 Jan 2027, owner: "i cant go out of sedona entrance and exit cuz the npc cars are parked in front") a car that
+		-- would come to stand across a gate waits in front of it (shared/Gates)
+		local keepsClear = not npc.racer and ((npc :: any).camDist or 0) < 600
+		local standsIn: number? = nil -- how far this car still goes before it stands (red light or a standing queue)
+		table.clear(gatesAhead)
+		if keepsClear then
+			local at = Gates.on(seg)
+			if at then
+				for _, g in at do
+					table.insert(gatesAhead, g - npc.s)
+				end
+			end
+		end
 		local pathReach = math.max(T.LookAhead, v0 * T.Headway + v0 * v0 / (2 * T.PlanBrake) + 40)
 		do
 			local d, q, prev, k = remaining, npc.nextSeg, seg, 0
@@ -2125,6 +2140,14 @@ function Traffic.update(dt: number)
 			while q and d < pathReach and k < 24 do
 				if pathOff[q] == nil then
 					pathOff[q] = d
+					if keepsClear then
+						local at = Gates.on(q)
+						if at then
+							for _, g in at do
+								table.insert(gatesAhead, d + g)
+							end
+						end
+					end
 				end
 				if not turnDone and d < brakeReach then
 					local v: number? = nil
@@ -2191,6 +2214,7 @@ function Traffic.update(dt: number)
 					mustStop = stopDist > needed
 				end
 				if mustStop and stopDist > -2 then
+					standsIn = math.max(stopDist, 0)
 					if stopDist < 0.3 then
 						target = 0
 					else
@@ -2233,6 +2257,9 @@ function Traffic.update(dt: number)
 			-- (and a car already overlapping the one ahead, gap under 0, isn't a normal queue either:
 			-- the gridlock breaker may take it through)
 			crossBlocked = crossBlocked or (gap < math.huge and align < 0.7) or gap < 0
+			if gap < math.huge and otherSpeed < 8 and align > 0.7 then
+				standsIn = math.min(standsIn or math.huge, math.max(gap - T.StopGap, 0) + otherSpeed * otherSpeed / (2 * T.PlanBrake))
+			end
 			if gap < math.huge then
 				-- (owner, 2026-10-29: "NPC cars on each other's tail, make space for at least one
 				-- car"): once moving, keep a car length plus a time gap; a stopped queue closes up
@@ -2254,6 +2281,13 @@ function Traffic.update(dt: number)
 			end
 		else
 			npc.ghost -= dt
+		end
+
+		if standsIn and #gatesAhead > 0 then
+			local stop = Gates.stop(gatesAhead, standsIn, npc.halfLen, npc.speed * npc.speed / (2 * T.Brake))
+			if stop then
+				target = if stop < 0.3 then 0 else math.min(target, math.sqrt(2 * T.PlanBrake * stop))
+			end
 		end
 
 		-- racers: the strip swept over the next second (both lanes while changing) keeps a gap it can brake in
@@ -2578,6 +2612,19 @@ function Traffic.laneAt(pos: Vector3, r: number, dy: number): boolean
 		end
 	end
 	return false
+end
+
+-- (1 Jan 2027, client/HeatClient) the lane pieces within r studs of pos: a copy, lanesNear's own list is used again
+function Traffic.lanes(pos: Vector3, r: number): { CityLayout.Segment }
+	local out = {}
+	for _, lanes in { cityLanes, highwayLanes } do
+		if #lanes > 0 then
+			for _, seg in lanesNear(lanes, pos, r) do
+				table.insert(out, seg)
+			end
+		end
+	end
+	return out
 end
 
 return Traffic

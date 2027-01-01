@@ -16,6 +16,8 @@ local Cars = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Cars
 local CabinSeats = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CabinSeats"))
 local Doors = require(script.Parent:WaitForChild("Doors")) -- (2026-11-08) scissor doors open for getting in and out
 local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
+local Doing = require(script.Parent:WaitForChild("Doing"))
+local PoseData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PoseData"))
 
 local OnFoot = {}
 
@@ -70,13 +72,16 @@ end
 
 -- the player's avatar beside their car (or at `at` when given)
 local function standUp(player: Player, at: CFrame?)
+	-- (streaming: the floor there reaches the player's game first. 1 Jan 2027: it comes while the avatar loads, not before it)
+	local floorIn = at == nil
 	if at then
-		-- (streaming: the floor there reaches the player's game first)
 		RoomsNear.ready(at.Position)
-		pcall(function()
-			player:RequestStreamAroundAsync(at.Position, 5)
+		task.spawn(function()
+			pcall(player.RequestStreamAroundAsync, player, at.Position, 5)
+			floorIn = true
 		end)
 	end
+	local asked = os.clock()
 	player:LoadCharacterAsync()
 	local character = player.Character
 	if not character then
@@ -86,6 +91,21 @@ local function standUp(player: Player, at: CFrame?)
 	local spot = at or (if car and car.Parent then doorSpot(car) else ctx.startFootCFrame(player))
 	character:PivotTo(spot)
 	player.ReplicationFocus = nil
+	if not floorIn then -- (held in place until the floor is there)
+		local stand = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if stand then
+			stand.Anchored = true
+		end
+		while not floorIn and os.clock() - asked < 6 do
+			task.wait(0.05)
+		end
+		if stand then
+			stand.Anchored = false
+		end
+		if player.Character ~= character then
+			return
+		end
+	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.Died:Connect(function()
@@ -309,6 +329,7 @@ function OnFoot.init(c: Ctx)
 		-- (2026-11-08) a car with scissor doors: the driver's door goes up, you get in, it comes down
 		if Doors.has(car) then
 			Doors.open(car, if driverSide(car) > 0 then "R" else "L", 1.1)
+			Doing.set(player, "getin", PoseData.handle(root, car:GetAttribute("Eye")))
 			task.wait(0.5)
 			if not car.Parent or player.Character ~= character or player:GetAttribute("Cuffed") then
 				return false

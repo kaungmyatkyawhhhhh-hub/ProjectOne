@@ -94,7 +94,7 @@ local function server(o)
 		Config = Config, UI = UI, Cars = { ById = { ae86 = { Name = "Apex AE86" } } }, CityLayout = silent, IsleLayout = silent, WestLayout = { places = function() return {} end }, ActivityData = silent,
 		Driving = { getModel = function() return { PrimaryPart = { Position = s.at, CFrame = { LookVector = s.look } } } end, getSpeed = function() return 0 end },
 		Police = { getUnitPositions = function() s.oldCops = true return {} end, getWanted = function() return me:GetAttribute("Wanted") or 0 end },
-		Activities = { getLive = function() return {} end, getTarget = function() return nil end }, GoalLight = { On = true, COLOR = Color3.new(0, 1, 0), set = function() end, clear = function() end },
+		Activities = { getLive = function() return {} end, getTarget = function() return nil end, getGoal = function() return nil end }, MapSigns = { list = function() return {} end, make = silent.x, paint = silent.x }, RouteLine = { start = silent.x, left = function() return nil end }, GoalLight = { On = true, COLOR = Color3.new(0, 1, 0), set = function() end, clear = function() end },
 		Audio = { click = function() end, ui = function() end }, JailData = { On = false }, ChallengeData = { points = function() return {} end },
 	}
 	local function creq(name)
@@ -340,7 +340,7 @@ open()
 R.run(1)
 local layer = pane:FindFirstChild("Players")
 check(S.hello[1] == true, "the big map tells the server that it is open")
-check(#shown(layer) == 1 and pane:FindFirstChild("Legend") ~= nil, "a dot and the words for the colours")
+check(#shown(layer) == 1, "a dot (no list of colours since 1 Jan 2027: a touch says who it is)")
 local m = shown(layer)[1]
 check(math.abs(m.Position.X.Offset - 229) < 0.6 and math.abs(m.Position.Y.Offset - 130) < 0.6, "the dot is at his place")
 ra.CFrame = { LookVector = V(1, 0, 0) }
@@ -369,10 +369,10 @@ if card then
 	card:FindFirstChild("Follow").Activated:Fire()
 	R.run(0.2)
 	local pin = S.map.getWaypoint()
-	check(pin and math.abs(pin.X - 40090) < 3 and mods.Activities.guideTo == pin, "FOLLOW: the pin and the big arrow")
+	check(pin and math.abs(pin.X - 40090) < 3 and math.abs(mods.Activities.guideTo.X - pin.X) < 10 and S.map.tiedTo() ~= nil, "FOLLOW: the pin and the big arrow")
 	ra.Position = V(40300, 36, 40000)
 	R.run(1.5)
-	check(math.abs(S.map.getWaypoint().X - 40300) < 3 and mods.Activities.guideTo == S.map.getWaypoint(), "they go with him")
+	check(math.abs(S.map.getWaypoint().X - 40300) < 3 and math.abs(mods.Activities.guideTo.X - 40300) < 10, "they go with him")
 	check(card:FindFirstChild("Follow"):FindFirstChild("Word").Text == "STOP", "the button now says STOP")
 	press(20, 240)
 	check(not card.Visible, "a tap beside everything: the card goes")
@@ -394,7 +394,7 @@ check(S.map.getWaypoint() and S.map.getWaypoint().X > 40000, "following again")
 local slot = a:GetAttribute("Dot")
 leave(a)
 R.run(1)
-check(#shown(layer) == 0 and #shown(S.layer) == 0 and not card.Visible and not pane:FindFirstChild("Legend").Visible, "he leaves: dot, card and words go")
+check(#shown(layer) == 0 and #shown(S.layer) == 0 and not card.Visible, "he leaves: dot and card go")
 check(S.map.getWaypoint() == nil and mods.Activities.guideTo == nil, "...and the pin with him")
 
 ---------------------------------------------------------------------

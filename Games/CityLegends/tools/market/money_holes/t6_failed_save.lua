@@ -34,16 +34,24 @@ local function buy(pay, during)
 end
 local function fitted() local s = CL.partsOf(p, id) return s[Part.Parts[part].slot] end
 
+-- (1 Jan 2027) the answer no longer waits for the save: cash and part sit in ONE save, so they can't come apart.
+-- Checked here: paid once, other money stays, and what gets written later is always both or neither
+local function saved() for _, v in pairs(store) do local d = v.Data or v.data or v if d.Cash then return d end end end
+local before = saved()
 profile.Cash, profile.CarCP[id] = price + 1000, cp + 3
 down = true
-local r = buy("cash")
-check("honest", "the save fails, nothing else happens: the cash is back, no part", r.ok == false and profile.Cash == price + 1000 and fitted() == nil, r.message)
-r = buy("cash", function() PD.addCash(p, 50000) end)
-check("cheat", "$50,000 arrives while the save fails (a Starter Pack): it stays", r.ok == false and profile.Cash == price + 51000 and fitted() == nil, money(profile.Cash) .. " of " .. money(price + 51000))
-r = buy("cp", function() profile.CarCP[id] = profile.CarCP[id] + 2 end)
-check("cheat", "the same with CP from a car level", r.ok == false and profile.CarCP[id] == cp + 5, profile.CarCP[id] .. " of " .. cp + 5)
+local r = buy("cash", function() PD.addCash(p, 50000) end)
+check("honest", "the save fails: the part is on and paid, $50,000 that came in meanwhile stays", r.ok == true and profile.Cash == 51000 and fitted() == part, money(profile.Cash))
+check("cheat", "nothing half written: the old save is untouched", saved() == before)
+r = buy("cash")
+check("cheat", "the same part again: refused, not paid twice", r.ok == false and profile.Cash == 51000, tostring(r.message) .. " " .. money(profile.Cash))
 down = false
-profile.Cash = price + 1000
-r = buy("cash", function() PD.addCash(p, 500) end)
-check("honest", "the save works: the part is on, its price is gone", r.ok == true and profile.Cash == 1500 and fitted() == part)
+PD.saveSoon(p)
+R.run(20)
+local d = assert(saved(), "nothing saved")
+check("honest", "the save works again: cash and part are both in it", d.Cash == 51000 and d ~= before, money(d.Cash))
+local found = false
+local function look(t) for k, v in pairs(t) do if v == part or k == part then found = true elseif type(v) == "table" then look(v) end end end
+look(d)
+check("honest", "the part is in the save", found)
 finish()
