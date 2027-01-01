@@ -15,9 +15,10 @@ local ROWS = {
 		Body_Cabin_p1 = { cab }, Body_Cabin_p2 = { cab }, Body_Cabin_p3 = { cab }, Body_Cabin_p4 = { cab },
 		SteeringWheel_t20 = { cab, v("CL_LuxTwill", { 50, 50, 53 }, "133573555723480") },
 		Body_Grille7 = { v("CL_LuxHoles", { 41, 42, 45 }) },
-		Body_Carbon = { v("CL_LuxTwill", { 50, 50, 53 }) }, Body_Carbon_Fix6 = { v("CL_LuxTwill", { 50, 50, 53 }) },
+		Body_Carbon = { v("CL_LuxTwill", { 50, 50, 53 }) }, Body_Carbon_Fix7 = { v("CL_LuxSatin", { 74, 75, 79 }) }, SteeringWheel_t20_Fix5 = { v("CL_LuxSatin", { 74, 75, 79 }) }, -- (were white chrome)
+		Body_Carbon_Fix6 = { v("CL_LuxTwill", { 50, 50, 53 }) },
 	},
-	toyoka_lc300 = {
+	toyoka_lc300 = { -- (example only, NOT placed: a retired car, players cannot drive it. Only cars of Cars.List are worth the work)
 		Body_White_Leather_Seats = { v("CL_LuxNappa", { 206, 194, 174 }) }, Body_White_Leather_Body = { v("CL_LuxNappa", { 206, 194, 174 }) },
 		Body_Leather_Points = { v("CL_LuxHoles", { 210, 198, 178 }) }, Body_Black_Leather = { v("CL_LuxNappa", { 42, 42, 44 }) },
 		Body_Leather_Handles = { v("CL_LuxNappa", { 206, 194, 174 }) }, Body_Plastic_Beige = { v("CL_CabinHard", { 176, 164, 145 }) },

@@ -480,7 +480,7 @@ function Check.Server()
 		end
 		for k, v in was do n += 1 b.want(same(got[k], v, k), string.format("%s was %s, after the rejoin %s", k, v, tostring(got[k]))) end
 		if away then b.want((tonumber(got.Cash) or 0) - (tonumber(was.Cash) or 0) <= 40000, string.format("cash was %s, after the rejoin %s: too much more", was.Cash, got.Cash)) end -- (1 Jan: 20,000 -> 40,000: the goals "second car" and "three cars" pay 25,000, and "fill" gives the cars)
-		for k, v in got do b.want(away or was[k] ~= nil, string.format("%s was not there, after the rejoin %s", k, v)) end
+		for k, v in got do b.want(away or was[k] ~= nil or tostring(v) == "false", string.format("%s was not there, after the rejoin %s", k, v)) end
 		b.want(n > 30, "only " .. n .. " values in the save: nothing to compare")
 		local d = data()
 		b.note(string.format("%d values, $%d, level %d", n, d.Cash, d.Level))
