@@ -6,7 +6,8 @@
 # commit: from the cloud check. With ~ it is only the commit whose notes first named the version, the scripts were not compared. - = not known.
 # Live now (31 Dec 2026): 3347, published 08:06 UTC.
 # Before 2921 the hotel bars still have bottles: with an older one the rating answer "Alcohol: No" is not true.
-3615 | 2027-01-02 | 7358563e1 | = 3611 plus the DBX cabin with real materials; SHORT 14 of 15 (save row: a never-touched switch came back as "off", the robot now knows), cloud GOOD | READY
+3621 | 2027-01-02 | af15f8e66 | = 3615 plus six more cabins (Focus, Bentlee, Chiron, Veyron, R8, SVJ), lost pictures back in nine cars; SHORT 15 of 15, cloud GOOD | READY
+3615 | 2027-01-02 | 7358563e1 | = 3611 plus the DBX cabin with real materials; SHORT 14 of 15 (save row: a never-touched switch came back as "off", the robot now knows), cloud GOOD | GOOD
 3611 | 2027-01-02 | 7358563e1 | FULL 37 of 37 (bail row again with the repaired robot), cloud GOOD; five places rebuilt, real materials on twelve famous places, Dala at night, 48 cars with real lamps, key list on PC, lighter start | GOOD
 3574 | 2027-01-01 | 4528ac269 | FULL 37 of 37 (robbery row again with the repaired robot), cloud GOOD; wires, Inya shore, radio, workshops, instant menus, animations, ATM cash at once | GOOD
 3530 | 2027-01-01 | 8cfce86a2 | the same as 3529, published by the owner 09:38 UTC | LIVE
