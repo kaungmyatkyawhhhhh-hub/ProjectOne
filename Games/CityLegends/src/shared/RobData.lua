@@ -49,7 +49,7 @@ local D = {
 	JumpCop = 1500, -- a police player this close to you or to the place: you drive too
 	Jump = {
 		bank = { Vector3.new(38976.46, 17.32, 45225.34), Vector3.new(-0.999, 0, -0.038) },
-		atm1 = { Vector3.new(34585.5, 39.71, 27798.08), Vector3.new(0.132, 0, -0.991) },
+		atm1 = { Vector3.new(34591.4, 39.71, 27753.5), Vector3.new(0.132, 0, -0.991) },
 		atm2 = { Vector3.new(34594.39, 39.91, 27653.99), Vector3.new(0.13, 0, -0.991) },
 		atm3 = { Vector3.new(34901.8, 45.17, 25037.24), Vector3.new(-0.142, 0, 0.99) },
 	},

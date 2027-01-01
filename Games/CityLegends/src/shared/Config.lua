@@ -2035,7 +2035,7 @@ Config.Jobs = (function()
 	local t = {
 		On = true,
 		-- the Job Center kiosk on Myanmar Plaza's forecourt, facing Kabar Aye Pagoda Road (spawn is just south)
-		Center = CFrame.lookAt(v(34742, 40.6, 27586), v(34700, 40.6, 27586)),
+		Center = CFrame.lookAt(v(34767, 40.8, 27563), v(34740, 40.8, 27585)),
 		PaycheckSeconds = 60,
 		DoublePayMult = 2,
 		RankMult = { 1, 1.3, 1.65, 2.1, 2.7 }, -- every pay of the job at rank 1..5
@@ -2078,7 +2078,7 @@ Config.Jobs = (function()
 				ranks = { "Car Washer", "Sales Associate", "Senior Sales", "Sales Manager", "General Manager" } },
 			{ id = "valet", name = "Hotel Valet", kind = "work", where = "Meliá and Sedona hotels", paycheck = 100, xpPer = 0.025,
 				ranks = { "Bag Carrier", "Porter", "Valet", "Head Valet", "Hotel Manager" } },
-			{ id = "mall", name = "Mall Shop", kind = "post", where = "Golden Thread Boutique, Myanmar Plaza", post = v(34778, 40.5, 27640), paycheck = 200,
+			{ id = "mall", name = "Mall Shop", kind = "post", where = "Golden Thread Boutique, Myanmar Plaza", post = v(34735, 41.3, 27552), paycheck = 200,
 				ranks = { "Shop Helper", "Sales Clerk", "Senior Clerk", "Floor Manager", "Boutique Owner" } },
 		},
 		-- the YBS line: real bus stops on the map (street kit), driven in this order, then round again

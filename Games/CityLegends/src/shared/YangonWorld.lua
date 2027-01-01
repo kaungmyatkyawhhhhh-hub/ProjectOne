@@ -55,7 +55,7 @@ return {
 		{ id = "y1_strand", name = "Strand Road", start = Vector3.new(41748.6, 19.70, 46802.4), dir = Vector3.new(-0.999, 0, -0.035), length = 5200, checkpoints = { Vector3.new(41498.7, 19.50, 46793.5), Vector3.new(41248.9, 20.04, 46783.8), Vector3.new(40999.1, 20.60, 46774.7), Vector3.new(40749.2, 20.74, 46765.3), Vector3.new(40499.4, 20.80, 46756.4), Vector3.new(40249.6, 20.80, 46747.4), Vector3.new(39999.7, 20.84, 46738.1), Vector3.new(39749.9, 21.07, 46729.6), Vector3.new(39500.0, 20.54, 46721.3), Vector3.new(39250.6, 20.26, 46734.1), Vector3.new(39006.6, 20.43, 46787.1), Vector3.new(38763.9, 20.25, 46847.0), Vector3.new(38514.5, 19.88, 46853.5), Vector3.new(38264.6, 22.14, 46845.5), Vector3.new(38014.7, 25.25, 46837.7), Vector3.new(37764.9, 29.63, 46828.8), Vector3.new(37515.1, 31.61, 46818.9), Vector3.new(37265.3, 30.95, 46808.7), Vector3.new(37015.5, 30.37, 46798.5), Vector3.new(36768.0, 28.36, 46771.5), Vector3.new(36582.7, 26.56, 46696.5) } },
 	},
 	dispatch = {
-		{ name = "Myanmar Plaza Dispatch", pos = Vector3.new(34621.2, 40.69, 27594.0) },
+		{ name = "Myanmar Plaza Dispatch", pos = Vector3.new(34632, 41.2, 27583) },
 		{ name = "Kabar Aye Dispatch", pos = Vector3.new(35342.5, 38.72, 22378.0) },
 	},
 	dropPoints = {

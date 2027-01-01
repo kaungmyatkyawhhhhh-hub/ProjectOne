@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 3530**, published 1 Jan, 09:38 UTC (= 3529, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, 392 of 392 scripts equal. It replaced 3347, the number to go back to.
-- **READY: none newer yet.** In work on 1 Jan: The Central's inside with the cafe, longer robberies, second round of jobs, calm map, GLS seats, gates free of cars, earth off the roads. **Never 3385, 3447 or 3452** (holes under the roads), and no other number that is not in `tools/releases.txt`.
+- **READY: version 3574**, saved 1 Jan, 22:55. FULL 37 of 37, cloud check GOOD (425 of 425 scripts, live store, nothing left over, guns off). New: real poles and wires, Inya Lake shore, car radio with Burmese songs, real workshops, instant menus, ATM cash at once, money truck repaired, first animations, no tyre wear. Undo = 3530. **Never 3385, 3447 or 3452**, and no number that is not in `tools/releases.txt`. Studio now works on the next one (Plaza to Meliá): publish only on the word "ready".
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done
