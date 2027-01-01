@@ -22,3 +22,10 @@ Part of [[2026-12-31 Performance audit]], after the live crash check in [[2026-1
 - Not checked: a real phone or iPad. Live fps and crash rate show 1-2 days after a publish.
 
 Goal: high fps, same look | Check: menu changes 1,474 -> 670 a second | Verified by: GymArcCheck, no second person | Buffer: Speed_Before1Jan, v5548 | 3D gate: no new shapes
+
+## Phone overlaps -> v5563, saved, not published (v5561 is live)
+- SKIP was under "Tap the gold card": now it stands below that line, and the line ends left of the growth card (`SkipPill`, `Calm`).
+- TAP TO GROW / GO TRAIN on a machine lay on AUTO (about 16 px): moves left until clear (`ProgressClient.trainAside`).
+- Looked at again, not there any more: the quest card over the weight, GO TRAIN on the item bar (5 items).
+- Checks: both seen fixed on the simulated Galaxy A06; SHORT start, firstmin, hud, prompts, errors pass; ArchCheck + test flags pass. FULL not run since v5561. No real phone.
+- Way back: `ServerStorage.PhoneOverlaps_Before1Jan`.
