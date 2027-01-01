@@ -2,6 +2,7 @@
 
 One line per mistake caught: `- date | session | what went wrong | class`. Add it with `vault.sh line "GYM ARC/Patterns buffer.md" "- ..."`; it keeps the 40 newest. A class seen **twice** becomes a GymArcDoctor check or a design change (then mark it `-> check <id>`), never just a memory line. Seen it before? Search [[Patterns buffer to 26 Dec 2026]].
 <!-- log -->
+- 2 Jan: flicker = two faces within 0.02 studs. Scan by brute list (GetDescendants), in Edit AND on the Client in Play, boxes + flat meshes + cylinders; GetPartBoundsInBox misses CanQuery=false parts. After raising a floor, lift the thin things lying on it too. Gap 0.03.
 - 31 Dec: a person who tips over as one piece reads as a board. Any fall or knock-out moves every joint, lands in steps (seat, back, legs) and gets up slowly.
 - 31 Dec: hiding things for a calm screen also hid the reason to train. Before hiding anything, ask: does the player still see what they are working for?
 31 Dec: parts parked thousands of studs away turn every room lamp off; painted shadows go near black in low graphics (look there too); FULL check = start rows in the background, reps and shop before skins.
@@ -41,4 +42,3 @@ One line per mistake caught: `- date | session | what went wrong | class`. Add i
 - 27 Dec | gym-arc-three-fixes | the calm-aura check passed while the dragon came back on real owners and the lift effects still drew rings on the floor | test with a really owned item and a real rep, never only the try-on
 - 27 Dec | legends td | a singing detector heard nothing, and nothing in three songs WITH singing either | a check that says 'clean' needs one bad example it catches
 - 27 Dec | legends td | said 'the bought looks look the same even at the roughest' after looking from far; close up the Mariachi had half a face, and the owner found it | what people pay for is looked at close up, on the setting players get
-- 27 Dec | legends td | called a picture the winner after 5 judges; the next 5 put it last | compare versions with 16 judges in one batch, and in two kinds of test
