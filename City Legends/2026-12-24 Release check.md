@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 3347**, published 31 Dec, 08:06 UTC (= 3343, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, car jobs off, 337 of 337 scripts equal. It replaced 3253.
-- **READY: version 3522** (1 Jan 2027). FULL 37 of 37 (tested with the switches players get), cloud check GOOD: live store, nothing left over, guns off, car jobs off, 392 of 392 scripts equal. New since 3347: roads, no more falling through the ground, wheels on the pavement, five jobs, cars in 22 showrooms, Dala, prison, hideout, gun store building, new ATMs, map signs, hotels' fronts, Maybach inside and bounce. Waiting for the owner's yes, off for players: Lights Out, last shutter, red pack, hum. **Never 3385, 3447 or 3452** (holes under the roads), and no other number that is not in `tools/releases.txt`.
+- **READY: version 3529** (1 Jan 2027; = 3522 + the GLS's inside). FULL 37 of 37 (tested with the switches players get), cloud check GOOD: live store, nothing left over, guns off, car jobs off, 392 of 392 scripts equal. New since 3347: roads, no more falling through the ground, wheels on the pavement, five jobs, cars in 22 showrooms, Dala, prison, hideout, gun store building, new ATMs, map signs, hotels' fronts, Maybach inside and bounce. Waiting for the owner's yes, off for players: Lights Out, last shutter, red pack, hum. **Never 3385, 3447 or 3452** (holes under the roads), and no other number that is not in `tools/releases.txt`.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

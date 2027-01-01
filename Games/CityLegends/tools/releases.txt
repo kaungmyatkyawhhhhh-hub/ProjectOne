@@ -6,7 +6,8 @@
 # commit: from the cloud check. With ~ it is only the commit whose notes first named the version, the scripts were not compared. - = not known.
 # Live now (31 Dec 2026): 3347, published 08:06 UTC.
 # Before 2921 the hotel bars still have bottles: with an older one the rating answer "Alcohol: No" is not true.
-3522 | 2027-01-01 | 2f89098ee | FULL 37 of 37, cloud GOOD; roads, ground, wheels, five jobs, showrooms, Dala, prison, hideout, Maybach | READY
+3529 | 2027-01-01 | 6e878f0a3 | FULL 37 of 37, cloud GOOD; = 3522 + GLS inside, clear rear windows | READY
+3522 | 2027-01-01 | 2f89098ee | FULL 37 of 37, cloud GOOD; roads, ground, wheels, five jobs, showrooms, Dala, prison, hideout, Maybach | GOOD
 3385 | 2026-12-31 | 2abcf0cb5 | FULL 35 of 35, cloud GOOD; videos 1-3, new trees, tyre sound | replaced by 3522, do not publish: holes under roads
 3360 | 2026-12-31 | 9aa9dc25d | SHORT 14 of 14, FULL 30 of 30 on 3355 (same without the new trees), cloud check GOOD, 337 of 337 scripts | GOOD
 3347 | 2026-12-31 | 7861157bd | 3343 as the Publish button saved it, cloud check GOOD | LIVE
