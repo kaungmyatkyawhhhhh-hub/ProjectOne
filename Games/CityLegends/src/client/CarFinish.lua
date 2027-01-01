@@ -309,6 +309,8 @@ end
 -- see-through every window was a hole. Now closed and near black, so it mirrors the sky; solid, because Roblox drew the far window
 -- over the near one. From a seat seeOut makes it clear. (seven cars had windows and lamp covers in one mesh: split by tools/cars/GlassSplit31.luau)
 local WINDOW = { Window = true, SeeThrough_black_glass = true, SeeThrough_ClearGlass = true, SeeThrough_ChironMI_Glass1 = true, SeeThrough_GLASS = true, SeeThrough_Bugatti_VeyronSuperSport = true } :: { [string]: boolean }
+-- (1 Jan 2027) dark glass that has another name in the car's model: it keeps its look outside, from a seat it is clear too
+local FILM = { bentz_gls = { Body_Trim6 = true } } :: { [string]: { [string]: boolean } }
 local function darkGlass(d: BasePart, src: string)
 	if not (WINDOW[src] or src:sub(1, 17) == "SeeThrough_Window" or (src == "SeeThrough_Bugatti_VeyronGrandSport" and d:GetAttribute("DoorSide"))) then
 		return
@@ -366,6 +368,9 @@ function CarFinish.apply(id: string, skin: Instance)
 		if d:IsA("BasePart") then
 			local src = tostring(d:GetAttribute("SrcName") or "")
 			darkGlass(d, src)
+			if FILM[id] and FILM[id][src] then
+				d:SetAttribute("InsideClear", 0.97)
+			end
 			darkChrome(d, src)
 		end
 	end

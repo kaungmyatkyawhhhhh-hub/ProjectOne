@@ -28,15 +28,24 @@ local function findLine(car: Model?)
 		return
 	end
 	lineCar, line = car, {}
+	local old: { BasePart } = {} -- (the GLS has LampLife's strips too: one colour for both)
 	if glow then
 		glow.Parent:Destroy()
 		glow = nil
 	end
 	local skin = if car then car:FindFirstChild("Skin") else nil
 	for _, d in if skin then skin:GetDescendants() else {} do
-		if d:IsA("BasePart") and tostring(d:GetAttribute("SrcName") or d.Name):find("Cabin_Ambient", 1, true) then
-			table.insert(line, d)
+		if d:IsA("BasePart") then
+			local n = tostring(d:GetAttribute("SrcName") or d.Name)
+			if n:find("Cabin_Ambient", 1, true) then
+				table.insert(line, d)
+			elseif n:find("LampFx_Ambient", 1, true) then
+				table.insert(old, d)
+			end
 		end
+	end
+	if #line > 0 then
+		table.move(old, 1, #old, #line + 1, line)
 	end
 	local root = if car then car.PrimaryPart else nil
 	local mount = if car then car:GetAttribute("SteerMount") else nil

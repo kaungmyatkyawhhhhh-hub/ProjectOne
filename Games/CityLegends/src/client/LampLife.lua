@@ -96,8 +96,8 @@ LampLife.WAKE = set({ "bentz_s680", "bnw_330i_g20" })
 -- cars from before remote keys: no lamp show
 LampLife.NO_SHOW = set({ "toyoka_ae86", "lambrini_countach" })
 
--- the LED strips inside at night (LampFx_Ambient): cool blue, and the F90's bronze
-LampLife.AMBIENT = { bentz_gls = Color3.fromRGB(46, 104, 190), bnw_m5_f90 = Color3.fromRGB(190, 84, 30) }
+-- the LED strips inside at night (LampFx_Ambient): violet like the GLS' own line (client/CabinLife), and the F90's bronze
+LampLife.AMBIENT = { bentz_gls = Color3.fromRGB(150, 70, 255), bnw_m5_f90 = Color3.fromRGB(190, 84, 30) }
 
 local BULB, BULB_OFF = LOOK.BulbOn, LOOK.BulbOff
 local WHITE = Color3.fromRGB(190, 186, 176)
