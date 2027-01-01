@@ -7,7 +7,8 @@
 	  * EXTRAS: what is a taste, not a step up: engine swaps, nitro, pops and flames, wings, drift kit, and the spare
 	    parts (from the Night Market, or taken off a car)
 	  * TUNE: the free sliders and the DYNO RUN
-	  * LOOKS: back to Optima Werkz's paint screen (only when it was opened from there)
+	  * PAINT: Optima Werkz's paint screen (CustomsClient) round the car in this room, for any car you own; opened from the
+	    tuning bay it goes back to the one there
 	There is no part shop and no list of slots any more (the server still takes "buy" for one part: EXTRAS uses it).
 	The camera goes to the Optima Werkz workshop room, built on this screen only and high above the city: the real car on
 	the floor, its wheels on the dyno's rollers, tool chests, a tyre rack, an engine on a stand.
@@ -1512,13 +1513,76 @@ end
 ---------------------------------------------------------------------
 -- the screen
 ---------------------------------------------------------------------
-local TABS = { "UPGRADE", "EXTRAS", "TUNE", "LOOKS" }
+local TABS = { "UPGRADE", "PAINT", "EXTRAS", "TUNE" }
+-- (1 Jan 2027) the paint window beside the car; this screen's own pieces wait behind it
+local asking = false
+local function paint(alone: boolean?)
+	if asking or not car then
+		return
+	end
+	asking = true
+	local mine = ui.root
+	mine.Visible = not alone -- (straight from CARS: the upgrade tab doesn't flash up first)
+	local g, side = gui, ui.side
+	local function messages(on: boolean) -- (a toast is a screen of its own, and this one hides them all)
+		for s in hiddenGuis do
+			if s.Name == "Toasts" and s.Parent then
+				s.Enabled = on
+			end
+		end
+	end
+	CustomsClient.open({
+		car = car :: Model,
+		carId = st.carId,
+		ready = function(share: number)
+			if g and g.Parent then
+				g.Enabled = false
+			end
+			messages(true)
+			ui.side = math.clamp(share + 0.03, 0.2, 0.65) -- (the car in the middle of what the window leaves free)
+			wantShift, wantShiftY = ui.side, 0
+			pose("home")
+		end,
+		turn = function(dx: number)
+			yaw -= dx * 0.008
+			wantYaw, idle, posed = yaw, 0, false
+		end,
+		painted = function(look: any)
+			CarUpgrades.setLook(st.carId, look)
+		end,
+		parts = function()
+			messages(false)
+			Driving.cameraHold = true -- (the paint window let go of it; the workshop still has the camera)
+			ui.side = side
+			if g and g.Parent then
+				g.Enabled, mine.Visible = true, true
+			end
+			refreshAll()
+			ui.show()
+			pose("home")
+		end,
+		leave = function()
+			Workshop.close()
+		end,
+		fail = function(why: string)
+			showMsg(why, NO)
+		end,
+	})
+	asking = false
+	if not CustomsClient.isOpen() then
+		mine.Visible = true -- (no answer: the tabs, with the reason)
+	end
+end
 local function setTab(name: string)
 	if st.dyno then
 		return
 	end
-	if name == "LOOKS" then
-		Workshop.close() -- (Optima Werkz's paint screen is underneath)
+	if name == "PAINT" then
+		if CustomsClient.isOpen() then
+			Workshop.close() -- (the tuning bay's paint screen is underneath)
+		else
+			task.spawn(paint)
+		end
 		return
 	end
 	st.tab = name
@@ -1604,9 +1668,7 @@ local function buildGui()
 	Pack.paint(bar, "bar", K, "blue")
 	local names = {}
 	for _, name in TABS do
-		if name ~= "LOOKS" or (savedHold and savedHold[1]) then
-			table.insert(names, name)
-		end
+		table.insert(names, name)
 	end
 	local tw = math.clamp(math.floor((ui.wide - x0 - 56 - 116) / #names) - 6, 60, 92)
 	for n, name in names do
@@ -1729,6 +1791,7 @@ function Workshop.close()
 		return
 	end
 	open = false
+	CustomsClient.shut()
 	if st and st.dyno then
 		st.dyno = false
 		Driving.muteEngine(false)
@@ -1804,7 +1867,8 @@ function Workshop.close()
 	end
 end
 
-function Workshop.open(carId: string)
+-- tab "PAINT": straight to the paint
+function Workshop.open(carId: string, tab: string?)
 	if open then
 		Workshop.close()
 	end
@@ -1870,6 +1934,9 @@ function Workshop.open(carId: string)
 	setTab("UPGRADE")
 	pose("home")
 	dist, look, shiftX, shiftY = wantDist, wantLook, wantShift, wantShiftY
+	if tab == "PAINT" then
+		task.spawn(paint, true)
+	end
 	task.spawn(function()
 		CarUpgrades.refresh()
 		if open and st and st.carId == carId then

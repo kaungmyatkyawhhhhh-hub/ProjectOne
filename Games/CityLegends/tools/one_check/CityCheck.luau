@@ -27,7 +27,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "20"
+Check.VERSION = "21"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -638,18 +638,20 @@ function Check.Full(block, ask, data, player: Player, wait)
 		player.Character:PivotTo(CFrame.lookAt(at, Vector3.new(box.Position.X, at.Y, box.Position.Z)))
 		b.at = "holding the ATM's button"
 		-- (1 Jan 2027: players have the red pack now: the loud button, the notes fly out and some land on him; the alarm is the star)
+		local before = data().Cash
 		local held = ask(25, "hold", (box :: BasePart).Parent.Name, if (box :: BasePart):FindFirstChild("RipAtm") then "RipAtm" else "RobAtm")
 		b.want(held == true, "the ATM's button: " .. tostring(held))
-		b.want(wait(14, function() return (tonumber(player:GetAttribute("Loot")) or 0) > 0 end), "the ATM gave no loot")
+		-- (1 Jan 2027: the owner wanted an ATM's money at once as cash, no bag)
+		b.want(wait(14, function() return data().Cash > before end), "the ATM gave no cash")
 		b.want((tonumber(player:GetAttribute("Wanted")) or 0) > 0, "no star after a robbery")
-		b.note("loot $" .. tostring(player:GetAttribute("Loot")))
+		b.want((tonumber(player:GetAttribute("Loot")) or 0) == 0, "the ATM's money is in a bag again")
+		b.note("cash $" .. tostring(data().Cash - before))
 		b.at = "the officer"
 		workspace:SetAttribute("TestCop", root.Position)
 		local jailed = wait(12, function() return player:GetAttribute("Lockup") ~= nil end)
 		workspace:SetAttribute("TestCop", nil)
 		if not b.want(jailed, "an officer beside a wanted player on foot never arrested him") then return end
 		b.want((tonumber(player:GetAttribute("Wanted")) or 0) == 0, "still wanted after the arrest")
-		b.want((tonumber(player:GetAttribute("Loot")) or 0) == 0, "still has the loot after the arrest")
 		b.at = "bail"
 		local bail, cash = tonumber(player:GetAttribute("Bail")) or 0, data().Cash
 		-- (31 Dec: the card comes once the cell has loaded, 13 s at most: it gave up after 9 and called that a broken bail)

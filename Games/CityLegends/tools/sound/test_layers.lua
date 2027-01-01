@@ -1,6 +1,6 @@
 -- test_layers.lua: see test_layers.py. arg: 1 = folder of converted modules, 2 = roblox.lua, 3 = measured ids (one a line)
 local R = dofile(arg[2])
-local loaded = { LowEnd = { on = false } }
+local loaded = { LowEnd = { on = false }, CarRadio = { start = function() end, station = function() return 0 end, choose = function() end, driving = function() end } } -- (the radio plays songs, no layers)
 function require(name)
 	if loaded[name] ~= nil then return loaded[name] end
 	local f = assert(io.open(arg[1] .. "/" .. name .. ".lua"), "no module " .. tostring(name))

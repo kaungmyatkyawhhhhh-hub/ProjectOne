@@ -157,11 +157,30 @@ local function inBay(car: Model): boolean
 	return Vector3.new(d.X, 0, d.Z).Magnitude <= CU.BayRadius + 6
 end
 
-local handlers: { [string]: (Player, any, any) -> any } = {}
+local handlers: { [string]: (Player, any, any, any) -> any } = {}
 
-handlers.state = function(player)
+-- (1 Jan 2027, owner: "there should be customization ... i dont see it") the workshop paints any car you own, wherever it stands
+-- (`want` = its id, like the parts); without `want` it is the car you stand with in the tuning bay
+local function wanted(player: Player, profile: any, want: any): (string?, Model?)
+	if type(want) ~= "string" or not (profile and profile.Owned[want] and Cars.ById[want]) then
+		return nil, nil
+	end
+	local car = ctx.getCar(player)
+	local out = car ~= nil and car:GetAttribute("CarId") == want and not (car:GetAttribute("Stolen") or car:GetAttribute("TestEnds") or car:GetAttribute("JobCar"))
+	return want, if out then car else nil
+end
+
+handlers.state = function(player, want)
 	local car = ctx.getCar(player)
 	local profile = PlayerData.get(player)
+	if want ~= nil then
+		local id = wanted(player, profile, want)
+		if not id then
+			return { ok = false }
+		end
+		local levels = require(script.Parent:WaitForChild("CarLevels")) :: any
+		return { ok = true, carId = id, look = Customs.lookOf(profile, id), mult = tierMult(id, player), cash = (profile :: any).Cash, cp = levels.stateOf(profile, id).cp }
+	end
 	if not (car and profile) then
 		return { ok = false, message = "Drive in with your car" }
 	end
@@ -184,17 +203,20 @@ function Customs.cpCost(changed: { string }): number
 end
 
 -- (`pay`: "cp" pays with the car's Car Points, otherwise cash)
-handlers.buy = function(player, raw, pay)
-	local car = ctx.getCar(player)
+handlers.buy = function(player, raw, pay, want)
+	local car: Model? = ctx.getCar(player)
 	local profile = PlayerData.get(player)
-	if not (car and profile) then
+	local carId: any = nil
+	if want ~= nil then
+		carId, car = wanted(player, profile, want)
+	elseif not (car and profile) then
 		return { ok = false, message = "Drive in with your car" }
-	end
-	if not inBay(car) then
+	elseif not inBay(car) then
 		return { ok = false, message = "Park in the tuning bay first" }
+	else
+		carId = car:GetAttribute("CarId")
 	end
-	local carId = car:GetAttribute("CarId")
-	if type(carId) ~= "string" or not profile.Owned[carId] then
+	if not profile or type(carId) ~= "string" or not profile.Owned[carId] then
 		return { ok = false }
 	end
 	local old = Customs.lookOf(profile, carId)
@@ -224,8 +246,10 @@ handlers.buy = function(player, raw, pay)
 		;(profile :: any).Customs = all
 	end
 	all[carId] = if next(new) then new else nil
-	Customs.setOn(car, new)
-	if not new.plate then
+	if car then
+		Customs.setOn(car, new)
+	end
+	if car and not new.plate then
 		-- back to the car's registered plate
 		local PlateShop = require(script.Parent:WaitForChild("PlateShop")) :: any
 		local plate = PlateShop.plateFor(player, carId)
@@ -240,12 +264,12 @@ end
 function Customs.init(c: any)
 	ctx = c
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "CustomsCall")
-	call.OnServerInvoke = function(player: Player, what: any, arg: any, arg2: any)
+	call.OnServerInvoke = function(player: Player, what: any, arg: any, arg2: any, arg3: any)
 		local h = if type(what) == "string" then handlers[what] else nil
 		if not h then
 			return { ok = false }
 		end
-		return h(player, arg, arg2)
+		return h(player, arg, arg2, arg3)
 	end
 end
 

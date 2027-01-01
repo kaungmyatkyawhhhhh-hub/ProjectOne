@@ -217,7 +217,7 @@ local T: { [string]: { any } } = {
 	["cars.favourites"] = { "FAVOURITES", "အကြိုက်ဆုံးများ" },
 	["cars.sellMarket"] = { "SELL / MARKET", "ရောင်း / ဈေး" },
 	["cars.upgrade"] = { "UPGRADE", "အဆင့်မြှင့်" },
-	["cars.customise"] = { "CUSTOMISE", "ပြင်ဆင်မည်" },
+	["cars.customise"] = { "PAINT & PARTS", "ဆေးနှင့် PART များ" },
 	["cars.trailer"] = { "TRAILER", "TRAILER" },
 	["cars.trailerBuy"] = { "Buy one at Rider Auto: TRAILERS.", "Rider Auto ရဲ့ TRAILERS မှာ ဝယ်ပါ။" },
 	["cars.trailerOn"] = { "On it: %s", "ပေါ်မှာ: %s" },
@@ -657,7 +657,6 @@ local T: { [string]: { any } } = {
 
 	-- the upgrade screen (24 Dec 2026)
 	["up.extras"] = { "EXTRAS", "အပိုများ", true },
-	["up.looks"] = { "LOOKS", "အလှဆင်", true },
 	["up.turbo"] = { "TURBO", "TURBO", true },
 	["up.exhaust"] = { "EXHAUST", "အိတ်ဇော", true },
 	["up.gears"] = { "GEARS", "ဂီယာ", true },
@@ -1175,7 +1174,7 @@ local T: { [string]: { any } } = {
 	["goal.pvp"] = { "Race against another player", "အခြား ကစားသမားနဲ့ ပြိုင်ပါ" },
 	["goal.pvpN"] = { "Race against players %d times", "ကစားသမားများနဲ့ %d ကြိမ် ပြိုင်ပါ" },
 	["goal.level"] = { "Reach level %d", "Level %d ရောက်ပါ" },
-	["goal.restyle"] = { "Restyle a car at Optima Werkz", "Optima Werkz မှာ ကား ပြင်ဆင်ပါ" },
+	["goal.restyle"] = { "Give a car a new look: CARS, then PAINT", "ကားကို အသွင်သစ် ပြောင်းပါ: ကားများ၊ ပြီးလျှင် ဆေးရောင်" },
 	["goal.bank"] = { "Rob the bank and get away", "ဘဏ်ဓားပြတိုက်ပြီး လွတ်အောင်ပြေးပါ", true },
 	["goal.photo"] = { "Stop on the photo spot at the stage", "စင်ပေါ်က ဓာတ်ပုံနေရာမှာ ရပ်ပါ" },
 	["goal.winsN"] = { "Win %d races against players", "ကစားသမားများကို ပြိုင်ပွဲ %d ပွဲ နိုင်ပါ" },

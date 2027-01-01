@@ -24,6 +24,7 @@ TESTED = ("client/Audio.lua", "client/TyreSound.lua", "client/SoundPlay.lua", "c
 
 # Files that make a Sound themselves. Each was read on 28 Dec; "how" must stay true. A new one fails until somebody has looked at it
 OWN = {
+    "client/CarRadio.lua": "the radio: whole songs, no hits",
     "client/WorkPad.lua": "loops (hose, mop)",
     "client/Audio.lua": "tested in the .lua", "client/SoundPlay.lua": "tested in the .lua", "client/PedSounds.lua": "tested in the .lua",
     "client/CarDoors.lua": "a car's doors, handpicked", "client/CarJobsClient.lua": "alarm loop", "client/Driving/init.lua": "engine roar", "client/HandGames.lua": "a loop",

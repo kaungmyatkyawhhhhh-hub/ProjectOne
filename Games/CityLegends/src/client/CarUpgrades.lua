@@ -32,7 +32,7 @@ local bag: { [string]: { number } } = {} -- the spare parts: part id = { price f
 local listeners: { () -> () } = {}
 
 -- the parts screen, once Workshop has started: { open, close, isOpen }
-CarUpgrades.screen = nil :: { open: (string) -> (), close: () -> (), isOpen: () -> boolean }?
+CarUpgrades.screen = nil :: { open: (string, string?) -> (), close: () -> (), isOpen: () -> boolean }?
 
 local function changed()
 	for _, f in listeners do
@@ -56,6 +56,14 @@ function CarUpgrades.get(carId: string): Info
 		builds = st.builds,
 		look = st.look,
 	}
+end
+
+-- a look bought in the paint screen: what the workshop and MY CARS show from now on
+function CarUpgrades.setLook(carId: string, look: any)
+	local st = cache[carId]
+	if st and type(look) == "table" then
+		st.look = look
+	end
 end
 
 -- the spare parts
@@ -184,10 +192,10 @@ end
 ---------------------------------------------------------------------
 function CarUpgrades.init()
 	UI.carInfo = CarUpgrades.get
-	UI.onUpgrade = function(carId: string)
+	UI.onUpgrade = function(carId: string, tab: string?)
 		local sc = CarUpgrades.screen
 		if sc then
-			sc.open(carId)
+			sc.open(carId, tab)
 		end
 	end
 	task.spawn(function()

@@ -236,7 +236,20 @@ local function showService(win: any, st: any)
 	-- all of it at once: the one green button. (The first oil service is free, in here too: the server takes it off)
 	local full = if st.prices.full > 0 and st.freeService then math.max(st.prices.full - st.prices.oil, 0) else st.prices.full
 	local todo = st.prices.full > 0
-	local all = payButton(page, 0, H - footH - q(4) - fullH, W, fullH, q(17), if todo and full <= st.cash then "gold" else "off", "care.fullP", if not todo then "OK" elseif full <= 0 then Strings.get("common.free") else money(full), function(out)
+	local mine = Driving.getModel()
+	local mineId = if mine and not (mine:GetAttribute("Stolen") or mine:GetAttribute("TestEnds") or mine:GetAttribute("JobCar")) then mine:GetAttribute("CarId") else nil
+	local fullW = W
+	if UI.onUpgrade and type(mineId) == "string" then
+		local sideW = math.floor(W * 0.32)
+		fullW = W - sideW - gap
+		MarketKit.button(page, fullW + gap, H - footH - q(4) - fullH, sideW, fullH, { fb = q(15) }, "dark", "PAINT & PARTS", "", function()
+			if not busy then
+				close(win.gui);
+				(UI.onUpgrade :: any)(mineId, "PAINT")
+			end
+		end)
+	end
+	local all = payButton(page, 0, H - footH - q(4) - fullH, fullW, fullH, q(17), if todo and full <= st.cash then "gold" else "off", "care.fullP", if not todo then "OK" elseif full <= 0 then Strings.get("common.free") else money(full), function(out)
 		if todo then
 			buy(out, "full", "FULL SERVICE", full, false)
 		end

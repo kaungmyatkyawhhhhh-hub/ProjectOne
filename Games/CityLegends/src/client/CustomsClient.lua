@@ -15,6 +15,8 @@
 	  * (24 Dec) a window of PackKit on the right: six tabs down its left side, each with its price, one page at a
 	    time, RESET / BUY with CP / BUY under it. Beside the car: PERFORMANCE PARTS (the car's parts screen, through
 	    UI.onUpgrade) and NUMBER PLATES (PlateClient)
+	  * (1 Jan 2027) CustomsClient.open(host): the same window round the car in the workshop (client/Workshop, tab PAINT), from
+	    CARS or Legends Service, for any car you own. The workshop keeps its camera and its car; only the window is ours
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -550,22 +552,34 @@ end
 -- (2026-11-04) waiting for the server: a second tap on CUSTOMISE opened a second screen, and the
 -- first could never be shut
 local opening = false
-local function open()
+-- the workshop: its car, what it does when the window is there (share = how much of the screen's width it takes), with a finger's
+-- drag, with a look that was bought, when the player wants the parts, when he leaves, when the server says no
+export type Host = { car: Model, carId: string, ready: (number) -> (), turn: (number) -> (), painted: (Look) -> (), parts: () -> (), leave: () -> (), fail: (string) -> () }
+local shut: (() -> ())? = nil -- ends the window in the workshop
+local function open(host: Host?)
 	if gui or opening or not call then
 		return
 	end
-	local car = Driving.getModel()
-	local root = Driving.getRoot()
+	local car: any = if host then host.car else Driving.getModel()
+	local root: any = if host then host.car.PrimaryPart else Driving.getRoot()
 	if not (car and root) then
 		return
 	end
 	opening = true
 	local asked, state = pcall(function()
-		return (call :: RemoteFunction):InvokeServer("state")
+		return (call :: RemoteFunction):InvokeServer("state", if host then host.carId else nil)
 	end)
 	opening = false
+	if host and not car.Parent then
+		return -- (the workshop was shut while the server answered)
+	end
 	if not asked or type(state) ~= "table" or not state.ok then
-		UI.toast(if asked and type(state) == "table" and state.message then state.message else "Can't open Optima Werkz now", Theme.Warning)
+		local why = if asked and type(state) == "table" and state.message then state.message else "Can't open Optima Werkz now"
+		if host then
+			host.fail(why)
+		else
+			UI.toast(why, Theme.Warning)
+		end
 		return
 	end
 	local saved: Look = if type(state.look) == "table" then state.look else {}
@@ -583,7 +597,7 @@ local function open()
 	local finish: () -> ()
 	-- (24 Dec) the lift's posts stood between the camera and the car: what stands round the bay is hidden while this is open
 	local hidden: { BasePart } = {}
-	local bay = bayCF()
+	local bay = if host then nil else bayCF()
 	if bay then
 		local op = OverlapParams.new()
 		op.FilterType = Enum.RaycastFilterType.Exclude
@@ -622,9 +636,9 @@ local function open()
 		s.Parent = at
 		at.Parent = rig
 	end
-	rig.Parent = workspace
+	rig.Parent = if host then nil else workspace -- (the workshop has its own lamps)
 	local camConn = RunService.RenderStepped:Connect(function(dt)
-		if Driving.workshopOpen then
+		if host or Driving.workshopOpen then
 			-- (PERFORMANCE PARTS: the workshop has the camera. 31 Dec: before the car check, or this screen ended under the
 			-- workshop, which then put the held camera back for ever)
 			return
@@ -655,7 +669,11 @@ local function open()
 		camera.FieldOfView = 55
 	end)
 	local dragConn = UserInputService.InputChanged:Connect(function(input)
-		if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		if host then
+			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+				host.turn(input.Delta.X)
+			end
+		elseif dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
 			angle -= input.Delta.X * 0.008
 		elseif input.UserInputType == Enum.UserInputType.Touch and dragging then
 			angle -= input.Delta.X * 0.01
@@ -673,12 +691,15 @@ local function open()
 	end)
 
 	-- the driving screen goes away while this one is open (its buttons lay under the window)
-	local bringBack = Pack.alone()
+	local bringBack = if host then function() end else Pack.alone()
 	local screen = new("ScreenGui", { Name = "LegendsCustoms", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	gui = screen
 	win = Pack.open(screen, string.upper(CU.Name), function()
 		Audio.click()
 		finish()
+		if host then
+			host.leave()
+		end
 	end, { w = q(440), h = if Pack.phone then 352 else 770 }, { Icon = "wheel" })
 	Pack.side(win) -- (drag beside the window: the car turns)
 	local GREY = Color3.fromRGB(196, 201, 207)
@@ -698,14 +719,17 @@ local function open()
 	local barH = win.bar.Size.Y.Offset
 	local right = math.floor(barH * 1.24)
 	local cashW = math.min(win.frame.Size.X.Offset - win.free - right, q(180))
-	line(win.frame, money(cash), q(16), 0, 0, cashW, q(21), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, q(4)) })
-	line(win.frame, cp .. " CP", q(12), 0, 0, cashW, q(15), { Name = "CarPoints", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, q(25)) })
+	local cashLine = line(win.frame, money(cash), q(16), 0, 0, cashW, q(21), { Name = "Cash", FontFace = Pack.FONT, TextColor3 = Pack.MONEY, TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, q(4)) })
+	local cpLine = line(win.frame, cp .. " CP", q(12), 0, 0, cashW, q(15), { Name = "CarPoints", TextXAlignment = RIGHT, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -right, 0, q(25)) })
 
 	-- beside the car: its parts and its number plate, screens of their own
 	local links = Pack.scaled({ Name = "Links", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, q(16), 1, -q(12)), Size = UDim2.fromOffset(q(186), q(122)), ZIndex = 2, Parent = win.back })
 	line(links, "Drag to turn the car", q(13), 0, 0, q(186), q(20))
 	MarketKit.button(links, 0, q(24), q(186), q(46), { fb = q(14) }, "dark", "PERFORMANCE PARTS  ›", "", function()
-		if UI.onUpgrade then
+		if host then
+			finish()
+			host.parts()
+		elseif UI.onUpgrade then
 			UI.onUpgrade(carId)
 		end
 	end)
@@ -1100,12 +1124,20 @@ local function open()
 		end
 		rig:Destroy()
 		preview[car] = nil
-		refresh(car)
+		shut = nil
+		if not host then
+			refresh(car)
+		elseif car.Parent then
+			paintCar(car, saved) -- (what was only tried on comes off)
+		end
 		Driving.inputEnabled = true
 		Driving.cameraHold = false
 		letGo()
 		bringBack()
 		close()
+	end
+	if host then
+		shut = finish
 	end
 	buy = function(pay: string)
 		if busy then
@@ -1116,14 +1148,31 @@ local function open()
 			return
 		end
 		busy = true
-		local result = (call :: RemoteFunction):InvokeServer("buy", look, pay)
+		local result = (call :: RemoteFunction):InvokeServer("buy", look, pay, if host then host.carId else nil)
 		busy = false
+		if finished then
+			if host and type(result) == "table" and result.ok then
+				host.painted(result.look) -- (shut before the server had answered: bought all the same)
+			end
+			return
+		end
 		if type(result) == "table" and result.ok then
 			saved = if type(result.look) == "table" then result.look else copy(look)
 			look = copy(saved)
 			cash = tonumber(result.cash) or cash
 			if pay == "cp" then
 				cp -= tonumber(result.cpCost) or 0
+			end
+			if host then
+				-- (the workshop stays open for the next thing to paint; the cash goes down and the button says NO CHANGES)
+				Audio.ui("Confirm")
+				UI.setCash(cash)
+				cashLine.Text, cpLine.Text = money(cash), cp .. " CP"
+				host.painted(saved)
+				changed()
+				return
+			end
+			if pay == "cp" then
 				UI.toast("Optima Werkz: " .. tostring(result.cpCost) .. " CP", Theme.Accent2)
 			else
 				UI.toast("Optima Werkz: " .. money(tonumber(result.cost) or 0), Theme.Money)
@@ -1134,6 +1183,22 @@ local function open()
 		end
 	end
 	show(1)
+	if host then
+		host.ready(win.frame.Size.X.Offset * win.scale.Scale / math.max(1, workspace.CurrentCamera.ViewportSize.X))
+	end
+end
+CustomsClient.open = open
+
+-- is the paint screen on (the one in the bay lies under the workshop then)
+function CustomsClient.isOpen(): boolean
+	return gui ~= nil
+end
+
+-- the workshop shuts: its paint window goes with it (the bay's own stays)
+function CustomsClient.shut()
+	if shut then
+		shut()
+	end
 end
 
 -- (the dealer menu paints its preview car in the colour picked before buying)
@@ -1159,7 +1224,7 @@ function CustomsClient.init()
 	OnFoot.driveAction = function(): (string?, (() -> ())?)
 		local car = Driving.getModel()
 		if car and not gui and inBay(car) then
-			return "CUSTOMISE", function()
+			return "PAINT & PARTS", function()
 				task.spawn(open)
 			end
 		end

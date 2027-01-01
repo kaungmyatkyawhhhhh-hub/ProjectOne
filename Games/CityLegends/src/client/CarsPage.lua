@@ -1,7 +1,7 @@
 --[[
 	CarsPage (client): MY CARS, the HUD's CARS button and the menu's CARS (24 Dec 2026, in the look the owner approved for
 	the shop: PackKit's window, cards and buttons). Your cars on the left, strongest first; the picked one big on the right
-	with its numbers, UPGRADE (the parts screen) and DRIVE. Buying is not here: BUY CARS leads to the dealer.
+	with its numbers, UPGRADE and PAINT (two tabs of the workshop) and DRIVE. Buying is not here: BUY CARS leads to the dealer.
 	Opened with CarsPage.show, closed with CarsPage.close. The page stands in UI.garageFrame meanwhile: UI.isGarageOpen reads
 	it there, and that keeps the driving keys off.
 ]]
@@ -257,12 +257,36 @@ function CarsPage.show(data: any, callbacks: Callbacks, quiet: boolean?)
 
 		local driveW = bigW - 2 * pad
 		if UI.onUpgrade then
-			local upW = math.floor(driveW * 0.38)
-			driveW -= upW + gap
-			local up = Pack.button("dark", "UPGRADE", q(32, 17), { Name = "Upgrade", Position = UDim2.fromOffset(pad, bigH - pad - btnH), Size = UDim2.fromOffset(upW, btnH), ZIndex = 4, Parent = big })
+			local upW = math.floor(driveW * 0.28)
+			driveW -= 2 * (upW + gap)
+			local function shop(tab: string)
+				Audio.click()
+				-- (this page waits behind the workshop; back from there it is drawn again: new paint, class and cash)
+				local back: RBXScriptConnection
+				back = screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+					if screen.Enabled then
+						back:Disconnect()
+						if UI.garageFrame == page and page.Parent then
+							local now = infoOf(car.id) :: any
+							data.Customs = data.Customs or {}
+							data.Customs[car.id] = if now and type(now.look) == "table" and next(now.look) then now.look else nil
+							data.Cash, data.Selected = UI.getCash(), car.id
+							CarsPage.show(data, callbacks)
+						end
+					end
+				end)
+				page.Destroying:Once(function()
+					back:Disconnect()
+				end);
+				(UI.onUpgrade :: any)(car.id, tab)
+			end
+			local up = Pack.button("dark", "UPGRADE", q(30, 16), { Name = "Upgrade", Position = UDim2.fromOffset(pad, bigH - pad - btnH), Size = UDim2.fromOffset(upW, btnH), ZIndex = 4, Parent = big })
 			up.Activated:Connect(function()
-				Audio.click();
-				(UI.onUpgrade :: any)(car.id)
+				shop("UPGRADE")
+			end)
+			local look2 = Pack.button("dark", "PAINT", q(30, 16), { Name = "Paint", Position = UDim2.fromOffset(pad + upW + gap, bigH - pad - btnH), Size = UDim2.fromOffset(upW, btnH), ZIndex = 4, Parent = big })
+			look2.Activated:Connect(function()
+				shop("PAINT")
 			end)
 			if info and info.cp > 0 then
 				local _, setN = Pack.badge(up, q(24, 12), { Position = UDim2.new(1, -q(10, 5), 0, q(4, 2)), ZIndex = 6 })

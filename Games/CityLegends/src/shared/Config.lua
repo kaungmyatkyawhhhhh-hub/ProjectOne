@@ -1386,7 +1386,7 @@ Config.Goals = {
 		{ id = "drift1", text = "Land a drift", stat = "drifts", need = 1, pay = 3000, xp = 80 },
 		{ id = "jump1", text = "Land a jump", stat = "jumps", need = 1, cash = 3000, xp = 80 },
 		{ id = "car2", text = "Buy your second car", stat = "cars", need = 2, pay = 10000, xp = 120 },
-		{ id = "custom1", text = "Restyle a car at Optima Werkz", stat = "customs", need = 1, pay = 4000, xp = 100 },
+		{ id = "custom1", text = "Give a car a new look: CARS, then PAINT", stat = "customs", need = 1, pay = 4000, xp = 100 },
 		{ id = "lvl5", text = "Reach level 5", stat = "level", need = 5, pay = 8000, xp = 0 },
 		{ id = "jobs10", text = "Finish 10 delivery jobs", stat = "jobs", need = 10, pay = 10000, xp = 200, way = "job" },
 		{ id = "bank1", text = "Rob the bank and get away", stat = "bank", need = 1, pay = 12000, xp = 400 },

@@ -70,7 +70,7 @@ UI.onMenuButton = nil :: (() -> ())? -- the main menu (MainMenu; the MENU button
 UI.onCashPlus = nil :: ((string?) -> ())? -- the main menu's STORE; "CASH": its cash page (the "+" beside the money)
 -- (2026-11-03, car levels: CarUpgrades sets these) a car's level, CP and parts, and its parts screen
 UI.carInfo = nil :: ((string) -> { level: number, xp: number, need: number, cp: number, parts: { [string]: string } })?
-UI.onUpgrade = nil :: ((string) -> ())?
+UI.onUpgrade = nil :: ((string, string?) -> ())?
 
 ---------------------------------------------------------------------
 -- Helpers
