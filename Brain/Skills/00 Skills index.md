@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2 Jan 2027: roblox-icon-thumbnail: pictures must match the game style; game frames as the reference.
 - 2 Jan 2027: roblox-icon-thumbnail: blind feed test with fresh agents, and why real clicks still decide.
 - 31 Dec 2026: roblox-game-video-pipeline: cut the song from the full stereo file, tame the bass, no one-pass loudnorm.
 - 31 Dec 2026: reach-the-reference, colour.md: second Pixar study and what worked in GYM ARC (fewer callers beats dimmer callers).
