@@ -37,6 +37,7 @@ Back to [[00 BRAIN]]. Whole plugins (firecrawl, caveman, headroom, ponytail) are
 | [[Skills/verify-gymarc/SKILL\|verify-gymarc]] | Verify any GYM ARC fix in a Studio Play with one runner, GymArcCheck: three calls, one PASS/FAIL sheet. SHORT after every fix, FULL before a publish. |
 
 ## Log
+- 2 Jan 2027: roblox-icon-thumbnail: keep the tested idea, real 3D style, lean muscle reference, three agent rounds.
 - 2 Jan 2027: roblox-icon-thumbnail: Blender photo scene (`blender_photo/`) and the Gemini against ChatGPT finish.
 - 2 Jan 2027: roblox-icon-thumbnail: real Studio shots instead of AI drawing, recipe and script.
 - 2 Jan 2027: roblox-icon-thumbnail: pictures must match the game style; game frames as the reference.
