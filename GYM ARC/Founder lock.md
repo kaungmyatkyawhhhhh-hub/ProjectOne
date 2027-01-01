@@ -4,6 +4,7 @@ tags: [gymarc, founder]
 # Founder lock
 Who is in Studio now. **Only the top line under the mark counts.** Add yours with `vault.sh line` (see `GYM ARC/CLAUDE.md`, "Studio lock"); it keeps the 8 newest. All 688 older lines: `git show 50ccd7c30:"GYM ARC/Founder lock.md"`.
 <!-- log -->
+- 2 Jan, newest: old server restarted 3:17 AM with the owner's yes, 0 outdated left, first v5583 server up by 3:27 AM. About 3 Jan: read crash rate and [Join] lines of v5583 (before: 10-14 %, goal under 3 %).
 - 2 Jan, newest: **v5583 LIVE** (owner published, ticked in Version History, 2:56 AM). Way back v5578, v5561. 1 old server with 3 players still running; restart only with the owner's yes. Next: about 3 Jan read crash rate and [Join] lines of v5583.
 - 2 Jan, newest: **v5583 saved clean, not published** = v5578 + lighter join on phones (note Progress/2027-01-02 Join crashes on phones). FULL 28 PASS, TESTFLAGS + ArchCheck PASS. Way back v5578 (LIVE). Never publish v5579 to v5582.
 - 2 Jan 2027, newest: **v5578 is LIVE** (owner published, ticked in Version History). Way back: v5561, v5548. 1 old server with 2 players still running; restart only with the owner's yes. Next: crash rate of v5578, then the Android crash while joining.
@@ -11,4 +12,3 @@ Who is in Studio now. **Only the top line under the mark counts.** Add yours wit
 - 2 Jan 2027, 00:10, newest: **v5575 saved clean, READY TO PUBLISH** (same game as v5573). FULL: 28 PASS, 1 FAIL (place = own test flag, off now, TESTFLAGS PASS), 1 SKIP (christmas). Shop words seen on PC. Never publish v5574. v5561 stays LIVE: its crash and fps numbers first, then publish.
 - 1 Jan 2027, night, newest: **v5573 saved clean, not published** = v5569 + VIP gym +25% EXP, Starter Pack on the first shop page, Auto Rep full set coins. SHORT start, reps, shop, offer, windows, errors PASS, ArchCheck + TESTFLAGS PASS; two words changed after the last Play. FULL not run yet. Never publish v5570 to v5572. Buffers VipGym_Before1Jan, BestShop_Before1Jan. v5561 stays LIVE.
 - 1 Jan 2027, 21:30: **v5569 saved clean, not published** = v5563 + clearer shop (words, skins tab, item pages; no price changed). Checked: ArchCheck PASS, SHORT start, shop, offer, hud, windows, errors PASS, TESTFLAGS PASS. FULL not run yet. Auto versions v5564 to v5568: never publish. Buffer ServerStorage.ShopWords_Before1Jan. v5561 stays LIVE.
-- 1 Jan, newest: v5563 SAVED clean (v5561 + two phone overlaps fixed), SHORT passed, FULL due before a publish. v5561 stays LIVE. Never publish v5562.
