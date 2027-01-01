@@ -46,6 +46,7 @@ def pictures(A, p, uv, group):
     for x0, y0, x1, y1 in PLAIN: q = np.s_[y0:y1, x0:x1]; on = A[q].astype(int).mean(2) > 60; r[q][on] = .36; m[q][on] = 1; N[q][ndimage.binary_erosion(on, iterations=4)] = (128, 128, 255)      # the old prints lived in the bumps
     mean = lambda f: np.asarray(Image.open(SYNC+'lux_%s_c.png' % f).convert('RGB')).reshape(-1, 3).mean(0)/255; paint = {g: (np.array(COLOURS[g])*mean(f), s) for g, f, s in (('Lining', 'lining', .9), ('Nappa', 'nappa', .57), ('Holes', 'nappa', .57), ('DarkNappa', 'nappa', .6))}; paint['Pile'] = (np.array(COLOURS['Pile'])*mean('pile'), .95)
     W = wood(uv); T = squares.table(p, uv, np.isin(group, ['Detail', 'Wheel_Detail']), W, group); log = squares.clean(c, r, m, N, p, uv, T, W, paint, abs(A.astype(int)-28).max(2) < 9, KEEP); print('rims filled:', len(log), {g: sum(1 for x in log if x[0] == g) for g in {x[0] for x in log}})
+    r[536:556, 824:848] = .13; N[780:920, 513:767] = (128, 128, 255)                                            # a sign and an unused grille that look like codes to a machine
     L = []
     for a, t in ((c, 'c'), (r*255, 'r'), (m*255, 'm'), (N, 'n')): f = SYNC+'bentz_s680_cabin_%s%s.png' % (t, VERSION); Image.fromarray(np.clip(a, 0, 255).round().astype('uint8')).convert('RGB').save(f); L.append(f)
     return L

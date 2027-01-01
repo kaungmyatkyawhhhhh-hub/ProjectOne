@@ -1513,7 +1513,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 end
 
 -- a car whose recordings are still on their way gets the shared engine first and its own the moment they are in
-local SETTERS = { "setRunning", "setLaunch", "setTunnel", "setMods", "setRedline", "setCabin", "setDistance" }
+local SETTERS = { "setRunning", "setLaunch", "setTunnel", "setMods", "setRedline", "setCabin", "setDistance", "setTyres" }
 local OTHERS = { "update", "shift", "crank", "pop", "flame" }
 function Audio.engine(class: string, parent: Instance?, carId: string?, layout: string?): Engine
 	local ownId = if layout and LAYOUT[layout] then nil else carId -- (a swapped engine plays none of the car's own)

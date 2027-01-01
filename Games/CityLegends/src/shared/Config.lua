@@ -2042,7 +2042,7 @@ Config.Jobs = (function()
 		Taxi = { PickupMin = 250, PickupMax = 1400, FareMin = 900 }, -- studs
 		Patrol = { Min = 600, Max = 1800 },
 		List = {
-			{ id = "delivery", name = "Delivery", kind = "active", where = "Dispatch rings (Myanmar Plaza, Kabar Aye)", paycheck = 100, taskXp = 25,
+			{ id = "delivery", name = "Delivery", kind = "active", where = "Myanmar Plaza, Kabar Aye", paycheck = 100, taskXp = 25,
 				ranks = { "Parcel Runner", "Van Driver", "Senior Courier", "Route Boss", "Express Chief" } },
 			{ id = "taxi", name = "Taxi", kind = "active", where = "Fares all over town", paycheck = 100, base = 100, perStud = 0.22, taskXp = 20,
 				ranks = { "Night Cabbie", "City Driver", "Airport Regular", "Top Fare", "Taxi Legend" } },

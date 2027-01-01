@@ -27,11 +27,11 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "18"
+Check.VERSION = "19"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
-local ONLY_STUDIO, AS_LIVE = 'On = game:GetService("RunService"):IsStudio()', "On = false"
+local ONLY_STUDIO, AS_LIVE = '= game:GetService("RunService"):IsStudio()', "= false" -- (1 Jan 2027: every switch, not only the guns': the new ATM robbery was tested, not the one players have)
 local OLD_TAP, NEW_TAP = ".Activated:Connect(", ':GetAttributeChangedSignal("CityTap"):Connect('
 local KEEP, WIRE = "_CityKeep", "_CityWire"
 
@@ -94,7 +94,11 @@ local function find(name: string)
 	return nil
 end
 local function say(what: string, text: string) print("[CityCheck] " .. what .. " " .. text) end
-local function sayRow(row) say("ROW", HttpService:JSONEncode(row)) end
+local function sayRow(row)
+	for i, f in row.fails do if #f > 120 then row.fails[i] = (f:sub(1, 120):gsub("[\128-\255]+$", "")) end end -- (Studio's log cuts a line at 1,000 letters)
+	if #row.fails > 6 then row.fails = { table.unpack(row.fails, 1, 6) } end
+	say("ROW", HttpService:JSONEncode(row))
+end
 
 -- what must be true of the place before a save or a publish
 local MAY_STAND = { CustomsBay = true, MeetSpot = true }
@@ -470,7 +474,7 @@ function Check.Server()
 			return x == y or (g and v and (math.abs(g - v) < 1 or ((away or RUNS[k]) and g > v)))
 		end
 		for k, v in was do n += 1 b.want(same(got[k], v, k), string.format("%s was %s, after the rejoin %s", k, v, tostring(got[k]))) end
-		if away then b.want((tonumber(got.Cash) or 0) - (tonumber(was.Cash) or 0) <= 20000, string.format("cash was %s, after the rejoin %s: too much more", was.Cash, got.Cash)) end
+		if away then b.want((tonumber(got.Cash) or 0) - (tonumber(was.Cash) or 0) <= 40000, string.format("cash was %s, after the rejoin %s: too much more", was.Cash, got.Cash)) end -- (1 Jan: 20,000 -> 40,000: the goals "second car" and "three cars" pay 25,000, and "fill" gives the cars)
 		for k, v in got do b.want(away or was[k] ~= nil, string.format("%s was not there, after the rejoin %s", k, v)) end
 		b.want(n > 30, "only " .. n .. " values in the save: nothing to compare")
 		local d = data()

@@ -7,9 +7,10 @@ local IDS = {
 	nappa = { c = 134985692625541, n = 134936773726824, r = 76888989398194 }, holes = { c = 115519906126895, n = 120210943504552, r = 138614925826513 },
 	lining = { c = 129135391188783, n = 127369821717078, r = 123515125708663 }, pile = { c = 130368345567956, n = 113778720766305, r = 139217328741824 },
 	satin = { c = 137757027309539, n = 84902813718245, r = 73944067745188, m = 72687317236202 }, twill = { c = 94201339978844, n = 84330747817291, r = 124078025519788 },
+	oak = { c = 94922144211530, n = 89389427286243, r = 109965815911724 }, -- the same wood lying down (GLS dash and doors)
 	pore = { c = 126275021352795, n = 78714962672492, r = 104118973520889 },
 }
-local CM = { nappa = 20, holes = 12, lining = 20, pile = 16, satin = 20, twill = 12.8, pore = 24 } -- the width of one tile
+local CM = { nappa = 20, holes = 12, lining = 20, pile = 16, satin = 20, twill = 12.8, pore = 24, oak = 24 } -- the width of one tile
 local MS, out = game:GetService("MaterialService"), {}
 for name, id in IDS do
 	local key = "CL_Lux" .. name:sub(1, 1):upper() .. name:sub(2)

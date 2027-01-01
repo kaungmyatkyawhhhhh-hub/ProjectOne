@@ -251,7 +251,10 @@ def main():
         elif what == "PLANT":
             plants.append(json.loads(text))
         elif what == "ROW":
-            rows.append(json.loads(text))
+            try:
+                rows.append(json.loads(text))
+            except ValueError:
+                rows.append({"name": "a row that came in cut", "status": "FAIL", "fails": [text[:200]], "note": ""})
         elif what == "LATE":
             rows.append({"name": "studio", "status": "FAIL", "fails": [text]})
     secs = time.time() - t0

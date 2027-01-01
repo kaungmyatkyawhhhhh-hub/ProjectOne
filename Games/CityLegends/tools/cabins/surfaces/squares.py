@@ -146,7 +146,3 @@ if __name__ == '__main__':
     car = importlib.import_module('cars.'+sys.argv[1]); A = car.picture(); _, p, n, uv, name = rs.triangles(car); k = rs.sort(A, uv); k, x = spread(p, uv, k); print('joined', x); s, g = car.surfaces(p, n, uv, name, k, lambda m: rs.pieces(p, m)); wood = car.wood(uv)
     L = table(p, uv, np.isin(g, ['Detail', 'Wheel_Detail']), wood, g)
     for i, q in enumerate(sorted(L, key=lambda q: -np.prod(np.sort(q['size'])[1:]))[:90]): print(i, len(q['idx']), q['box'], 'at', q['at'].round(2), 'size', q['size'].round(2), q['wall'])
-    im = Image.fromarray(A).resize((2048, 2048)); d = ImageDraw.Draw(im)
-    for u, a in zip(uv, g):
-        if 'Detail' in a or a in ('Satin', 'Wheel_Satin'): d.polygon([(x % 1*2048, (1-y) % 1*2048) for x, y in u], outline=(0, 255, 0) if 'Detail' in a else (255, 60, 60))
-    im.crop((0, 0, 2048, 1900)).save(R+'build/swarm33/cabins/out/atl.jpg')

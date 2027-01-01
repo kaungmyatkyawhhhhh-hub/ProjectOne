@@ -9,7 +9,7 @@ from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_
 OUT = R+'imports/sync/cabins33/'; OLD = R+'imports/sync/cabin/'
 # kind: MaterialVariant, files, tile in metres
 KINDS = dict(Nappa=('CL_LuxNappa', OUT+'lux_nappa', .20), Holes=('CL_LuxHoles', OUT+'lux_holes', .12), Lining=('CL_LuxLining', OUT+'lux_lining', .20), Pile=('CL_LuxPile', OUT+'lux_pile', .16), Satin=('CL_LuxSatin', OUT+'lux_satin', .20), Twill=('CL_LuxTwill', OUT+'lux_twill', .128),
-    DarkNappa=('CL_LuxNappa', OUT+'lux_nappa', .20), Piano=('CL_CabinPiano', OLD+'piano', .2), Hard=('CL_CabinHard', OLD+'hard', .2), Detail=('', None, 0), Ambient=('', None, 0))
+    Oak=('CL_LuxOak', OUT+'lux_oak', .24), DarkNappa=('CL_LuxNappa', OUT+'lux_nappa', .20), Piano=('CL_CabinPiano', OLD+'piano', .2), Hard=('CL_CabinHard', OLD+'hard', .2), Detail=('', None, 0), Ambient=('', None, 0))
 
 def triangles(car):
     L = [l for l in before.parts(car.ID) if l['name'] in car.PARTS]; p0 = np.concatenate([l['p'] for l in L]); f = R+'build/swarm31/cabins/lifts/'+car.ID+'.npz'
@@ -20,6 +20,10 @@ def triangles(car):
             if k.any(): d, i = cKDTree(Z['at'][k]).query(l['p'].reshape(-1, 3)); q = (d < 1e-4).reshape(-1, 3); l['p'] = l['p']+np.where(q[..., None], Z['move'][k][i].reshape(-1, 3, 3), 0); n += q.sum()
         print('lifted corners', n)
     J = lambda k: np.concatenate([l[k] for l in L])
+    if getattr(car, 'BYNAME', False):                                         # a car made of plain parts: the part says what it is
+        p, n, uv = J('p'), J('n'), J('uv'); nm = np.concatenate([['%s|%d' % (l['name'], l['col'][0])]*len(l['p']) for l in L])
+        for q, t in car.PATCH: m = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); m /= np.linalg.norm(m, axis=1, keepdims=True); p, n, uv, nm = np.concatenate([p, t]), np.concatenate([n, np.repeat(m[:, None], 3, 1)]), np.concatenate([uv, np.zeros((len(t), 3, 2))]), np.concatenate([nm, np.full(len(t), q)])
+        return L, p, n, uv, nm
     p, n, uv = J('p'), J('n'), J('uv'); nm = np.concatenate([[l['name'] if l.get('pic') else 'plain']*len(l['p']) for l in L]); I, tp, tn, tc = squares.tears(p0, p, n); print('torn edges closed: %d triangles, widest %.1f mm' % (len(I), np.linalg.norm(p-p0, axis=2).max()/3*1000)); return L, np.concatenate([p, tp]), np.concatenate([n, tn]), np.concatenate([uv, np.take_along_axis(uv[I], tc[..., None], 1)]), np.concatenate([nm, nm[I]])
 def texel(A, uv):
     h, w = A.shape[:2]; return A[np.clip(((1-uv[..., 1]) % 1*h).astype(int), 0, h-1), np.clip((uv[..., 0] % 1*w).astype(int), 0, w-1)].astype(int)
@@ -46,11 +50,14 @@ def ribbon(pts, out, w, lift):
     return np.array(T), np.array(N)
 
 def build(cid, out, export=False):
-    car = importlib.import_module('cars.'+cid); A = car.picture(); L, p, n, uv, name = triangles(car); k = sort(A, uv); strip = car.swatches(uv); k[strip] = flat(A, uv[strip]); k, j = squares.spread(p, uv, k); print('triangles that joined their square:', j); q = car.plain(uv); k[q] = 'x'; p, n, uv, name, k = squares.cut(p, n, uv, name, k, abs(A.astype(int)-np.array(car.BEHIND)).max(2) < 9, car.wood(uv)); kind, group = car.surfaces(p, n, uv, name, k, lambda m: pieces(p, m)); R_ = {}; W = ('Lining', 'Nappa'); g2, j = squares.thin(p, uv, k, group, lambda m: pieces(p, m), W, car.THIN, car.shell(p, name)); print('dark splinters closed:', j); kind = np.where(g2 != group, g2, kind); group = g2
+    car = importlib.import_module('cars.'+cid); A = car.picture(); L, p, n, uv, name = triangles(car); R_ = {}
+    if getattr(car, 'BYNAME', False): k, uv, kind, group = car.surfaces(p, n, uv, name)
+    else:
+        k = sort(A, uv); strip = car.swatches(uv); k[strip] = flat(A, uv[strip]); k, j = squares.spread(p, uv, k); print('triangles that joined their square:', j); q = car.plain(uv); k[q] = 'x'; p, n, uv, name, k = squares.cut(p, n, uv, name, k, abs(A.astype(int)-np.array(car.BEHIND)).max(2) < 9, car.wood(uv)); kind, group = car.surfaces(p, n, uv, name, k, lambda m: pieces(p, m)); W = ('Lining', 'Nappa'); g2, j = squares.thin(p, uv, k, group, lambda m: pieces(p, m), W, car.THIN, car.shell(p, name)); print('dark splinters closed:', j); kind = np.where(g2 != group, g2, kind); group = g2
     import build as kit, geo
     solid = np.concatenate([p]+[l['p'] for l in before.parts(cid) if l['name'].startswith(('Body_Paint', 'Body_Trim'))])/3
     S = kit.shade((p/3+(p.mean(1, keepdims=True)-p)/3*.06).reshape(-1, 3), n.reshape(-1, 3), geo.Tree(solid), .30, 64).reshape(-1, 3); S = np.clip(.42+.66*S, 0, 1); S[group == 'Holes'] = .55+.45*S[group == 'Holes']                       # (few big triangles there: full shade makes spots)
-    bi, bp = squares.backing(p, n, group, ('Lining', 'Nappa', 'Holes', 'Pile'), .012); print('backing behind borders:', len(bi), 'triangles'); bi = np.array(bi, int); p = np.concatenate([p, bp]); n, uv, S = (np.concatenate([x, x[bi]]) for x in (n, uv, S)); group, kind = (np.concatenate([x, x[bi]]) for x in (group, kind)); k = np.concatenate([k, np.full(len(bi), '-')])
+    bi, bp = squares.backing(p, n, group, getattr(car, 'BACKED', ('Lining', 'Nappa', 'Holes', 'Pile')), .012); print('backing behind borders:', len(bi), 'triangles'); bi = np.array(bi, int); bi = bi.astype(int); p = np.concatenate([p, bp.reshape(-1, 3, 3)]); n, uv, S = (np.concatenate([x, x[bi]]) for x in (n, uv, S)); group, kind = (np.concatenate([x, x[bi]]) for x in (group, kind)); k = np.concatenate([k, np.full(len(bi), '-')])
     for g in dict.fromkeys(group):
         i = group == g; K = kind[i][0]; R_[g] = dict(kind=K, p=p[i]/3, n=n[i], uv=uv[i], c=np.repeat(S[i][..., None], 3, 2), color=np.array(car.COLOURS.get(g, car.COLOURS.get(K, (255, 255, 255))), float))
     for g, (q, m) in car.ambient(p[:len(p)-len(bi)]/3, n, k, kind).items(): R_[g] = dict(kind='Ambient', p=q, n=m, uv=np.zeros(q.shape[:2]+(2,)), c=np.ones_like(q), color=np.array(car.COLOURS['Ambient'], float))
@@ -70,6 +77,6 @@ def build(cid, out, export=False):
         for l in open(R+'build/moves/parts_in_studio.txt').read().split('#'+cid+'\n')[1].split('\n#')[0].split('\n'):
             x = l.split('|')
             if len(x) == 3 and x[0] in car.REF: ref.append([x[0]]+[[round(float(t)/3, 5) for t in y.split()] for y in x[1:]])
-        json.dump(dict(id=cid, two=True, ref=ref, old=car.PARTS, cover=[], mirror=[0, 99, 0], parts=[dict(file=g, name=car.NAMES.get(g, 'Body_Cabin_'+g), place='', kind=q['kind'], color=[int(x) for x in q['color']], variant=KINDS[q['kind']][0], **info[g]) for g, q in R_.items()]), open(OUT+cid+'.json', 'w'), indent=1); print('WROTE', OUT+cid+'_cabin'+car.VERSION+'.glb')
+        json.dump(dict(id=cid, two=True, ref=ref, old=car.PARTS, cover=[], mirror=[0, 99, 0], parts=[dict(file=g, name=car.NAMES.get(g, 'Body_Cabin_'+g), place='', kind=q['kind'], color=[int(x) for x in q['color']], variant=KINDS[q['kind']][0], **info[g]) for g, q in R_.items()]), open(OUT+cid+'.json' if not os.path.exists(OUT+cid+'_cabin.glb') or not car.VERSION else R+'build/swarm33/cabins/'+cid+car.VERSION+'.json', 'w'), indent=1); print('WROTE', OUT+cid+'_cabin'+car.VERSION+'.glb')
 def glowpic(out, col): f = os.path.abspath(out+'/tex/glow.png'); os.makedirs(os.path.dirname(f), exist_ok=True); Image.new('RGB', (4, 4), tuple(col)).save(f); return f.replace('\\', '/')
 if __name__ == '__main__': build(sys.argv[1], sys.argv[2], '--export' in sys.argv)

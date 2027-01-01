@@ -71,6 +71,13 @@ def files(text):
     for name in re.findall(r"^\t(\w+) = \{ on = \w+, [^\n]*tune = ", bank, re.M):
         if name in re.findall(r'"(\w+)"', re.search(r"local EVENTS = \{(.*?)\}", lua_test)[1]):
             bad.append(f"{name}: a hit, step or pickup that keeps its pitch (tune)")
+    # (1 Jan 2027: setTyres was missing: an error every frame while a car's own recordings were still coming)
+    a = text["client/Audio.lua"]
+    passed = set(re.findall(r'"(\w+)"', " ".join(re.findall(r"^local (?:SETTERS|OTHERS) = \{(.*?)\}", a, re.M))))
+    eng = a[a.index("local function buildEngine"):a.index("local SETTERS")] if "local function buildEngine" in a else a[:a.index("local SETTERS")]
+    for name in re.findall(r"^\tfunction self\.(\w+)\(", eng, re.M):
+        if name not in passed and name != "destroy":
+            bad.append(f"the stand-in engine has no {name}")
     return sorted(set(bad))
 
 

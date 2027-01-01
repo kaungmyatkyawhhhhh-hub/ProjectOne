@@ -19,9 +19,12 @@ src/client/LookFx.lua: Beam
 src/client/Penthouse.client.lua: ImageButton
 src/client/Penthouse.client.lua: SurfaceGui
 src/client/PrisonBits.lua: Sound
+src/client/RearScreens.lua: SurfaceGui
+src/client/RearScreens.lua: trip (used above its local)
 src/client/RoadWear.lua: Attachment
 src/client/RoadWear.lua: Beam
 src/client/Standins.lua: ObjectValue
+src/client/TrafficLamps.lua: Attachment
 src/client/TrafficSounds.lua: Attachment
 src/client/TruckClient.lua: PointLight
 src/client/UI.lua: daily (used above its local)
@@ -36,5 +39,5 @@ src/server/Hotel.lua: Animator
 src/server/Jobs.lua: BillboardGui
 src/server/Parking.lua: pool (used above its local)
 src/server/Rob.lua: ends (used above its local)
+src/server/Trolley.lua: out (used above its local)
 src/shared/YangonKitData.lua: StringValue
-src/client/TrafficLamps.lua: Attachment

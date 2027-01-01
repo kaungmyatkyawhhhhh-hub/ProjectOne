@@ -7,7 +7,7 @@ H = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(H+'/../../..
 import numpy as np, cabin_tex as T
 from PIL import Image
 OUT = T.OUT = R+'imports/sync/cabins33'; N = 512; half, blur, noise, cells, warp, unit, normal = T.half, T.blur, T.noise, T.cells, T.warp, T.unit, T.normal
-SETS = dict(nappa=20, holes=12, lining=20, pile=16, satin=20, twill=12.8, pore=24)   # cm per tile
+SETS = dict(nappa=20, holes=12, lining=20, pile=16, satin=20, twill=12.8, pore=24, oak=24)   # cm per tile
 h3 = lambda n: np.dstack([half(n[..., i]) for i in range(3)])
 def save(name, col, nor, rough, metal=None, mean=240, tint=(1, 1, 1)):
     T.put('lux_'+name, col, nor, rough, metal, tint, mean)
@@ -52,6 +52,11 @@ def pore():
     g = np.random.default_rng(3307); n = 2*N; yy, xx = np.mgrid[0:n, 0:n]/n; w = .012*noise(g, 90, 60, n=n)
     ring = np.sin(2*np.pi*((xx+w)*26+.8*noise(g, 120, 14, 90, n))); fine = noise(g, 90, 1., 90, n); p = np.clip((noise(g, 13, .9, 90, n)-1.15)/.5, 0, 1)
     c = 205+ring*13+fine*9-p*70; save('pore', half(c), h3(normal(-blur(p, .6)*.9, 1.4)), half(np.where(p > .4, .75, .45+.01*fine)), mean=205, tint=(1, .985, .965))
+
+def oak():
+    """the same open-pore wood lying down: grain along a dash or a door (a shared material is laid on from three sides and can't be turned in the game)"""
+    for k in 'cr': Image.open('%s/lux_pore_%s.png' % (OUT, k)).rotate(90, expand=True).save('%s/lux_oak_%s.png' % (OUT, k))
+    a = np.rot90(np.asarray(Image.open('%s/lux_pore_n.png' % OUT).convert('RGB'))).copy(); x, y = a[..., 0].copy(), a[..., 1].copy(); a[..., 0], a[..., 1] = 255-y, x; Image.fromarray(a).save('%s/lux_oak_n.png' % OUT)
 
 def sheet():
     L = []
