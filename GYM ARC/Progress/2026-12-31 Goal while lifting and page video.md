@@ -53,3 +53,6 @@
 - Bench bar measured again on the biggest body: arm 3.69, plate 3.77 on both benches.
 - Checks: SHORT start, reps (18 reps, 5 machines), hud, errors pass; ArchCheck and test flags pass. After the last picture the title over the head was made 30% smaller and less see-through; both looked at again in Play afterwards: title reads well, rim 2.31 for a 2.2 plate, 0 errors. Saved as v5544. Real phone not checked. FULL not run since v5529.
 - `HUD` failed once when 25 growths were given to a tutorial-step player (a tutorial spotlight was open); passes on a clean player.
+
+## 1 Jan: fun rank names -> v5548, saved, not published
+13 of 20 names changed (list: Art/RankWordmarks/v2_block/README.md). SHORT start, reps, hud, bag, windows, errors pass; ArchCheck + test flags pass. FULL ran on v5544, just before the names; not repeated.
