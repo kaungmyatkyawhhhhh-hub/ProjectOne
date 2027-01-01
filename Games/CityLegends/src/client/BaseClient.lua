@@ -102,8 +102,10 @@ local function buildBoard(part: BasePart)
 	board = surface("BaseBoard", part, 900, 450, 130)
 	Pack.text(Strings.tr("OPEN NOW"), 54, 3, { Name = "Title", Position = UDim2.fromOffset(34, 14), Size = UDim2.fromOffset(832, 66), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Pack.WHITE, Parent = board })
 	table.clear(rows)
-	for i = 1, 5 do
-		local b = Pack.new("TextButton", { Name = "Row" .. i, BackgroundTransparency = 1, Text = "", Position = UDim2.fromOffset(34, 88 + (i - 1) * 70), Size = UDim2.fromOffset(832, 66), Parent = board })
+	local n = #CD.Places + 2 -- (and the truck, the ATMs)
+	local h = 350 / n
+	for i = 1, n do
+		local b = Pack.new("TextButton", { Name = "Row" .. i, BackgroundTransparency = 1, Text = "", Position = UDim2.fromOffset(34, 88 + (i - 1) * h), Size = UDim2.fromOffset(832, h - 4), Parent = board })
 		local name = Pack.text("", 42, 3, { Size = UDim2.new(0.62, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Pack.WHITE, Parent = b })
 		local state = Pack.text("", 42, 3, { Position = UDim2.fromScale(0.62, 0), Size = UDim2.fromScale(0.38, 1), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = GREEN, Parent = b })
 		local row: Row = { name = name, state = state, button = b }
@@ -144,7 +146,7 @@ local function readBoard(pos: Vector3)
 	end
 	-- the truck drives: no pin, the map shows it
 	local out, nextAt = workspace:GetAttribute("TruckStart"), workspace:GetAttribute("TruckNext")
-	fill(4, "Cash truck", if out == nil and type(nextAt) == "number" then nextAt - now else nil, "ON THE ROAD", nil)
+	fill(#CD.Places + 1, "Cash truck", if out == nil and type(nextAt) == "number" then nextAt - now else nil, "ON THE ROAD", nil)
 	local best, bestD, open, first = nil, math.huge, 0, math.huge
 	for _, a in CD.Atms do
 		local at = workspace:GetAttribute("Rob_" .. a.id)
@@ -158,7 +160,7 @@ local function readBoard(pos: Vector3)
 			end
 		end
 	end
-	fill(5, "ATMs", if best then nil else first - now, open .. " / " .. #CD.Atms, if best then pin(best) else nil)
+	fill(#CD.Places + 2, "ATMs", if best then nil else first - now, open .. " / " .. #CD.Atms, if best then pin(best) else nil)
 end
 
 ---------------------------------------------------------------------

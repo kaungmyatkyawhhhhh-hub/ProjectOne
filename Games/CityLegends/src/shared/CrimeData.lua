@@ -5,9 +5,11 @@
 	The bank's and the gems' own numbers stay in Config.Bank / Config.GemShowcase; the chase's in Config.Police.
 ]]
 
+local Config = require(script.Parent:WaitForChild("Config"))
+
 local v = Vector3.new
 
-return {
+local D = {
 	-- a police player catching a wanted player (server/Crime.lua, CATCH_DT steps; Catch = 0..1 on the wanted player)
 	Catch = {
 		CarRange = 70, -- studs, the wanted player in a car
@@ -60,3 +62,9 @@ return {
 		{ id = "sedona", name = "Sedona Hotel", pos = v(34873.4, 0, 26840.1) },
 	},
 }
+-- (1 Jan 2027) "The last shutter" (server/Trolley): only where it is on
+if Config.Robberies and Config.Robberies.Trolley then
+	table.insert(D.Places, { id = "central", name = "CB Bank, The Central", pos = v(35021, 0, 25151) })
+end
+
+return D

@@ -101,7 +101,7 @@ local function car(id, opt)
 	local engine = setmetatable({}, { __index = function() return function() end end })
 	local V0 = Vector3.zero
 	s = {
-		brakeAxle = 0, axAxle = 0, gripF = 1, gripR = 1, thrRamp = 0, limitT = 0, smokeF = 0, smokeR = 0, tcFlashT = 0, model = {}, root = root, spec = spec, lv = {}, ao = {},
+		brakeAxle = 0, axAxle = 0, gripF = 1, gripR = 1, thrRamp = 0, limitT = 0, smokeF = 0, smokeR = 0, tcFlashT = 0, model = { GetAttribute = function() return nil end }, root = root, spec = spec, lv = {}, ao = {},
 		corners = corners, susp = DF.Suspension[spec.Class], stopT = 0, topSpeed = 1, accel = 1, wheelbase = dims.wb, halfHeight = 2, width = 5.5, yaw = 0, vel = V0, steer = 0,
 		lastCommand = V0, lastCrash = 0, grounded = true, roll = 0, pitch = 0, camLag = 0, gripK = 1, sputter = 0, misT = 2,
 		report = { red = 0, launch = 0, drift = 0, burn = 0, hard = 0, thr = 0, n = 0, hits = {} }, redHold = 0, scrapeT = { [1] = 0, [-1] = 0 }, scrapeU = { [1] = 0, [-1] = 0 }, rashT = 0,

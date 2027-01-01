@@ -88,3 +88,6 @@ client/PlayerDots DotsOpen | the answer to opening the map, the map's own press 
 client/Police PoliceEvent.turned | losing the police job shows only words, it still needs its own sound (28 Dec)
 missing ParkBeep | parking beep: candidates in moves_candidates.json, waits until the owner has listened (28 Dec)
 missing ScreenWake | dashboard screen wakes up: the same (28 Dec)
+client/HumClient event | only takes the cutter's loop away; cut, open and stop each have their own sound (1 Jan)
+client/RedPackClient event.tick | the ticking itself plays in frame(), as long as it ticks (1 Jan)
+client/WorkClient WorkPush | each kind sounds in its own line of HEAR, WorkPads and WorkWorld; the pay in JobsClient (1 Jan 2027)

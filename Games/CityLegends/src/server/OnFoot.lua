@@ -12,6 +12,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Cars = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Cars"))
+local CabinSeats = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CabinSeats"))
 local Doors = require(script.Parent:WaitForChild("Doors")) -- (2026-11-08) scissor doors open for getting in and out
 local RoomsNear = require(script.Parent:WaitForChild("RoomsNear"))
 
@@ -124,9 +126,9 @@ local function seatSpots(car: Model): { CFrame }
 	local spots = { CFrame.new(-eye.X, hipY, eye.Z + 0.35) }
 	local P = Config.Passengers
 	if P.RearClasses[car:GetAttribute("Class")] and not P.TwoSeaters[car:GetAttribute("CarId")] then
-		local rz = eye.Z + 3.0
-		table.insert(spots, CFrame.new(eye.X, hipY, rz))
-		table.insert(spots, CFrame.new(-eye.X, hipY, rz))
+		for i = 2, 3 do -- (1 Jan 2027: measured in each car's own inside, shared/CabinSeats)
+			table.insert(spots, CFrame.new(CabinSeats.eyeAt(Cars.modelOf(car:GetAttribute("CarId") or ""), i, eye) - Vector3.new(0, 3.0, 0)))
+		end
 	end
 	return spots
 end

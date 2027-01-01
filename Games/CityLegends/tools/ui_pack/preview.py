@@ -86,6 +86,8 @@ for k, f in {"78884807702938": "kit/icon_kite", "123842473570725": "ladder/icon_
     pics["rbxassetid://" + k] = url(HERE + "/../guns/" + f + ".png")
 for k, f in {"79615918582344": "kite", "99610315466436": "monsoon", "95040903749103": "cicada", "92558602007521": "padauk", "131311020153002": "stungun", "116539580650692": "cuffs"}.items():  # (28 Dec, GunData.Icons)
     pics["rbxassetid://" + k] = url(ART + "/../sync/guns28/icon_" + f + ".png")
+for p in glob.glob(HERE + "/../jobs/work_kit/cut/*.png"):  # (1 Jan 2027, the things of the hands-on jobs)
+    pics["kit:" + os.path.basename(p)[:-4]] = url(p)
 back = url(VAULT + "/2026-11-18 rebuild P3 - Strand Road - after.jpg")
 
 

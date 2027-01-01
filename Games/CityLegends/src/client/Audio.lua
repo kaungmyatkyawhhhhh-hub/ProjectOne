@@ -862,7 +862,6 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 	local highAt, liftDone, boostAtHigh = -1e9, true, 0
 	local startedAt = -1e9
 	local launching = false
-	local crackleCool = 0
 	-- (28 Dec, the R35) a recording of one full-throttle pull (bandCfg.pull): its engine speed at each second is known, so it
 	-- plays from the place that fits the car's revs, at the speed that keeps its note exactly on them, while the car really
 	-- accelerates; cruising, lifting and the limiter stay with the steady loops. Only the player's own car
@@ -956,16 +955,7 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 		local twin = mods.twin or (layers.Turbo2 ~= nil) or (bandCfg ~= nil and bandCfg.twin == true)
 		return (if twin then 1.12 else 0.86) * (0.97 + math.random() * 0.06)
 	end
-	-- pops and crackles: lifting off (Pops) or a hard upshift (ShiftPop); Crackle when either is missing
-	local function crackle(volume: number, kind: string?)
-		local id = if ex then (ex[kind or "Pops"] or ex.Pops or ex.Crackle) else nil
-		if not id or crackleCool > 0 then
-			return
-		end
-		crackleCool = if id == ex.Crackle then 1.2 else 0.35 -- (the crackle is a whole lift-off, 1.4 s)
-		oneShot(id, volume)
-	end
-
+	-- (owner, 1 Jan 2027) no pop or crackle of its own any more: only the ECU's map pops (self.pop)
 	-- the ECU's map: one pop or crackle, from the car's own set or the shared one. Louder and harder
 	-- with a loud exhaust. A burble and a crackle are recordings of a whole lift-off: one plays, not one for every pop
 	-- (owner, 28 Dec: "fix the burble sound"; it was one short pop played slowly, again and again)
@@ -1099,7 +1089,6 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 			-- the recorded exhaust replaces the shared engine loop and growl
 			rumble.Volume = 0
 			local now = os.clock()
-			crackleCool = math.max(0, crackleCool - 1 / 60)
 			-- after the start-up sound, the idle comes in (a clip's own timing in Config.ExhaustStart;
 			-- touching the throttle cuts the clip short and the engine answers at once)
 			local sinceStart = now - startedAt
@@ -1316,12 +1305,6 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 				layers.Launch.Volume = if launching then 0.95 * power * fadeIn else 0
 				layers.Launch.PlaybackSpeed = ts * tonePitch * (if loopRpm and loopRpm.Launch then math.clamp(r * redlineRpm / loopRpm.Launch, 0.9, 1.1) else 1)
 			end
-			-- lift off at high revs: pops and crackles
-			if running and throttle < 0.3 and os.clock() - highAt < 0.4 and not liftDone and r > 0.45 then
-				if not (bandCfg and (bandCfg.noPops or bandCfg.liftPops == false)) then
-					crackle(0.85 * shotK("Pops"))
-				end
-			end
 			if throttle < 0.3 then
 				liftDone = true
 			end
@@ -1460,13 +1443,6 @@ local function buildEngine(class: string, parent: Instance?, carId: string?, lay
 					bovCool = 0.5
 				end
 				spoolK *= 0.5
-			end
-			if smoothRpm > 0.8 and math.random() < 0.6 and not (bandCfg and (bandCfg.noPops or bandCfg.shiftPops == false)) and not mods.pop then
-				if ex and (ex.ShiftPop or ex.Crackle) then
-					crackle(0.9 * shotK("Pops"), "ShiftPop")
-				else
-					Audio.backfire(if positional then parent else nil)
-				end
 			end
 		elseif ex and ex.Downshift and downCool <= 0 then
 			-- the blip as it drops a gear, pitched to the revs it lands on (owner, 2026-11-03: "the

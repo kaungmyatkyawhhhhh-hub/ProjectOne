@@ -57,6 +57,7 @@ return function(R, page, PHONE)
 	UI.setFuel(0.7, false)
 	UI.setCarHud({ letter = "R", pi = 874, level = 7, xp = 30, need = 100 })
 	UI.setAction("GET OUT", "F")
+	if (arg[3] or ""):find("^work") then dofile((arg[0]:gsub("ui_pack[/\\]preview%.lua$", "jobs/pads_scene.lua")))(R, page, PHONE) return end -- (1 Jan 2027: the hands-on jobs)
 	local function speed(mph, gear, rpm, t) for _ = 1, math.floor(t / 0.1) do UI.setSpeed(mph, mph / 200, gear, rpm, false, false) R.run(0.1) end end
 	-- parked
 	R.driving = true

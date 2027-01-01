@@ -10,6 +10,40 @@ local CAR = wantCar or "toyoka_chaser"
 local v = Vector3.new
 -- CARS (written by tools/cabins/place.py, do not type here)
 local CARS = {
+	bentz_s680 = {
+		model = 78079682857169,
+		pic = { c = 90956253453694, r = 135618013536177, m = 132223077554984, n = 100417829265254 },
+		two = true,
+		old = { "Body_Cabin_p1", "Body_Cabin_p2", "Body_Leather", "SteeringWheel_t22" },
+		cover = {  },
+		mirror = v(0.00000, 99.00000, 0.00000),
+		ref = { -- parts that stay: name, middle from the root, size
+			{ "Body_Grille", v(0.01000, -0.39000, -2.59667), v(1.63667, 0.14667, 0.23333) },
+			{ "Body_Paint", v(0.01000, 0.04333, 0.00333), v(1.92667, 1.28000, 5.48000) },
+			{ "Body_Trim", v(-0.00000, 0.25000, 0.02667), v(2.11000, 0.75333, 5.25667) },
+			{ "Body_Trim2", v(0.00000, 0.09000, -0.00000), v(2.11333, 1.24333, 5.48667) },
+			{ "Body_Trim3", v(0.01000, -0.18000, -0.02667), v(1.92000, 0.88667, 5.32333) },
+			{ "Body_Trim5", v(0.01000, -0.14333, -0.04333), v(1.93333, 0.90667, 5.38667) },
+			{ "Body_Trim7", v(-0.00333, 0.52000, 0.27000), v(2.08333, 0.50667, 2.37667) },
+			{ "SeeThrough_Window", v(0.01000, 0.24667, -0.04333), v(1.83667, 0.80667, 5.38000) },
+		},
+		parts = { -- file, name in the game, door ("" = the body), middle from the root, size, colour, variant, kind, what it is when it moves, its hinge
+			{ "Lining", "Body_Cabin_Lining", "", v(0.01019, 0.50694, 0.51284), v(1.50139, 0.43544, 2.96592), { 231, 223, 208 }, "CL_LuxLining", "Lining" },
+			{ "Nappa", "Body_Cabin_Nappa", "", v(0.01019, 0.04181, 0.26424), v(1.67461, 1.11334, 2.77135), { 228, 217, 198 }, "CL_LuxNappa", "Nappa" },
+			{ "Pile", "Body_Cabin_Pile", "", v(0.01019, -0.17362, -0.07575), v(1.61114, 0.68249, 2.49294), { 206, 194, 173 }, "CL_LuxPile", "Pile" },
+			{ "DarkNappa", "Body_Cabin_DarkNappa", "", v(0.01019, 0.25190, 0.44850), v(1.64655, 0.75468, 3.33930), { 38, 37, 38 }, "CL_LuxNappa", "DarkNappa" },
+			{ "Hard", "Body_Cabin_Hard", "", v(0.01019, 0.14321, 0.16210), v(1.91859, 1.25355, 2.64130), { 28, 28, 29 }, "CL_CabinHard", "Hard" },
+			{ "Detail", "Body_Cabin_Detail", "", v(0.01019, 0.14984, 0.41316), v(1.70696, 1.15569, 3.06116), { 255, 255, 255 }, "", "Detail" },
+			{ "Satin", "Body_Cabin_Satin", "", v(0.01019, 0.23873, 0.35601), v(1.62726, 0.90396, 2.48544), { 205, 205, 207 }, "CL_LuxSatin", "Satin" },
+			{ "Piano", "Body_Cabin_Piano", "", v(0.01012, 0.27098, -0.13118), v(1.40533, 0.93397, 2.08330), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
+			{ "Holes", "Body_Cabin_Holes", "", v(0.01019, 0.02571, 0.35492), v(1.29456, 0.63812, 2.05665), { 231, 221, 203 }, "CL_LuxHoles", "Holes" },
+			{ "Wheel_Satin", "SteeringWheel_t22_Satin", "", v(-0.39102, 0.12094, -0.64245), v(0.38098, 0.19104, 0.24131), { 205, 205, 207 }, "CL_LuxSatin", "Satin" },
+			{ "Wheel_Detail", "SteeringWheel_t22_Keys", "", v(-0.40677, 0.18190, -0.64406), v(0.34947, 0.30564, 0.24353), { 255, 255, 255 }, "", "Detail" },
+			{ "Wheel_Nappa", "SteeringWheel_t22_Leather", "", v(-0.38793, 0.18444, -0.64186), v(0.37231, 0.35924, 0.24249), { 228, 217, 198 }, "CL_LuxNappa", "Nappa" },
+			{ "Wheel_Piano", "SteeringWheel_t22_Piano", "", v(-0.38793, 0.11904, -0.63457), v(0.32503, 0.17664, 0.22276), { 9, 9, 10 }, "CL_CabinPiano", "Piano" },
+			{ "Ambient", "Body_Cabin_Ambient", "", v(0.01115, 0.22212, 0.04032), v(1.53231, 0.05896, 1.89539), { 168, 64, 232 }, "", "Ambient" },
+		},
+	},
 	bentz_cla45 = {
 		model = 85411069785814,
 		pic = { c = 93645445122231, r = 107446221920898, m = 91294271750183 },
@@ -1175,6 +1209,9 @@ local function picture(p, withMetal, glow)
 	if withMetal and car.pic.m ~= 0 then
 		s.MetalnessMap = "rbxassetid://" .. car.pic.m
 	end
+	if car.pic.n then
+		s.NormalMap = "rbxassetid://" .. car.pic.n
+	end
 	if glow and WHITE ~= "rbxassetid://0" then
 		s.EmissiveMaskContent = Content.fromUri(WHITE)
 		s.EmissiveStrength = glow
@@ -1253,6 +1290,9 @@ for _, id in IDS do
 		p.Size = g.part.Size / k
 		p.CFrame = CFrame.new(root + r[4]) * g.at.Rotation
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = true, false, false, false, true, true
+		if car.two then
+			p.DoubleSided = true -- (1 Jan: an old inside with new surfaces; its thin pieces are seen from both sides)
+		end
 		p.Color, p.Material, p.MaterialVariant, p.Reflectance, p.Transparency = Color3.fromRGB(r[6][1], r[6][2], r[6][3]), Enum.Material.SmoothPlastic, r[7], 0, 0
 		if kind == "Detail" then
 			picture(p, true)

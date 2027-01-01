@@ -744,6 +744,23 @@ SoundBank.Events = {
 		},
 	} },
 
+	-- (1 Jan 2027) "The last shutter" (client/TrolleyClient), by hand from parts measured before: nobody has listened to them yet
+	TrolleyFalls = { on = true, level = "Feedback", max = 2, layers = {
+		{ -- a roller shutter starts to come down
+			{ id = 9120273047, volume = 1.3, speed = 0.7, from = 0.774, to = 2.6 }, -- Truck Trailer Door 3
+		},
+	} },
+	TrolleyShut = { on = true, level = "Key", max = 1, layers = {
+		{ -- it hits the floor
+			{ id = 9120273047, volume = 1.5, speed = 0.9, from = 3.8, to = 5.5 }, -- Truck Trailer Door 3
+		},
+	} },
+	TrolleySlide = { on = true, level = "Feedback", max = 1, layers = {
+		{ -- under it on his back
+			{ id = 9125380607, volume = 4.732, speed = 1, from = 0.31, to = 1 }, -- Baseball Runner Slide On Dirt Into Home Plat
+		},
+	} },
+
 	-- (28 Dec, owner: "if a sound is from real life, then find the real life audio") the guns, stun gun and handcuffs, by hand:
 	-- tools/guns/real28/sound_rows.lua, vault "City Legends/Guns against the real ones/sounds.md"
 	-- Kite: a 9 mm pistol, close, dry; the street answers a little

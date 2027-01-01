@@ -55,6 +55,7 @@ local function server(o)
 	mods.Store = {}
 	local Jail = {}
 	mods.Jail = S.prison ~= "real" and Jail or nil
+	mods.Work = { base = function() return nil end, onDuty = function() return false end, init = function() end } -- (1 Jan 2027: tools/jobs tests the real one)
 	-- the real Jail.lua: the building in a few lines. S.at = where everybody stands, S.way = the way out he is at the end of
 	local flat = { PointToObjectSpace = function(_, v) return v end, PointToWorldSpace = function(_, v) return v end }
 	S.at = "cell"

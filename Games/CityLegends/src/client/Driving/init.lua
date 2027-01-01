@@ -65,6 +65,7 @@ lookRay.RespectCanCollide = true
 local camera = workspace.CurrentCamera
 
 local Driving = {}
+Driving.hopHang = nil :: ((Model, BasePart) -> ((Vector3) -> number)?)?
 Driving.cameraMode = "Immersive" -- "Immersive" | "Low" | "Chase" | "Interior" (owner, 2026-10-22: an immersive view that feels fast)
 -- Settings > Camera (owner, 2026-10-29): shake and head movement 0 (off) / 0.5 (low) / 1 (normal),
 -- motion blur on or off, the outside cameras' FOV. Reduced Motion starts shake and head off.
@@ -2012,6 +2013,7 @@ local function updateOthers(dt: number?)
 			local v = root.AssemblyLinearVelocity:Dot(root.CFrame.LookVector)
 			local steer = (model:GetAttribute("Steer") :: number?) or 0
 			local angle = -steer * math.rad(28) / (1 + math.abs(v) / 90)
+			local hang = Driving.hopHang and Driving.hopHang(model, root) -- (1 Jan 2027: it bounces, its wheels stay down; client/HopKey)
 			for _, w in o.wheels do
 				w.spin = (w.spin - v * step / math.max(w.radius, 0.3)) % (math.pi * 2)
 				if w.front then
@@ -2021,6 +2023,9 @@ local function updateOthers(dt: number?)
 					end
 				else
 					w.motor.Transform = CFrame.Angles(w.spin, 0, 0)
+				end
+				if hang then
+					w.motor.Transform = CFrame.new(0, hang(w.motor.C0.Position), 0) * w.motor.Transform
 				end
 				if #w.blur > 0 then
 					local f = math.clamp((math.abs(v) / math.max(w.radius, 0.3) - 12) / 18, 0, 1)

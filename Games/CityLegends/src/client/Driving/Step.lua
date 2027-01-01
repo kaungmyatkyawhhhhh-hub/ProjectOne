@@ -12,6 +12,7 @@ return function(E: any)
 	local DashGauges = E.DashGauges
 	local Driving = E.Driving
 	local HARD_SURFACE = E.HARD_SURFACE
+	local HopData = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("HopData")) :: any
 	local LOOSE_SURFACE = E.LOOSE_SURFACE
 	local Players = E.Players
 	local RunService = E.RunService
@@ -32,9 +33,6 @@ return function(E: any)
 	local hitMark = E.hitMark
 	local indicatorState = E.indicatorState
 	local nitroHeld = E.nitroHeld
-	local noLiftPops = E.noLiftPops
-	local noPops = E.noPops
-	local noShiftPops = E.noShiftPops
 	local rayParams = E.rayParams
 	local readInput = E.readInput
 	local reportCrash = E.reportCrash
@@ -330,7 +328,7 @@ return function(E: any)
 			s.shake = math.max(s.shake, 0.35)
 			-- (2026-11-26) a launch cracks two or three pops out of the pipes (once per launch: no spam)
 			flameShot(s, FlameRule.launch(s.flameRule))
-			if not s.electric and s.pops == 0 and (s.popTune or (s.flameLevel < 2 and not noPops(s))) then
+			if not s.electric and s.pops == 0 and s.popTune then
 				s.pops = math.random(2, 3)
 				s.popTimer = 0.06
 			end
@@ -349,7 +347,6 @@ return function(E: any)
 		end
 		-- lifting off at high revs: a short crackle of pops
 		if s.throttleIn > 0.7 and throttle < 0.2 and not s.electric then
-			local liftMph = Config.spsToMph(s.vel.Magnitude)
 			local map = s.popTune
 			if map == "crackle" or map == "antilag" then
 				if s.rpm > 0.4 then
@@ -366,9 +363,6 @@ return function(E: any)
 					s.pops = math.random(3, 5)
 					s.popTimer = 0.08
 				end
-			elseif s.flameLevel < 2 and s.rpm > 0.55 and liftMph > 30 and not noPops(s) and not noLiftPops(s) then
-				s.pops = math.random(3, 5) -- (2026-11-26: was rpm 0.6, 2-4 pops)
-				s.popTimer = 0.04
 			end
 		end
 		s.throttleIn = throttle
@@ -378,6 +372,9 @@ return function(E: any)
 			local parked = s.airRide and s.vel.Magnitude < 2 and throttle == 0
 			s.rideDrop += (s.rideWant + (if parked then 0.35 else 0) - s.rideDrop) * math.min(1, dt * 1.5)
 		end
+		local hopY, hopV, hopPitch = HopData.step(s, dt) -- (1 Jan 2027) the big Tri-Star's bounce key: 0, 0, 0 on every other car
+		s.rideDrop -= hopY - (s.hopY or 0)
+		s.hopY = hopY
 
 		-- ground check
 		local trafficF = workspace:FindFirstChild("Traffic")
@@ -595,6 +592,7 @@ return function(E: any)
 			local off = middle.Y + along(under - middle, s.groundUp) - under.Y -- (over zero: the car sits too low)
 			local want = along(rolling, s.groundUp) - fall + math.clamp(off * math.sqrt(sp.spring) * RD.Firm, -sp.damp, sp.damp)
 			-- (held down on the road over a crest, but not harder than Hold: over a sharp one at full speed it still flies)
+			want += hopV
 			s.vyTarget = math.max(want, actual.Y / math.max(timeK, 0.05) - RD.Hold * dt)
 		else
 			-- in the air the nose follows the way the car flies (up off a ramp, down to land)
@@ -1330,7 +1328,7 @@ return function(E: any)
 			local look = CFrame.Angles(0, s.yaw, 0).LookVector
 			local n = s.groundUp
 			local nose = (look - n * look:Dot(n)).Unit
-			s.ao.CFrame = CFrame.fromMatrix(Vector3.zero, nose:Cross(n).Unit, n, -nose) * CFrame.Angles(s.pitch, 0, s.roll)
+			s.ao.CFrame = CFrame.fromMatrix(Vector3.zero, nose:Cross(n).Unit, n, -nose) * CFrame.Angles(s.pitch + hopPitch, 0, s.roll)
 		end
 		s.lastCommand = s.vel * timeK
 
@@ -1438,7 +1436,7 @@ return function(E: any)
 		if effGear and s.soundGear and effGear ~= s.soundGear and math.abs(fs) > 2 and s.engineOn then
 			local isUp = effGear > s.soundGear
 			s.engine:shift(isUp, math.clamp(0.12 + 0.88 * frac / gearHi(effGear), 0.12, 1.02))
-			if isUp and throttle > 0.5 and (s.popTune or (not noPops(s) and not noShiftPops(s))) then
+			if isUp and throttle > 0.5 and s.popTune then -- (owner, 1 Jan 2027: no pops without an ECU tune)
 				exhaustPop(s, if s.popLoud then 1.4 else 1)
 			end
 			if isUp and throttle > 0.8 and s.flameLevel > 0 then

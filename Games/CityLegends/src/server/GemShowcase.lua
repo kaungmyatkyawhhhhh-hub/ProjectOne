@@ -34,6 +34,7 @@ local RD = require(Shared:WaitForChild("RobData"))
 local Garden = require(script.Parent:WaitForChild("Garden"))
 local Rob = require(script.Parent:WaitForChild("Rob"))
 local Guns = require(script.Parent:WaitForChild("Guns"))
+local Hum = require(script.Parent:WaitForChild("Hum"))
 
 local L = Config.Luxe
 local S = L.Showcase
@@ -622,7 +623,7 @@ local function setWhole(c: Case)
 	c.grab.Enabled = false
 end
 
-function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
+function GemShowcase.init(ctx: any, Police: any, Luxe: any)
 	if shopPrompt then
 		shopPrompt.Triggered:Connect(function(who: Player)
 			Luxe.fire(who, { kind = "openShop" })
@@ -674,6 +675,11 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 			Rob.moveShutter("gems", -RD.Shutter.gems.miss)
 		end
 		noise(who, showpiece)
+	end
+	if Rob.on("Hum") then
+		Hum.init(ctx, function(who: Player)
+			noise(who, false)
+		end)
 	end
 	local function closes()
 		if not workspace:GetAttribute("Rob_gems") then
@@ -776,6 +782,24 @@ function GemShowcase.init(_ctx: any, Police: any, Luxe: any)
 					c.smash.Enabled = whole()
 				end
 				c.cutter = who
+				if Rob.on("Hum") then -- (1 Jan 2027) "The hum": one touch, and the floor listens (server/Hum)
+					if shutNow() then
+						back()
+						return
+					end
+					c.smash.Enabled = false
+					local began = Hum.cut(who, c.glass.Position, c.showpiece, function()
+						if whole() and Police.mayRob(who) then
+							closes()
+							take(c, who)
+						end
+						back()
+					end, back)
+					if not began then
+						back()
+					end
+					return
+				end
 				c.smash.Enabled = not Rob.openLock(who, {
 					kind = if c.showpiece then "dome" else "case",
 					at = c.glass.Position,

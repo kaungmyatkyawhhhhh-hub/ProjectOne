@@ -100,7 +100,7 @@
    }
   },
   "say": [],
-  "stamp": "e88ed2aa08e65e60336161711d486ca9"
+  "stamp": "f7d401d725da6603992eb0ece534002c"
  },
  "bentz_cls63s": {
   "hinge": {
@@ -203,7 +203,7 @@
    }
   },
   "say": [],
-  "stamp": "5dc183d0275f664f94a3642d20d39514"
+  "stamp": "8ccacfe053201a009708af044296deeb"
  },
  "bentz_g63": {
   "hinge": {
@@ -319,7 +319,7 @@
   "say": [
    "PedalGas only 10 degrees (floor or wall behind it)"
   ],
-  "stamp": "e129492260858cea933ddf26cb6c30ff"
+  "stamp": "ea13f7f2d85e4925c0b5fb0c4625f697"
  },
  "bnw_m3_f80": {
   "hinge": {

@@ -728,6 +728,9 @@ startStep("Base", function()
 end)
 startStep("Sedona", function()
 	require(script.Parent:WaitForChild("LightsOutClient")).init() -- (31 Dec) the bank without power, Config.Robberies.LightsOut
+	require(script.Parent:WaitForChild("TrolleyClient")).init() -- (1 Jan 2027) the CB Bank in The Central, Config.Robberies.Trolley
+	require(script.Parent:WaitForChild("RedPackClient")).init() -- (1 Jan) the ATMs, Config.Robberies.RedPack
+	require(script.Parent:WaitForChild("HumClient")).init() -- (1 Jan) the Gems Museum, Config.Robberies.Hum
 	require(script.Parent:WaitForChild("LedRing")).start() -- The Central's round screen
 	require(script.Parent:WaitForChild("SedonaClient")).init() -- (30 Dec) the robbery on the rope, Config.Robberies.Sedona
 end)
@@ -826,6 +829,19 @@ end)
 startStep("PlayerDots", function()
 	require(script.Parent:WaitForChild("PlayerDots")).init() -- (27 Dec) the other players on the round map and the big map
 end)
+startStep("WalkFloor", function()
+	-- (1 Jan 2027) pavements that carry a wheel, only round the player
+	task.spawn(function()
+		local map = workspace:WaitForChild("Yangon1to1", 60)
+		local roads = map and map:WaitForChild("Roads", 60)
+		if roads then
+			require(script.Parent:WaitForChild("WalkFloor")).start(roads)
+		end
+	end)
+end)
+startStep("CabinLife", function()
+	require(script.Parent:WaitForChild("CabinLife")).init() -- (1 Jan 2027) the passenger's view, the rear screens, the bounce key, the line of light
+end)
 startStep("Rewards", function()
 	require(script.Parent:WaitForChild("RewardsClient")).init() -- Legends Rewards: the REWARDS pill, the rewards screen, the wheels
 end)
@@ -834,6 +850,12 @@ startStep("PhotoMode", function()
 end)
 startStep("Goals", function()
 	require(script.Parent:WaitForChild("GoalsClient")).init()
+end)
+startStep("Places", function()
+	require(script.Parent:WaitForChild("PlacesClient")).init() -- (1 Jan 2027) the shop fronts of the malls
+end)
+startStep("Work", function()
+	require(script.Parent:WaitForChild("WorkClient")).init() -- (1 Jan 2027) the hands-on jobs: cafe, electrician, firefighter, cleaner, car dealer
 end)
 startStep("Jobs", function()
 	require(script.Parent:WaitForChild("JobsClient")).init() -- the Job Center screen, the job bar, job targets (2026-11-18)
@@ -1493,10 +1515,15 @@ mod("Minimap").onOpen = function()
 		MainMenu.show("MAP")
 	end
 end
+local boardOpen = false
 UI.onLeaderboard = function()
 	if not MainMenu.isOpen() then
 		MainMenu.open(false)
 		MainMenu.show("LEADERBOARD")
+		boardOpen = true
+	elseif boardOpen then -- (1 Jan: the same key closes it again; it used to hold the car)
+		MainMenu.close()
+		boardOpen = false
 	end
 end
 

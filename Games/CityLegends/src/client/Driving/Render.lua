@@ -490,19 +490,11 @@ return function(E: any)
 			s.popTimer -= dt
 			if s.popTimer <= 0 then
 				s.pops -= 1
-				if s.popTune then
-					s.popTimer = s.popGap + math.random() * s.popGap * 1.2
-					local k = 0.6 + math.random() * 0.4
-					s.engine:pop(k)
-					if s.popTune ~= "burble" then
-						exhaustPop(s, k * (if s.popLoud then 1.5 else 1))
-					end
-				else
-					s.popTimer = 0.07 + math.random() * 0.12
-					exhaustPop(s, 0.6 + math.random() * 0.4)
-					if math.random() < 0.6 then
-						Audio.backfire()
-					end
+				s.popTimer = s.popGap + math.random() * s.popGap * 1.2
+				local k = 0.6 + math.random() * 0.4
+				s.engine:pop(k)
+				if s.popTune ~= "burble" then
+					exhaustPop(s, k * (if s.popLoud then 1.5 else 1))
 				end
 			end
 		end

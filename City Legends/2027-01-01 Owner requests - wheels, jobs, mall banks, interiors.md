@@ -1,0 +1,7 @@
+# Owner, 1 January 2027, his own words
+
+1. "we need to fix how the wheels are in the ground" (picture: rally car on the Myanmar Plaza pavement, a third of the wheel gone)
+2. "isnt there banks in malls like cb bank in central and more in other malls. and also our robberies are so boring rn, not as fun as jailbreak or southwest florida jobs. and also in jobs, when i become a cafe worker, im at the sidestreets and not a cafe, it could be a cafe like one of central cafe? and also it should be like southwest florida jobs. and we should also add EPC , which is the electrician job. and also firefighters job too and janitor and car dealer. we need to add the jobs from southwest florida"
+3. "and we also need to make the interiors identical to real life too, our interior look fake, i can tell by the textures, materials, settings, glow, shine, gloss, reflectiveness, roughness, matte, carbon, resin, seats, backseats, tv, infotainment in the backseat for the luxury cars. also remember, that there can be passengers too and also in the maybach, we need to add the maybach bounce button ( u can activate it by pressing it in the first person view ) cuz larpers are gonna love it & grind for the maybach."
+4. "the stores / cafes / the places in malls that are used for a purpose should be interactable, for example the cafe in central that people work with jobs there."
+5. "fix the burbles popping without having the ecu tunings and only engine tune"

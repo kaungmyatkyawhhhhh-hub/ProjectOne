@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local JobRules = require(Shared:WaitForChild("JobRules"))
+local Strings = require(Shared:WaitForChild("Strings"))
 local Ask = require(script.Parent:WaitForChild("Ask"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
@@ -168,7 +169,9 @@ local function refreshTarget()
 		end
 		if myWaypoint then
 			myWaypoint = false
-			Minimap.setWaypoint(nil)
+			if not player:GetAttribute("WorkJob") then -- (client/WorkWorld has set its own by now)
+				Minimap.setWaypoint(nil)
+			end
 		end
 		return
 	end
@@ -358,6 +361,9 @@ function JobsClient.init()
 			elseif msg.kind == "task" then
 				UI.popup(tostring(msg.what), tonumber(msg.cash) or 0, Theme.Money)
 				UI.toast(tostring(msg.name))
+			elseif msg.kind == "work" then -- (1 Jan 2027) a piece of hands-on work is paid (server/Work.lua)
+				UI.popup(Strings.get(tostring(msg.name)), tonumber(msg.cash) or 0, Theme.Money)
+				Audio.ui("Cash")
 			elseif msg.kind == "ticketed" then
 				UI.toast("Officer " .. tostring(msg.by) .. " clocked you at " .. tostring(msg.kmh) .. " km/h (limit " .. tostring(msg.limit) .. ")", Theme.Warning)
 			end

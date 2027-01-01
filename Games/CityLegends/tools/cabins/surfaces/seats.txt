@@ -1,0 +1,111 @@
+suzaki_swift               Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_belta               Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+kio_ev6                    SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+byt_seal                   Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_camri               Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_crown               Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_alfard              SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_lc200               SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+nisun_350z                 Coupe      2 seats (driver, front)  
+mazdo_rx7                  Coupe      2 seats (driver, front)  
+mazdo_rx8                  Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_530i                   Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_540i                   Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_e300                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_e400                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_330i_g20               Sedan      4 seats (driver, front, two rear)  measured
+bnw_m3_e92                 Coupe      4 seats (driver, front, two rear)  measured
+bnw_m3_f80                 Sedan      4 seats (driver, front, two rear)  measured
+bnw_m4_f82                 Coupe      4 seats (driver, front, two rear)  measured
+bnw_m5_e60                 Sedan      4 seats (driver, front, two rear)  measured
+bnw_m6_v10                 Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_m8gc                   Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_cla45                Sedan      4 seats (driver, front, two rear)  measured
+bentz_cls63s               Sedan      4 seats (driver, front, two rear)  measured
+toyoka_supra_mk4           Coupe      4 seats (driver, front, two rear)  measured, held in
+nisun_r34                  Coupe      4 seats (driver, front, two rear)  measured
+dodger_challenger          Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+xiaomo_su7                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_x6                     SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_x7                     SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_lc300               SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+lexis_lx700                SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_gle53                SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+lexis_lx570                SUV        4 seats (driver, front, two rear)  measured
+bentz_g63                  SUV        4 seats (driver, front, two rear)  measured
+byt_u8                     SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+porsha_panamera            Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+chevo_camaro               Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+chevo_c6                   Coupe      2 seats (driver, front)  
+porsha_boxster             Coupe      2 seats (driver, front)  
+chevo_c7                   Coupe      2 seats (driver, front)  
+bentz_s63                  Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_gt63s                Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+nisun_gtr                  Coupe      4 seats (driver, front, two rear)  measured
+nisun_gtr_nismo            Coupe      4 seats (driver, front, two rear)  measured
+nisun_gtr                  Coupe      4 seats (driver, front, two rear)  measured
+astin_db9                  Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+astin_vantage              Coupe      2 seats (driver, front)  
+ferrara_f430               Supercar   2 seats (driver, front)  
+bentz_sl65bs               Coupe      2 seats (driver, front)  
+lambrini_lp570             Supercar   2 seats (driver, front)  
+audy_r8                    Supercar   2 seats (driver, front)  
+audy_r8_lw                 Supercar   2 seats (driver, front)  
+audy_r8_4s                 Supercar   2 seats (driver, front)  
+mclaran_12c                Supercar   2 seats (driver, front)  
+ferrara_599                Supercar   2 seats (driver, front)  
+bentz_sls                  Supercar   2 seats (driver, front)  
+porsha_gt3                 Supercar   2 seats (driver, front)  
+bentlee_contgt             Coupe      4 seats (driver, front, two rear)  a guess: no rear seat found in the model
+bentlee_bentayga           SUV        4 seats (driver, front, two rear)  measured
+lambrini_urus              SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+brabos_g63                 SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+rolls_wraith               Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+rolls_cullinan             Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+lambrini_lp700             Hypercar   2 seats (driver, front)  
+lexis_lfa                  Hypercar   2 seats (driver, front)  
+lexis_lfa_circuit          Hypercar   2 seats (driver, front)  
+lambrini_lp750             Hypercar   2 seats (driver, front)  
+lambrini_lp560             Supercar   2 seats (driver, front)  
+lambrini_huracan           Supercar   2 seats (driver, front)  
+lambrini_performante       Supercar   2 seats (driver, front)  
+lambrini_sto               Supercar   2 seats (driver, front)  
+lambrini_sterrato          Supercar   2 seats (driver, front)  
+lambrini_revuelto          Hypercar   2 seats (driver, front)  
+lambrini_lp670             Supercar   2 seats (driver, front)  
+lambrini_urusp             SUV        4 seats (driver, front, two rear)  measured
+ferrara_458spider          Supercar   2 seats (driver, front)  
+ferrara_458speciale        Supercar   2 seats (driver, front)  
+lambrini_svj               Hypercar   2 seats (driver, front)  
+lambrini_svj63             Hypercar   2 seats (driver, front)  
+lambrini_lp640             Supercar   2 seats (driver, front)  
+bnw_750li                  Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_gls                  SUV        4 seats (driver, front, two rear)  measured, held in
+bentz_s680                 Sedan      4 seats (driver, front, two rear)  measured
+lambrini_countach          Supercar   2 seats (driver, front)  
+toyoka_chaser              Sedan      4 seats (driver, front, two rear)  measured
+bentz_190e                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bentz_s65_w221             Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+maseroti_levante           SUV        4 seats (driver, front, two rear)  not measured: the driver's eye moved
+lexis_lc500                Coupe      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+astin_dbx                  SUV        4 seats (driver, front, two rear)  measured
+ferrara_california         Supercar   2 seats (driver, front)  
+bugotti_veyron             Hypercar   2 seats (driver, front)  
+bugotti_chiron             Hypercar   2 seats (driver, front)  
+bugotti_chiron_pursport    Hypercar   2 seats (driver, front)  
+bugotti_chiron_supersport  Hypercar   2 seats (driver, front)  
+bnw_m5_f10                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+bnw_m5_f90                 Sedan      4 seats (driver, front, two rear)  measured
+bentz_e63s                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+dearb_focus_rs             Sedan      4 seats (driver, front, two rear)  measured
+bentz_a45s                 Sedan      4 seats (driver, front, two rear)  not measured: the driver's eye moved
+toyoka_ae86                Coupe      4 seats (driver, front, two rear)  measured
+ronin_cp9a                 Sedan      4 seats (driver, front, two rear)  measured
+ronin_cp9a_champ           Sedan      4 seats (driver, front, two rear)  measured
+ronin_ct9a                 Sedan      4 seats (driver, front, two rear)  measured
+ronin_cz4a                 Sedan      4 seats (driver, front, two rear)  measured
+pleiad_gc8                 Coupe      4 seats (driver, front, two rear)  measured
+pleiad_gdb                 Sedan      4 seats (driver, front, two rear)  measured
+pleiad_zc6                 Coupe      4 seats (driver, front, two rear)  measured
+toyoka_ae86                ?          2 seats (driver, front)  
+lambrini_lp750             ?          2 seats (driver, front)  

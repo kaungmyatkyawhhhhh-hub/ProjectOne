@@ -30,7 +30,7 @@ def build(old=None):
     def put(name, text):
         open(os.path.join(mods, name + ".lua"), "w", encoding="utf-8").write(luau.convert(text, name)[0])
 
-    for n in "Config ConfigFeel ConfigSounds Credits Cars CarMeta CarStats PartData CarBuilder CarPhysics CarPhysicsData CrimeData ExhaustRB26 FlameRule".split():
+    for n in "Config ConfigFeel ConfigSounds Credits Cars CarMeta CarStats PartData CarBuilder CarPhysics CarPhysicsData CrimeData ExhaustRB26 FlameRule HopData".split():
         put(n, src("shared/" + n + ".lua"))
     put("Step", src("client/Driving/Step.lua"))
     put("TyreSound", src("client/TyreSound.lua"))

@@ -771,17 +771,17 @@ function Minimap.start()
 		end
 	end
 	-- (30 Dec) the Sedona Drop: the same green coin as an ATM, a size bigger
-	if okCrime and Config.activeMap() == "Yangon" and Config.Robberies.Sedona then
+	if okCrime and Config.activeMap() == "Yangon" then
 		for _, a in CrimeData.Places do
-			if a.id == "sedona" then
+			if (a.id == "sedona" and Config.Robberies.Sedona) or a.id == "central" then -- (1 Jan: the CB Bank in The Central)
 				local f = makeBlip(layer, "", Color3.fromRGB(80, 230, 130), 15, 22, "coin")
 				local open = f.BackgroundColor3
 				table.insert(fixed, { frame = f, pos = a.pos, edge = false })
 				local function paint()
-					f.BackgroundColor3 = if workspace:GetAttribute("Rob_sedona") then Pack.DARK else open
+					f.BackgroundColor3 = if workspace:GetAttribute("Rob_" .. a.id) then Pack.DARK else open
 				end
 				paint()
-				workspace:GetAttributeChangedSignal("Rob_sedona"):Connect(paint)
+				workspace:GetAttributeChangedSignal("Rob_" .. a.id):Connect(paint)
 			end
 		end
 	end

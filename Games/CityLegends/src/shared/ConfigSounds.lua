@@ -107,6 +107,59 @@ return function(Config)
 		BlackoutKey = "rbxassetid://9114144264", -- the first lock: Door Lock Turn Deadbolt 10
 		BlackoutVault = "rbxassetid://9113561143", -- the vault door swings: Boxcar Door 9
 		BlackoutGrille = "rbxassetid://9117908810", -- the grille moves on: Prison Door 4 (slide close)
+		-- (1 Jan 2027) the hands-on jobs and the cafes (client/Work*.lua, PlacesClient), all Pro Sound Effects recordings, not heard by a person yet
+		WorkPut = { "rbxassetid://9125581377", "rbxassetid://9125581175", "rbxassetid://9125581061" }, -- a glass put down: Glass Of Ice Water Put Down
+		WorkIce = { "rbxassetid://9125610927", "rbxassetid://9114862833" }, -- ice into the glass: Ice Cubes Drop, Ice Cube Pour 2
+		WorkCup = { "rbxassetid://9113797219", "rbxassetid://9117654146" }, -- coffee, cake: China Coffee Cup 1, Plate China 1
+		WorkPour = { "rbxassetid://9117210585", "rbxassetid://9117210834" }, -- the glass fills (a loop): Paper Cup Pour Liquid 5, 8
+		WorkServe = { "rbxassetid://9114058693", "rbxassetid://9114058748" }, -- on the table: Desk Bell Rings 2, 3
+		WorkGuest = { "rbxassetid://9119081659" }, -- somebody new: Shop Door Bell 1
+		WorkEmpty = { "rbxassetid://9120589933" }, -- a wrong one, the glass is poured out: Water Splash 5
+		WorkMain = { "rbxassetid://9119727131", "rbxassetid://9119727134" }, -- the main switch: Switch Impact On Flip Up Large Metal 1, 2
+		WorkMeter = { "rbxassetid://9117981857", "rbxassetid://9117981967" }, -- the meter on a fuse: Push Button Switch Old 1, 2
+		WorkFuse = { "rbxassetid://9114543969", "rbxassetid://9114543680" }, -- a fuse changed: Fuse Box Switch Clicks 8, 4
+		WorkWire = { "rbxassetid://9120089728", "rbxassetid://9125920864" }, -- a wire joined: Toggle Switch 17, Seat Belt Latch
+		WorkBang = { "rbxassetid://9114277235", "rbxassetid://9114277239", "rbxassetid://9114277338" }, -- hands in the box with the switch on: Electric Zaps 2, 3, 4
+		WorkFire = { "rbxassetid://9112780462" }, -- the fire (a loop): Fireplace Constant Burning Flame 4
+		WorkFlare = { "rbxassetid://9114463219", "rbxassetid://9114463410" }, -- the wrong one makes it grow: Flame Licks 8, 10
+		WorkHose = { "rbxassetid://9114437912" }, -- the water (a loop): Fire Hose Constant Water Rushing 1
+		WorkPowder = { "rbxassetid://9119525650" }, -- the powder (a loop): Spray Paint Aerosol Air Hiss Constant 2
+		WorkTool = { "rbxassetid://9114437738", "rbxassetid://9114437567" }, -- hose or powder taken: Fire Hose Compartment Door 9, 6
+		WorkTank = { "rbxassetid://9114438570" }, -- the tank fills: Fire Hose Turned On Off 1
+		WorkMop = { "rbxassetid://9120645853", "rbxassetid://9120645864", "rbxassetid://9120645672" }, -- the mop: Wet Mop Back Forth Movement 5, 6, 4
+		WorkLitter = { "rbxassetid://9125723704", "rbxassetid://9125723912" }, -- litter picked up: Paper Packet Handling
+		WorkThrow = { "rbxassetid://9113818686", "rbxassetid://9113818802" }, -- it flies: Cloth Flap 8, 9
+		WorkBin = { "rbxassetid://9120256647", "rbxassetid://9117636171" }, -- into the bin: Trash Can Kick 9, Plastic Trash Can 3
+		WorkScrape = { "rbxassetid://9116190959", "rbxassetid://9116814072" }, -- the scraper: Knife Fast Scraping 17, Metal Scrape 4
+		WorkPaper = { "rbxassetid://9125722225", "rbxassetid://9125722939" }, -- papers to the guest: Paper Movement
+		WorkDrink = { "rbxassetid://9114171849", "rbxassetid://9114171855", "rbxassetid://9114171955" }, -- a sip: Drinking Gulping 1, 2, 3
+		WorkBite = { "rbxassetid://9113138343" }, -- a bite: Apple Chew 1
+		-- (1 Jan 2027) "The last shutter" (client/TrolleyClient), all Pro Sound Effects recordings, picked by title: not heard by a person.
+		-- TrolleyFalls, TrolleyShut, TrolleySlide: shared/SoundBank
+		TrolleyRoll = "rbxassetid://9119096773", -- the wheels (a loop): Shopping Cart Roll By 5, on linoleum
+		TrolleyAlarm = "rbxassetid://9113085292", -- the branch's alarm (a loop): Alarm Buzzer 1
+		TrolleyFront = "rbxassetid://9113647311", -- in by the front: Bust Door Open 2
+		TrolleyGoods = "rbxassetid://9119207871", -- in by the goods door: Sliding Metal Door 1
+		TrolleyTake = { "rbxassetid://9113245457", "rbxassetid://9114200812" }, -- a block lands on the trolley: Bag Drop Slide 5, Duffel Bag 7
+		TrolleyRed = "rbxassetid://9116526005", -- the red case: Metal Box Lid Slide Movements 6
+		TrolleyLeft = "rbxassetid://9118064969", -- he lets go: Rattling Banging Metal Cart 2
+		TrolleyStuck = "rbxassetid://9116532624", -- a shutter comes down on it: Metal Bump Rattle 5
+		TrolleyCar = "rbxassetid://9116362731", -- loaded: Mack Truck 1 (rear cargo door, close)
+		-- "The red pack" (client/RedPackClient) and "The hum" (client/HumClient): the same, not heard by a person
+		RedPackRip = "rbxassetid://9116523283", -- the ATM ripped open: Metal Bangs 6
+		RedPackLast = "rbxassetid://9117079088", -- the big bundle flies: Newspaper Flutter 7
+		RedPackKick = "rbxassetid://9113380196", -- a pack kicked away: Beach Ball 11
+		RedPackBurst = "rbxassetid://9113263763", -- it bursts: Balloon Pops 3
+		RedPackEnd = "rbxassetid://9120300300", -- the last note is gone: Typing Paper Flutter 3
+		HumFloor = "rbxassetid://9112889303", -- the floor sings (a loop): a transformer's hum
+		HumCleaner = "rbxassetid://9112908919", -- the cleaning machine (a loop): Zamboni
+		HumDome = "rbxassetid://9125699809", -- the dome lifts: Motor Sounds, electric whir
+		HumHigh = "rbxassetid://9119717286", -- nearly too loud
+		-- (1 Jan 2027) the big Tri-Stars' bounce (client/HopKey). Not heard by a person yet
+		HopKey = { "rbxassetid://9117981857", "rbxassetid://9117981967" }, -- the key: Push Button Switch Old 1, 2
+		HopStart = { "rbxassetid://9113059284", "rbxassetid://9113059629" }, -- the valves open: Air Chuff Hydraulic Pneumatic Air Burst 1, 2 (2.4 s)
+		HopAir = { "rbxassetid://9113059828", "rbxassetid://9113059926", "rbxassetid://9113059983", "rbxassetid://9113059833" }, -- every lift: the same family, the short ones (1.5 to 1.8 s)
+		HopEnd = { "rbxassetid://9113059513", "rbxassetid://9113059327" }, -- it sinks back: the same family, 2.3 s
 		GarageLamps = { "rbxassetid://9119727134" }, -- (31 Dec) the upgrade garage: each row of tubes comes on (Switch Impact On Flip Up Large Metal 2)
 		RobStart = "rbxassetid://9113260699", -- the bag opens: his hands begin
 		RobNoteOut = "rbxassetid://9126143504", -- a note flies out of the ATM's slot

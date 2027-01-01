@@ -1,0 +1,4843 @@
+[
+{
+"id": "ferrara_458spider",
+"name": "Rosso Rampante F142 Spider",
+"wrong": 0.999,
+"parts": [
+{
+"part": "Body_Cabin",
+"share": 0.645,
+"colour": [
+130,
+130,
+134
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t21",
+"share": 0.115,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin",
+"share": 0.093,
+"colour": [
+130,
+130,
+134
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.062,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon",
+"share": 0.05,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t21",
+"share": 0.034,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bentz_sls",
+"name": "Tri-Star Silber C197 Wingdoor",
+"wrong": 0.998,
+"parts": [
+{
+"part": "Body_Cabin",
+"share": 0.87,
+"colour": [
+156,
+158,
+165
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_CabinTrim",
+"share": 0.087,
+"colour": [
+176,
+170,
+172
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.028,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t19",
+"share": 0.014,
+"colour": [
+165,
+172,
+182
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "ferrara_599",
+"name": "Rosso Rampante F141",
+"wrong": 0.998,
+"parts": [
+{
+"part": "Body_Cabin",
+"share": 0.546,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin",
+"share": 0.118,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.111,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t14.001",
+"share": 0.086,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t14.002",
+"share": 0.05,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t14",
+"share": 0.046,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.03,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin",
+"share": 0.01,
+"colour": [
+23,
+23,
+23
+],
+"now": "plain colour",
+"give": "split"
+}
+]
+},
+{
+"id": "bentz_gls",
+"name": "Tri-Star Silber X167 Royale",
+"wrong": 0.997,
+"parts": [
+{
+"part": "Body_Leather",
+"share": 0.391,
+"colour": [
+205,
+190,
+168
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather2",
+"share": 0.193,
+"colour": [
+92,
+42,
+38
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24",
+"share": 0.149,
+"colour": [
+224,
+227,
+242
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin3",
+"share": 0.119,
+"colour": [
+25,
+25,
+27
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Leather3",
+"share": 0.058,
+"colour": [
+92,
+42,
+38
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin4",
+"share": 0.039,
+"colour": [
+190,
+178,
+164
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t24",
+"share": 0.035,
+"colour": [
+58,
+27,
+20
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.013,
+"colour": [
+190,
+178,
+164
+],
+"now": "plain colour",
+"give": "split"
+}
+]
+},
+{
+"id": "bentz_sl65bs",
+"name": "Tri-Star Silber R230 V12 Track",
+"wrong": 0.996,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.279,
+"colour": [
+140,
+143,
+152
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p3",
+"share": 0.246,
+"colour": [
+30,
+30,
+33
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.168,
+"colour": [
+140,
+143,
+152
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t18",
+"share": 0.092,
+"colour": [
+150,
+152,
+158
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p3",
+"share": 0.081,
+"colour": [
+140,
+143,
+152
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.069,
+"colour": [
+140,
+143,
+152
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t18.001",
+"share": 0.036,
+"colour": [
+112,
+114,
+120
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.013,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon",
+"share": 0.011,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "lambrini_svj63",
+"name": "Enfurecido LB834 ZVX 63",
+"wrong": 0.988,
+"parts": [
+{
+"part": "Body_InteriorA_Ma",
+"share": 0.688,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t14",
+"share": 0.125,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon1M_Mat",
+"share": 0.124,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxPile"
+},
+{
+"part": "Body_Carbon1M_Mat",
+"share": 0.051,
+"colour": [
+32,
+36,
+39
+],
+"now": "plain colour",
+"give": "CL_LuxPile"
+}
+]
+},
+{
+"id": "ferrara_458speciale",
+"name": "Rosso Rampante F142 Speciale",
+"wrong": 0.981,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.336,
+"colour": [
+130,
+130,
+136
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.312,
+"colour": [
+130,
+130,
+136
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t18",
+"share": 0.115,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.052,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon",
+"share": 0.051,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.045,
+"colour": [
+130,
+130,
+136
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.039,
+"colour": [
+130,
+130,
+136
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t18",
+"share": 0.032,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lambrini_lp640",
+"name": "Enfurecido L147 Roadster",
+"wrong": 0.98,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.521,
+"colour": [
+118,
+118,
+126
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t23",
+"share": 0.175,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.16,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.034,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.031,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.025,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.022,
+"colour": [
+118,
+118,
+126
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t23",
+"share": 0.012,
+"colour": [
+30,
+30,
+33
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "porsha_gt3",
+"name": "Stuttgart 991.2 Track",
+"wrong": 0.979,
+"parts": [
+{
+"part": "Body_Cabin_p3",
+"share": 0.251,
+"colour": [
+165,
+165,
+172
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_CabinTrim",
+"share": 0.193,
+"colour": [
+165,
+165,
+172
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.178,
+"colour": [
+165,
+165,
+172
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.138,
+"colour": [
+165,
+165,
+172
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.076,
+"colour": [
+38,
+38,
+41
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.034,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.031,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.022,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_CabinPiping",
+"share": 0.021,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16.001",
+"share": 0.019,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_CabinCarbon",
+"share": 0.016,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "astin_dbx",
+"name": "British Vanguard Highland",
+"wrong": 0.978,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.495,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.236,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t20",
+"share": 0.148,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.037,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t20",
+"share": 0.022,
+"colour": [
+62,
+58,
+57
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_CabinTile",
+"share": 0.021,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.011,
+"colour": [
+12,
+12,
+13
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon",
+"share": 0.01,
+"colour": [
+190,
+192,
+195
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "audy_r8_4s",
+"name": "Precision 4S V10",
+"wrong": 0.978,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.641,
+"colour": [
+225,
+232,
+245
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t17",
+"share": 0.092,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.081,
+"colour": [
+225,
+232,
+245
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.054,
+"colour": [
+225,
+232,
+245
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t17.001",
+"share": 0.039,
+"colour": [
+153,
+153,
+155
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.031,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.027,
+"colour": [
+225,
+232,
+245
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.012,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "lambrini_countach",
+"name": "Enfurecido Classico 5000",
+"wrong": 0.976,
+"parts": [
+{
+"part": "Body_Cabin2",
+"share": 0.55,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.109,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.102,
+"colour": [
+62,
+62,
+62
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.075,
+"colour": [
+62,
+62,
+62
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.044,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.033,
+"colour": [
+26,
+26,
+28
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.03,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.017,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.016,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "lambrini_urusp",
+"name": "Enfurecido Brava",
+"wrong": 0.976,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.232,
+"colour": [
+38,
+38,
+41
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t10",
+"share": 0.162,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.14,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.106,
+"colour": [
+38,
+38,
+41
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.095,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.091,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon_p2",
+"share": 0.089,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon_p2",
+"share": 0.061,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "bnw_m5_f90",
+"name": "Bavarica Werkz F90",
+"wrong": 0.975,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.354,
+"colour": [
+138,
+137,
+139
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_CabinCarbon",
+"share": 0.308,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t24",
+"share": 0.118,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.043,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.04,
+"colour": [
+138,
+137,
+139
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_CabinTrim_p2",
+"share": 0.035,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.031,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t24.001",
+"share": 0.031,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24.002",
+"share": 0.016,
+"colour": [
+175,
+177,
+180
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lambrini_sto",
+"name": "Enfurecido LB724 VTZ",
+"wrong": 0.966,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.264,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.248,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon_p2",
+"share": 0.153,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t14",
+"share": 0.126,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p4",
+"share": 0.088,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon_p2",
+"share": 0.054,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.019,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon_p1",
+"share": 0.015,
+"colour": [
+52,
+50,
+54
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "lambrini_lp670",
+"name": "Enfurecido L147 ZV",
+"wrong": 0.964,
+"parts": [
+{
+"part": "Body_Cabin_p4",
+"share": 0.328,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.248,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.164,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t23",
+"share": 0.116,
+"colour": [
+44,
+44,
+48
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon_p1",
+"share": 0.093,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p3",
+"share": 0.015,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "ferrara_california",
+"name": "Rosso Rampante F149 Riviera",
+"wrong": 0.962,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.454,
+"colour": [
+165,
+165,
+170
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.163,
+"colour": [
+165,
+165,
+170
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t15",
+"share": 0.154,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.135,
+"colour": [
+158,
+84,
+38
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.024,
+"colour": [
+158,
+84,
+38
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.021,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.011,
+"colour": [
+158,
+84,
+38
+],
+"now": "plain colour",
+"give": "split"
+}
+]
+},
+{
+"id": "mclaran_12c",
+"name": "Speedmark P11 Spider",
+"wrong": 0.957,
+"parts": [
+{
+"part": "Body_Cabin",
+"share": 0.67,
+"colour": [
+150,
+150,
+156
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin",
+"share": 0.152,
+"colour": [
+150,
+150,
+156
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t10",
+"share": 0.114,
+"colour": [
+158,
+150,
+142
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t10.001",
+"share": 0.02,
+"colour": [
+0,
+0,
+0
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lambrini_revuelto",
+"name": "Enfurecido LB744",
+"wrong": 0.955,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.288,
+"colour": [
+148,
+150,
+166
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.286,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t12",
+"share": 0.139,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon_p1",
+"share": 0.126,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon_p1",
+"share": 0.07,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.033,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t12",
+"share": 0.013,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lambrini_performante",
+"name": "Enfurecido LB724 Aero Spyder",
+"wrong": 0.951,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.379,
+"colour": [
+160,
+160,
+164
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t13",
+"share": 0.197,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.139,
+"colour": [
+160,
+160,
+164
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.121,
+"colour": [
+160,
+160,
+164
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p4",
+"share": 0.081,
+"colour": [
+160,
+160,
+164
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t13",
+"share": 0.011,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t13",
+"share": 0.011,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t13",
+"share": 0.011,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lambrini_sterrato",
+"name": "Enfurecido LB724 Rally",
+"wrong": 0.944,
+"parts": [
+{
+"part": "Body_Cabin_p1",
+"share": 0.287,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p4",
+"share": 0.264,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.142,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t15",
+"share": 0.125,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.075,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p4",
+"share": 0.051,
+"colour": [
+152,
+152,
+158
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "dearb_focus_rs",
+"name": "Dearborn C346 Rallye",
+"wrong": 0.934,
+"parts": [
+{
+"part": "Body_Leather_p1",
+"share": 0.295,
+"colour": [
+22,
+22,
+24
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p3",
+"share": 0.167,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin3",
+"share": 0.091,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Exhaust_p1",
+"share": 0.067,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxSatin"
+},
+{
+"part": "SteeringWheel_t22",
+"share": 0.059,
+"colour": [
+36,
+36,
+36
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather3",
+"share": 0.054,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t22",
+"share": 0.049,
+"colour": [
+31,
+31,
+31
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.049,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Leather_p2",
+"share": 0.039,
+"colour": [
+22,
+22,
+24
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t22",
+"share": 0.038,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t22",
+"share": 0.027,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bnw_m5_e60",
+"name": "Bavarica Werkz E60 V10",
+"wrong": 0.924,
+"parts": [
+{
+"part": "Body_Leather2",
+"share": 0.225,
+"colour": [
+24,
+25,
+27
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t21.001",
+"share": 0.198,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather2",
+"share": 0.137,
+"colour": [
+44,
+45,
+48
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather",
+"share": 0.134,
+"colour": [
+40,
+42,
+42
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Alu",
+"share": 0.092,
+"colour": [
+190,
+195,
+200
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Alu",
+"share": 0.036,
+"colour": [
+190,
+195,
+200
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Leather",
+"share": 0.035,
+"colour": [
+40,
+42,
+42
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin3",
+"share": 0.034,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t21.003",
+"share": 0.021,
+"colour": [
+231,
+231,
+231
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t21",
+"share": 0.014,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bnw_330i_g20",
+"name": "Bavarica Werkz G20 Sport",
+"wrong": 0.882,
+"parts": [
+{
+"part": "Body_Cabin3",
+"share": 0.133,
+"colour": [
+40,
+41,
+43
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.108,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t22",
+"share": 0.103,
+"colour": [
+27,
+28,
+29
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather_p2",
+"share": 0.102,
+"colour": [
+33,
+34,
+36
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather_p2",
+"share": 0.095,
+"colour": [
+33,
+34,
+36
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather_p1",
+"share": 0.09,
+"colour": [
+25,
+26,
+28
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.051,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p3",
+"share": 0.038,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t22.001",
+"share": 0.036,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather_p2",
+"share": 0.032,
+"colour": [
+25,
+26,
+28
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.026,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t22.002",
+"share": 0.025,
+"colour": [
+27,
+28,
+29
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.021,
+"colour": [
+122,
+126,
+128
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin2",
+"share": 0.013,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin5",
+"share": 0.011,
+"colour": [
+44,
+46,
+48
+],
+"now": "plain colour",
+"give": "split"
+}
+]
+},
+{
+"id": "lambrini_huracan",
+"name": "Enfurecido LB724",
+"wrong": 0.866,
+"parts": [
+{
+"part": "Body_Cabin_p4",
+"share": 0.242,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.22,
+"colour": [
+168,
+170,
+176
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t14",
+"share": 0.127,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.123,
+"colour": [
+168,
+170,
+176
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.073,
+"colour": [
+168,
+170,
+176
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p4",
+"share": 0.053,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin2",
+"share": 0.016,
+"colour": [
+34,
+34,
+36
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin3",
+"share": 0.011,
+"colour": [
+34,
+34,
+36
+],
+"now": "plain colour",
+"give": "split"
+}
+]
+},
+{
+"id": "bugotti_chiron",
+"name": "Velocité Noir Éclair",
+"wrong": 0.864,
+"parts": [
+{
+"part": "Body_ChironMI_Cabin_Leather_A",
+"share": 0.476,
+"colour": [
+158,
+98,
+70
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_ChironMI_Cabin_Carbon_A1",
+"share": 0.152,
+"colour": [
+44,
+46,
+50
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_ChironMI_Cabin1",
+"share": 0.072,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.038,
+"colour": [
+158,
+98,
+70
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_ChironMI_Mirror1",
+"share": 0.035,
+"colour": [
+200,
+202,
+205
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.033,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_ChironMI_Dashboard1",
+"share": 0.026,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.022,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.01,
+"colour": [
+158,
+98,
+70
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bentlee_contgt",
+"name": "Sovereign Grand Tourer",
+"wrong": 0.862,
+"parts": [
+{
+"part": "Body_Cabin",
+"share": 0.168,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16.001",
+"share": 0.157,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin2",
+"share": 0.129,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Leather",
+"share": 0.116,
+"colour": [
+235,
+170,
+170
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.089,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Leather",
+"share": 0.081,
+"colour": [
+235,
+170,
+170
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather2",
+"share": 0.048,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Leather2",
+"share": 0.034,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin4",
+"share": 0.028,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin",
+"share": 0.012,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "lambrini_lp700",
+"name": "Enfurecido LB834",
+"wrong": 0.852,
+"parts": [
+{
+"part": "Body_Cabin_p4",
+"share": 0.261,
+"colour": [
+120,
+120,
+124
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.176,
+"colour": [
+174,
+173,
+170
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p4",
+"share": 0.117,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t15",
+"share": 0.092,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.087,
+"colour": [
+174,
+173,
+170
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p3",
+"share": 0.071,
+"colour": [
+120,
+120,
+124
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t15",
+"share": 0.031,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.017,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "bentlee_bentayga",
+"name": "Sovereign Highlands",
+"wrong": 0.816,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.244,
+"colour": [
+204,
+164,
+104
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.206,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.157,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t19",
+"share": 0.127,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.032,
+"colour": [
+204,
+164,
+104
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t19",
+"share": 0.018,
+"colour": [
+190,
+192,
+195
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.016,
+"colour": [
+190,
+192,
+195
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.016,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "bnw_m3_e92",
+"name": "Bavarica Werkz E92 V8",
+"wrong": 0.78,
+"parts": [
+{
+"part": "Body_Cabin",
+"share": 0.389,
+"colour": [
+128,
+128,
+134
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin",
+"share": 0.163,
+"colour": [
+128,
+128,
+134
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t20.001",
+"share": 0.147,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_CabinCarbon",
+"share": 0.045,
+"colour": [
+38,
+38,
+40
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t20",
+"share": 0.02,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t20.002",
+"share": 0.016,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "audy_r8",
+"name": "Precision Type 42 V8",
+"wrong": 0.731,
+"parts": [
+{
+"part": "Body_Cabin_p2",
+"share": 0.263,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.134,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t17",
+"share": 0.116,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.112,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.06,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.045,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "audy_r8_lw",
+"name": "Precision Type 42 V10 Lightweight",
+"wrong": 0.714,
+"parts": [
+{
+"part": "Body_Leather",
+"share": 0.185,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin",
+"share": 0.136,
+"colour": [
+22,
+22,
+22
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "Body_Leather",
+"share": 0.105,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin",
+"share": 0.057,
+"colour": [
+22,
+22,
+22
+],
+"now": "plain colour",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t17",
+"share": 0.056,
+"colour": [
+25,
+25,
+25
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t17.001",
+"share": 0.054,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.043,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin2",
+"share": 0.033,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.03,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin3",
+"share": 0.016,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "lambrini_lp560",
+"name": "Enfurecido L140 Spyder",
+"wrong": 0.443,
+"parts": [
+{
+"part": "SteeringWheel_t16",
+"share": 0.134,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin2",
+"share": 0.105,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.061,
+"colour": [
+30,
+30,
+33
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.049,
+"colour": [
+188,
+186,
+180
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin",
+"share": 0.027,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.024,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.022,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.021,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "lambrini_lp570",
+"name": "Enfurecido L140 Leggera",
+"wrong": 0.431,
+"parts": [
+{
+"part": "Body_Carbon_p2",
+"share": 0.142,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t17",
+"share": 0.073,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.051,
+"colour": [
+184,
+186,
+190
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Cabin_p1",
+"share": 0.032,
+"colour": [
+184,
+186,
+190
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon_p2",
+"share": 0.026,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Carbon_p1",
+"share": 0.024,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t17",
+"share": 0.022,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Exhaust_p1",
+"share": 0.018,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Cabin_p2",
+"share": 0.017,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "SteeringWheel_t17",
+"share": 0.016,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin2",
+"share": 0.01,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "lambrini_lp750",
+"name": "Enfurecido LB834 ZV",
+"wrong": 0.384,
+"parts": [
+{
+"part": "Body_Carbon",
+"share": 0.102,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.071,
+"colour": [
+34,
+34,
+36
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16_Hard",
+"share": 0.068,
+"colour": [
+30,
+30,
+32
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_Hard",
+"share": 0.051,
+"colour": [
+30,
+30,
+32
+],
+"now": "plain colour",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_Cabin_Detail",
+"share": 0.05,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_Carbon",
+"share": 0.042,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "bugotti_veyron",
+"name": "Velocité Noir Origine",
+"wrong": 0.328,
+"parts": [
+{
+"part": "SteeringWheel_t13",
+"share": 0.077,
+"colour": [
+30,
+30,
+32
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t13",
+"share": 0.045,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_PLASTIC",
+"share": 0.043,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_METAL_INTERIOR",
+"share": 0.043,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_PLASTIC_COLOR_2",
+"share": 0.043,
+"colour": [
+128,
+24,
+32
+],
+"now": "plain colour",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_smooth_metal_cp",
+"share": 0.033,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_smooth_metal_cp",
+"share": 0.026,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_PLASTIC_INTEIROR",
+"share": 0.017,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "lambrini_svj",
+"name": "Enfurecido LB834 ZVX",
+"wrong": 0.311,
+"parts": [
+{
+"part": "Body_A_CARBON",
+"share": 0.125,
+"colour": [
+138,
+132,
+128
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t10",
+"share": 0.113,
+"colour": [
+40,
+40,
+43
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_A_CARBON",
+"share": 0.061,
+"colour": [
+138,
+132,
+128
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t10",
+"share": 0.012,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "ronin_cp9a",
+"name": "Ronin CP9A",
+"wrong": 0.291,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.506,
+"colour": [
+165,
+163,
+160
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t26_Leather",
+"share": 0.183,
+"colour": [
+176,
+178,
+198
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.142,
+"colour": [
+46,
+47,
+52
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "toyoka_ae86",
+"name": "Apex AE86",
+"wrong": 0.283,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.333,
+"colour": [
+79,
+78,
+84
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Door_R.Body_Cabin_Leather",
+"share": 0.17,
+"colour": [
+167,
+33,
+34
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t22_Leather",
+"share": 0.111,
+"colour": [
+150,
+151,
+155
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_Carpet",
+"share": 0.076,
+"colour": [
+52,
+27,
+28
+],
+"now": "own new cabin",
+"give": "CL_LuxPile"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.062,
+"colour": [
+34,
+34,
+36
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.056,
+"colour": [
+164,
+29,
+29
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "ronin_cp9a_champ",
+"name": "Ronin CP9A Champion",
+"wrong": 0.278,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.468,
+"colour": [
+176,
+163,
+159
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t26_Leather",
+"share": 0.178,
+"colour": [
+214,
+178,
+182
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.147,
+"colour": [
+46,
+47,
+52
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "ronin_ct9a",
+"name": "Ronin CT9A",
+"wrong": 0.273,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.486,
+"colour": [
+156,
+150,
+145
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t24_Leather",
+"share": 0.164,
+"colour": [
+66,
+66,
+71
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.131,
+"colour": [
+64,
+65,
+70
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "toyoka_chaser",
+"name": "Apex JZX100 Tourer",
+"wrong": 0.267,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.421,
+"colour": [
+134,
+132,
+128
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.132,
+"colour": [
+50,
+51,
+55
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_Cabin_Carpet",
+"share": 0.071,
+"colour": [
+44,
+45,
+50
+],
+"now": "own new cabin",
+"give": "CL_LuxPile"
+},
+{
+"part": "SteeringWheel_t18_Pad",
+"share": 0.07,
+"colour": [
+78,
+78,
+84
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t18_Leather",
+"share": 0.07,
+"colour": [
+92,
+93,
+97
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "nisun_gtr",
+"name": "Horizon R35",
+"wrong": 0.265,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.19,
+"colour": [
+70,
+66,
+62
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t18_Leather",
+"share": 0.167,
+"colour": [
+150,
+152,
+154
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Leather",
+"share": 0.149,
+"colour": [
+138,
+43,
+46
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_Carpet",
+"share": 0.127,
+"colour": [
+36,
+36,
+39
+],
+"now": "own new cabin",
+"give": "CL_LuxPile"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.122,
+"colour": [
+138,
+58,
+62
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "pleiad_gdb",
+"name": "Pleiad GDB",
+"wrong": 0.264,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.435,
+"colour": [
+178,
+176,
+175
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t22_Leather",
+"share": 0.202,
+"colour": [
+176,
+52,
+55
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.119,
+"colour": [
+49,
+49,
+53
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "toyoka_supra_mk4",
+"name": "Apex JZA80",
+"wrong": 0.249,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.247,
+"colour": [
+70,
+71,
+75
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.2,
+"colour": [
+38,
+39,
+42
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Leather",
+"share": 0.144,
+"colour": [
+44,
+45,
+48
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t17_Leather",
+"share": 0.064,
+"colour": [
+74,
+75,
+80
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t17_Pad",
+"share": 0.057,
+"colour": [
+39,
+39,
+42
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lexis_lx570",
+"name": "Stealth-Apex J200",
+"wrong": 0.247,
+"parts": [
+{
+"part": "Body_Cabin_Leather",
+"share": 0.485,
+"colour": [
+208,
+201,
+191
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_Carpet",
+"share": 0.096,
+"colour": [
+208,
+201,
+191
+],
+"now": "own new cabin",
+"give": "CL_LuxPile"
+},
+{
+"part": "Door_L.Body_Cabin_Leather",
+"share": 0.048,
+"colour": [
+157,
+53,
+41
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24_Leather",
+"share": 0.047,
+"colour": [
+214,
+215,
+214
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24_Rim",
+"share": 0.03,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "pleiad_gc8",
+"name": "Pleiad GC8 Wide",
+"wrong": 0.244,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.451,
+"colour": [
+74,
+74,
+77
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.125,
+"colour": [
+45,
+45,
+49
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t22_Leather",
+"share": 0.123,
+"colour": [
+190,
+110,
+104
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "nisun_r34",
+"name": "Horizon BNR34",
+"wrong": 0.23,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.392,
+"colour": [
+112,
+112,
+111
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.111,
+"colour": [
+55,
+56,
+60
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t17_Leather",
+"share": 0.066,
+"colour": [
+188,
+190,
+194
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t17_Pad",
+"share": 0.04,
+"colour": [
+92,
+93,
+96
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon_p1",
+"share": 0.017,
+"colour": [
+23,
+76,
+169
+],
+"now": "plain colour",
+"give": "CL_LuxTwill"
+}
+]
+},
+{
+"id": "ronin_cz4a",
+"name": "Ronin CZ4A Final",
+"wrong": 0.229,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.282,
+"colour": [
+150,
+95,
+99
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t20_Leather",
+"share": 0.196,
+"colour": [
+212,
+214,
+216
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.176,
+"colour": [
+71,
+72,
+75
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "bnw_m4_f82",
+"name": "Bavarica Werkz F82",
+"wrong": 0.224,
+"parts": [
+{
+"part": "Body_Cabin_Leather",
+"share": 0.285,
+"colour": [
+196,
+84,
+74
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_L.Body_Cabin_Leather",
+"share": 0.187,
+"colour": [
+212,
+128,
+108
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t21_Leather",
+"share": 0.087,
+"colour": [
+150,
+150,
+156
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Carbon",
+"share": 0.024,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxTwill"
+},
+{
+"part": "SteeringWheel_t21_Pic",
+"share": 0.013,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "nisun_350z",
+"name": "Horizon Z33",
+"wrong": 0.223,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.33,
+"colour": [
+176,
+178,
+181
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.173,
+"colour": [
+186,
+188,
+190
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t11_Leather",
+"share": 0.135,
+"colour": [
+186,
+188,
+190
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bentz_g63",
+"name": "Tri-Star Silber W463 V8",
+"wrong": 0.221,
+"parts": [
+{
+"part": "Body_Cabin_Leather",
+"share": 0.511,
+"colour": [
+159,
+89,
+52
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24_Pad",
+"share": 0.052,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_L.Body_Cabin_Leather",
+"share": 0.045,
+"colour": [
+47,
+47,
+49
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24_Leather",
+"share": 0.023,
+"colour": [
+46,
+46,
+49
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "nisun_gtr_nismo",
+"name": "Horizon R35 Zenith",
+"wrong": 0.216,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.187,
+"colour": [
+96,
+66,
+62
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t18_Leather",
+"share": 0.167,
+"colour": [
+193,
+152,
+154
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Leather",
+"share": 0.149,
+"colour": [
+164,
+43,
+46
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.114,
+"colour": [
+44,
+44,
+47
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "lexis_lfa",
+"name": "Stealth-Apex V10 Halo",
+"wrong": 0.186,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.207,
+"colour": [
+24,
+24,
+26
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.171,
+"colour": [
+198,
+30,
+34
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t20_Leather",
+"share": 0.069,
+"colour": [
+212,
+214,
+218
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t20_Rim",
+"share": 0.063,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_PaddleR",
+"share": 0.011,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Cabin_PaddleL",
+"share": 0.01,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxSatin"
+}
+]
+},
+{
+"id": "bentz_cla45",
+"name": "Tri-Star Silber C117 Turbo",
+"wrong": 0.185,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.308,
+"colour": [
+142,
+52,
+55
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t23_Rim",
+"share": 0.11,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_L.Body_Cabin_Leather",
+"share": 0.094,
+"colour": [
+46,
+45,
+45
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t23_Leather",
+"share": 0.018,
+"colour": [
+42,
+42,
+44
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "pleiad_zc6",
+"name": "Pleiad ZC6",
+"wrong": 0.162,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.222,
+"colour": [
+200,
+117,
+113
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t17_Leather",
+"share": 0.128,
+"colour": [
+203,
+206,
+210
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_R.Body_Cabin_Hard",
+"share": 0.115,
+"colour": [
+200,
+62,
+66
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "bentz_cls63s",
+"name": "Tri-Star Silber C218 V8 S",
+"wrong": 0.161,
+"parts": [
+{
+"part": "Body_Cabin_Leather",
+"share": 0.232,
+"colour": [
+200,
+122,
+132
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24_Pad",
+"share": 0.109,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Door_L.Body_Cabin_Leather",
+"share": 0.099,
+"colour": [
+43,
+44,
+47
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t24_Leather",
+"share": 0.019,
+"colour": [
+51,
+51,
+55
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bnw_m3_f80",
+"name": "Bavarica Werkz F80",
+"wrong": 0.154,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.283,
+"colour": [
+52,
+52,
+56
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t21_Leather",
+"share": 0.095,
+"colour": [
+150,
+150,
+156
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Cabin_Leather",
+"share": 0.043,
+"colour": [
+128,
+128,
+131
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t21_Pic",
+"share": 0.018,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+},
+{
+"id": "bugotti_veyron_sport",
+"name": "bugotti_veyron_sport",
+"wrong": 0.146,
+"parts": [
+{
+"part": "SteeringWheel_t15",
+"share": 0.076,
+"colour": [
+28,
+28,
+30
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t15",
+"share": 0.041,
+"colour": [
+74,
+75,
+79
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Bugatti_VeyronSuperSport",
+"share": 0.017,
+"colour": [
+200,
+202,
+205
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Binnacle_PLASTIC_INTEIROR",
+"share": 0.011,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "bugotti_veyron_top",
+"name": "bugotti_veyron_top",
+"wrong": 0.146,
+"parts": [
+{
+"part": "SteeringWheel_t15",
+"share": 0.077,
+"colour": [
+28,
+28,
+30
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t15",
+"share": 0.042,
+"colour": [
+74,
+75,
+79
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_Bugatti_VeyronGrandSport",
+"share": 0.016,
+"colour": [
+200,
+202,
+205
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+},
+{
+"part": "Body_Binnacle_PLASTIC_INTEIROR",
+"share": 0.012,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_CabinHard"
+}
+]
+},
+{
+"id": "bugotti_chiron_supersport",
+"name": "Velocité Noir Éclair Super Sport",
+"wrong": 0.142,
+"parts": [
+{
+"part": "SteeringWheel_t16",
+"share": 0.036,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.025,
+"colour": [
+30,
+30,
+33
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.023,
+"colour": [
+28,
+34,
+54
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.022,
+"colour": [
+30,
+30,
+33
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_ChironMI_Dashboard1",
+"share": 0.018,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+},
+{
+"part": "Body_csBugatti_ChironSuperSpo",
+"share": 0.018,
+"colour": [
+186,
+188,
+192
+],
+"now": "plain colour",
+"give": "CL_LuxSatin"
+}
+]
+},
+{
+"id": "bugotti_chiron_pursport",
+"name": "Velocité Noir Éclair Pure",
+"wrong": 0.124,
+"parts": [
+{
+"part": "SteeringWheel_t16",
+"share": 0.037,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.025,
+"colour": [
+24,
+24,
+27
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.023,
+"colour": [
+28,
+28,
+31
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t16",
+"share": 0.021,
+"colour": [
+24,
+24,
+27
+],
+"now": "plain colour",
+"give": "CL_LuxNappa"
+},
+{
+"part": "Body_ChironMI_Dashboard1",
+"share": 0.018,
+"colour": [
+255,
+255,
+255
+],
+"now": "printed picture",
+"give": "split"
+}
+]
+},
+{
+"id": "lexis_lfa_circuit",
+"name": "Stealth-Apex V10 Halo Circuit",
+"wrong": 0.121,
+"parts": [
+{
+"part": "Body_Cabin_Hard",
+"share": 0.216,
+"colour": [
+24,
+24,
+26
+],
+"now": "own new cabin",
+"give": "CL_CabinHard"
+},
+{
+"part": "SteeringWheel_t20_Rim",
+"share": 0.067,
+"colour": [
+255,
+255,
+255
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+},
+{
+"part": "SteeringWheel_t20_Leather",
+"share": 0.063,
+"colour": [
+212,
+214,
+218
+],
+"now": "own new cabin",
+"give": "CL_LuxNappa"
+}
+]
+}
+]

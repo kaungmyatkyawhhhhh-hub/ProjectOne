@@ -472,6 +472,7 @@ guard("Goals", function() Goals.init(ctx) end)
 guard("CarLevels", function() CarLevels.init(ctx) end)
 guard("OnFoot", function() OnFoot.init(ctx) end)
 guard("Doors", function() require(script.Parent:WaitForChild("Doors")).init(ctx) end) -- (2026-11-08) scissor doors (Config.Doors)
+guard("Hop", function() require(script.Parent:WaitForChild("Hop")).init(ctx) end) -- (1 Jan 2027) the big Tri-Stars' bounce key
 guard("Police", function() Police.init(ctx) end)
 local Rob = require(script.Parent:WaitForChild("Rob"))
 guard("Rob", function() Rob.init(ctx, Police) end) -- (26 Dec 2026) what every robbery shares: taps, bag, shutter, streak (before them all)
@@ -549,7 +550,7 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	if player:GetAttribute("Lockup") then
 		return -- (24 Dec) no car in the lockup (server/Crime.lua)
 	end
-	if player:GetAttribute("Rope") or player:GetAttribute("InBlackout") then
+	if player:GetAttribute("Rope") or player:GetAttribute("InBlackout") or player:GetAttribute("InTrolley") then
 		return -- (30 Dec) on the rope of the Sedona Drop (server/SedonaDrop.lua)
 	end
 	if ctx.holdCar and ctx.holdCar(player, opts) then
@@ -892,11 +893,13 @@ guard("Jobs", function() Jobs.init(ctx) end)
 local Care = require(script.Parent:WaitForChild("Care"))
 ctx.care = Care
 guard("Care", function() Care.init(ctx) end)
+guard("Places", function() require(script.Parent:WaitForChild("Places")).init(ctx, require(script.Parent:WaitForChild("Luxe"))) end) -- (1 Jan 2027) the shop fronts of the malls
 guard("Parking", function() require(script.Parent:WaitForChild("Parking")).init(ctx, Police, Towers) end)
 guard("Crime", function() require(script.Parent:WaitForChild("Crime")).init(ctx, Police) end) -- (24 Dec) cops and robbers: arrests, the lockup, street ATMs
 guard("CarJobs", function() CarJobs.init(ctx, Police) end)
 guard("Guns", function() require(script.Parent:WaitForChild("Guns")).init(ctx, Police) end) -- (26 Dec 2026) the two guns, Config.Guns
 guard("Punch", function() require(script.Parent:WaitForChild("Punch")).init(ctx) end) -- (27 Dec 2026) the fist, Config.Punch
+guard("Trolley", function() require(script.Parent:WaitForChild("Trolley")).init(ctx, Police) end) -- (1 Jan 2027) the CB Bank in The Central, Config.Robberies.Trolley
 guard("SedonaDrop", function() require(script.Parent:WaitForChild("SedonaDrop")).init(ctx, Police) end) -- (30 Dec 2026) the robbery on the front of the Sedona, Config.Robberies.Sedona
 guard("CashTruck", function() require(script.Parent:WaitForChild("CashTruck")).init(ctx, Police) end) -- (26 Dec 2026) Config.Robberies.Truck
 guard("Round", function() require(script.Parent:WaitForChild("Round")).init(ctx) end) -- (27 Dec 2026) the side picked at the start, Config.SideStart

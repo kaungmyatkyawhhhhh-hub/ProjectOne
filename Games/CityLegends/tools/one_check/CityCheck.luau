@@ -27,7 +27,7 @@ local LogService = game:GetService("LogService")
 local HttpService = game:GetService("HttpService")
 
 local Check = {}
-Check.VERSION = "17"
+Check.VERSION = "18"
 Check.LIMIT = { SHORT = 180, FULL = 720 }
 local LIVE = "CityLegends_v1"
 local STORE_LINE = 'PlayerData.storeName = "' .. LIVE .. '"'
@@ -107,6 +107,10 @@ function Check.place(b)
 	for k, v in workspace:GetAttributes() do b.want(MAY_STAND[k], "workspace attribute left: " .. k .. " = " .. tostring(v)) end
 	for _, r in { workspace, RS, SS, SSS, game:GetService("ReplicatedFirst"), SP.StarterPlayerScripts, game:GetService("StarterGui"), game:GetService("Lighting") } do
 		for _, d in r:GetChildren() do b.want(string.sub(d.Name, 1, 1) ~= "_" or MAY_NAME[d.Name], "left from a test: " .. d:GetFullName()) end
+	end
+	-- (1 Jan 2027) old map pieces kept for an undo make the place too big to save
+	for _, d in SS:GetChildren() do
+		b.want(not (string.find(d.Name, "Old%d*$") or string.find(d.Name, "Hold%d*$") or string.find(d.Name, "Holding$")), "old pieces left in ServerStorage: " .. d.Name)
 	end
 	for _, d in game:GetService("MaterialService"):GetDescendants() do
 		if d:IsA("MaterialVariant") then b.want(not string.find(d.Name, "^Tw?_"), "test material left: " .. d.Name) end

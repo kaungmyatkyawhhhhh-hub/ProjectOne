@@ -242,7 +242,7 @@ local function step(dt: number)
 	if h and ok then
 		local base = StarterPlayer.CharacterWalkSpeed
 		-- (27 Dec: Punched = somebody's fist pushed him a moment ago, server/Punch)
-		h.WalkSpeed = base * (1 + (SPEED_MULT - 1) * k) * (if player:GetAttribute("Punched") then PunchData.SlowTo else 1) * (slow or 1)
+		h.WalkSpeed = base * (1 + (SPEED_MULT - 1) * k) * (if player:GetAttribute("Punched") then PunchData.SlowTo else 1) * (slow or 1) * ((player:GetAttribute("Push") :: number?) or 1) -- (Push: behind the trolley, server/Trolley)
 		footsteps(h, 1 + (STEP_SPEED - 1) * k, dt)
 		bobT += dt * (6 + 5 * k)
 		h.CameraOffset = if k > 0 and onGround(h) then Vector3.new(math.sin(bobT) * 0.05 * k, math.abs(math.sin(bobT)) * 0.12 * k, 0) else Vector3.zero

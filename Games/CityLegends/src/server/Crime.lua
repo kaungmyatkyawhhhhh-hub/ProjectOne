@@ -23,6 +23,7 @@ local RD = require(Shared:WaitForChild("RobData"))
 local HandData = require(Shared:WaitForChild("HandData"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Jail = require(script.Parent:WaitForChild("Jail"))
+local RedPack = require(script.Parent:WaitForChild("RedPack"))
 
 local DT = 0.2
 
@@ -371,7 +372,69 @@ local function buildAtms()
 		if Rob.on("Locks") then
 			prompt.HoldDuration = 0
 		end
+		-- (1 Jan 2027) "The red pack" (server/RedPack): the notes fly into the street. Quiet or loud: two buttons
+		local rip: ProximityPrompt? = nil
+		local function fly(who: Player, hard: boolean)
+			if user or not prompt.Enabled or not may(who) or RedPack.busy(who) then
+				return
+			end
+			if hard then
+				noise(who)
+			end
+			local all, mine = Luxe.levelBoost(who, math.random(CD.Atm.Min, CD.Atm.Max)), 0
+			user = who
+			prompt.Enabled = false
+			if rip then
+				rip.Enabled = false
+			end
+			local began = RedPack.open(who, {
+				id = a.id,
+				at = at,
+				face = a.face,
+				loud = hard,
+				pay = function(part: number): boolean
+					if closed or not Police.mayRob(who) then
+						return false
+					end
+					share = math.max(0, share - part) -- (somebody may shoot the rest out of it)
+					local total, added = Rob.addLoot(who, math.ceil(all * part), Config.Bank.MaxLoot, loud, "atm")
+					mine += added
+					return total < Config.Bank.MaxLoot
+				end,
+				done = function()
+					user = nil
+					if not closed then
+						broken(who, mine)
+					end
+				end,
+			})
+			if not began then
+				user = nil
+				prompt.Enabled = true
+				if rip then
+					rip.Enabled = true
+				end
+			end
+		end
+		if Rob.on("RedPack") then
+			prompt.ActionText = "Open it quietly"
+			local r = prompt:Clone()
+			r.Name, r.ActionText, r.KeyboardKeyCode, r.UIOffset = "RipAtm", "Rip it open: loud, more money", Enum.KeyCode.Q, Vector2.new(0, 90)
+			prompt.Exclusivity, r.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton, Enum.ProximityPromptExclusivity.OnePerButton
+			r.Triggered:Connect(function(who: Player)
+				fly(who, true)
+			end)
+			r.Parent = box
+			rip = r
+			prompt:GetPropertyChangedSignal("Enabled"):Connect(function()
+				r.Enabled = prompt.Enabled
+			end)
+		end
 		prompt.Triggered:Connect(function(who: Player)
+			if Rob.on("RedPack") then
+				fly(who, false)
+				return
+			end
 			if not prompt.Enabled or not may(who) then
 				return
 			end
@@ -463,6 +526,7 @@ function Crime.init(c: any, police: any)
 	local call: RemoteFunction = ctx.remote("RemoteFunction", "CrimeCall")
 	call.OnServerInvoke = Jail.call
 	Jail.init(ctx, Police, CrimeEvent)
+	RedPack.init(ctx)
 	buildAtms()
 	Police.lock = Jail.lock
 	Police.robbed = robbed

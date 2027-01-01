@@ -317,7 +317,7 @@ end
 ---------------------------------------------------------------------
 -- JOBS
 ---------------------------------------------------------------------
-local JOB_ICON = { delivery = "parcel", taxi = "cars", bus = "bus", police = "star", tea = "cup", fuel = "fuel", dealer = "key", mall = "bag" }
+local JOB_ICON = { delivery = "parcel", taxi = "cars", bus = "bus", police = "star", tea = "cup", fuel = "fuel", dealer = "key", mall = "bag", cafe = "cup", epc = "bolt", fire = "flame", janitor = "house" }
 
 function MenuPages.jobs(M: any)
 	local win = M.window("JOBS")
@@ -383,7 +383,7 @@ function MenuPages.jobs(M: any)
 			rankLine = line(b, "", q(54, 27), q(20, 12), SOFT, { Size = UDim2.new(1, -q(116, 54), 0, q(26, 16)) })
 			payLine = line(b, "", q(96, 44), q(22, 12.5), Pack.MONEY)
 			line(b, job.where, q(128, 60), q(19, 11.5))
-			whatLine = line(b, JD.What[job.id] or "", q(156, 75), q(18, 11.5))
+			whatLine = line(b, JD.Short[job.id] or JD.What[job.id] or "", q(156, 75), q(18, 11.5))
 		end
 		title.Name = "Title"
 		local low, h = q(14, 7), if tall then q(72, 42) else q(62, 34)
@@ -441,7 +441,7 @@ function MenuPages.jobs(M: any)
 					M.close()
 				elseif res.base then
 					-- (26 Dec) the server has put you at the job's base, in its car
-					UI.toast(if job.id == "police" then "Catch wanted players: red stars on the map" else job.name .. ": you're on the job. Follow the gold ring", Pack.GOLD)
+					UI.toast(if job.id == "police" then "Catch wanted players: red stars on the map" elseif job.kind == "work" then JD.What[job.id] else job.name .. ": you're on the job. Follow the gold ring", Pack.GOLD)
 					M.close()
 				elseif job.id == "police" and (Driving.isDriving() or player.Character) then
 					-- (24 Dec) already in the city: straight into the patrol car

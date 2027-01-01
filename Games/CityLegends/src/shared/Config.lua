@@ -135,6 +135,9 @@ Config.Robberies = {
 	Streak = true, -- one bag after the other without being caught pays more
 	Truck = true, -- the cash truck on Kabar Aye Pagoda Road
 	LightsOut = game:GetService("RunService"):IsStudio(), -- (31 Dec, in Studio only until the owner said yes) the CB Bank in the dark: shared/LightsOutData; false = the vault's wheel and the carts as before
+	Trolley = game:GetService("RunService"):IsStudio(), -- (1 Jan 2027, in Studio only until the owner said yes) "The last shutter": the CB Bank in The Central (shared/TrolleyData, needs the map part CentralBank)
+	RedPack = game:GetService("RunService"):IsStudio(), -- (1 Jan 2027, Studio only) ATMs: the notes fly into the street, run after them (shared/RedPackData)
+	Hum = game:GetService("RunService"):IsStudio(), -- (1 Jan 2027, Studio only) the Gems Museum: the floor hums when you run (shared/HumData)
 	Sedona = true, -- (30 Dec) the Sedona Drop: on a rope down the front of the hotel (shared/SedonaData)
 	Jump = game:GetService("RunService"):IsStudio(), -- (27 Dec, a test: in Studio only) NEXT on the pay card brings you and your car to the next robbery: you only drive with a full bag
 }
@@ -2051,7 +2054,16 @@ Config.Jobs = (function()
 				ranks = { "Table Boy", "Tea Maker", "Head Brewer", "Shop Manager", "Tea House Owner" } },
 			{ id = "fuel", name = "Fuel Station", kind = "post", where = "Kabar Aye Fuel (the flyover station)", post = v(34603.22, 62.31, 29138.33), paycheck = 200,
 				ranks = { "Pump Attendant", "Cashier", "Shift Lead", "Station Manager", "Station Owner" } },
-			{ id = "dealer", name = "Dealership Staff", kind = "post", where = "Rider Auto, Kabar Aye", post = v(35424.4, 38.56, 22405.2), paycheck = 200,
+			-- (1 Jan 2027) kind "work": done with the hands, numbers and places in shared/WorkData; xpPer = job XP for a dollar of work
+			{ id = "cafe", name = "Cafe", kind = "work", where = "Cafe terrace, The Central", paycheck = 100, xpPer = 0.025,
+				ranks = { "Dishwasher", "Waiter", "Barista", "Head Barista", "Cafe Owner" } },
+			{ id = "epc", name = "EPC Electrician", kind = "work", where = "Power boxes round Inya Lake", paycheck = 100, xpPer = 0.025,
+				ranks = { "Cable Carrier", "Apprentice", "Electrician", "Line Chief", "Grid Engineer" } },
+			{ id = "fire", name = "Firefighter", kind = "work", where = "Central Fire Station", paycheck = 100, xpPer = 0.025,
+				ranks = { "Volunteer", "Firefighter", "Lead Firefighter", "Lieutenant", "Fire Captain" } },
+			{ id = "janitor", name = "Cleaner", kind = "work", where = "Myanmar Plaza, ground floor", paycheck = 100, xpPer = 0.025,
+				ranks = { "New Cleaner", "Floor Cleaner", "Shift Cleaner", "Floor Chief", "Building Manager" } },
+			{ id = "dealer", name = "Car Dealer", kind = "work", where = "TTAS showroom", paycheck = 100, xpPer = 0.025,
 				ranks = { "Car Washer", "Sales Associate", "Senior Sales", "Sales Manager", "General Manager" } },
 			{ id = "mall", name = "Mall Shop", kind = "post", where = "Golden Thread Boutique, Myanmar Plaza", post = v(34778, 40.5, 27640), paycheck = 200,
 				ranks = { "Shop Helper", "Sales Clerk", "Senior Clerk", "Floor Manager", "Boutique Owner" } },
@@ -2061,7 +2073,8 @@ Config.Jobs = (function()
 		-- stay in List's data below (moved to Off) so they come back by adding their id here. A save on an Off job is cleared
 		-- by JobRules (an unknown cur). Delivery = the new-player guide's job, Taxi = the Yangon car job, Tea Shop = the AFK post.
 		-- (24 Dec, owner: cops and robbers) City Police = the other side of the robberies (server/Crime.lua)
-		Live = { delivery = true, taxi = true, tea = true, police = true },
+		-- (1 Jan 2027, owner: "we need to add the jobs from southwest florida") five more; the cafe takes the tea shop's place
+		Live = { delivery = true, taxi = true, police = true, cafe = true, epc = true, fire = true, janitor = true, dealer = true },
 		BusStops = {
 			{ name = "Myanmar Plaza", pos = v(34538.1, 40.36, 27663.0) },
 			{ name = "Inya Lake", pos = v(34598.9, 45.33, 27203.8) },

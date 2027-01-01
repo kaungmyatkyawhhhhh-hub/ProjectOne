@@ -16,9 +16,19 @@ local function kerb(along: number): CFrame
 	return CFrame.lookAt(p, p + way)
 end
 
+-- on the kerb lane in front of the Central Fire Station (its front 35925.3, 44576.9), with the traffic: tools/jobs/fire_spot.py
+local function engine(x: number, z: number): CFrame
+	local p = Vector3.new(x, 23.1, z)
+	return CFrame.lookAt(p, p + Vector3.new(-0.031, 0, 1))
+end
+local FIRE = { engine(35986.3, 44576.9), engine(35987.0, 44553.1), engine(35985.5, 44600.8) }
+
 return {
 	police = if JailData.On then JailData.Patrol else nil,
 	taxi = { spot(-196, 0.12, 16, 0, -1), spot(-184, 0.12, 16, 0, -1), spot(-208, 0.12, 16, 0, -1), spot(-208, 0.12, -1, -1, 0) }, -- (the bay at -172 has a waiting taxi: tools/jail_kit/rank_life.py)
 	delivery = { spot(-256, 0.12, 6, 0, -1), spot(-236, 0.12, 6, 0, -1), spot(-276, 0.12, 6, 0, -1) },
 	tea = { kerb(0), kerb(22), kerb(-22) },
+	-- (1 Jan 2027) the power company's crew parks in the parcel depot's yard; the cafe, the cleaner and the car dealer start on foot (server/Work.base)
+	epc = { spot(-276, 0.12, 6, 0, -1), spot(-256, 0.12, 6, 0, -1), spot(-236, 0.12, 6, 0, -1) },
+	fire = FIRE,
 } :: { [string]: { CFrame } }

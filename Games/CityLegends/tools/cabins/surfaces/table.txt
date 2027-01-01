@@ -1,0 +1,64 @@
+rank, car, how much of what the driver sees wears the wrong surface, what to give (split = one printed part that holds several surfaces: resurface.py with a small design like cars/bentz_s680.py)
+ 1 ferrara_458spider        100%  split 74%, LuxNappa 15%, LuxTwill 11%
+ 2 bentz_sls                100%  split 96%, LuxTwill 3%, LuxNappa 1%
+ 3 ferrara_599              100%  split 67%, LuxNappa 18%, LuxTwill 14%
+ 4 bentz_gls                100%  LuxNappa 83%, split 17%
+ 5 bentz_sl65bs             100%  split 84%, LuxNappa 13%, LuxTwill 2%
+ 6 lambrini_svj63            99%  split 69%, LuxPile 18%, LuxNappa 12%
+ 7 ferrara_458speciale       98%  split 73%, LuxNappa 15%, LuxTwill 10%
+ 8 lambrini_lp640            98%  split 60%, LuxTwill 19%, LuxNappa 19%
+ 9 porsha_gt3                98%  split 78%, LuxNappa 15%, LuxTwill 5%
+10 astin_dbx                 98%  split 75%, LuxNappa 17%, LuxTwill 6%
+11 audy_r8_4s                98%  split 80%, LuxNappa 13%, LuxTwill 4%
+12 lambrini_countach         98%  split 87%, LuxNappa 11%
+13 lambrini_urusp            98%  split 66%, LuxNappa 16%, LuxTwill 15%
+14 bnw_m5_f90                98%  split 74%, LuxNappa 16%, LuxTwill 7%
+15 lambrini_sto              97%  split 62%, LuxTwill 22%, LuxNappa 13%
+16 lambrini_lp670            96%  split 76%, LuxNappa 12%, LuxTwill 9%
+17 ferrara_california        96%  split 81%, LuxNappa 15%
+18 mclaran_12c               96%  split 82%, LuxNappa 13%
+19 lambrini_revuelto         96%  split 61%, LuxTwill 20%, LuxNappa 15%
+20 lambrini_performante      95%  split 72%, LuxNappa 23%
+21 lambrini_sterrato         94%  split 82%, LuxNappa 12%
+22 dearb_focus_rs            93%  LuxNappa 56%, split 31%, LuxSatin 7%
+23 bnw_m5_e60                92%  LuxNappa 76%, LuxSatin 13%, split 3%
+24 bnw_330i_g20              88%  LuxNappa 48%, split 38%, LuxTwill 2%
+25 lambrini_huracan          87%  split 74%, LuxNappa 13%
+26 bugotti_chiron            86%  LuxNappa 58%, LuxTwill 15%, split 10%, LuxSatin 4%
+27 bentlee_contgt            86%  LuxNappa 44%, split 34%, LuxTwill 9%
+28 lambrini_lp700            85%  split 73%, LuxNappa 12%
+29 bentlee_bentayga          82%  split 66%, LuxNappa 14%, LuxSatin 2%
+30 bnw_m3_e92                78%  split 55%, LuxNappa 18%, LuxTwill 4%
+31 audy_r8                   73%  split 57%, LuxNappa 12%, LuxTwill 4%
+32 audy_r8_lw                71%  LuxNappa 40%, split 24%, LuxTwill 7%
+33 lambrini_lp560            44%  LuxNappa 29%, split 13%, LuxTwill 2%
+34 lambrini_lp570            43%  LuxTwill 19%, LuxNappa 11%, split 11%, LuxSatin 2%
+35 lambrini_lp750            38%  LuxTwill 14%, LuxNappa 14%, CabinHard 5%, split 5%
+36 bugotti_veyron            33%  LuxNappa 12%, CabinHard 10%, LuxSatin 10%
+37 lambrini_svj              31%  LuxTwill 19%, LuxNappa 12%
+38 ronin_cp9a                29%  CabinHard 65%, LuxNappa 18%
+39 toyoka_ae86               28%  CabinHard 40%, LuxNappa 34%, LuxPile 8%
+40 ronin_cp9a_champ          28%  CabinHard 62%, LuxNappa 18%
+41 ronin_ct9a                27%  CabinHard 62%, LuxNappa 16%
+42 toyoka_chaser             27%  CabinHard 55%, LuxNappa 14%, LuxPile 7%
+43 nisun_gtr                 26%  LuxNappa 44%, CabinHard 19%, LuxPile 13%
+44 pleiad_gdb                26%  CabinHard 55%, LuxNappa 20%
+45 toyoka_supra_mk4          25%  LuxNappa 46%, CabinHard 25%
+46 lexis_lx570               25%  LuxNappa 61%, LuxPile 10%
+47 pleiad_gc8                24%  CabinHard 58%, LuxNappa 12%
+48 nisun_r34                 23%  CabinHard 50%, LuxNappa 11%, LuxTwill 2%
+49 ronin_cz4a                23%  CabinHard 46%, LuxNappa 20%
+50 bnw_m4_f82                22%  LuxNappa 57%, LuxTwill 2%
+51 nisun_350z                22%  CabinHard 50%, LuxNappa 14%
+52 bentz_g63                 22%  LuxNappa 63%
+53 nisun_gtr_nismo           22%  LuxNappa 43%, CabinHard 19%
+54 lexis_lfa                 19%  LuxNappa 30%, CabinHard 21%, LuxSatin 2%
+55 bentz_cla45               18%  CabinHard 31%, LuxNappa 22%
+56 pleiad_zc6                16%  CabinHard 34%, LuxNappa 13%
+57 bentz_cls63s              16%  LuxNappa 46%
+58 bnw_m3_f80                15%  CabinHard 28%, LuxNappa 16%
+59 bugotti_veyron_sport      15%  LuxNappa 12%, LuxSatin 2%, CabinHard 1%
+60 bugotti_veyron_top        15%  LuxNappa 12%, LuxSatin 2%, CabinHard 1%
+61 bugotti_chiron_supersport  14%  LuxNappa 11%, split 2%, LuxSatin 2%
+62 bugotti_chiron_pursport   12%  LuxNappa 11%, split 2%
+63 lexis_lfa_circuit         12%  CabinHard 22%, LuxNappa 13%

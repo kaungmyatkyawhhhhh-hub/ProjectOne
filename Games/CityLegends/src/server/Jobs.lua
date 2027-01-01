@@ -34,6 +34,8 @@ local JobBases = require(Shared:WaitForChild("JobBases"))
 local FirstDrive = require(Shared:WaitForChild("FirstDrive"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Jail = require(script.Parent:WaitForChild("Jail"))
+local WorkData = require(Shared:WaitForChild("WorkData"))
+local Work = require(script.Parent:WaitForChild("Work")) -- (1 Jan 2027) the hands-on jobs, kind "work"
 
 local J = Config.Jobs
 local GOLD = Config.Theme.Accent2
@@ -45,10 +47,12 @@ type Live = { duty: number, task: Task?, lastTask: number, lastCall: number, tic
 	shift: number, askAt: number?, asleep: boolean?, serveAt: number, vehAt: number, rejoining: boolean?, drove: boolean? }
 local live: { [Player]: Live } = {}
 local ctx: any
+local OnFoot: any = nil
 local Push: RemoteEvent
 -- (31 Dec) tickets had no limit: two friends could make $54,000 an hour each and more. Before Double Pay and 2x Cash
 local ticketHours = HourCap.new(60000)
 local taskHours = HourCap.new(J.TaskHour) -- (1 Jan 2027) fares and patrol points too
+local workHours = HourCap.new(WorkData.Hour) -- the five hands-on jobs together
 local earnMult: ((Player, string) -> number)? = nil -- (server/Store.lua's, when it's in the place)
 
 local function flat(a: Vector3, b: Vector3): number
@@ -77,6 +81,10 @@ local function saved(player: Player): any
 	end
 	if type(s.xp) ~= "table" then
 		s.xp = {}
+	end
+	if JobRules.byId(J, "cafe") and not JobRules.byId(J, "tea") then -- (1 Jan 2027) who served tea goes on at the cafe, with his rank
+		s.xp.cafe = s.xp.cafe or s.xp.tea
+		s.cur = if s.cur == "tea" then "cafe" else s.cur
 	end
 	for id, n in s.xp do
 		-- (27 Nov) jobs switched off for release (Config.Jobs.Off) keep their XP for when they come back
@@ -318,6 +326,31 @@ local function setOfficer(player: Player, s: any)
 	end
 end
 
+-- the hands-on job he has: server/Work.lua and client/WorkClient read it
+local function setWork(player: Player, s: any)
+	local job = s and JobRules.byId(J, s.cur)
+	local id = if job and job.kind == "work" and WorkData.On then job.id else nil
+	if player:GetAttribute("WorkJob") ~= id then
+		player:SetAttribute("WorkJob", id)
+	end
+end
+
+-- a piece of work is done (Work.lua): amount = at rank 1; the limit counts it without Double Pay
+local function workPaid(player: Player, amount: number, name: string): number
+	local s = saved(player)
+	local job = s and JobRules.byId(J, s.cur)
+	if not (s and job and job.kind == "work") then
+		return 0
+	end
+	local worth = workHours:take(player.UserId, math.floor(amount * JobRules.mult(J, (JobRules.rank(J, s.xp[job.id] or 0))) + 0.5), os.clock())
+	local cash = pay(player, worth * (if double(player) then J.DoublePayMult else 1))
+	L(player).lastTask = os.clock()
+	addXp(player, s, job, math.max(1, math.floor(amount * job.xpPer + 0.5)))
+	ctx.note(player, "jobtasks", 1)
+	push(player, { kind = "work", name = name, cash = cash })
+	return cash
+end
+
 -- close to a wanted player: that is work (no "off duty" in the middle of a chase)
 function Jobs.officerBusy(player: Player)
 	L(player).lastTask = os.clock()
@@ -411,7 +444,7 @@ local function buildCenter()
 	end
 	text("LEGENDS", 120, 110, 100, Color3.new(1, 1, 1), Enum.Font.GothamBlack)
 	text("JOB CENTER", 230, 100, 86, GOLD, Enum.Font.GothamBlack)
-	text("Delivery · Taxi · Tea Shop · City Police", 400, 200, 40, Color3.fromRGB(200, 200, 210), Enum.Font.Gotham)
+	text("Delivery · Taxi · City Police · Cafe · EPC · Fire · Cleaner · Car Dealer", 400, 200, 40, Color3.fromRGB(200, 200, 210), Enum.Font.Gotham)
 	text("5 RANKS · PAYCHECK EVERY MINUTE", 650, 60, 40, GOLD, Enum.Font.GothamBold)
 	-- the counter in front
 	part(model, Vector3.new(8, 3.4, 1.6), at(0, 2.2, -0.6), wood, Enum.Material.Wood)
@@ -482,12 +515,18 @@ end
 -- (26 Dec, owner: "all the jobs should have a base") the job starts at its base, in its car (shared/JobBases). Not in the
 -- middle of something, not while the police want you, not in a new player's first drive
 local function atBase(player: Player, id: string): boolean
-	if not JobBases[id] or FirstDrive.running(player) or player:GetAttribute("Guide") or player:GetAttribute("Lockup") or player:GetAttribute("Loot") then
+	if not (JobBases[id] or Work.base(id)) or FirstDrive.running(player) or player:GetAttribute("Guide") or player:GetAttribute("Lockup") or player:GetAttribute("Loot") then
 		return false
 	end
 	return ((player:GetAttribute("Wanted") :: number?) or 0) == 0 and not ctx.isBusy(player) and not ctx.onCarJob(player)
 end
 local function toBase(player: Player, id: string)
+	local foot = Work.base(id)
+	if foot then -- (on foot: the cafe, the mall, the showroom)
+		ctx.despawn(player)
+		OnFoot.standUp(player, foot)
+		return
+	end
 	local at = Jail.freeSpot(JobBases[id])
 	local v = JD.Vehicles[id]
 	if v then
@@ -536,6 +575,7 @@ handlers.take = function(player, id, now)
 	end
 	s.cur = job.id
 	setOfficer(player, s)
+	setWork(player, s)
 	local lv = L(player)
 	lv.duty, lv.lastTask, lv.shift, lv.askAt, lv.asleep = 0, os.clock(), 0, nil, false
 	lv.task = newTask(player, job.id, nil)
@@ -560,6 +600,7 @@ function Jobs.leave(player: Player, swap: boolean?): boolean
 	end
 	s.cur = nil
 	setOfficer(player, s)
+	setWork(player, s)
 	local lv = L(player)
 	lv.task, lv.duty, lv.onDuty, lv.shift, lv.askAt, lv.asleep = nil, 0, false, 0, nil, false
 	if swap then
@@ -672,8 +713,6 @@ end
 -- server if that fails) with the job in the teleport data; on arrival they stand at their post, on duty.
 -- (the car is not brought back: getting into a car takes you off your feet; the garage has it)
 ---------------------------------------------------------------------
-local OnFoot: any = nil
-
 local function restore(player: Player, d: any): boolean
 	if type(d) ~= "table" or d.v ~= 1 or type(d.at) ~= "number" or math.abs(os.time() - d.at) > JD.RejoinMaxAge then
 		return false
@@ -820,6 +859,7 @@ local function tick(player: Player)
 	local job = s and JobRules.byId(J, s.cur)
 	local lv = L(player)
 	setOfficer(player, s)
+	setWork(player, s)
 	if not (s and job) then
 		lv.onDuty = false
 		player:SetAttribute("OnPost", nil)
@@ -856,6 +896,8 @@ local function tick(player: Player)
 				push(player, { kind = "offshift" })
 			end
 		end
+	elseif job.kind == "work" then
+		onDuty = Work.onDuty(player)
 	else
 		local root = carRoot(player)
 		if root and not lv.task and job.id ~= "delivery" then
@@ -934,6 +976,7 @@ function Jobs.init(c: any)
 	buildCenter()
 	buildServePrompts()
 	OnFoot = require(script.Parent:WaitForChild("OnFoot"))
+	Work.init(ctx, workPaid)
 	-- back from the idle rejoin: at your post, on duty
 	local function joined(player: Player)
 		local ok, d = pcall(function()
