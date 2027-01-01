@@ -246,6 +246,20 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolea
 		MAY_NAME[KEEP] = true -- (this run's own lock)
 		Check.place(b)
 		MAY_NAME[KEEP] = nil
+		-- (2 Jan: the copy with opening doors had lost pictures in nine cars: bare white plastic in the SVJ's cabin)
+		local CM = game.ReplicatedStorage.CarModels
+		for _, twin in CM:GetChildren() do
+			local base = CM:FindFirstChild((string.gsub(twin.Name, "@doors$", "")))
+			if not base or base == twin then continue end
+			local wears = {}
+			for _, d in base:GetDescendants() do if d:IsA("MeshPart") and d.TextureID ~= "" and d.MaterialVariant == "" then wears[d.Name] = true end end
+			for _, d in twin:GetDescendants() do
+				if d:IsA("MeshPart") and wears[d.Name] and d.TextureID == "" and d.MaterialVariant == "" and not string.find(d.Name, "SeeThrough") and not d:FindFirstChildOfClass("SurfaceAppearance") then
+					local hex = d.Color:ToHex()
+					b.want(hex ~= "ffffff" and hex ~= "a3a2a5", twin.Name .. "." .. d.Name .. " lost its picture")
+				end
+			end
+		end
 	end))
 	for _, p in plants do if p.undo then p.undo() end end
 	local before = {}

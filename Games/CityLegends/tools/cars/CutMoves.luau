@@ -317,8 +317,9 @@ local function upload(em, name)
 	error("upload " .. name .. ": " .. why)
 end
 local function wear(p, id, size, cf)
+	local tex = p.TextureID -- (2 Jan: ApplyMesh empties it; nine cars had lost a picture)
 	p:ApplyMesh(AS:CreateMeshPartAsync(Content.fromAssetId(id), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = p.RenderFidelity }))
-	p.Size, p.CFrame = size, cf
+	p.Size, p.CFrame, p.TextureID = size, cf, tex
 end
 
 ---------------------------------------------------------------- one car
@@ -696,9 +697,9 @@ function CM.undo(ids)
 				end
 				local old, cf = p:GetAttribute("MeshBeforeMove"), p:GetAttribute("MoveOldCFrame")
 				if old then
-					local size, at = p.Size, p.CFrame
+					local size, at, tex = p.Size, p.CFrame, p.TextureID
 					p:ApplyMesh(AS:CreateMeshPartAsync(Content.fromUri(old), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = p.RenderFidelity }))
-					p.Size, p.CFrame = size, at
+					p.Size, p.CFrame, p.TextureID = size, at, tex
 					p:SetAttribute("MeshBeforeMove", nil)
 				end
 				if cf then

@@ -1,6 +1,6 @@
 --!nocheck
 --[[ CabinMat35 (Studio, Edit): real materials in the cabins (owner, 2 Jan 2027: "the cars interiors too"). Data: build/swarm35/cabin_pbr/HANDOVER.md.
-	local M = loadstring(source)() M.split = loadstring(UvSplit35)()
+	local M = loadstring(source)() M.split = loadstring(UvSplit35b)() (the DBX: UvSplit35)
 	M.cut("astin_dbx")          faces on one dot of the picture -> a part of their own (uploads meshes)
 	M.go("astin_dbx", ids)      pictures and variants; M.check(car, ids) must say 0 bad; M.undo(car)
 A row: part name, `pic` = only a part wearing this picture, v = variant + c colour, or maps n/r/m (k = new colour picture, "" = none). ]]
@@ -27,6 +27,43 @@ local ROWS = {
 		Body_Chrome = { maps("", nil, "plain_satin_r", "plain_white", { 198, 199, 201 }) },
 		Body_Fabric = { v("CL_LuxLining", { 200, 190, 173 }) },
 		Body_Textures_A = { maps("lc300_textures_c", "lc300_textures_n", "lc300_textures_r") },
+	},
+	bentlee_contgt = {
+		Body_Leather = { v("CL_LuxNappa", { 132, 40, 38 }) },
+		Body_Belt = { v("CL_LuxNappa", { 132, 40, 38 }) },
+		Body_Leather2 = { v("CL_LuxNappa", { 40, 40, 42 }) },
+		Body_Cabin2 = { v("CL_CabinSuede", { 140, 34, 32 }) },
+		Body_Cabin4 = { v("CL_LuxPile", { 38, 38, 40 }) },
+		Body_Carbon = { v("CL_LuxTwill", { 58, 58, 61 }) },
+		Body_Trim2 = { v("CL_LuxSatin", { 110, 111, 115 }) },
+		Body_Grille = { v("CL_LuxHoles", { 40, 40, 42 }) },
+		SteeringWheel_t16 = { v("CL_CabinHard", { 36, 36, 38 }, "139354659829850") },
+		Body_Cabin = { maps("bent_cabin_c", "bent_cabin_n", "bent_cabin_r", "bent_cabin_m") },
+		["SteeringWheel_t16.001"] = { maps("bent_wheel_c", nil, "bent_wheel_r", "bent_wheel_m", nil, "105148896051601") },
+		Body_Cabin5 = { maps("bent_wheel_c", nil, "bent_wheel_r", "bent_wheel_m", nil, "105148896051601") },
+	},
+	bugotti_chiron = {
+		Body_ChironMI_Cabin_Leather_A = { v("CL_LuxNappa", { 181, 128, 90 }) },
+		Body_ChironMI_Cabin_Suede_A1 = { v("CL_LuxPile", { 150, 104, 72 }) },
+		SteeringWheel_t16 = { v("CL_LuxTwill", { 58, 58, 61 }, "79458979373462") },
+	},
+	bugotti_veyron = {
+		Body_CUERO = { v("CL_LuxNappa", { 38, 38, 40 }) },
+		Body_CUERO_NEG = { v("CL_LuxNappa", { 38, 38, 40 }) },
+		SteeringWheel_t13 = { v("CL_LuxNappa", { 38, 38, 40 }, "76745121905719") },
+		Body_MOTOSO = { v("CL_LuxLining", { 150, 150, 152 }) },
+		Body_MOTOSO_NEGRO = { v("CL_LuxPile", { 40, 40, 42 }) },
+		Body_PLASTIC = { v("CL_CabinHard", { 36, 36, 38 }) },
+		Body_PLASTIC_COLOR_2 = { v("CL_LuxNappa", { 128, 128, 130 }) },
+		Body_METAL_INTERIOR = { v("CL_LuxSatin", { 150, 151, 154 }) },
+	},
+	audy_r8 = {
+		["SteeringWheel_t17.002"] = { v("CL_LuxNappa", { 36, 37, 39 }, "108078589554023") },
+	},
+	dearb_focus_rs = {
+		Body_Leather2 = { v("CL_LuxNappa", { 36, 36, 38 }) },
+		Body_Suede = { v("CL_CabinSuede", { 44, 44, 47 }) },
+		Body_Cabin3 = { v("CL_LuxLining", { 44, 44, 46 }) },
 	},
 }
 local MS = game:GetService("MaterialService")

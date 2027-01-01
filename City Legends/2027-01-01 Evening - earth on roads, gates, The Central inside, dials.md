@@ -87,3 +87,12 @@ Open, best first: Rider's cut steel arms, Novotel's grey box, Junction City's bl
 - Of all cabin parts 256 have full materials, 301 a shared material, 278 only a picture, 26 nothing. Worst: astin_dbx, toyoka_lc300, bentlee_contgt, chiron, veyron, audy_r8.
 - **Dot test first:** in many imported cars nearly all leather sits on ONE dot of the picture, so no bump picture can work. Cut those faces out into their own part (no vertex moves) and give them a shared material: `tools/cars/UvSplit35.luau`, then `CabinMat35.luau`.
 - Shared materials (`CL_LuxNappa`, `CL_LuxHoles`, `CL_LuxTwill`…) give better grain and cost no memory; own pictures only for seams, buttons and metal.
+
+## Cabins with real materials: seven cars (2 January)
+Owner: "the cars interiors too, not just the famous buildings". Done and looked at in a Play: DBX (day and night), Focus RS, Bentlee, Chiron, Veyron, R8, SVJ. Tool: `tools/cars/CabinMat35.luau` + `UvSplit35b.luau` (pack asset 132433039282836). The next twelve cars are being prepared offline.
+- **Why cabins looked like plastic:** in many imported cars about 90 % of the leather sits on ONE dot of the picture. Cure: cut the part by that dot, then give it a shared material (leather, cloth, carpet, carbon, satin metal). Costs almost no new pictures.
+- **Light metal looks like white plastic in our light.** Dark satin = `CL_LuxSatin` (74,75,79); bright milled aluminium = (112,113,117), never above 120.
+- **Old fault found:** `ApplyMesh` empties a part's `TextureID`. The copies with opening doors had lost pictures in nine cars; the SVJ had a bare white console, and the GC8 trim and the Veyron paddles too. Put back, `CutMoves` repaired, and the one-button check now looks for it in every car (row "place").
+- **Only work on cars players can drive** (`Cars.List`). The LC300 and Alfard are retired: the work on the LC300 was taken out again.
+- GC8: the badge floated in front of the horn cup; now it sits inside the ring (`BadgeSpots`).
+- Still there: "V10" and the navigation name in the R8's picture, "Chiron" script on its seats, small "SVJ" letters, word plates on two glove boxes.
