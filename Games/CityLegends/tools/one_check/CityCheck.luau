@@ -643,11 +643,13 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.want(held == true, "the ATM's button: " .. tostring(held))
 		-- (1 Jan 2027: the owner wanted an ATM's money at once as cash, no bag)
 		-- the notes fly out and land up to a few steps away: he walks for them, as a player does (standing still he sometimes got none)
-		local step = 0
-		b.want(wait(14, function()
-			step += 1
-			local a = step * 0.9
-			local foot = (box :: BasePart).CFrame * Vector3.new(math.sin(a) * 5, 0, -6 + math.cos(a * 0.7) * 2)
+		-- (a loud one throws them 7 to 32 studs out and 36 to each side: a zigzag at 24 studs/s over the near half, under the server's limit)
+		local began = os.clock()
+		b.want(wait(18, function()
+			local run = (os.clock() - began) * 24
+			local lane, along = run // 36, run % 36
+			local x = if lane % 2 == 0 then along - 18 else 18 - along
+			local foot = (box :: BasePart).CFrame * Vector3.new(x, 0, -8 - (lane % 4) * 5)
 			player.Character:PivotTo(CFrame.new(foot.X, player.Character:GetPivot().Y, foot.Z))
 			return data().Cash > before
 		end), "the ATM gave no cash")
