@@ -31,7 +31,7 @@ function K.phone()
 	local W, H = 812, 375
 	local cam = workspace.CurrentCamera.ViewportSize
 	for _, g in p.PlayerGui:GetChildren() do
-		if g:IsA("ScreenGui") and g.Name ~= "HudWarm" and g.Name ~= "Freecam" then
+		if g:IsA("ScreenGui") and g.Name ~= "HudWarm" and g.Name ~= "Freecam" and g.Name ~= "MapWindow" then -- (the map window measures the real screen as it opens)
 			local phone = g:FindFirstChild("PhonePreview")
 			if not phone then
 				phone = Instance.new("Frame")

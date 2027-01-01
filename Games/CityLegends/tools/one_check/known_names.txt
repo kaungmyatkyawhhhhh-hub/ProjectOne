@@ -1,9 +1,12 @@
 src/client/CarFinish.lua: MeshPart
 src/client/CarJobsClient.lua: ProximityPrompt
+src/client/CarRadio.lua: EqualizerSoundEffect
+src/client/CarRadio.lua: Sound
 src/client/CarScreens.lua: cur (used above its local)
 src/client/CarSkin.lua: Decal
 src/client/CustomsClient.lua: Light
 src/client/CustomsClient.lua: MeshPart
+src/client/Driving/init.lua: Attachment
 src/client/Driving/init.lua: Texture
 src/client/FirstCustomer.lua: foot (used above its local)
 src/client/FirstCustomer.lua: grounded (used above its local)
@@ -19,7 +22,6 @@ src/client/LookFx.lua: Beam
 src/client/Penthouse.client.lua: ImageButton
 src/client/Penthouse.client.lua: SurfaceGui
 src/client/PrisonBits.lua: Sound
-src/client/RearScreens.lua: SurfaceGui
 src/client/RearScreens.lua: trip (used above its local)
 src/client/RoadWear.lua: Attachment
 src/client/RoadWear.lua: Beam

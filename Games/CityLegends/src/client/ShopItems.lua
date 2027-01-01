@@ -52,6 +52,9 @@ ShopItems.ART = {
 	jobshot_dealer = "rbxassetid://84655268699083",
 	jobshot_fire = "rbxassetid://103845236522301",
 	jobshot_epc = "rbxassetid://135447178537762",
+	jobshot_taxi = "rbxassetid://135027499614459",
+	jobshot_delivery = "rbxassetid://135859971038485",
+	jobshot_police = "rbxassetid://84546365857354",
 	menu_garage = "rbxassetid://94568067290806",
 	menu_house = "rbxassetid://97732416986202",
 	-- (tools/ui_pack/menu_photos.py: HOUSES and the daily tasks)

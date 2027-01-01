@@ -954,7 +954,9 @@ local function wirePoints(a: Vector3, b: Vector3, sag: number): { Vector3 }
 end
 
 -- a wire from a to b, unless it would touch something; returns its points when built
-local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: number, sagK: number, color: Color3?): { Vector3 }?
+local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: number, sagK: number, color: Color3?, tex: any?): { Vector3 }?
+	local wide = width
+	width = if tex then tex.clear else width -- (1 Jan 2027: a strip with several wires is mostly air)
 	local sag = (b - a).Magnitude * sagK
 	local pts = wirePoints(a, b, sag)
 	for _, q in pts do
@@ -962,7 +964,8 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 			return nil
 		end
 		-- (Play, 25 Nov: a top wire ran through the next road's pole) my own poles, away from this wire's two ends
-		if (q - a).Magnitude > 1 and (q - b).Magnitude > 1 and nearPole(q, W / 2 + width / 2 + 0.25) then
+		local own = if tex then 9 else 1 -- (the transformer hangs its wires between its own two legs)
+		if (q - a).Magnitude > own and (q - b).Magnitude > own and nearPole(q, W / 2 + width / 2 + 0.25) then
 			return nil
 		end
 	end
@@ -1001,10 +1004,16 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 	local beam = Instance.new("Beam")
 	beam.Attachment0, beam.Attachment1 = a0, a1
 	beam.CurveSize0, beam.CurveSize1 = (p1 - a).Magnitude, (b - p2).Magnitude
-	beam.Width0, beam.Width1 = width, width
+	beam.Width0, beam.Width1 = wide, wide
 	beam.Color = ColorSequence.new(color or CABLE)
 	beam.Transparency = NumberSequence.new(0) -- (a Beam starts half see-through)
-	if width > 0.15 and not color then
+	if tex then
+		beam.Name = tex.name or "Beam"
+		beam.Texture = tex.id
+		beam.TextureMode = Enum.TextureMode.Static
+		beam.TextureLength = tex.len
+		beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	elseif width > 0.15 and not color then
 		-- (26 Dec: the thick bundles were flat strips) twisted strands with air between them
 		beam.Texture = BUNDLE
 		beam.TextureMode = Enum.TextureMode.Static
@@ -1160,6 +1169,153 @@ end
 -- a flyover lamp post: the kit's single-arm pole on the parapet, its arm out over the lanes
 local function buildDeckLamp(m: Instance, p, base: Vector3)
 	kitLamp(m, "lamp1", CFrame.lookAt(base, base - p.right))
+end
+
+---------------------------------------------------------------------
+-- (1 Jan 2027, owner: "the cable poles are not realistic") real poles: ReplicatedStorage.RoadsideKit.Poles (poles_edit.luau; study:
+-- build/swarm35/poles). Same places, same lamps. One mesh part a pole instead of six to nine. Kinds: pole_main (11 m timber, 11 kV
+-- arm), pole_side (9 m concrete), pole_trafo (two legs, the first on the spot), pole_corner (two poles, the big tangle). Needs more
+-- room than the old pole above 27 studs: where it has none the 9 m one stands. Attribute Box = "x0,z0,x1,z1": only in there (a try).
+---------------------------------------------------------------------
+local RP = { far = 230, farLow = 110, kinds = { "pole_main", "pole_side", "pole_trafo", "pole_corner" }, looks = {} :: { [string]: any }, lod = {} :: { [any]: { any } } }
+function RP.kit(at: Vector3?): any
+	local k = ReplicatedStorage:FindFirstChild("RoadsideKit")
+	k = k and k:FindFirstChild("Poles")
+	if not k or not k:GetAttribute("Ready") then
+		return nil
+	end
+	local x0, z0, x1, z1 = string.match(k:GetAttribute("Box") or "", "^(%-?[%d%.]+),(%-?[%d%.]+),(%-?[%d%.]+),(%-?[%d%.]+)$")
+	if x0 and at and (at.X < tonumber(x0) or at.Z < tonumber(z0) or at.X > tonumber(x1) or at.Z > tonumber(z1)) then
+		return nil
+	end
+	return k
+end
+-- a column of height h at p is free (walls, trees, balconies, other poles' wires)
+function RP.free(sets, p: Vector3, y0: number, y1: number, r: number): boolean
+	for y = y0, y1, 2 do
+		local q = p + Vector3.new(0, y, 0)
+		if blocked(sets, q, r) or nearPalm(q, r + 1.5) or nearGantry(q, r + 1) or nearStop(q, r + 1) then
+			return false
+		end
+	end
+	return true
+end
+-- which pole stands at base, for good: { kind, cf (+Z to the road, +X against dir, leaning a little), leg }
+function RP.look(sets, base: Vector3, dir: Vector3, right: Vector3, n: number, main: boolean, last: boolean): any
+	local key = math.floor(base.X * 4) .. "," .. math.floor(base.Z * 4)
+	local l = RP.looks[key]
+	if l then
+		return l
+	end
+	local up = Vector3.yAxis
+	local kind, leg = "pole_side", 0
+	if n % 7 == 0 then
+		for s = 1, -1, -2 do -- the second leg 7.5 along the kerb, on the same pavement
+			local q = base + dir * (7.5 * s)
+			local y, g = ground(q)
+			if leg == 0 and y and math.abs(y - base.Y) < 0.5 and (g == "P" or g == "T") and not roadOver(q, POLE_H + 3, 2)
+				and RP.free(sets, Vector3.new(q.X, y, q.Z), 1.5, POLE_H, 0.8) and RP.free(sets, base + dir * (3.75 * s), 10, 18, 2)
+				and not nearPole(q + up, 3) and not wireInColumn(q, 1) and not solidAt(CFrame.lookAt(base + dir * (3.75 * s) + up * 14, base + dir * (20 * s) + up * 14), Vector3.new(3.2, 26, 9)) then
+				kind, leg = "pole_trafo", s
+			end
+		end
+	end
+	if main and leg == 0 and not roadOver(base, 38, 3) and RP.free(sets, base, POLE_H, 35, 0.6)
+		and not solidAt(CFrame.new(base + up * 31), Vector3.new(1.2, 8, 1.2)) then
+		local clear = true
+		for _, a in { Vector3.new(1.7, 32.3, 0), Vector3.new(3.3, 32.3, 0), Vector3.new(-1.7, 32.3, 0), Vector3.new(-3.3, 32.3, 0), Vector3.new(-3.2, 27.9, 0) } do
+			if blocked(sets, base + right * a.X + up * a.Y, 0.4) then
+				clear = false
+				break
+			end
+		end
+		if clear then
+			kind = "pole_main"
+			local q = base - dir * 2.3 + right * 0.5
+			local y, g = ground(q)
+			if last and y and math.abs(y - base.Y) < 0.5 and (g == "P" or g == "T") and RP.free(sets, q, 1.5, POLE_H, 0.7) then
+				kind = "pole_corner"
+			end
+		end
+	end
+	local h = math.abs(math.floor(base.X) * 7 + math.floor(base.Z) * 13)
+	local tilt = if leg ~= 0 then CFrame.identity else CFrame.Angles(math.rad((h % 11 - 5) * 0.1), 0, math.rad((h // 11 % 11 - 5) * 0.12))
+	l = { kind = kind, leg = leg, cf = CFrame.fromMatrix(base, -dir, up, -right) * tilt }
+	RP.looks[key] = l
+	if leg ~= 0 then
+		regAdd(poleReg, base + dir * (7.5 * leg), "")
+	end
+	return l
+end
+-- where the wires hang on it: 11 kV (three, or two on the 9 m poles), the four low-voltage ones, two bundles at 5 to 6 m
+function RP.hooks(l): any
+	local function at(x: number, y: number, z: number): Vector3
+		return (l.cf * CFrame.new(x, y, z)).Position
+	end
+	if l.kind == "pole_main" or l.kind == "pole_corner" then
+		return { mv = { at(0.47, 32.9, -2.9), at(0.47, 32.9, 2.9) }, top = at(0, 33.7, 0), lv = at(0.42, 28.1, 1.98), b1 = at(0, 17.5, 0.74), b2 = at(0, 16.6, 0.74) }
+	end
+	local o = -3.75 * l.leg
+	return { mv = { at(o, 26.6, -2.6), at(o, 26.6, 2.6) }, lv = at(o, 21.3, 0.85), b1 = at(0, 18.5, 0.72), b2 = at(0, 17.8, 0.72) }
+end
+function RP.build(m: Instance, kit: any, l: any, lamp: string?, d: number, full: boolean): BasePart
+	local far = d > (if full then RP.far else RP.farLow)
+	local shaft = kit[l.kind .. (if far then "_far" else "")]:Clone()
+	local mid = l.cf * CFrame.new(-3.75 * l.leg, 0, 0)
+	shaft.CFrame = mid * CFrame.new(shaft:GetAttribute("C")) * CFrame.Angles(0, kit:GetAttribute("Turn") or 0, 0)
+	shaft.Name = "Part" -- (Knock and LivingMap find a pole by this name and attribute Chunk; Foot, High and Kind are for Knock)
+	shaft:SetAttribute("Chunk", m:GetAttribute("Chunk") or "")
+	shaft:SetAttribute("Foot", mid.Position)
+	shaft:SetAttribute("High", if l.kind == "pole_main" or l.kind == "pole_corner" then 33 else 27)
+	shaft:SetAttribute("Kind", if l.leg ~= 0 then "trafo" else "pole")
+	shaft.Parent = m
+	RP.lod[shaft] = { kind = l.kind, far = far, at = mid.Position }
+	if lamp then
+		kitLamp(m, "plamp", l.cf * CFrame.Angles(0, math.pi, 0), lamp == "side") -- (the lamp leans with its pole)
+	end
+	return shaft
+end
+-- all wires of one span. full: 11 kV too and the second bundle; weak phones: the four wires and one bundle
+function RP.span(shaft: BasePart, kit: any, sets, a: any, b: any, full: boolean)
+	local A, B = RP.hooks(a), RP.hooks(b)
+	local one = { id = kit:GetAttribute("Wire1"), len = 20, clear = 0.15 }
+	local four = { id = kit:GetAttribute("Wire4"), len = 36, clear = 1.2, name = "Wires4" } -- (not "Beam": no crow sits between its wires)
+	local many = { id = kit:GetAttribute("Bundle"), len = 26, clear = 0.5 }
+	wire(shaft, sets, A.lv, B.lv, 2.7, 0.03, nil, four)
+	wire(shaft, sets, A.b1, B.b1, 1.5, 0.046, nil, many)
+	if full then
+		wire(shaft, sets, A.b2, B.b2, 0.9, 0.066, nil, many)
+		local p, q = A.mv, B.mv
+		local cross = (p[1] - q[1]).Magnitude + (p[2] - q[2]).Magnitude > (p[1] - q[2]).Magnitude + (p[2] - q[1]).Magnitude
+		for i = 1, 2 do
+			wire(shaft, sets, p[i], q[if cross then 3 - i else i], 0.17, 0.02, nil, one)
+		end
+		if A.top and B.top then
+			wire(shaft, sets, A.top, B.top, 0.17, 0.02, nil, one)
+		end
+	end
+end
+-- near poles get the full mesh, far ones the one under 60 triangles (the same part: the two meshes fill the same box)
+function RP.step(at: Vector3, full: boolean)
+	local r, left = if full then RP.far else RP.farLow, 8
+	local kit = RP.kit()
+	for q, e in RP.lod do
+		if not q.Parent or not kit then
+			if not q:IsDescendantOf(workspace) then
+				RP.lod[q] = nil
+			end
+			continue
+		end
+		local d = (e.at - at).Magnitude
+		local far = if e.far then d > r - 25 else d > r + 25
+		if far ~= e.far and left > 0 then
+			left -= 1
+			e.far = far
+			local s = q.Size
+			q:ApplyMesh(kit[e.kind .. (if far then "_far" else "")])
+			q.Size = s
+		end
+	end
 end
 
 local function buildPole(m: Instance, dir: Vector3, right: Vector3, base: Vector3, id: number, lamp: string?): BasePart
@@ -1952,14 +2108,20 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 		if base then
 			any = true
 			local lamp = if not unlit[id] then "white" else nil
-			local shaft = buildPole(m, p.dir, p.right, base, id, lamp)
+			local rk = RP.kit(base)
+			local look = rk and RP.look(sets, base, p.dir, p.right, id, true, p.prev == nil or p.cross ~= nil)
+			local shaft = if look then RP.build(m, rk, look, lamp, (base - viewAt).Magnitude, full) else buildPole(m, p.dir, p.right, base, id, lamp)
 			local mine = anchors(p.dir, p.right, base)
 			-- the run back to the previous pole
 			local prevBase = p.prev and resolve(poles, p.prev, sets)
 			if prevBase then
 				local q = poles[p.prev]
 				local theirs = anchors(q.dir, q.right, prevBase)
-				if (mine[1] - theirs[1]).Magnitude < EVERY * 1.6 then
+				if look and RP.kit(prevBase) then
+					if (base - prevBase).Magnitude < EVERY * 1.6 then
+						RP.span(shaft, rk, sets, RP.look(sets, prevBase, q.dir, q.right, p.prev, true, q.prev == nil or q.cross ~= nil), look, full)
+					end
+				elseif (mine[1] - theirs[1]).Magnitude < EVERY * 1.6 then
 					wire(shaft, sets, near(theirs, base), near(mine, prevBase), 0.12, 0.05)
 					wire(shaft, sets, theirs[3], mine[3], 0.42, 0.065) -- the thick bundles
 					if full then
@@ -1972,7 +2134,14 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 			if crossBase then
 				local q = poles[p.cross]
 				local theirs = anchors(q.dir, q.right, crossBase)
-				for _, pr in { { 1, 0.12, 0.045 }, { 3, 0.28, 0.06 } } do
+				local over = look and RP.kit(crossBase) and RP.look(sets, crossBase, q.dir, q.right, p.cross, true, q.prev == nil or q.cross ~= nil)
+				if over then -- (over the road: a thin bundle from the low-voltage height, so it stays 6 m up)
+					local a, b = (look.cf * CFrame.new(0, 23.2, 0.5)).Position, (over.cf * CFrame.new(0, 23.2, 0.5)).Position
+					for _, s in wire(shaft, sets, a, b, 0.6, 0.035, nil, { id = rk:GetAttribute("Bundle"), len = 17, clear = 0.3 }) or {} do
+						regAdd(crossReg, s, key)
+					end
+				end
+				for _, pr in if over then {} else { { 1, 0.12, 0.045 }, { 3, 0.28, 0.06 } } do
 					local from = if pr[1] == 1 then near(mine, crossBase) else mine[pr[1]]
 					local to = if pr[1] == 1 then near(theirs, base) else theirs[pr[1]]
 					local pts = wire(shaft, sets, from, to, pr[2], pr[3])
@@ -2032,7 +2201,10 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 			if base then
 				any = true
 				local h = sideHash(c)
-				local shaft = buildPole(m, c.axis, c.n, base, h, if sideUnlit[c.id] then nil elseif besideMain(ctx.laneGrid, base) then "white" else "side")
+				local lamp = if sideUnlit[c.id] then nil elseif besideMain(ctx.laneGrid, base) then "white" else "side"
+				local rk = RP.kit(base)
+				local look = rk and RP.look(sets, base, c.axis, c.n, h, false, false)
+				local shaft = if look then RP.build(m, rk, look, lamp, (base - viewAt).Magnitude, full) else buildPole(m, c.axis, c.n, base, h, lamp)
 				-- the next pole forward along the street
 				local best, bd = nil, 150
 				for _, o in around do
@@ -2045,7 +2217,9 @@ local function buildChunk(ctx, key: string, chunk, folder: Instance, full: boole
 					end
 				end
 				local ob = best and resolveSide(best, sets)
-				if ob then
+				if ob and look and RP.kit(ob) then
+					RP.span(shaft, rk, sets, look, RP.look(sets, ob, best.axis, best.n, sideHash(best), false, false), full)
+				elseif ob then
 					local mine = anchors(c.axis, c.n, base)
 					local theirs = anchors(best.axis, best.n, ob)
 					wire(shaft, sets, near(mine, ob), near(theirs, base), 0.12, 0.05)
@@ -2233,6 +2407,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 			local ahead = at + vel * LOOK_AHEAD
 			local fast = vel.Magnitude > 60
 			local rd = Players.LocalPlayer:GetAttribute("RenderDist")
+			RP.step(at, full)
 			viewAt, viewAhead, viewMult = at, ahead, if type(rd) == "number" then rd elseif full then 1 else 0.5
 			-- the lamps' lights: at night, normal quality, within LIGHT_R of the camera or of the point ahead (phones: few
 			-- lights); only the SHADOW_N nearest the point ahead cast shadows (FPS)

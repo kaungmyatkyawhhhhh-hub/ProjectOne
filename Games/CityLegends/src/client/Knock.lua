@@ -130,7 +130,8 @@ local function read(owner: Instance, q: any)
 		local falls = if tree == "palm" then s.Y <= D.PalmHigh else s.Y <= D.TreeHigh and wide <= D.TreeWide
 		stand(owner, q, if falls then tree else "big", footOf(q), { alone = true, wide = wide })
 	elseif name == "Part" and q:GetAttribute("Chunk") then -- (YangonRoadside's concrete shaft: it starts 4.4 over the pavement)
-		stand(owner, q, "pole", q.Position - Vector3.new(0, q.Size.Y / 2 + 4.4, 0), { pid = "plamp" })
+		-- (1 Jan 2027: the real poles say themselves where their foot is, how high they are and what they are)
+		stand(owner, q, q:GetAttribute("Kind") or "pole", q:GetAttribute("Foot") or q.Position - Vector3.new(0, q.Size.Y / 2 + 4.4, 0), { pid = "plamp", h = q:GetAttribute("High") })
 		for _, b in q:GetChildren() do
 			if b:IsA("Beam") then
 				addWire(owner, b)

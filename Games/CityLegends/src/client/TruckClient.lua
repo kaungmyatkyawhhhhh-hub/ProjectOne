@@ -186,7 +186,7 @@ end
 
 local function buildHook()
 	local touch = UI.isTouch
-	local holder = Pack.scaled({ Name = "TruckHook", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -96 else -150), Size = UDim2.fromOffset(if touch then 150 else 250, if touch then 50 else 66), ZIndex = 3, Visible = false, Parent = UI.screen() })
+	local holder = Pack.scaled({ Name = "TruckHook", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if touch then -108 else -150), Size = UDim2.fromOffset(if touch then 150 else 250, if touch then 50 else 66), ZIndex = 3, Visible = false, Parent = UI.screen() })
 	local b = Pack.button("green", if touch then "HOOK ON" else "I  HOOK ON", if touch then 19 else 30, { Name = "Hook", Size = UDim2.fromScale(1, 1), Parent = holder })
 	b.Activated:Connect(hookOn)
 	hud = { holder = holder }

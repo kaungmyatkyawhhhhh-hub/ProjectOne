@@ -68,7 +68,7 @@ return function(E: any)
 	local GuiService = E.GuiService
 	local RoadFx = E.RoadFx
 	local LowEnd = E.LowEnd
-	local NITRO_FLAME = E.NITRO_FLAME
+	local flameLook, flamePop = E.flameLook, E.flamePop
 	local SoundService = E.SoundService
 	local UI = E.UI
 	local UserInputService = E.UserInputService
@@ -453,9 +453,7 @@ return function(E: any)
 		-- nitro: blue flames out of the pipes, the view kicks wide and blurs, a whoosh as it lights
 		if s.boosting then
 			if not s.boostWas then
-				for i, e in s.flames do
-					e.Texture, e.Color = if i % 2 == 1 then E.FLAME_WHITE else E.FLAME_BACK, NITRO_FLAME
-				end
+				flameLook(s, true)
 				if s.flameLight then
 					s.flameLight.Color = Color3.fromRGB(90, 140, 255)
 				end
@@ -477,9 +475,7 @@ return function(E: any)
 			s.fovPunch = math.max(s.fovPunch, Config.DrivingFeel.NitroFov)
 			s.blurPulse = math.max(s.blurPulse, Config.DrivingFeel.NitroBlur)
 		elseif s.boostWas then
-			for i, e in s.flames do
-				e.Texture, e.Color = if i % 2 == 1 then E.FLAME else E.FLAME_BACK, s.flameColors[i] or e.Color
-			end
+			flameLook(s)
 			if s.flameLight then
 				s.flameLight.Color = Color3.fromRGB(255, 140, 50)
 			end
@@ -503,19 +499,19 @@ return function(E: any)
 				end
 			end
 		end
-		-- (28 Dec) the flames themselves: each a tongue of fire for about a sixth of a second and one deep bang
+		-- (28 Dec) the flames themselves: each one short burst of fire and one deep bang; (1 Jan 2027) every one its own size, time and colour
 		if s.flameLeft > 0 then
 			s.flameTimer -= dt
 			if s.flameTimer <= 0 then
 				s.flameLeft -= 1
 				s.flameTimer = 0.16 + math.random() * 0.2
-				for _, e in s.flames do
-					e:Emit(1)
-				end
-				s.flameGlow = math.max(s.flameGlow, 3 + 2 * s.flameSize)
+				local big, tint = flamePop(s)
+				big *= s.flameSize
+				s.flameTint = tint
+				s.flameGlow = math.max(s.flameGlow, 2 + 3 * big)
 				s.flameWhite = 0.034 -- (31 Dec: the first frame of a real flame is white, the orange comes after it)
-				s.engine:flame(s.flameSize)
-				exhaustPop(s, s.flameSize)
+				s.engine:flame(big)
+				exhaustPop(s, big)
 			end
 		end
 		if s.flameLight then
@@ -530,7 +526,7 @@ return function(E: any)
 					s.flameWhite = nil
 				end
 			elseif not s.boosting then
-				s.flameLight.Color = Color3.fromRGB(255, 140, 50)
+				s.flameLight.Color = s.flameTint or Color3.fromRGB(255, 140, 50)
 			end
 			s.flameLight.Enabled = s.flameGlow > 0 and not LowEnd.on
 		end

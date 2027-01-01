@@ -101,7 +101,8 @@ local function refreshBar()
 	local job = JobRules.byId(J, state.job)
 	-- (24 Dec: "Off duty" said nothing worth the middle of the screen; a post worker away from his post still sees where to go)
 	local go = job ~= nil and job.kind == "post" and not state.asleep
-	b.Visible = job ~= nil and (state.onDuty == true or go)
+	-- (1 Jan 2027: wanted on foot, the stars stand in this place)
+	b.Visible = job ~= nil and (state.onDuty == true or go) and ((Players.LocalPlayer:GetAttribute("Wanted") :: number?) or 0) == 0
 	if not job then
 		return
 	end

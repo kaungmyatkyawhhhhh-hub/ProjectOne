@@ -642,7 +642,15 @@ function Check.Full(block, ask, data, player: Player, wait)
 		local held = ask(25, "hold", (box :: BasePart).Parent.Name, if (box :: BasePart):FindFirstChild("RipAtm") then "RipAtm" else "RobAtm")
 		b.want(held == true, "the ATM's button: " .. tostring(held))
 		-- (1 Jan 2027: the owner wanted an ATM's money at once as cash, no bag)
-		b.want(wait(14, function() return data().Cash > before end), "the ATM gave no cash")
+		-- the notes fly out and land up to a few steps away: he walks for them, as a player does (standing still he sometimes got none)
+		local step = 0
+		b.want(wait(14, function()
+			step += 1
+			local a = step * 0.9
+			local foot = (box :: BasePart).CFrame * Vector3.new(math.sin(a) * 5, 0, -6 + math.cos(a * 0.7) * 2)
+			player.Character:PivotTo(CFrame.new(foot.X, player.Character:GetPivot().Y, foot.Z))
+			return data().Cash > before
+		end), "the ATM gave no cash")
 		b.want((tonumber(player:GetAttribute("Wanted")) or 0) > 0, "no star after a robbery")
 		b.want((tonumber(player:GetAttribute("Loot")) or 0) == 0, "the ATM's money is in a bag again")
 		b.note("cash $" .. tostring(data().Cash - before))
@@ -683,7 +691,7 @@ Check.SCREENS = {
 	{ "Shop", { "Shop" }, 100 },
 	{ "Menu", { "Menu" }, 25 },
 	{ "Map", { "Menu", "Map" }, 90 },
-	{ "Goals", { "Menu", "Goals" }, 140 },
+	{ "Goals", { "Menu", "Goals" }, 90 }, -- (1 Jan 2027: only the rows in sight are drawn)
 	{ "Houses", { "Menu", "HOUSES" }, 25 },
 	{ "Settings", { "Menu", "Settings" }, 50 },
 	{ "More", { "Menu", "More" }, 38 },

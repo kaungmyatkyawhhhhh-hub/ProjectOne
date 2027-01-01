@@ -1180,6 +1180,13 @@ local function wire(anchor: BasePart, a: Vector3, b: Vector3, sag: number, width
 	beam.CurveSize0 = sag
 	beam.CurveSize1 = -sag
 	beam.Texture = ""
+	-- (1 Jan 2027) a soft-edged strip: a far wire fades evenly instead of blinking
+	local soft = game:GetService("ReplicatedStorage"):FindFirstChild("RoadsideKit")
+	soft = soft and soft:FindFirstChild("Poles")
+	if soft and soft:GetAttribute("Ready") and soft:GetAttribute("Box") == nil then
+		beam.Texture, beam.TextureMode, beam.TextureLength = soft:GetAttribute("Wire1"), Enum.TextureMode.Static, 20
+		beam.Width0, beam.Width1, beam.Color = width * 2, width * 2, ColorSequence.new(Color3.new(1, 1, 1))
+	end
 	beam.Parent = anchor
 end
 KD.wire = wire

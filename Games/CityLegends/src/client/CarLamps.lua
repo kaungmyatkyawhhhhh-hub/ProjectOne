@@ -73,6 +73,7 @@ CarLamps.DAY_STRIP = {
 	lambrini_huracan = true, lambrini_performante = true, lambrini_sto = true, lambrini_sterrato = true,
 	lambrini_lp700 = true, lambrini_lp750 = true, lambrini_svj = true, lambrini_svj63 = true, lambrini_revuelto = true,
 	bentz_gls = true, bentz_cls63s = true, bentz_cla45 = true, bentz_g63 = true,
+	bentz_s680 = true, -- (1 Jan 2027: its bar and three cubes shine by themselves now, SKIN below; no white plate any more)
 } :: { [string]: boolean }
 
 -- the real car's lamps by model and year: warm halogen, cool xenon, white LED (shells and beams)
@@ -98,6 +99,11 @@ CarLamps.TINT = {
 
 -- the lamp colours a car has before Customs: the box car's SpotLight as built, and Customs' own white
 local STOCK = { Color3.fromRGB(232, 240, 255), Color3.fromRGB(table.unpack(Config.Customs.Headlights.white)) }
+
+-- (1 Jan 2027, owner: "most of the car headlights look different from real life") a lamp part with the attribute LampLit carries a
+-- picture of what shines (EmissiveMask): the bulb and its bowl, or the day strip. The glow takes the lamp's own picture, so the shape
+-- stays readable when it is lit, where one white Neon plate lay over it. Strength by beam; tools/cars/HeadLamps35.luau puts them in
+local SKIN = { off = 0, drl = 1.5, low = 5, high = 8 }
 
 -- the beam a model shows for the beam its driver has (id: the model's, Cars.modelOf)
 function CarLamps.shown(id: string, beam: string): string
@@ -136,6 +142,7 @@ type Car = {
 	model: Model,
 	root: BasePart,
 	parts: Lamp,
+	skins: { SurfaceAppearance }, -- lamp pictures that shine by themselves (SKIN)
 	id: string, -- the model's id (Cars.modelOf): DAY_STRIP and TINT go by it
 	beam: string?,
 	left: boolean?,
@@ -163,12 +170,18 @@ local function build(model: Model): Car?
 		return nil
 	end
 	local parts: Lamp = {}
+	local skins: { SurfaceAppearance } = {}
 	local source: Light? = nil
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			local src = d:GetAttribute("SrcName")
 			if type(src) == "string" and src:sub(1, 7) == "LampFx_" then
 				LampLife.add(parts, src:sub(8), d)
+			end
+			local sa = if d:GetAttribute("LampLit") then d:FindFirstChildOfClass("SurfaceAppearance") else nil
+			if sa then
+				sa.EmissiveStrength = 0
+				table.insert(skins, sa)
 			end
 		elseif d:IsA("SpotLight") and d.Name ~= "LampBeam" and d.Name ~= "TailRoadGlow" then -- (24 Dec: the tail lamps' red road light was taken for the headlight: red headlights)
 			d.Enabled = false
@@ -183,6 +196,7 @@ local function build(model: Model): Car?
 		model = model,
 		root = root,
 		parts = parts,
+		skins = skins,
 		id = id,
 		glass = L.Glass[id] or L.LowGlass,
 		colour = CarLamps.colourOf(id, if source then source.Color else nil),
@@ -317,7 +331,7 @@ local function makeHalos(c: Car)
 	local halos = {}
 	c.halos = halos
 	for _, side in { "L", "R" } do
-		local ref = c.parts["HeadGlass" .. side] or c.parts["HeadCore" .. side]
+		local ref = (if #c.skins > 0 then c.parts["HeadLow" .. side] else nil) or c.parts["HeadGlass" .. side] or c.parts["HeadCore" .. side]
 		if ref then
 			local s = ref.Size
 			local d = math.clamp(math.max(s.X, s.Y, s.Z) * L.HaloScale, L.HaloMin, L.HaloMax)
@@ -356,7 +370,11 @@ local function applyBeam(c: Car, beam: string)
 	-- (a model with no separate inner lamp: its cover is the lamp, so it glows more)
 	-- (owner, 2026-12-24: "lights are glitching") the inner lamp is opaque and only darker when dim, and a cover that has an
 	-- inner lamp behind it stays off: two see-through skins in front of each other swap order as the camera moves
-	local coverOnly = c.parts.HeadCoreL == nil
+	local coverOnly = c.parts.HeadCoreL == nil and #c.skins == 0
+	for _, sa in c.skins do
+		sa.EmissiveStrength = SKIN[beam] or 0
+		sa.EmissiveTint = colour
+	end
 	local function core(lit: number)
 		set(c, "HeadCore", 0, Color3.new(colour.R * lit, colour.G * lit, colour.B * lit))
 	end

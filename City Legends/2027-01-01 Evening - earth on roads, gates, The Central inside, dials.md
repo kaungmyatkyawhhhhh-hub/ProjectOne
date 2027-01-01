@@ -63,3 +63,10 @@ Open, best first: Rider's cut steel arms, Novotel's grey box, Junction City's bl
 - When an answer stops waiting for the save, the old "one moment" lock goes too: a double tap could pay twice. Now the part that is on is refused (`CarLevels` buy).
 - After a big stop of a Play with other heavy jobs running, Studio lost its line to the place and opened it again by itself (about 20 minutes). It wrote a safety copy first. Stop the heavy jobs before stopping a Play, and save more often.
 - A helper's search over the whole disk ran on for 4 hours. Helpers never search `/`.
+
+## Late night: poles, wires, headlights, Inya Lake, job pictures (saved as version 3574)
+- **Poles and wires, whole city.** Concrete and wooden poles, transformer poles, meter boxes, tangled bundles. Lesson that cost an hour: **a Beam lays its picture a quarter turn round.** Lines that should run along the wire must be drawn from top to bottom in the picture. Drawn the other way the wire is a grey see-through ribbon, and no TextureLength cures it.
+- **Headlights.** The fault on 48 of 58 cars: a lit lamp was one flat white plate. Cure: a picture that says which parts of the real lamp shine (EmissiveMask), plates out. Three cars done and seen by day and at night (S680, CP9A Champion, AE86); the others follow in batches.
+- **Inya Lake shore.** From Google photos of the real walk: tar walk, cement strip, low white wall with posts, weeds and straw down to the water, stone bank along Pyay Road. 1,351 parts, about 104,000 triangles over the whole shore, streamed. Imported meshes came in half turned round again: the script turns them.
+- **Job pictures.** Taxi, delivery and police are now shots from the game like the other six: same worker, his car, a real place at night. Own clothes drawn for the courier and the officer (`tools/jobs/work_wear.py`); players do not wear these two yet.
+- **Found on the way:** the one-button check squeezed the map window for its phone test and then called its buttons "off screen". Fault of the check, repaired.

@@ -117,6 +117,19 @@ def valet():
     p = pants((34, 32, 38))
     p.box(LIMB['R']['left'], (29, 0, 34, 112), g); p.box(LIMB['L']['right'], (29, 0, 34, 112), g)   # the outer side of each leg
     return s, p
+def police():                                  # (for the JOBS picture) our own plain uniform: no badge, no flag
+    c=(38, 50, 78); s=Sheet(); allover(s, c, sleeves=52); collar(s, c); f=T['front']
+    for y in (40, 58, 76, 94): s.dot(f, 64, y, 2.2, SILVER)
+    for x in (20, 80):
+        s.box(f, (x, 42, x+28, 66), mul(c, .88)); s.box(f, (x, 42, x+28, 49), mul(c, 1.25))
+    s.box(f, (80, 34, 110, 40), (20, 24, 34)); s.text(f, 95, 37, 'POLICE', 5, SILVER)
+    s.box(T['back'], (22, 30, 106, 54), (20, 24, 34)); s.text(T['back'], 64, 42, 'POLICE', 17, SILVER)
+    bands(s, (24, 26, 32), 112, 124)
+    return s, pants((26, 30, 42))
+def courier():                                 # the delivery driver: work polo with two bands
+    c=(226, 226, 222); s=Sheet(); allover(s, c, sleeves=50, arm=(196, 62, 30)); collar(s, (196, 62, 30)); bands(s, (196, 62, 30), 84, 92)
+    s.box(T['front'], (82, 40, 108, 62), mul(c, .9)); s.text(T['back'], 64, 46, 'DELIVERY', 17, (196, 62, 30))
+    return s, pants((58, 66, 84))
 def worn(shirt, trousers, side):
     """front or back as it sits on a body"""
     im = Image.new('RGB', (270, 300), (112, 118, 126)); skin = (204, 142, 105); d = ImageDraw.Draw(im); d.rectangle([103, 6, 165, 42], fill=skin)
@@ -130,7 +143,7 @@ def worn(shirt, trousers, side):
     for l, x in ((a, 71), (b, 135)): put(trousers, LIMB[l][side], (x, 172))
     return im
 if __name__ == '__main__':
-    J = (cafe, epc, fire, janitor, dealer, valet); sh = Image.new('RGB', (270 * 6, 600))
+    J = (cafe, epc, fire, janitor, dealer, valet, police, courier); sh = Image.new('RGB', (270 * 8, 600))
     for i, f in enumerate(J):
         s, p = f(); n = f.__name__; a = s.done(OUT + '/%s_shirt.png' % n, i); b = p.done(OUT + '/%s_pants.png' % n, i + 50); sh.paste(worn(a, b, 'front'), (i * 270, 0)); sh.paste(worn(a, b, 'back'), (i * 270, 300))
     sh.save(OUT + '/sheet.png')

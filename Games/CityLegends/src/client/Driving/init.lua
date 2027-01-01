@@ -295,6 +295,7 @@ type State = {
 	flameParts: { Instance },
 	flameLight: PointLight?,
 	flameWhite: number?,
+	flameTint: Color3?, -- the light of the last pop
 	flameGlow: number,
 	flameRule: any, -- (28 Dec) shared/FlameRule: when a flame may come
 	flameLeft: number,
@@ -674,8 +675,12 @@ end
 
 
 -- the flames' blue nitro colour
-local FLAME, FLAME_WHITE = "rbxassetid://124889034336237", "rbxassetid://121312682093833"
-local FLAME_BACK = "rbxassetid://114077398555880" -- (the same fire seen from behind)
+local FLAME_WHITE = "rbxassetid://121312682093833" -- (the nitro's)
+-- (1 Jan 2027, owner: "i think the flames can be more realistic") one pop as a 3D fire simulation, seen from the side and from behind
+-- (build/swarm35/flames/sim.py, look.py). FIRE: a lot of fuel, yellow and orange, soot at the end. LEAN: white, violet and pink, as an
+-- Aventador's at night. { side, back }
+local FIRE = { "rbxassetid://112725822607063", "rbxassetid://103810741839571" }
+local LEAN = { "rbxassetid://74121429199406", "rbxassetid://124888625264469" }
 local NITRO_FLAME = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 230, 255)),
 	ColorSequenceKeypoint.new(0.4, Color3.fromRGB(70, 130, 255)),
@@ -807,15 +812,25 @@ local function exhaustTips(model: Model, root: BasePart, id: string?): { Vector3
 	return tips
 end
 
-local exhaustSmoke: { [Instance]: { ParticleEmitter } } = {} -- [root] = its tips' smoke (2026-11-21)
+local exhaustSmoke: { [Instance]: { ParticleEmitter } } = {} -- [root] = its smoke (2026-11-21; 1 Jan 2027: one for the car, each puff out of one of the pipes)
+local smokeTips: { [Instance]: { Vector3 } } = setmetatable({}, { __mode = "k" }) :: any
 local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({ ParticleEmitter }, { Instance }, PointLight?)
 	local emitters: { ParticleEmitter } = {}
 	local parts: { Instance } = {}
 	local smokes: { ParticleEmitter } = {}
 	exhaustSmoke[root] = smokes
 	local tips = exhaustTips(model, root, spec.Id)
+	smokeTips[root] = tips
 	if #tips == 0 then
 		return emitters, parts, nil
+	end
+	if ExhaustTips.allowed(spec.Id) then
+		-- (in memory before the first pop: a flame is over in a tenth of a second)
+		task.spawn(function()
+			pcall(function()
+				game:GetService("ContentProvider"):PreloadAsync({ FIRE[1], FIRE[2], LEAN[1], LEAN[2] } :: any)
+			end)
+		end)
 	end
 	local sum = Vector3.zero
 	-- (a pipe that leaves the car at its side, the G 63: the row's 4th number, -1 left, 1 right)
@@ -830,47 +845,50 @@ local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({
 		att.Position = tip
 		att.Parent = root
 		table.insert(parts, att)
-		-- (owner, 2026-12-07: "make the car exhaust flames not sparks"; 28 Dec) our own fire, 16 frames, blue at the pipe and
-		-- orange at the end (tools/exhaust/flame_picture.py). The pipe is the middle of the picture and the fire goes on along
-		-- the way the particle flies, so one particle standing on the pipe is one flame. Two emitters per tip: the tongue, and a
-		-- ragged ball that turns to the camera (from straight behind a flat tongue is thin). Size: flameLook
+		-- (owner, 2026-12-07: "make the car exhaust flames not sparks"; 28 Dec) our own fire, 16 frames. The pipe is the middle of
+		-- the picture and the fire goes on along the way the particle flies, so one particle standing on the pipe is one flame.
+		-- Two emitters per tip: the burst from the side, and the same burst from behind, which turns to the camera (from straight
+		-- behind a flat picture is thin). Size, time and colour: flameLook and, for every pop anew, flamePop
 		for i = 1, 2 do
 			local e = Instance.new("ParticleEmitter")
 			e.Rate = 0
-			e.Texture = if i == 1 then FLAME else FLAME_BACK
+			e.Texture = FIRE[i]
 			e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
 			e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 			e.LockedToPart = true -- stays on the pipe at any speed
 			e.EmissionDirection = if sides[n] == 1 then Enum.NormalId.Right elseif sides[n] == -1 then Enum.NormalId.Left else Enum.NormalId.Back
 			e.Orientation = if i == 1 then Enum.ParticleOrientation.VelocityParallel else Enum.ParticleOrientation.FacingCamera
 			e.Rotation = if i == 1 then NumberRange.new(-90) else NumberRange.new(0, 360) -- (-90: the fire goes along the way it flies)
-			e.Lifetime = if i == 1 then NumberRange.new(0.15, 0.21) else NumberRange.new(0.12, 0.17)
-			e.Speed = NumberRange.new(0.6)
+			e.Speed = NumberRange.new(if i == 1 then 0.6 else 4) -- (the one from behind rides out with the burst)
 			e.SpreadAngle = Vector2.new(3, 3)
-			e.LightEmission = 0.6
 			e.LightInfluence = 0
-			e.Brightness = 1.8
 			e.ZOffset = 0.2 + i * 0.05
 			e.Parent = att
 			table.insert(emitters, e)
 		end
-		-- exhaust smoke: a grey puff that drifts and grows (pops, hard shifts, launches)
-		local sm = Instance.new("ParticleEmitter")
-		sm.Rate = 0
-		sm.Texture = "rbxasset://textures/particles/smoke_main.dds"
-		sm.EmissionDirection = Enum.NormalId.Back
-		sm.Lifetime = NumberRange.new(0.6, 1.2)
-		sm.Speed = NumberRange.new(2, 5)
-		sm.SpreadAngle = Vector2.new(25, 25)
-		sm.Acceleration = Vector3.new(0, 1.5, 0)
-		sm.Drag = 2
-		sm.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 2.6) })
-		sm.Color = ColorSequence.new(Color3.fromRGB(120, 120, 124), Color3.fromRGB(170, 170, 174))
-		sm.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
-		sm.LightInfluence = 1
-		sm.Parent = att
-		table.insert(smokes, sm)
 	end
+	-- exhaust smoke: a dark puff that drifts and grows (after a flame; pops, hard shifts, launches)
+	local puff = Instance.new("Attachment")
+	puff.Name = "ExhaustPuff"
+	puff.Position = tips[1]
+	puff.Parent = root
+	table.insert(parts, puff)
+	local sm = Instance.new("ParticleEmitter")
+	sm.Rate = 0
+	sm.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	sm.EmissionDirection = if sides[1] == 1 then Enum.NormalId.Right elseif sides[1] == -1 then Enum.NormalId.Left else Enum.NormalId.Back
+	sm.Lifetime = NumberRange.new(0.45, 0.9)
+	sm.Speed = NumberRange.new(3, 6)
+	sm.SpreadAngle = Vector2.new(18, 18)
+	sm.Acceleration = Vector3.new(0, 1.5, 0)
+	sm.Drag = 3
+	sm.Rotation = NumberRange.new(0, 360)
+	sm.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 2.4) })
+	sm.Color = ColorSequence.new(Color3.fromRGB(58, 55, 54), Color3.fromRGB(118, 116, 116))
+	sm.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.62), NumberSequenceKeypoint.new(1, 1) })
+	sm.LightInfluence = 1
+	sm.Parent = puff
+	table.insert(smokes, sm)
 	local glowAtt = Instance.new("Attachment")
 	glowAtt.Name = "ExhaustGlow"
 	glowAtt.Position = sum / #tips + Vector3.new(0, 0, 0.6)
@@ -886,6 +904,8 @@ local function buildFlames(model: Model, root: BasePart, spec: Cars.CarSpec): ({
 	return emitters, parts, light
 end
 
+-- how big the two pictures are for 1 of FlameRule's `size` (the fire fills a part of its square: build/swarm35/flames/measure.py)
+local SIDE_SIZE, BACK_SIZE = 3.38, 1.76
 local function exhaustPop(s: State, strength: number, silent: boolean?)
 	if not silent then
 		workspace:SetAttribute("LoudAt", os.clock()) -- (LivingMap: birds go up, shutters rattle)
@@ -894,7 +914,11 @@ local function exhaustPop(s: State, strength: number, silent: boolean?)
 	if s.flameLevel <= 0 then
 		return
 	end
+	local tips = smokeTips[s.root]
 	for _, e in exhaustSmoke[s.root] or {} do
+		if tips and #tips > 1 then
+			(e.Parent :: Attachment).Position = tips[math.random(#tips)] -- (the puffs already in the air stay where they are)
+		end
 		e:Emit(math.max(1, math.floor(2 * strength)))
 	end
 end
@@ -906,18 +930,49 @@ local function flameShot(s: State, count: number, size: number)
 	end
 end
 
--- the car's own flame: longer and wider with its `size`, bluer with its `blue` (FlameRule's row)
-local function flameLook(s: State)
-	local row = s.flameRule.row
-	local k = row.size * (if s.flameLevel >= 2 then 1.15 else 0.8)
+-- the car's own flame: longer and wider with its `size` (FlameRule's row). nitro: the steady blue one
+local function flameSize(s: State, heart: boolean): number
+	return s.flameRule.row.size * (if s.flameLevel >= 2 then 1.15 else 0.8) * (if heart then BACK_SIZE else SIDE_SIZE)
+end
+local function flameLook(s: State, nitro: boolean?)
 	table.clear(s.flameColors)
 	for i, e in s.flames do
 		local heart = i % 2 == 0
-		local size = (if heart then 0.6 else 1.5) * k -- (a tongue of 1.4 studs, half a metre, for each 1 of k)
+		local size = if nitro then flameSize(s, heart) / (if heart then BACK_SIZE else SIDE_SIZE) * (if heart then 0.6 else 1.5) else flameSize(s, heart)
 		e.Size = NumberSequence.new(size * 0.85, size)
-		e.Color = ColorSequence.new(if heart then Color3.new(1 - 0.55 * row.blue, 1 - 0.3 * row.blue, 1) else Color3.new(1, 1, 1))
+		e.Squash = NumberSequence.new(0)
+		e.Lifetime = if nitro then NumberRange.new(0.15, 0.21) else NumberRange.new(0.14)
+		e.LightEmission = if nitro then 0.6 else 0.3
+		e.Brightness = if nitro then 1.8 else 2.2
+		e.Texture = if nitro then (if heart then FIRE[2] else FLAME_WHITE) else FIRE[if heart then 2 else 1]
+		e.Color = if nitro then NITRO_FLAME else ColorSequence.new(Color3.new(1, 1, 1))
 		table.insert(s.flameColors, e.Color)
 	end
+end
+
+-- one pop out of every pipe, no two the same (measured on a real Aventador, 30 pictures a second: 8 pops of 33 to 230 ms, most 100 to
+-- 170; the biggest 8 times as much fire as the smallest). Gives back how big it was (about 1) and the colour of its light
+local function flamePop(s: State): (number, Color3)
+	local big = if math.random() < 0.25 then 1.08 + math.random() * 0.2 else 0.62 + math.random() * 0.42
+	if s.boosting then
+		for _, e in s.flames do
+			e:Emit(1)
+		end
+		return big, Color3.fromRGB(90, 140, 255)
+	end
+	local lean = math.random() < math.clamp((s.flameRule.row.blue - 0.3) * 4, 0, 0.9) -- (blue 0.3 and less: always orange; 0.45: 6 of 10 violet)
+	local pics = if lean then LEAN else FIRE
+	local life = 0.055 + 0.085 * big + math.random() * 0.03
+	for i, e in s.flames do
+		local heart = i % 2 == 0
+		local size = flameSize(s, heart) * big * (0.9 + math.random() * 0.2) -- (the left pipe never quite as the right one)
+		e.Texture = pics[if heart then 2 else 1]
+		e.Size = NumberSequence.new(size * 0.94, size * 1.04)
+		e.Squash = NumberSequence.new((math.random() - 0.5) * 0.36)
+		e.Lifetime = NumberRange.new(life)
+		e:Emit(1)
+	end
+	return big, if lean then Color3.fromRGB(186, 176, 255) else Color3.fromRGB(255, 140, 50)
 end
 
 -- a car's exhaust settings (Config.ExhaustBands; a SPORT / TOP trim has its base car's)
@@ -3141,7 +3196,7 @@ require(script:WaitForChild("Step"))({ Audio = Audio, CarPhysics = CarPhysics, C
 -- Render: rig animation + camera
 ---------------------------------------------------------------------
 -- (2026-11-26) this function lives in the child module Render (the 200,000-character limit)
-require(script:WaitForChild("Render"))({ Audio = Audio, CameraLook = CameraLook, CarBuilder = CarBuilder, CarLamps = CarLamps, CarStats = CarStats, Config = Config, DriverBody = DriverBody, Driving = Driving, RoadFx = RoadFx, GuiService = GuiService, LowEnd = LowEnd, NITRO_FLAME = NITRO_FLAME, FLAME = FLAME, FLAME_WHITE = FLAME_WHITE, FLAME_BACK = FLAME_BACK, SoundService = SoundService, UI = UI, UserInputService = UserInputService, buzz = buzz, camera = camera, exhaustPop = exhaustPop, fadeSkids = fadeSkids, forwardFromYaw = forwardFromYaw, fxQuality = fxQuality, indicatorState = indicatorState, isInTunnel = isInTunnel, lookRay = lookRay, player = player, remote = remote, setLights = setLights, setVignette = setVignette, get_state = function() return state end, get_blur = function() return blur end, get_windDof = function() return windDof end, get_nitroFill = function() return nitroFill end })
+require(script:WaitForChild("Render"))({ Audio = Audio, CameraLook = CameraLook, CarBuilder = CarBuilder, CarLamps = CarLamps, CarStats = CarStats, Config = Config, DriverBody = DriverBody, Driving = Driving, RoadFx = RoadFx, GuiService = GuiService, LowEnd = LowEnd, flameLook = flameLook, flamePop = flamePop, SoundService = SoundService, UI = UI, UserInputService = UserInputService, buzz = buzz, camera = camera, exhaustPop = exhaustPop, fadeSkids = fadeSkids, forwardFromYaw = forwardFromYaw, fxQuality = fxQuality, indicatorState = indicatorState, isInTunnel = isInTunnel, lookRay = lookRay, player = player, remote = remote, setLights = setLights, setVignette = setVignette, get_state = function() return state end, get_blur = function() return blur end, get_windDof = function() return windDof end, get_nitroFill = function() return nitroFill end })
 
 -- Settings: speed units for the HUD and the cluster ("mph" | "kmh")
 function Driving.setUnits(units: string)
