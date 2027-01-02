@@ -287,6 +287,12 @@ local function inRanges(r: any, k: number): boolean
 end
 
 local cached = nil
+local ENTRANCES = {
+	{ 453, 502, 457, 2, "Kabar Aye Pagoda Road", "Kabar Aye Pagoda Road #6" }, -- by Myanmar Plaza, southbound
+	{ 414, 501, 681, 2, "Bo Min Gaung Street", "Banyar Dala Road #3" },
+	{ 410, 127, 1280, 2, "Bo Min Gaung Street", "Road #20" },
+}
+
 function RivieraTraffic.build()
 	if cached then
 		return cached
@@ -510,6 +516,16 @@ function RivieraTraffic.build()
 		end
 		for _, x in extra do
 			table.insert(dataLinks, x)
+		end
+	end
+	-- (2 Jan 2027, owner: "its suppose to be a 1 km race but it shows 9km") side roads that split off beside a flyover and that
+	-- nothing led into: no car turned in there and the route line went round the whole district. { lane, point, side road, point }
+	for _, x in ENTRANCES do
+		local from, to = dataLanes[x[1]], dataLanes[x[3]]
+		if from and to and from.road == x[5] and to.road == x[6] then
+			table.insert(dataLinks, { x[1], x[2], x[3], x[4] })
+		else
+			warn("[CityLegends] RivieraTraffic.ENTRANCES: lane " .. x[1] .. " or " .. x[3] .. " is another road now")
 		end
 	end
 	local made = {} -- [piece][piece] = true: one turn per pair (two links can pick the same pair)

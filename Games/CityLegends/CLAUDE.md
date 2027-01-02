@@ -13,10 +13,11 @@ A Roblox driving game in a 1:1 night Yangon: drive, pass traffic closely, delive
 - Players only see "Myanmar City", always as the drawn logo (`UI.LOGO`, `UI.LOGO_WORDS`), never typed.
 - Go by placeId 121430381830562. **Never rename the save store `CityLegends_v1`** (it would wipe every save), folders, ids or asset names.
 - Cars and car makers: made-up names only, no real badges or logos (`Cars.Makes`). Venues carry the real place's name as plain text. Real brand signs only for CB Bank, Meliá and Sedona.
+- **Our iconic car (owner, 2 Jan): the yellow SVJ (`lambrini_svj`) of the logo.** It is the car in the icon, thumbnails and trailer.
 
 ## What the owner wants
 - **Most players are on cheap phones** (iPhone 9, Samsung A51). Every change: more real, and what does it cost in triangles, draw calls, memory and network? Find a cheaper way first, but **never simplify the cars**.
-- **Fun with ONE player** (owner, 26 Dec: "if more than 1 player needed for the fun to start, its like a roleplay game"). Danger, choice and a goal must be there alone; other players only add to it. Test every feature alone first.
+- **Fun with ONE player** (owner, 26 Dec). Danger, choice and a goal must be there alone; other players only add to it. Test every feature alone first.
 - Our own Yangon game: never another game's names, characters, art or map.
 - Simple beats clever. One map screen, no two pages that sell the same thing.
 - Only real roads (OpenStreetMap). Venues 1:1 from recent photos of that exact place; no photo = say so, never a generic filler. Insides only where real photos exist.

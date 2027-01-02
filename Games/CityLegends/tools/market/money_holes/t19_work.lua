@@ -158,13 +158,14 @@ end
 function BOT.epc(b, skill)
 	local v, D = b.view, W.epc
 	if not v or v.phase == "rest" or v.phase == "go" then return end
+	if b.at ~= v.pos then b.at, b.i = v.pos, 0 end -- (the next box can be so near that there is no drive between)
 	if v.phase == "kick" then local post = v.pos + Vector3.new(45, 0, 0) if b.walk(post) then b.ask("kick", post) end return end
 	if v.phase == "drive" then b.i = 0 if b.out ~= v.pos then if b.drive(v.pos) then b.out = v.pos end else b.walk(v.pos) end return end
 	if v.phase == "on" then tapAt(b, v.onAt, function() return swingAt(v.onAt, D.On.time, v.mid, b.now() + 0.4) end, skill) return end
 	if not ready(b, 0.8) then return end
 	if v.fuse and not v.fused then
 		local dead for i, r in ipairs(v.read) do if r == 0 then dead = i end end
-		if not dead then b.i = b.i + 1 b.ask("read", b.i) elseif v.main then b.ask("main") else b.ask("fuse", dead) end
+		if not dead then b.i = b.i % D.Fuses + 1 b.ask("read", b.i) elseif v.main then b.ask("main") else b.ask("fuse", dead) end
 		return
 	end
 	if v.wires then
@@ -178,7 +179,7 @@ end
 function BOT.fire(b)
 	local v, D = b.view, W.fire
 	if not v or v.phase == "rest" or v.phase == "go" then b.fl = nil return end
-	if v.phase == "drive" then b.fl = nil if b.out ~= v.pos then if b.drive(v.pos) then b.out = v.pos b.root.Position = Vector3.new(v.pos.X + 20, v.pos.Y + 3, v.pos.Z) b.car.PrimaryPart.Position = Vector3.new(v.pos.X + 34, v.pos.Y, v.pos.Z) b.wait = b.now() + 1.5 end end return end
+	if v.phase == "drive" then b.fl = nil if b.out ~= v.pos or not b.p.p.Character then if b.drive(v.pos) then b.out = v.pos b.root.Position = Vector3.new(v.pos.X + 20, v.pos.Y + 3, v.pos.Z) b.car.PrimaryPart.Position = Vector3.new(v.pos.X + 34, v.pos.Y, v.pos.Z) b.wait = b.now() + 1.5 end end return end
 	if not ready(b, 0) then return end
 	local want = b.wrong and (D.Right[v.what] == "water" and "powder" or "water") or D.Right[v.what] if v.tool ~= want then tool[b.p] = want b.wait = b.now() + 0.6 return end
 	if b.fl and b.fl.tank < 8 then b.dry = true end
@@ -266,7 +267,7 @@ local function play(id, seconds, skill, extra)
 	for _ = 1, steps do
 		BOT[id](b, skill, extra) R.run(0.2)
 		local v = b.view local k = v and (v.phase .. tostring(v.guest) .. tostring(v.done) .. tostring(v.goal) .. tostring(v.pos)) stuck = k == was and stuck + 1 or 0 was = k
-		if stuck == 400 then info("STUCK " .. id .. " " .. tostring(k) .. " noIce " .. tostring(v and v.noIce) .. " car " .. tostring(cars[b.p] and cars[b.p].PrimaryPart.Position) .. " foot " .. tostring(b.p.p.Character and b.root.Position)) end
+		if stuck == 400 then info("STUCK " .. id .. " " .. tostring(k) .. " noIce " .. tostring(v and v.noIce) .. " at " .. tostring(b.i) .. " main " .. tostring(v and v.main) .. " fused " .. tostring(v and v.fused) .. " car " .. tostring(cars[b.p] and cars[b.p].PrimaryPart.Position) .. " foot " .. tostring(b.p.p.Character and b.root.Position)) end
 	end
 	return (b.cash() - c0) / seconds * 60, b
 end

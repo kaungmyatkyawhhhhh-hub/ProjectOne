@@ -74,9 +74,51 @@ end
 -- (2 Jan 2027, found in a Play) two trips at the same moment (a job taken and "go there") loaded two bodies at once: they threw
 -- each other out and the player stood there with no body and no car for good. One after the other now, and once more if none came
 local loading: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- (2 Jan 2027, found by the long check) LoadCharacterAsync fetches the avatar from Roblox and once never came back: the player sat
+-- in the car for good. After BODY_WAIT he gets a plain body; his own avatar takes its place when it comes after all
+local BODY_WAIT = 6
+local function load(player: Player)
+	local done, late = false, false
+	task.spawn(function()
+		pcall(player.LoadCharacterAsync, player)
+		done = true
+		if late and player.Parent then
+			local car = ctx.getCar(player)
+			local plain = player:GetAttribute("PlainAt")
+			local body = player.Character
+			player:SetAttribute("PlainAt", nil)
+			if body and car and car.Parent and not car:GetAttribute("Parked") then
+				OnFoot.removeCharacter(player) -- (he drives again by now: no body)
+			elseif body and typeof(plain) == "CFrame" then
+				body:PivotTo(plain)
+			end
+		end
+	end)
+	local t0 = os.clock()
+	while not done and os.clock() - t0 < BODY_WAIT do
+		task.wait(0.05)
+	end
+	if done or not player.Parent then
+		return
+	end
+	late = true
+	warn("[CityLegends] no avatar from Roblox in " .. BODY_WAIT .. " s: a plain body")
+	pcall(player.LoadCharacterWithHumanoidDescriptionAsync, player, Instance.new("HumanoidDescription"))
+	-- (where he walks, so that the late one appears there)
+	task.spawn(function()
+		while not done and player.Parent do
+			local body = player.Character
+			if body then
+				player:SetAttribute("PlainAt", body:GetPivot())
+			end
+			task.wait(0.2)
+		end
+	end)
+end
+
 local function newBody(player: Player): Model?
 	local asked = os.clock()
-	while loading[player] and os.clock() - asked < 8 do
+	while loading[player] and os.clock() - asked < BODY_WAIT + 4 do
 		task.wait(0.05)
 	end
 	for _ = 1, 3 do
@@ -84,7 +126,7 @@ local function newBody(player: Player): Model?
 			return nil
 		end
 		loading[player] = true
-		pcall(player.LoadCharacterAsync, player)
+		load(player)
 		loading[player] = nil
 		if player.Character then
 			return player.Character
