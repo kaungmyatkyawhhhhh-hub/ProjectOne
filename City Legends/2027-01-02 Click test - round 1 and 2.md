@@ -54,3 +54,6 @@ Lesson: AI taps only compare pictures of the same kind. They do not measure tast
 **Trailer music (owner, same day): "Ok just use december song".** The new Suno songs are not used.
 
 **The iconic car (owner, same day): "lets use the lamborghini in the loading screen as the game's iconic car".** That is the yellow SVJ (`lambrini_svj`), the car on our logo. Always yellow, always this model: icon, thumbnails, trailer, adverts. No real badge visible. The renders CHASE 2 and MIRROR 2 show another yellow car: make them again with the SVJ before they go live.
+
+## Owner's turn: cinematic, with the yellow car (2 Jan, evening)
+Numbers 12, 13 and 14 in `Icon and thumbnails 28 Dec/`: photos from our running game (Sule in evening light, a chase on the lake road), yellow SVJ, graded like the clip he likes (YSJmoAhBoP): soft background, strong contrast, warm light and cool shadow, glowing headlights, dark corners, drawn logo standing behind the car's roof. The bonnet badge is painted out. Code: `tools/store_art/` (`masks.py`, `masks2.py`, `make1.py`; photos in `build/art37/`). The evening sky's colours are painted stronger than in the game. **He chooses; no votes of AI testers.**
