@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 3621**, published 2 Jan (seen in the cloud list, 20:50 UTC on 1 Jan). Looked at inside before: GOOD, live store, nothing left over, guns off, 428 of 428 scripts equal. It replaced 3530, the number to go back to.
-- **READY: nothing newer yet.** Studio works on the next cabins and the M5 lamps: publish only on the word "ready". **Never 3385, 3447 or 3452**, and no number that is not in `tools/releases.txt`.
+- **READY: version 3658** (saved 2 Jan): FULL 37 of 37, cloud check GOOD, 438 of 438 scripts equal. Config, PlayerData and Homes belong together: **once somebody bought a home on it, never go back to 3621 or older** (the old code deletes the new homes from the save). **Never 3385, 3447, 3452 or 3641** (car windows out of place), and no number that is not in `tools/releases.txt`.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

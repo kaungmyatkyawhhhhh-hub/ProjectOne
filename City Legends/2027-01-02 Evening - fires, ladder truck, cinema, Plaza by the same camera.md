@@ -36,3 +36,9 @@ Names stay neutral ("MM Police"): never the real force's name or emblem.
 - The Studio screenshot tool switches the camera to Scriptable: "the camera is stuck" right after a picture is no game fault.
 - `PreviewRain` must be true or false, a number does nothing.
 - Helper tests that copy their own changes over `src` break once those are merged: `test_live.py` beside them reads `src`.
+
+## The independent judge on the watch counters (he did not build them)
+Recognisable: yes. Out of 10: layout 7, light 4, materials 4, goods 5. Repairs in work: open hall side, finer floor grain, even pale ceiling, brighter shop fronts with real shelves, smooth yellow pillar, paler counter panels, more watches, warmer counter floor. His picture pairs were taken with a too wide view (fixed in `tools/look/play_helpers.luau`), so they get redone.
+
+## Result
+Version 3658: FULL 37 of 37, cloud check GOOD. Not tried: two real players with the handcuffs, a real phone, all new sounds by ear.
