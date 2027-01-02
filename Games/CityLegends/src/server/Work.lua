@@ -5,10 +5,10 @@
 	second it looks where everybody at work stands and runs his task; the player's game asks through WorkCall and hears through
 	WorkPush. What each job is: WorkCafe, WorkEpc, WorkFire, WorkJanitor, WorkDealer, WorkValet; numbers and places:
 	shared/WorkData. Ranks, paychecks and the hour's limit: server/Jobs.lua. Player attribute WorkJob = the job's id (Jobs sets it).
-	A shift: START SHIFT (the clothes go on: WorkWear), so many tasks, the pay slip, one more or home.
+	A shift begins by itself (the clothes go on: WorkWear; 2 Jan 2027, owner: no START button): so many tasks, the pay slip, the next one.
 	A job = { new(w, e), act(w, e, what, arg), step(w, e): changed?, view(w), drives(w)?, left(w, e)? }, e = now, dt, pos (on foot),
 	car (place), ride (the job's own car: its model), low, roll, pay, send, spawn, drop, stand. A task ends as { phase = "rest",
-	untilAt, lost }. The phases "clock" and "slip" belong to this file.
+	untilAt, lost }. The phase "slip" belongs to this file.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,7 +17,10 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Data = require(Shared:WaitForChild("WorkData"))
 local Rules = require(Shared:WaitForChild("WorkRules"))
+local LadderPose = require(Shared:WaitForChild("LadderPose"))
 local Showrooms = require(Shared:WaitForChild("Showrooms"))
+local Calls = require(script.Parent:WaitForChild("WorkCalls"))
+local WorkTools = require(script.Parent:WaitForChild("WorkTools"))
 local PoseData = require(Shared:WaitForChild("PoseData")) :: any
 local Who = require(Shared:WaitForChild("Who"))
 local OnFoot = require(script.Parent:WaitForChild("OnFoot")) :: any
@@ -119,7 +122,7 @@ local function env(player: Player, s: Session, now: number, dt: number): any
 	local own = if ride then (ride.PrimaryPart :: BasePart).Position else nil
 	return {
 		now = now, dt = dt, pos = if foot then foot.Position else nil, car = own or (if not foot and car and car.PrimaryPart then car.PrimaryPart.Position else nil), low = s.low,
-		ride = ride, inside = not player.Character,
+		ride = ride, inside = not player.Character, tool = WorkTools.inHand(player),
 		roll = function(a: number, b: number): number
 			return rng:NextInteger(a, b)
 		end,
@@ -162,7 +165,7 @@ end
 ---------------------------------------------------------------------
 local function slipView(player: Player, s: Session, bye: boolean?): any
 	local h = s.shift
-	return { phase = "slip", n = h.n, lost = h.lost, cash = h.cash, bonus = h.bonus or 0, secs = math.floor(workspace:GetServerTimeNow() - h.t0), rank = rankOf(player), bye = bye }
+	return { phase = "slip", n = h.n, lost = h.lost, cash = h.cash, bonus = h.bonus or 0, secs = math.floor(workspace:GetServerTimeNow() - h.t0), rank = rankOf(player), bye = bye, untilAt = s.w.task and s.w.task.untilAt }
 end
 local function begin(player: Player, s: Session, now: number)
 	s.shift = { n = 0, lost = 0, cash = 0, sum = 0, t0 = now, size = Data.Shift[s.id] or 4 }
@@ -176,7 +179,7 @@ local function finish(player: Player, s: Session, now: number)
 	local share = if h.lost == 0 then Data.Bonus.clean else Data.Bonus.all
 	h.bonus = if h.sum > 0 then pay(player, h.sum * share, "work.slip.bonus") else 0
 	h.cash += h.bonus
-	s.w.task = { phase = "slip" }
+	s.w.task = { phase = "slip", untilAt = now + Data.SlipWait }
 	s.touched = now
 end
 
@@ -186,8 +189,6 @@ local function show(player: Player, s: Session)
 	if not t then
 		local base = Work.base(s.id, s.w.near) -- (none: a job that finds its own call, before the first one is there)
 		v = { phase = "go", pos = if base then base.Position else nil }
-	elseif t.phase == "clock" then
-		v = { phase = "clock", n = Data.Shift[s.id], untilAt = t.untilAt }
 	elseif t.phase == "slip" then
 		v = slipView(player, s)
 	else
@@ -205,6 +206,7 @@ local function over(player: Player, s: Session)
 	player:SetAttribute("Holds", nil)
 	task.spawn(drop, player, s, nil)
 	Wear.off(player)
+	WorkTools.take(player)
 	local h = s.shift
 	local t = s.w.task
 	-- (gone home in the middle: the slip for what he did, without the bonus; he has read it already when he goes from the slip)
@@ -283,22 +285,20 @@ local function step(player: Player, now: number)
 		return
 	end
 	w.lostAt = nil
-	-- (a new body, out of a car: the clothes again)
-	if s.shift and player.Character and s.body ~= player.Character then
+	-- (a new body, out of a car, or a new rank: the clothes again)
+	if s.shift and player.Character and (s.body ~= player.Character or Wear.stale(player, s.id)) then
 		s.body = player.Character
 		Wear.on(player, s.id)
 	end
 	local changed = false
+	if not s.shift or (w.task and w.task.phase == "slip" and now >= w.task.untilAt) then
+		begin(player, s, now)
+		changed = true
+	end
 	local t = w.task
-	if not s.shift then
-		if not t then
-			w.task = { phase = "clock", untilAt = now + Data.ClockWait }
-			changed = true
-		elseif t.phase == "clock" and now >= t.untilAt then
-			begin(player, s, now)
-			changed = true
-		end
-		t = w.task
+	local tools = (Data :: any)[s.id].Tools
+	if tools then
+		WorkTools.give(player, tools)
 	end
 	if s.shift and (not t or (t.phase == "rest" and now >= t.untilAt)) then
 		if s.shift.n + s.shift.lost >= s.shift.size then
@@ -310,7 +310,7 @@ local function step(player: Player, now: number)
 		end
 	end
 	t = w.task
-	if t and t.phase ~= "clock" and t.phase ~= "slip" and job.step(w, e) then
+	if t and t.phase ~= "slip" and job.step(w, e) then
 		changed = true
 	end
 	count(s)
@@ -320,11 +320,71 @@ local function step(player: Player, now: number)
 	end
 end
 
+-- (2 Jan 2027) the fire car's beacons and siren (client/FireLights reads the car's Siren): only while the crew drives to a call
+local function siren(player: Player)
+	local car = ctx.getCar(player) :: Model?
+	if not car or car:GetAttribute("JobCar") ~= "fire" then
+		return
+	end
+	local s = live[player]
+	local t = if s and s.id == "fire" then s.w.task else nil
+	local on = if t and t.phase == "drive" and not player.Character and not car:GetAttribute("Parked") and not stopped(player) then true else nil
+	if car:GetAttribute("Siren") ~= on then
+		car:SetAttribute("Siren", on)
+	end
+end
+
+-- (2 Jan 2027) the ladder truck: its ladder goes up while it stands at his fire, and down again. The server picks the aim (free sky only) and
+-- the moment (attributes Ladder, LadderGo, LadderAt); every client moves the drawn parts by the clock (client/FireLadder). Nothing collides
+local askedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function ladder(player: Player)
+	local car = ctx.getCar(player) :: Model?
+	local root = car and car.PrimaryPart
+	if not car or not root or car:GetAttribute("CarId") ~= LadderPose.CAR then
+		return
+	end
+	local now = workspace:GetServerTimeNow()
+	local s = live[player]
+	local t = if s and s.id == "fire" then s.w.task else nil
+	local parked = car:GetAttribute("Parked") == true
+	local want = t ~= nil and t.phase == "fight" and t.pos ~= nil and parked and not stopped(player)
+	local aim, go = car:GetAttribute("Ladder"), car:GetAttribute("LadderGo")
+	local function set(a: Vector3?, way: number?, p: number)
+		car:SetAttribute("LadderGo", way)
+		car:SetAttribute("LadderAt", if way then LadderPose.since(way, p, now) else nil)
+		car:SetAttribute("Ladder", a)
+	end
+	if typeof(aim) == "Vector3" then
+		local p = LadderPose.progress(go, car:GetAttribute("LadderAt"), now)
+		if go == 1 then
+			if not want then
+				set(aim, if parked then -1 else -2, p)
+			end
+		elseif p <= 0 then
+			set(nil, nil, 0)
+		elseif go == -1 and not parked then
+			set(aim, -2, p)
+		end
+	elseif want and now >= (askedAt[car] or 0) then
+		askedAt[car] = now + 4
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { car.Parent :: Instance, player.Character :: Instance }
+		params.RespectCanCollide = true
+		local a = LadderPose.aim(root.CFrame * CFrame.new(0, -LadderPose.HALF, 0), t.pos, function(from: Vector3, to: Vector3): boolean
+			return workspace:Spherecast(from, 3.5, to - from, params) == nil
+		end)
+		if a then
+			set(a, 1, 0)
+		end
+	end
+end
+
 -- at work (Jobs: the paycheck): the last thing he did with his hands is not long ago. A drive to a call counts as well
 function Work.onDuty(player: Player): boolean
 	local s = live[player]
 	local t = s and s.w.task
-	if not s or not t or t.phase == "clock" or t.phase == "slip" or stopped(player) then
+	if not s or not t or t.phase == "slip" or stopped(player) then
 		return false
 	end
 	return workspace:GetServerTimeNow() - s.touched < 100
@@ -355,13 +415,7 @@ local function call(player: Player, what: any, arg: any): any
 	if not t or stopped(player) then
 		return { ok = false }
 	end
-	if what == "shift" then -- the clock at the start, or one more after the slip
-		if t.phase ~= "clock" and t.phase ~= "slip" then
-			return { ok = false }
-		end
-		begin(player, s, now)
-		return { ok = true } -- (the first task comes with the next step)
-	elseif t.phase == "clock" or t.phase == "slip" then
+	if t.phase == "slip" then
 		return { ok = false }
 	end
 	local e = env(player, s, now, 0)
@@ -391,13 +445,25 @@ function Work.init(c: any, payFn: (Player, number, string) -> number, rankFn: ((
 		Wear.forget(player)
 	end)
 	task.spawn(function()
+		local tickAt = 0
 		while true do
 			task.wait(STEP)
 			local now = workspace:GetServerTimeNow()
+			if now > tickAt then
+				tickAt = now + 2
+				Calls.tick(now, function(a: number, b: number): number
+					return rng:NextInteger(a, b)
+				end)
+			end
 			for _, player in Players:GetPlayers() do
 				local ok, err = pcall(step, player, now)
 				if not ok then
 					warn("[CityLegends] Work step:", err)
+				end
+				siren(player)
+				local up, why = pcall(ladder, player)
+				if not up then
+					warn("[CityLegends] Work ladder:", why)
 				end
 			end
 		end

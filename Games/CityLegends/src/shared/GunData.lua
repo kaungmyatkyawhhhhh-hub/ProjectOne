@@ -51,11 +51,11 @@ local G = {
 		-- the police's own two (a robber who owns the stun gun from his police days can't take it)
 		-- stun gun: two darts on wires. Only somebody on foot: slow x his speed for hold s, then safe from the next one for safe s
 		stungun = { name = "Stun gun", model = "StunGun", stand = "kite", line = "POLICE ONLY: stops a runner", price = 5000, police = true, stun = true, mag = 1, gap = 0.5, reload = 6, range = 28, power = 0, stop = 0, draw = 0.2, kick = 0.3, volume = 0.6, slow = 0.2, hold = 2, safe = 6, shot = "StunShot", hit = "StunHit", load = "StunLoad" },
-		-- handcuffs: close to somebody wanted who is on foot and slower than `under` (or stunned): `time` s, then he is arrested.
-		-- keep = the officer stays this close meanwhile
-		cuffs = { name = "Handcuffs", model = "Handcuffs", police = true, cuffs = true, mag = 1, gap = 0.6, reload = 0, range = 9, power = 0, stop = 0, draw = 0, kick = 0, volume = 0.6, under = 8, time = 0.9, keep = 16,
+		-- handcuffs (2 Jan 2027, owner: "like jailbreak where u have to hold e on the criminal"): `hold` s of E within `range` of
+		-- somebody wanted on foot, then they shut in `time` s. He can run while E is held. keep = the officer stays this close
+		cuffs = { name = "Handcuffs", model = "Handcuffs", police = true, cuffs = true, mag = 1, gap = 0.6, reload = 0, range = 10, power = 0, stop = 0, draw = 0, kick = 0, volume = 0.6, hold = 1, time = 0.5, keep = 16,
 			-- (1 Jan) a wanted driver whose car stands: pulled out of it first. This close to the car's middle, its speed, s; then the cuffs
-			pull = 15, pullUnder = 10, pullTime = 0.9, pullWait = 2.5 },
+			pull = 15, pullUnder = 10, pullTime = 0.2, pullWait = 2.5 },
 	} :: { [string]: { [string]: any } },
 
 	-- the aim help: a target this many degrees off the middle still counts (a phone's thumb gets more)

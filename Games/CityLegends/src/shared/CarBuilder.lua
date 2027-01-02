@@ -62,6 +62,10 @@ local DIM_OVERRIDES: { [string]: { [string]: number } } = {
 	brute_srx = { L = 15.2, W = 6.5, H = 4.25, clr = 0.5, belt = 2.85, wheelR = 1.12, wheelW = 1.0, wb = 9.4, hood = 5.2, ws = 2.3, roof = 2.7, rear = 2.0 },
 	outlaw_69 = { L = 15.6, W = 6.6, H = 4.0, clr = 0.42, belt = 2.72, wheelR = 1.12, wheelW = 1.05, wb = 9.6, hood = 5.5, ws = 2.1, roof = 2.6, rear = 2.4 },
 	velluto_p7 = { L = 15.2, H = 3.4, hood = 3.8, ws = 2.7, roof = 1.9, rear = 3.6, wb = 9.0 },
+	-- (2 Jan 2027) the fire cars, measured on the models (build/swarm36/firecars); hood + ws put the server's eye where the driver sits
+	fire_pumper = { L = 19.35, W = 6.0, H = 7.05, clr = 1.0, belt = 3.99, wheelR = 1.11, wheelW = 0.59, wb = 10.08, hood = 3.2, ws = 1.6, roof = 12.55, rear = 0.8 },
+	fire_rescue = { L = 16.26, W = 5.64, H = 5.37, clr = 0.9, belt = 3.42, wheelR = 1.14, wheelW = 0.75, wb = 9.3, hood = 4.8, ws = 1.98, roof = 7.48, rear = 0.8 },
+	fire_ladder = { L = 23.25, W = 6.72, H = 7.6, clr = 1.14, belt = 4.74, wheelR = 1.38, wheelW = 0.75, wb = 13.5, hood = 3.5, ws = 1.7, roof = 16.05, rear = 0.8 }, -- (without the boom and the cage: they never touch anything)
 }
 -- Real wheelbases in metres. Each car is built at real size: its wheelbase
 -- sets the length, and an imported model's own wheels set the wheel size.
@@ -93,6 +97,7 @@ local REAL_WB: { [string]: number } = {
 	ferrara_458s = 2.65, bentz_c63c = 2.84, -- (cabin donors, not cars)
 	-- trims on another car's model (owner, 2026-10-22)
 	bnw_m5_f10 = 2.964, bnw_m5_f90 = 2.982, bentz_e63s = 2.939,
+	fire_pumper = 3.36, fire_rescue = 3.1, fire_ladder = 4.5, -- (2 Jan 2027, job cars)
 }
 
 -- cars that share another car's imported model (same body and interior) until they get their own

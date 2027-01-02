@@ -11,7 +11,7 @@ return {
 		delivery = "Pick up parcels at the dispatch rings and drop them across town.",
 		taxi = "Drive to the pickup, then take the fare where they want to go.",
 		bus = "Drive the YBS line: stop at each of the 7 real bus stops.",
-		police = "Catch wanted players: stay close until the bar is full.",
+		police = "Get close to wanted players and hold E to arrest them.",
 		tea = "Stand at the counter. Serve customers for tips.",
 		fuel = "Work the pumps. Fill customers' tanks for tips.",
 		cafe = "Hear the order, mix it, pour to the line, carry it to the table.",
@@ -43,8 +43,13 @@ return {
 		bus = { car = "toyoka_alfard", label = "YBS VAN", look = { paint = { 238, 238, 232 }, accent = { 196, 36, 44 }, finish = "gloss", plate = "YBS 36" } },
 		taxi = { car = "toyoka_chaser", label = "TAXI", look = { paint = { 236, 186, 34 }, accent = { 24, 24, 26 }, finish = "gloss", plate = "TAXI" } },
 		epc = { car = "toyoka_alfard", label = "EPC VAN", look = { paint = { 232, 234, 232 }, accent = { 30, 92, 168 }, finish = "gloss", plate = "EPC" } },
-		-- (no fire engine exists yet: a red van)
-		fire = { car = "toyoka_alfard", label = "FIRE VAN", look = { paint = { 186, 12, 12 }, accent = { 240, 240, 236 }, finish = "gloss", plate = "FIRE" } },
+		-- (2 Jan 2027) the rank picks the car (JobRules.vehicle): `from` = from this rank on. No look: the paint is in their picture.
+		-- The red van comes when the model is not in ReplicatedStorage.CarModels
+		fire = { car = "toyoka_alfard", label = "FIRE VAN", look = { paint = { 186, 12, 12 }, accent = { 240, 240, 236 }, finish = "gloss", plate = "FIRE" }, byRank = {
+			{ from = 1, car = "fire_rescue", label = "RESCUE PICK-UP" },
+			{ from = 3, car = "fire_pumper", label = "FIRE ENGINE" },
+			{ from = 5, car = "fire_ladder", label = "LADDER TRUCK" },
+		} },
 		police = { car = "toyoka_chaser", label = "PATROL CAR", look = { paint = { 244, 246, 250 }, accent = { 28, 56, 138 }, finish = "gloss", plate = "POLICE" } },
 	},
 	VehicleCooldown = 10, -- seconds between two job vehicle spawns

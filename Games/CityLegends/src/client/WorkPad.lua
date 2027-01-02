@@ -1,7 +1,8 @@
 --!strict
 --[[
-	WorkPad (client, 1 Jan 2027): the small glass plate at the foot of the screen for the hands-on jobs: one sentence (what to do
-	now) and under it what the hands work with. client/WorkPads draws each job's own; this has the pieces they share: pictures
+	WorkPad (client, 1 Jan 2027; 2 Jan, owner: "borrow some references from southwest florida for the jobs guis"): one sentence at
+	the top of the screen (what to do now, a thin line under it that fills) and, only when the hands play something on it, a small
+	plate at the foot. client/WorkPads draws each job's own; this has the pieces they share: pictures
 	of the real things (ReplicatedStorage.WorkKit), the needle, the glass that fills, the keys.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +29,20 @@ Pad.HEAD = q(44, 24)
 Pad.GREEN, Pad.RED, Pad.AMBER = Color3.fromRGB(96, 220, 128), Color3.fromRGB(232, 74, 62), Color3.fromRGB(255, 190, 84)
 
 local frame: any, body: any, head: any, bg: any = nil, nil, nil, nil
+local line: any, track: any, fill: any = nil, nil, nil
+local shown, lineShown, plateOn = false, false, true
+local OWN = q(0.76, 0.9) -- the plate beside the drawings it was made with
+local PAD = q(12, 7) -- over and under what lies on the plate
+local function apply()
+	if frame then
+		frame.Visible = shown and plateOn
+		line.Visible = lineShown
+		if UI.liftAction then
+			UI.liftAction(if frame.Visible then math.max(0, math.ceil(frame.Size.Y.Offset * frame.UIScale.Scale) - 24) else 0)
+		end
+		UI.jobLine = lineShown -- (the rank line and the goal wait: client/JobsClient, GoalsClient)
+	end
+end
 local moving: { (number) -> () } = {} -- what moves every frame: fn(server time)
 local keys: { [Enum.KeyCode]: { down: () -> (), up: (() -> ())? } } = {}
 
@@ -36,12 +51,16 @@ local function build()
 	if not hud then
 		return false
 	end
-	frame = Pack.scaled({ Name = "WorkPad", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, -q(64, 0), 1, -q(24, 8)), Size = UDim2.fromOffset(Pad.W, Pad.H), ZIndex = 12, Visible = false, Parent = hud })
-	bg = Pack.card(Pack.LOOK.grey, { Name = "Plate", Size = UDim2.fromScale(1, 1), ZIndex = 12, Parent = frame })
-	head = Pack.text("", q(25, 14), q(6, 3.4), { Name = "Say", Position = UDim2.fromOffset(q(18, 10), q(5, 2)), Size = UDim2.new(1, -q(36, 20), 0, Pad.HEAD - q(6, 3)), ZIndex = 14, Parent = frame })
+	frame = Pack.scaled({ Name = "WorkPad", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(24, 8)), Size = UDim2.fromOffset(Pad.W, Pad.H - Pad.HEAD + PAD), ZIndex = 12, Visible = false, Parent = hud }, OWN)
+	bg = Pack.strip({ Name = "Plate", Size = UDim2.fromScale(1, 1), ZIndex = 12, Parent = frame })
+	local mid, w = Pack.mid(q(560, 300))
+	line = Pack.scaled({ Name = "JobLine", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, q(14, 7)), Size = UDim2.fromOffset(w, q(58, 38)), ZIndex = 12, Visible = false, Parent = hud })
+	head = Pack.text("", q(27, 15.5), q(7, 4), { Name = "Say", AnchorPoint = Vector2.zero, Position = UDim2.new(), Size = UDim2.new(1, 0, 0, q(42, 27)), ZIndex = 14, Parent = line })
 	Pack.fitLine(head, function()
-		return Pack.textSize(q(25, 14))
-	end, 8)
+		return Pack.textSize(q(27, 15.5))
+	end, 9)
+	track, fill = Pack.thin({ Name = "Steps", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(0.7, 0, 0, q(5, 3)), ZIndex = 13, Visible = false, Parent = line })
+	fill.BackgroundColor3, fill.ZIndex = Pad.GREEN, 14
 	return true
 end
 
@@ -98,7 +117,7 @@ function Pad.clear(): any
 	if body then
 		body:Destroy()
 	end
-	body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, Pad.HEAD), Size = UDim2.fromOffset(Pad.W, Pad.H - Pad.HEAD), ZIndex = 13, Parent = frame })
+	body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, PAD), Size = UDim2.fromOffset(Pad.W, Pad.H - Pad.HEAD), ZIndex = 13, Parent = frame })
 	return body
 end
 
@@ -115,30 +134,43 @@ function Pad.say(key: string, color: Color3?, ...: any)
 end
 
 -- the line of a task done at the wheel (the valet, the test drive): under the top edge, out of the way of road and pedals
-function Pad.top(on: boolean)
-	if frame and frame:GetAttribute("Top") ~= on then
-		frame:SetAttribute("Top", on)
+-- lift = the item bar stands under it (the firefighter's tools)
+function Pad.top(on: boolean, lift: boolean?)
+	local where = if on then "top" elseif lift then "lift" else "foot"
+	if frame and frame:GetAttribute("Where") ~= where then
+		frame:SetAttribute("Where", where)
 		frame.AnchorPoint = Vector2.new(0.5, if on then 0 else 1)
-		frame.Position = if on then UDim2.new(0.5, 0, 0, q(96, 118)) else UDim2.new(0.5, -q(64, 0), 1, -q(24, 8))
+		Pack.place(frame, if on then UDim2.new(0.5, 0, 0, q(96, 118)) else UDim2.new(0.5, 0, 1, -q(24, 8) - (if lift then q(84, 66) else 0)))
 	end
 end
-function Pad.visible(on: boolean)
-	if frame then
-		frame.Visible = on
-	end
+-- (the sentence can stay while the plate is away: at the wheel, on the way)
+function Pad.visible(on: boolean, sentence: boolean?)
+	shown, lineShown = on, if sentence == nil then on else sentence
+	apply()
 end
 function Pad.shown(): boolean
-	return frame ~= nil and frame.Visible
+	return frame ~= nil and shown
+end
+-- how far the task is, 0..1 (nil: no line under the sentence)
+function Pad.progress(share: number?)
+	if track then
+		track.Visible = share ~= nil
+		if share then
+			Pack.fill(fill, math.clamp(share, 0, 1), 0.3)
+		end
+	end
 end
 -- low: only the sentence, a thin plate (while walking or driving to a place)
 function Pad.low(on: boolean, tall: number?)
 	if frame then
-		frame.Size = UDim2.fromOffset(Pad.W, if tall then tall elseif on then Pad.HEAD + q(8, 5) else Pad.H)
+		plateOn = tall ~= nil or not on
+		frame.Size = UDim2.fromOffset(Pad.W, (tall or Pad.H) - Pad.HEAD + PAD)
+		apply()
 	end
 end
 
 function Pad.shake()
-	local f = frame
+	local f = if plateOn then frame else line
 	if f then
 		Pack.hop(f, 0.96)
 	end
@@ -176,7 +208,29 @@ end
 function Pad.button(parent: any, style: string, words: string, size: number, props: { [string]: any }, press: () -> (), key: Enum.KeyCode?): (any, any)
 	props.ZIndex = 14
 	props.Parent = parent
-	local b, word = Pack.button(style, words, size, props)
+	local b: any, word: any = nil, nil
+	if style == "flat" then -- (a choice, not the one green button: a light pane that brightens under the finger)
+		b = Instance.new("ImageButton") :: any
+		b.BackgroundColor3, b.BackgroundTransparency, b.BorderSizePixel, b.AutoButtonColor, b.ImageTransparency = Pack.WHITE, 0.9, 0, false, 1
+		for k, v in props do
+			if k ~= "Parent" then
+				b[k] = v
+			end
+		end
+		word = Pack.text(words, size, size * 0.2, { Name = "Word", ZIndex = 15, Parent = b })
+		b.Parent = parent
+		local function lit(on: boolean)
+			b.BackgroundTransparency = if on then 0.76 else 0.9
+		end
+		b.MouseEnter:Connect(function()
+			lit(true)
+		end)
+		b.MouseLeave:Connect(function()
+			lit(false)
+		end)
+	else
+		b, word = Pack.button(style, words, size, props)
+	end
 	word.Size = UDim2.new(1, -q(16, 8), 1, 0)
 	word.Position = UDim2.fromOffset(q(8, 4), 0)
 	Pack.fit(word, Pack.textSize(size), 7)

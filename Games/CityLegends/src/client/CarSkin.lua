@@ -84,6 +84,9 @@ CarSkin.CLUSTER_STYLE = {
 	toyoka_crown = "Toyota",
 	toyoka_lc200 = "Toyota",
 	toyoka_alfard = "Toyota", -- owner (2026-10-22): its own dials didn't work; the LC200's cluster
+	fire_pumper = "Diesel", -- (2 Jan 2027, job cars: a rev counter, no hybrid meter)
+	fire_rescue = "Diesel",
+	fire_ladder = "Diesel",
 	kio_ev6 = "EV6",
 	lambrini_urus = "Urus",
 	lambrini_urusp = "LiveUrus", -- the Performante's screen, from the owner's photo
@@ -162,6 +165,9 @@ CarSkin.CLUSTER_RECT = {
 	-- LC200's sat too high, above the dash; "bring it down and match it exactly")
 	toyoka_lc200 = { at = Vector3.new(0, 0.02, -0.247), face = Vector3.new(0, 0.12, 0.993), w = 0.267, h = 0.112 },
 	toyoka_alfard = { at = Vector3.new(0.008, 0.053, -0.262), face = Vector3.new(0, 0.18, 0.984), w = 0.3, h = 0.12 },
+	fire_pumper = { at = Vector3.new(0, 0.0564, -0.2258), face = Vector3.new(0, 0.469, 0.883), w = 0.38, h = 0.152 },
+	fire_rescue = { at = Vector3.new(0, 0.1463, -0.1304), face = Vector3.new(0, 0.309, 0.951), w = 0.345, h = 0.135 },
+	fire_ladder = { at = Vector3.new(0, 0.0649, -0.2597), face = Vector3.new(0, 0.469, 0.883), w = 0.437, h = 0.175 },
 	bnw_330i_g20 = { at = Vector3.new(-0.0009, 0.0168, -0.2387), face = Vector3.new(0.005, 0.326, 0.945), w = 0.337, h = 0.125 }, -- on the model's own screen (2026-11-08)
 	bnw_530i = { at = Vector3.new(-0.003, 0.0057, -0.2492), face = Vector3.new(-0.007, 0.3171, 0.9484), w = 0.3461, h = 0.1269 },
 	bnw_540i = { at = Vector3.new(0.0025, 0.0094, -0.2389), face = Vector3.new(0.006, 0.3482, 0.9374), w = 0.3791, h = 0.136 },

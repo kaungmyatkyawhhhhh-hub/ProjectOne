@@ -242,6 +242,7 @@ return function(Config)
 			bentlee_contgt = true, bentlee_bentayga = true, rolls_cullinan = true, astin_dbx = true, maseroti_levante = true, bugotti_veyron = true,
 			bugotti_veyron_sport = true, bugotti_veyron_top = true, bugotti_chiron = true, bugotti_chiron_pursport = true, bugotti_chiron_supersport = true,
 			ronin_cp9a = true, ronin_cp9a_champ = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_gc8 = true, pleiad_gdb = true,
+			fire_rescue = true,
 		} :: { [string]: boolean },
 		FwdUndersteer = 0.3, -- front drive: flooring it in a corner pushes the nose wide
 		AwdPowerOversteer = 0.35, -- an all-wheel-drive car gets this share of rear-drive power oversteer

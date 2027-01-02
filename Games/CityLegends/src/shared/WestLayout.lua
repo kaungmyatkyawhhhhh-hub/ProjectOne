@@ -194,17 +194,18 @@ function WestLayout.places(): { Place }
 	local bankSd = WestLayout.siteData("bank")
 	add("bank", "CB Bank", if bankRiv then WestLayout.kerbFor(bankRiv, (bankSd and bankSd.kerbDepth) or LOT) else onLane(bx, CityLayout.roadCoord(bank[2]), Vector3.new(1, 0, 0)))
 	for _, t in Config.Towers.List do
-		if t.id == "skyline" and not Config.MadeUpVenues then
-			continue -- (a floor of the Lotte tower now: one lobby, one sign)
+		if not t.block then
+			continue -- (a hotel with a hall of its own: it has its sign already)
 		end
+		local id = t.site or ("tower_" .. t.id)
 		local tx = (CityLayout.roadCoord(t.block[1]) + CityLayout.roadCoord(t.block[1] + 1)) / 2
-		local riv = WestLayout.rivieraSite("tower_" .. t.id)
-		local tsd = WestLayout.siteData("tower_" .. t.id)
+		local riv = WestLayout.rivieraSite(id)
+		local tsd = WestLayout.siteData(id)
 		local tk = if riv then WestLayout.kerbFor(riv, (tsd and tsd.kerbDepth) or LOT) else onLane(tx, CityLayout.roadCoord(t.block[2]), Vector3.new(1, 0, 0))
 		if riv and tsd and tsd.kerbY then
 			tk = tk + Vector3.new(0, tsd.kerbY - tk.Position.Y, 0)
 		end
-		add("tower_" .. t.id, t.name, tk)
+		add(id, t.name, tk)
 	end
 	-- the dealership
 	local dealerFrame, dealerLot = WestLayout.dealership()

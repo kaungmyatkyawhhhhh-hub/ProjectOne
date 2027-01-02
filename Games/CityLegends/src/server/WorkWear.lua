@@ -3,16 +3,35 @@
 	WorkWear (server, 1 Jan 2027; Southwest Florida's workers are seen from far by their clothes): the work clothes of the hands-on
 	jobs on the player's own character, for everybody to see: our own shirt and trousers pictures (WorkData.Wear, tools/jobs/
 	work_wear.py) and a hat from ReplicatedStorage.WorkKit. His own shirt, trousers, layered clothes and hats wait in `kept` and
-	come back after work; face, hair, skin and bags stay his. Nothing here is saved. No picture yet: plain colours.
+	come back after work; face, skin and bags stay his, hair too but under a helmet. Nothing here is saved. No picture yet: plain colours.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("WorkData"))
 
 local Wear = {}
-type Kept = { body: Model, old: { Instance }, new: { Instance }, colors: { any } }
+type Kept = { look: any, body: Model, old: { Instance }, new: { Instance }, colors: { any } }
 local kept: { [Player]: Kept } = {}
 local BODY = { "TorsoColor3", "LeftLegColor3", "RightLegColor3" }
+
+-- the shirt and trousers of his rank (player attribute DeptRank, server/Departments); without a rank the job's own
+local function lookOf(player: Player, W: any): any
+	local rank = player:GetAttribute("DeptRank")
+	if W.ranks and type(rank) == "number" then
+		for r = rank, 1, -1 do
+			local look = W.ranks[r]
+			if look and look.shirt ~= 0 and look.pants ~= 0 then
+				return look
+			end
+		end
+	end
+	return W
+end
+-- promoted into other clothes: on with them (server/Work.lua asks five times a second)
+function Wear.stale(player: Player, id: string): boolean
+	local k, W = kept[player], Data.Wear[id]
+	return k ~= nil and W ~= nil and k.look ~= lookOf(player, W)
+end
 
 function Wear.off(player: Player)
 	local k = kept[player]
@@ -46,7 +65,8 @@ function Wear.on(player: Player, id: string)
 	if not body or not W then
 		return
 	end
-	local k: Kept = { body = body, old = {}, new = {}, colors = {} }
+	local look = lookOf(player, W)
+	local k: Kept = { look = look, body = body, old = {}, new = {}, colors = {} }
 	kept[player] = k
 	for _, x in body:GetChildren() do
 		local away = x:IsA("Shirt") or x:IsA("Pants") or x:IsA("ShirtGraphic")
@@ -54,15 +74,16 @@ function Wear.on(player: Player, id: string)
 			local handle = x:FindFirstChild("Handle")
 			local cloth = handle ~= nil and handle:FindFirstChildOfClass("WrapLayer") ~= nil and x.AccessoryType ~= Enum.AccessoryType.Hair
 			away = cloth or (W.hat ~= nil and x.AccessoryType == Enum.AccessoryType.Hat)
+				or ((W.hat == "FireHelmet" or W.hat == "HardHat") and x.AccessoryType == Enum.AccessoryType.Hair) -- (it came through the shell)
 		end
 		if away then
 			x.Parent = nil
 			table.insert(k.old, x)
 		end
 	end
-	if W.shirt ~= 0 and W.pants ~= 0 then
+	if look.shirt ~= 0 and look.pants ~= 0 then
 		local shirt, pants = Instance.new("Shirt"), Instance.new("Pants")
-		shirt.ShirtTemplate, pants.PantsTemplate = "rbxassetid://" .. W.shirt, "rbxassetid://" .. W.pants
+		shirt.ShirtTemplate, pants.PantsTemplate = "rbxassetid://" .. look.shirt, "rbxassetid://" .. look.pants
 		shirt.Name, pants.Name = "WorkShirt", "WorkPants"
 		shirt.Parent, pants.Parent = body, body
 		table.insert(k.new, shirt)

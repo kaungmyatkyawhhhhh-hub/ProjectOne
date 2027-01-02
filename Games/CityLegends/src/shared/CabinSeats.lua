@@ -71,6 +71,9 @@ CabinSeats.Rows = {
 	pleiad_gc8 = { eye = v(0.00, 0.92, 1.37), rear = v(1.01, 0.92, 4.03) },
 	pleiad_gdb = { eye = v(0.00, 0.81, 1.10), rear = v(1.00, 0.81, 3.83) },
 	pleiad_zc6 = { eye = v(0.00, 0.87, 1.49), rear = v(0.98, 0.87, 3.64) },
+	fire_pumper = { eye = v(0.00, 1.00, 1.52), rear = v(1.50, 1.02, 4.05) },
+	fire_rescue = { eye = v(0.00, 1.00, 1.52), rear = v(1.26, 1.08, 3.87) },
+	fire_ladder = { eye = v(0.00, 1.15, 1.75), rear = v(1.72, 1.17, 4.66) },
 } :: { [string]: { eye: Vector3, rear: Vector3? } }
 
 -- seat 1 = front passenger, 2 = behind the driver, 3 = behind the front passenger (server/OnFoot). In the root's space.

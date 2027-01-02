@@ -404,7 +404,8 @@ local function openWorldMap(host: any?)
 	local NEAR, NAMES = q(0.16, 0.11), q(0.26, 0.17) -- px per stud: from here on the small signs, and the names
 	local ART, GAP, WORDS = q(50, 34), q(68, 50), q(17, 13) -- a sign, and the room it has (a finger needs 44)
 	-- it opens as wide as the city, round you; a robbery further away waits at the edge (MapSigns.lay)
-	local scale = if slim then math.max(least, q(0.024, 0.017)) else least -- (the small window: the robberies round you, not the whole city)
+	-- (the small window: the robberies round you, not the whole city; a firefighter: the fires of his part of town, each on its own)
+	local scale = if slim then math.max(least, if MapSigns.jobNow() == "fire" then q(0.07, 0.05) else q(0.024, 0.017)) else least
 	local p0 = here()
 	local cx, cz = if p0.X > X0 then p0.X else MAP_CENTRE.X, if p0.X > X0 then p0.Z else MAP_CENTRE.Y
 	local function hold() -- (never off the map)

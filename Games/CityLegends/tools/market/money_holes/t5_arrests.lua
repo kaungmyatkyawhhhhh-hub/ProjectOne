@@ -18,6 +18,7 @@ ctx.jobs = {
 require("Crime").init(ctx, Police)
 local function person(id, officer) local p = newPlayer(id, "P" .. id) cars[p] = newCar("kio_ev6") if officer then p:SetAttribute("Officer", 1) end return p end
 local far, here = Vector3.new(90000, 0, 0), Vector3.new(0, 0, 0)
+-- (2 Jan 2027: the handcuffs of the first one do it, server/Guns)
 -- the robber stops beside these officers with this in the bag; returns what each was paid
 local function arrest(robber, officers, stars, bag)
 	for _, c in pairs(cars) do at(c, far) end
@@ -27,7 +28,7 @@ local function arrest(robber, officers, stars, bag)
 	robber:SetAttribute("Loot", bag)
 	pays = {}
 	local n = busts
-	R.run(5)
+	require("Guns").onCuffed(officers[1], robber)
 	assert(busts == n + 1, "not arrested")
 	return pays
 end

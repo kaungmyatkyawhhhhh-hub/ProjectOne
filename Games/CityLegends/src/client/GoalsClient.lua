@@ -532,7 +532,7 @@ function GoalsClient.init()
 			local offer = hud and hud:FindFirstChild("StarterOffer")
 			if t then
 				-- (24 Dec) in the car on a phone too: it is only words now, right under the map
-				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff and not offer
+				t.Visible = state ~= nil and not (card and (card :: Frame).Visible) and not UI.hudGoalsOff and not UI.jobLine and not offer
 					and (player:GetAttribute("Guide") == nil or player:GetAttribute("GuideSkipped") == true) -- (25 Dec) the guide says what to do: not two orders at once
 					and not (player:GetAttribute("Lockup") or player:GetAttribute("RoundNew")) -- (27 Dec) nor "drive a mile" in a cell
 			end

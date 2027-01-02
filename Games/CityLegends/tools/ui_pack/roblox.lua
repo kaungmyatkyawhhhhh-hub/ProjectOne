@@ -31,6 +31,8 @@ local U2 = class({ kind = "UDim2" })
 U2.__add = function(a, b) return UDim2.new(a.X.Scale + b.X.Scale, a.X.Offset + b.X.Offset, a.Y.Scale + b.Y.Scale, a.Y.Offset + b.Y.Offset) end
 U2.__sub = function(a, b) return UDim2.new(a.X.Scale - b.X.Scale, a.X.Offset - b.X.Offset, a.Y.Scale - b.Y.Scale, a.Y.Offset - b.Y.Offset) end
 UDim2 = { new = function(a, b, c, d) if type(a) == "table" then return setmetatable({ X = a, Y = b }, U2) end return setmetatable({ X = UDim.new(a, b), Y = UDim.new(c, d) }, U2) end }
+V2.__eq = function(a, b) return a.X == b.X and a.Y == b.Y end
+U2.__eq = function(a, b) return a.X.Scale == b.X.Scale and a.X.Offset == b.X.Offset and a.Y.Scale == b.Y.Scale and a.Y.Offset == b.Y.Offset end
 UDim2.fromOffset = function(x, y) return UDim2.new(0, x, 0, y) end
 UDim2.fromScale = function(x, y) return UDim2.new(x, 0, y, 0) end
 local C3 = class({ kind = "Color3" })
@@ -201,7 +203,7 @@ HorizontalAlignment Padding SortOrder Wraps CellSize CellPadding FillDirectionMa
 DisplayOrder Enabled ResetOnSpawn ZIndexBehavior ScreenInsets ClipToDeviceSafeArea IgnoreGuiInset Offset Value CanvasSize ScrollBarThickness ScrollBarImageColor3
 ScrollBarImageTransparency AutomaticCanvasSize ScrollingDirection ScrollingEnabled CanvasPosition Modal PlaceholderText ClearTextOnFocus GroupTransparency GroupColor3
 NextSelectionUp NextSelectionDown NextSelectionLeft NextSelectionRight SelectionImageObject SelectionOrder SelectionGroup Selected HorizontalFlex VerticalFlex ItemLineAlignment TopImage
-BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset Brightness Contrast Saturation TintColor ActionText ObjectText HoldDuration MaxActivationDistance RequiresLineOfSight KeyboardKeyCode RequiresHandle CanBeDropped ManualActivationOnly TextureId ToolTip Width]]):gmatch("%S+") do PROPS[k] = true end
+BottomImage MidImage ElasticBehavior PlaceholderColor3 Focus CameraType AlwaysOnTop StudsOffset MaxDistance Adornee LightInfluence Interactable SizeConstraint MaxVisibleGraphemes Offset Brightness Contrast Saturation TintColor ActionText ObjectText HoldDuration MaxActivationDistance RequiresLineOfSight KeyboardKeyCode RequiresHandle CanBeDropped ManualActivationOnly TextureId ToolTip Width FillColor OutlineColor OutlineTransparency FillTransparency DepthMode]]):gmatch("%S+") do PROPS[k] = true end
 local GUI = { Frame = 1, TextLabel = 1, TextButton = 1, TextBox = 1, ImageLabel = 1, ImageButton = 1, ScrollingFrame = 1, ViewportFrame = 1, CanvasGroup = 1, VideoFrame = 1 }
 local BUTTON = { TextButton = 1, ImageButton = 1 }
 local function isA(c, want)

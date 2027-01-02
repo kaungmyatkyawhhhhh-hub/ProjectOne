@@ -1,9 +1,6 @@
 -- parked cars in the places of 1 Jan 2027: the Plaza's hotel court and B-1, Sedona's drive, The Central's and Novotel's halls
 -- C x*10 z*10 ground*10 yaw*10 kind colour up, origin { 27900, -6500 } (client/YangonStreetLife)
 return [==[
-C 69285 340730 400 -96 E 1 0
-C 69246 340960 398 1704 C 2 0
-C 69210 341170 396 -96 A 5 0
 C 67766 341692 282 900 E 11 0
 C 67924 342534 272 900 F 7 0
 C 67766 342380 275 -900 F 11 0

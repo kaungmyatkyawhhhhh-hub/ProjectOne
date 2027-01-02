@@ -288,29 +288,32 @@ local function meet(d, sps) -- (nothing left over from the last one)
 end
 alone(cop, thief, 400) gun(cop, "away") R.run(20) noBust = false alone(cop, thief, 10) wanted[thief] = 3 thief:SetAttribute("Loot", 10000) pays = {}
 local n, t0 = #busts, R.now
+local function fire2(o, who) fire(o, who) end
+local function cuffs(o, who) remotes.GunCall.OnServerInvoke(o, "hold", who) R.run(K.hold) fire(o, who) end -- (E held until the ring is full)
 R.run(8)
-check("honest", "the old way, empty hands, close by: about 4 s", #busts == n + 1 and math.abs(busts[#busts].t - t0 - CD.Catch.FootSeconds) < 0.5 and #pays == 1, busts[#busts] and string.format("%.1f s", busts[#busts].t - t0))
-meet(6) wanted[thief] = 3 n = #busts t0 = R.now
-fire(cop, thief) R.run(0.05)
+check("honest", "close by alone arrests nobody any more (2 Jan)", #busts == n)
+meet(6) wanted[thief] = 3 n = #busts
+check("cheat", "without holding E", (function() fire2(cop, thief) R.run(1) return thief:GetAttribute("Cuffed") == nil and #busts == n end)())
+cuffs(cop, thief) t0 = R.now R.run(0.05)
 check("honest", "handcuffs on somebody who stands: both see it", thief:GetAttribute("Cuffed") ~= nil and got[thief].cuffed ~= nil and got[cop].cuffing ~= nil)
 R.run(1.2)
-check("honest", "...arrested in 0.9 s, the same pay", #busts == n + 1 and busts[#busts].by == cop and math.abs(busts[#busts].t - t0 - K.time) < 0.15 and #pays == 1 and pays[1].share == 2500 and thief:GetAttribute("Cuffed") == nil and thief:GetAttribute("Slow") == nil, string.format("%.1f s", busts[#busts].t - t0))
-meet(6, 16) n = #busts fire(cop, thief) R.run(0.2)
-check("honest", "he runs: too fast for the handcuffs", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo and got[cop].cuffNo.why == "fast")
-R.run(0.5) gun(cop, "out", "stungun") R.run(0.3) fire(cop, thief) R.run(0.3) gun(cop, "out", "cuffs") R.run(0.2) n = #busts fire(cop, thief) R.run(1.1)
-check("honest", "stun gun, then handcuffs: arrested", #busts == n + 1)
-meet(18) fire(cop, thief) R.run(0.1) check("cheat", "from too far", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo.why == "far")
-meet(6) drive(thief, Vector3.new(6, 0, 0)) fire(cop, E1) R.run(0.1) check("honest", "in a car that stands: pulled out first (1 Jan)", got[cop].pulling ~= nil)
-meet(6) cop:SetAttribute("Dazed", true) fire(cop, thief) R.run(0.1) check("honest", "his shield is down: no", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo.why == "dazed") cop:SetAttribute("Dazed", nil)
-meet(6) wanted[thief] = 0 fire(cop, thief) R.run(0.1) check("cheat", "somebody nobody is after", thief:GetAttribute("Cuffed") == nil)
-meet(6) local ray = workspace.p.Raycast workspace.p.Raycast = function(_, a, d) return { Position = a + d * 0.5, Instance = workspace } end fire(cop, thief) R.run(0.1) workspace.p.Raycast = ray
+check("honest", "...shut in half a second, the pay", #busts == n + 1 and busts[#busts].by == cop and math.abs(busts[#busts].t - t0 - K.time) < 0.15 and #pays == 1 and pays[1].share == 2500 and thief:GetAttribute("Cuffed") == nil and thief:GetAttribute("Slow") == nil, string.format("%.1f s", busts[#busts].t - t0))
+meet(6, 16) n = #busts cuffs(cop, thief) R.run(0.8)
+check("honest", "he runs, the officer keeps up: arrested, like Jailbreak", #busts == n + 1)
+meet(6, 16) n = #busts remotes.GunCall.OnServerInvoke(cop, "hold", thief) R.run(0.2) local grabbed = thief:GetAttribute("Grabbed") walk(thief, Vector3.new(40, 0, 0)) R.run(0.8) fire(cop, thief) R.run(0.8)
+check("honest", "he gets away while E is held: free, and he was told", #busts == n and grabbed == true and got[thief].grab ~= nil and thief:GetAttribute("Grabbed") == nil)
+meet(18) cuffs(cop, thief) R.run(0.1) check("cheat", "from too far", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo.why == "far")
+meet(6) drive(thief, Vector3.new(6, 0, 0)) remotes.GunCall.OnServerInvoke(cop, "hold", thief) R.run(K.hold) fire(cop, E1) R.run(0.1) check("honest", "in a car that stands: pulled out first (1 Jan)", got[cop].pulling ~= nil)
+meet(6) cop:SetAttribute("Dazed", true) cuffs(cop, thief) R.run(0.1) check("honest", "his shield is down: no", thief:GetAttribute("Cuffed") == nil and got[cop].cuffNo.why == "dazed") cop:SetAttribute("Dazed", nil)
+meet(6) wanted[thief] = 0 cuffs(cop, thief) R.run(0.1) check("cheat", "somebody nobody is after", thief:GetAttribute("Cuffed") == nil)
+meet(6) local ray = workspace.p.Raycast workspace.p.Raycast = function(_, a, d) return { Position = a + d * 0.5, Instance = workspace } end cuffs(cop, thief) R.run(0.1) workspace.p.Raycast = ray
 check("cheat", "through a wall", thief:GetAttribute("Cuffed") == nil)
 meet(6) walk(other, Vector3.new(4, 0, 4)) gun(other, "out", "cuffs") R.run(0.6) wanted[thief] = 3 thief:SetAttribute("Loot", 10000) pays = {} n = #busts
-fire(cop, thief) fire(other, thief) R.run(1.2)
+remotes.GunCall.OnServerInvoke(cop, "hold", thief) remotes.GunCall.OnServerInvoke(other, "hold", thief) R.run(K.hold) fire(cop, thief) fire(other, thief) R.run(1.2)
 check("cheat", "two officers at once: one arrest, one bag shared between them", #busts == n + 1 and #pays == 2 and pays[1].share + pays[2].share <= 2500 and pays[1].p == cop, #pays)
 walk(other, far)
-meet(6) wanted[thief] = 3 n = #busts fire(cop, thief) R.run(0.3) walk(cop, Vector3.new(-60, 0, 0)) R.run(1)
+meet(6) wanted[thief] = 3 n = #busts cuffs(cop, thief) R.run(0.3) walk(cop, Vector3.new(-60, 0, 0)) R.run(1)
 check("honest", "the officer walks off: nothing, he is free again", #busts == n and got[thief].cuffLost ~= nil and thief:GetAttribute("Cuffed") == nil and thief:GetAttribute("Slow") == nil)
-meet(6) wanted[thief] = 3 n = #busts fire(cop, thief) R.run(0.3) gone(thief) R.run(1.5)
+meet(6) wanted[thief] = 3 n = #busts cuffs(cop, thief) R.run(0.3) gone(thief) R.run(1.5)
 check("honest", "he leaves the game with them half on: nothing breaks", true)
 finish()

@@ -26,18 +26,19 @@ local function shuffled(e: any, n: number): { number }
 	return list
 end
 
-function Epc.new(w: any, e: any)
-	Calls.new(w, e, Data.Boxes, D.Near)
-end
-
-local function begin(w: any, e: any, c: any)
-	local box = c.spot
+local function begin(w: any, e: any)
+	local box = w.call.spot
 	local kind = e.roll(1, 10)
 	w.task = {
-		phase = "drive", pos = box.pos, yaw = box.yaw, far = c.far, extra = c.extra, due = e.now + (c.secs or 0), main = true, bangs = 0, lock = 0,
+		phase = "drive", pos = box.pos, yaw = box.yaw, call = w.call, far = 0, main = true, bangs = 0, lock = 0,
 		fuse = kind <= 7, wires = kind >= 5, -- (fuse 4 of 10, wires 3, both 3)
 		dead = e.roll(1, D.Fuses), read = {}, left = shuffled(e, D.Wires), right = shuffled(e, D.Wires), joined = {}, joins = 0, volt = 226 + e.roll(0, 8),
 	}
+end
+
+function Epc.new(w: any, e: any)
+	Calls.new(w, e, "epc", D.Near)
+	begin(w, e)
 end
 
 local function bang(t: any, e: any): any
@@ -48,12 +49,12 @@ end
 
 function Epc.act(w: any, e: any, what: any, arg: any): any
 	local t = w.task
-	if t.phase == "call" then
-		local c = Calls.act(w, what, arg)
-		if c then
-			begin(w, e, c)
+	if t.phase == "drive" then
+		local ok = what == "go" and Calls.go(w, "epc", arg)
+		if ok then
+			begin(w, e)
 		end
-		return { ok = c ~= nil }
+		return { ok = ok }
 	elseif t.phase == "kick" then
 		-- arg = the foot of the lamp post; false: no lamp there in his game
 		if arg == false or typeof(arg) ~= "Vector3" or arg ~= arg then
@@ -82,7 +83,7 @@ function Epc.act(w: any, e: any, what: any, arg: any): any
 		end
 		local P = D.Pay
 		local sum = P.base + P.far * math.min(t.far, D.Near[2]) + (if t.fuse then P.fuse else 0) + (if t.wires then P.wires else 0)
-		sum += (if t.bangs == 0 then P.clean else 0) + P.quick * Rules.quick(e.now - t.fixAt, D.Quick) + (t.bonus or 0)
+		sum += (if t.bangs == 0 then P.clean else 0) + P.quick * Rules.quick(e.now - t.fixAt, D.Quick)
 		e.pay(sum, "work.epc.done")
 		if e.roll(1, D.Kick.one) == 1 then
 			w.task = { phase = "kick", pos = t.pos, untilAt = e.now + D.Kick.time }
@@ -136,17 +137,19 @@ end
 
 function Epc.step(w: any, e: any): boolean
 	local t = w.task
-	if t.phase == "call" then
-		local c = Calls.step(w, e)
-		if c then
-			begin(w, e, c)
+	if t.phase == "drive" then
+		local c, moved = Calls.step(w, e, "epc", D.Near, D.Reach)
+		if moved then
+			begin(w, e)
+			t = w.task
 		end
-		return c ~= nil
+		if c then -- (his now: off everybody's map)
+			t.phase, t.fixAt, t.far = "fix", e.now, Calls.far(w)
+			Calls.close(c, "taken")
+		end
+		return moved or c ~= nil
 	elseif t.phase == "kick" and e.now > t.untilAt then
 		w.task = { phase = "rest", untilAt = e.now, pos = t.pos }
-		return true
-	elseif t.phase == "drive" and e.pos and Rules.flat(e.pos, t.pos) < D.Reach then
-		t.phase, t.fixAt, t.bonus = "fix", e.now, Calls.extra(t, e)
 		return true
 	end
 	return false
@@ -154,12 +157,10 @@ end
 
 function Epc.view(w: any): any
 	local t = w.task
-	if t.phase == "call" then
-		return Calls.view(t)
-	elseif not t.left then
+	if not t.left then
 		return { phase = t.phase, pos = t.pos }
 	elseif t.phase == "drive" then
-		return { phase = t.phase, pos = t.pos, yaw = t.yaw, due = t.extra and t.due }
+		return { phase = t.phase, pos = t.pos, yaw = t.yaw, call = t.call.id }
 	end
 	local read, joined = {}, {} -- (as lists: a table with holes doesn't cross the network)
 	for i = 1, D.Fuses do

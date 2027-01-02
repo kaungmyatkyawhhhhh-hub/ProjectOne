@@ -84,8 +84,8 @@ def run(job):
 
 def main():
     src = read("src/client/EngineSim.lua")
-    ids = re.findall(r"^\t(\w+_\w+) = (?:na|tb)\(", src, re.M)
-    assert len(ids) == 63, len(ids)
+    ids = [i for i in re.findall(r"^\t(\w+_\w+) = (?:na|tb)\(", src, re.M) if not i.startswith("fire_")]
+    assert len(ids) == 63, len(ids)  # (the fire vehicles have a plain diesel dial without lamps)
     global ART
     args = sys.argv[1:]
     if "--art" in args:

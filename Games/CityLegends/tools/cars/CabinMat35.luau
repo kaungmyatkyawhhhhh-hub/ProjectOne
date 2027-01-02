@@ -145,4 +145,8 @@ function M.undo(car)
 	end
 	for _, m in models(car) do M.split.undo(m) end
 end
+-- more cars: a file like CabinRows12.luau
+function M.add(f)
+	for k, r in f(maps, v) do ROWS[k] = r end
+end
 return M

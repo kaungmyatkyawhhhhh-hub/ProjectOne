@@ -49,7 +49,7 @@ MapPlaces.List = {
 	P("Sule Square", "mall", 1, 35877, 44119, 35826, 29, 44118),
 	P("Junction Square", "mall", 1, 27075, 30931, 26754, 54, 31036),
 	P("Hledan Center", "mall", 1, 26850, 27927, 26854, 35, 27854),
-	P("Times City", "mall", 1, 26400, 31150, 26233, 49, 31400),
+	P("Times City", "mall", 1, 26400, 31150, 26233, 56, 31400),
 	P("Dagon Centre", "mall", 0, 29354, 35266, 29354, 37, 35366),
 	P("Taw Win Centre", "mall", 0, 30608, 41617, 30881, 42, 41539),
 	P("City Mall St John", "mall", 0, 31372, 42291, 31229, 51, 42342),

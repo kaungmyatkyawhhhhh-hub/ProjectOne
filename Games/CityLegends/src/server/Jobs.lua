@@ -36,6 +36,7 @@ local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Jail = require(script.Parent:WaitForChild("Jail"))
 local Doing = require(script.Parent:WaitForChild("Doing"))
 local WorkData = require(Shared:WaitForChild("WorkData"))
+local Departments = require(script.Parent:WaitForChild("Departments"))
 local Work = require(script.Parent:WaitForChild("Work")) -- (1 Jan 2027) the hands-on jobs, kind "work"
 
 local J = Config.Jobs
@@ -341,6 +342,7 @@ end
 -- the hands-on job he has: server/Work.lua and client/WorkClient read it
 local function setWork(player: Player, s: any)
 	local job = s and JobRules.byId(J, s.cur)
+	Departments.sync(player, if job then job.id else nil, if job then (JobRules.rank(J, s.xp[job.id] or 0)) else nil) -- (before WorkJob: the clothes ask for the rank)
 	local id = if job and job.kind == "work" and WorkData.On then job.id else nil
 	if player:GetAttribute("WorkJob") ~= id then
 		player:SetAttribute("WorkJob", id)
@@ -532,6 +534,11 @@ local function atBase(player: Player, id: string): boolean
 	end
 	return ((player:GetAttribute("Wanted") :: number?) or 0) == 0 and not ctx.isBusy(player) and not ctx.onCarJob(player)
 end
+-- the job's vehicle at his rank (2 Jan 2027: the fire crew's goes by rank)
+local function vehicleOf(player: Player, id: string): any
+	local s = saved(player)
+	return JobRules.vehicle(JD, id, (JobRules.rank(J, s and s.xp[id] or 0)), JobRules.modelHere)
+end
 local function toBase(player: Player, id: string)
 	local foot = Work.base(id, where(player))
 	if foot then -- (on foot: the cafe, the mall, the showroom)
@@ -540,7 +547,7 @@ local function toBase(player: Player, id: string)
 		return
 	end
 	local at = Jail.freeSpot(JobBases[id])
-	local v = JD.Vehicles[id]
+	local v = vehicleOf(player, id)
 	if v then
 		L(player).vehAt = os.clock()
 		ctx.spawnCar(player, v.car, { stolen = true, job = id, look = v.look, at = at })
@@ -639,7 +646,7 @@ handlers.arrive = arrive
 -- the job vehicle (field jobs): spawned in front of you, or swapped in where your car is
 handlers.vehicle = function(player)
 	local s = saved(player)
-	local v = s and JD.Vehicles[s.cur]
+	local v = s and s.cur and vehicleOf(player, s.cur)
 	local lv = L(player)
 	if not v then
 		return { ok = false, message = "This job has no vehicle" }
@@ -816,16 +823,18 @@ local function shiftSeconds(player: Player): number
 	return if type(t) == "number" and t >= 5 then t else JD.ShiftCheck
 end
 
--- the job over your head and over your car ("YBS Bus Driver · R2"); nil takes it off
-local function tagOn(part: BasePart?, text: string?, hideFrom: Player?, up: number)
+-- the job over your head and over your car ("Delivery · R2"); nil takes it off. sign = a department's callsign: two lines, the
+-- callsign and the rank's name, never smaller than a phone can show (the tag's bottom edge stays where it was)
+local function tagOn(part: BasePart?, text: string?, hideFrom: Player?, up: number, sign: string?, tint: Color3?)
 	if not part then
 		return
 	end
 	local bb = part:FindFirstChild("JobTag") :: BillboardGui?
+	if bb and (not text or (bb:FindFirstChild("Sign") ~= nil) ~= (sign ~= nil)) then
+		bb:Destroy()
+		bb = nil
+	end
 	if not text then
-		if bb then
-			bb:Destroy()
-		end
 		return
 	end
 	if not bb then
@@ -845,9 +854,25 @@ local function tagOn(part: BasePart?, text: string?, hideFrom: Player?, up: numb
 		l.TextColor3 = GOLD
 		l.TextStrokeColor3 = Color3.new(0, 0, 0)
 		l.TextStrokeTransparency = 0.35
+		if sign then
+			b.Size = UDim2.new(4.2, 60, 1, 16)
+			b.SizeOffset = Vector2.new(0, 0.5)
+			b.StudsOffset = Vector3.new(0, up - 0.3, 0)
+			b.MaxDistance = 100
+			local top = l:Clone()
+			top.Name = "Sign"
+			top.Size = UDim2.fromScale(1, 0.56)
+			top.Parent = b
+			l.Position, l.Size = UDim2.fromScale(0, 0.58), UDim2.fromScale(1, 0.42)
+			l.Font, l.TextColor3 = Enum.Font.GothamBold, Color3.new(1, 1, 1)
+		end
 		l.Parent = b
 		b.Parent = part
 		bb = b
+	end
+	local top = (bb :: BillboardGui):FindFirstChild("Sign") :: TextLabel?
+	if top and sign and top.Text ~= sign then
+		top.Text, top.TextColor3 = sign, tint or GOLD
 	end
 	local l = (bb :: BillboardGui):FindFirstChild("Text") :: TextLabel
 	if l.Text ~= text then
@@ -855,14 +880,19 @@ local function tagOn(part: BasePart?, text: string?, hideFrom: Player?, up: numb
 	end
 end
 
-local function tags(player: Player, text: string?)
+local function tags(player: Player, text: string?, job: string?)
+	local sign = if job then player:GetAttribute("Callsign") :: string? else nil
+	local tint = if sign and job then Departments.tint(job) else nil
 	player:SetAttribute("JobTag", text)
 	local head = player.Character and player.Character:FindFirstChild("Head") :: BasePart?
-	tagOn(head, text, player, 4.7) -- (over the VIP tag at 3.9; 24 Dec: not for yourself, it lay over the cards at the top)
+	tagOn(head, text, player, 4.7, sign, tint) -- (over the VIP tag at 3.9; 24 Dec: not for yourself, it lay over the cards at the top)
 	local car = ctx.getCar(player)
 	if car and car.PrimaryPart then
 		local h = (car:GetAttribute("Height") :: number?) or 5
-		tagOn(car.PrimaryPart, text, player, h * 0.5 + 3) -- (not for the driver: it sits in their view)
+		tagOn(car.PrimaryPart, text, player, h * 0.5 + 3, sign, tint) -- (not for the driver: it sits in their view)
+		if job then
+			Departments.plate(car, job, sign)
+		end
 	end
 end
 
@@ -878,7 +908,8 @@ local function tick(player: Player)
 		tags(player, nil)
 		return
 	end
-	tags(player, job.name .. " · R" .. tostring((JobRules.rank(J, s.xp[job.id] or 0))))
+	local rank = JobRules.rank(J, s.xp[job.id] or 0)
+	tags(player, if player:GetAttribute("Callsign") then job.ranks[rank] else job.name .. " · R" .. tostring(rank), job.id)
 	-- Studio: the XP hook
 	if RunService:IsStudio() then
 		local add = player:GetAttribute("TestJobXp")
@@ -1012,6 +1043,7 @@ function Jobs.init(c: any)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		live[player] = nil
+		Departments.forget(player)
 		for _, lv in live do
 			lv.tickets[player] = nil
 		end

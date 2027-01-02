@@ -219,10 +219,11 @@ function PlateShop.applyTo(player: Player, model: Model, carId: string, opts: an
 end
 
 -- a job vehicle: red hire plate for taxis and YBS vans, black for the patrol car
-function PlateShop.applyJob(model: Model, job: string)
+-- (2 Jan 2027) a fire car: "FD 07" at once, from his callsign (server/Departments keeps it so; the plate letters have no I)
+function PlateShop.applyJob(model: Model, job: string, sign: string?)
 	local hire = job == "taxi" or job == "bus"
 	model:SetAttribute("PlateKind", if hire then "taxi" else "private")
-	model:SetAttribute("Plate", if hire then Plates.taxi(rng) elseif job == "police" then "POLICE" else Plates.roll(rng))
+	model:SetAttribute("Plate", if hire then Plates.taxi(rng) elseif job == "police" then "POLICE" elseif job == "fire" then "FD " .. (string.match(sign or "", "%d+") or string.format("%02d", rng:NextInteger(1, 99))) else Plates.roll(rng))
 end
 
 ---------------------------------------------------------------------

@@ -16,6 +16,7 @@ local Pads2 = require(script.Parent:WaitForChild("WorkPads2")) :: any
 local World = require(script.Parent:WaitForChild("WorkWorld")) :: any
 local Shift = require(script.Parent:WaitForChild("WorkShift")) :: any
 local Flames = require(script.Parent:WaitForChild("WorkFlames")) :: any
+local Sprint = require(script.Parent:WaitForChild("Sprint")) :: any
 
 local Work = {}
 local player = Players.LocalPlayer
@@ -41,19 +42,13 @@ local function draw()
 	local v = view
 	if not job or not v then
 		return
-	elseif v.phase == "clock" then
-		Shift.clock(job, v, ask)
-		return
 	elseif v.phase == "slip" then
 		Shift.slip(job, v, ask)
-		return
-	elseif v.phase == "call" then
-		Shift.call(job, v, ask)
 		return
 	elseif v.phase == "go" then
 		Pad.clear()
 		Pad.low(true)
-		Pad.say("work." .. job .. ".place", Pad.AMBER)
+		Pad.say(if v.pos then "work." .. job .. ".place" else "work.wait", Pad.AMBER) -- (a job without a place of its own)
 		return
 	end
 	-- (the cleaner's spills change five times a second: a new plate only when something on it does)
@@ -69,17 +64,70 @@ local function draw()
 	else
 		drawn = ""
 	end
+	Pad.progress(World.share(job, v))
 	local fn = Pads[job] or Pads2[job]
 	if fn then
 		fn(v, ask)
 	end
 end
 
+-- the firefighter's tools lie in Roblox's item bar (server/WorkTools): held down = it sprays. A phone has the big button on the plate
+local StarterGui = game:GetService("StarterGui")
+local TOUCH = UI.isTouch
+local hooked: Tool? = nil
+local barAt, barOn = 0, false
+local function bar(on: boolean)
+	if Players.LocalPlayer:GetAttribute("PhotoOpen") then
+		return
+	end
+	barOn = on
+	pcall(function()
+		if StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack) ~= on then
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, on)
+		end
+	end)
+end
+local function tools()
+	if os.clock() < barAt then
+		return
+	end
+	barAt = os.clock() + 0.2
+	local character = player.Character
+	bar(character ~= nil and not Driving.isDriving() and not UI.modalOpen)
+	local out: Tool? = nil
+	for _, t in if character then character:GetChildren() else {} do
+		if t:IsA("Tool") and t:GetAttribute("WorkTool") then
+			out = t
+		end
+	end
+	if out == hooked then
+		return
+	end
+	hooked = out
+	Sprint.shoulder = out ~= nil
+	Pads2.hose = false
+	if out then
+		Pad.hit("WorkTool", 0.9)
+		if not TOUCH then
+			out.Activated:Connect(function()
+				Pads2.hose = true
+			end)
+			out.Deactivated:Connect(function()
+				Pads2.hose = false
+				ask("spray", nil)
+			end)
+		end
+	end
+end
+
 local function step(dt: number)
+	if job == "fire" then
+		tools()
+	end
 	-- (at the wheel a line under the top edge, only for the two tasks that are driven)
 	local wheel = Driving.isDriving() and view ~= nil and (view.phase == "park" or view.phase == "drive" and job == "dealer")
-	Pad.top(wheel)
-	Pad.visible(not UI.modalOpen and (wheel or not Driving.isDriving() or Driving.getSpeed() < 6))
+	Pad.top(wheel, job == "fire" and barOn)
+	Pad.visible(not UI.modalOpen and (wheel or not Driving.isDriving() or Driving.getSpeed() < 6), not UI.modalOpen and ((player:GetAttribute("Wanted") :: number?) or 0) == 0)
 	Pad.step()
 	World.step(dt, spray)
 end
@@ -95,6 +143,10 @@ local function setTask(m: any)
 			link = nil
 		end
 		Pads2.hose = false
+		hooked, Sprint.shoulder = nil, false
+		if barOn then
+			bar(player:GetAttribute("HasGun") == true)
+		end
 		Pad.clear()
 		Pad.visible(false)
 		World.clear()
@@ -179,6 +231,8 @@ function Work.init()
 			fn(m)
 		end
 	end)
+	local fires = require(script.Parent:WaitForChild("CityFires")) :: any
+	fires.start()
 	if player:GetAttribute("WorkJob") then -- (the first push may have come before this line)
 		ask("again", nil)
 	end

@@ -733,6 +733,12 @@ startStep("Traffic", function()
 	end)
 end)
 startStep("Police", Police.init)
+startStep("FireLights", function()
+	require(script.Parent:WaitForChild("FireLights")).init() -- (2 Jan 2027) the fire cars' beacons and siren
+end)
+startStep("FireLadder", function()
+	require(script.Parent:WaitForChild("FireLadder")).init() -- (2 Jan 2027) the ladder truck's ladder at a fire
+end)
 startStep("Crime", function()
 	require(script.Parent:WaitForChild("CrimeClient")).init() -- (24 Dec) the lockup, ATMs, robbery calls
 end)

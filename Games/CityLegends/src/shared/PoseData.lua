@@ -138,7 +138,7 @@ D.Hold = {
 	Litter3 = { on = "chest", at = { 0.8, -0.55, -1.35 }, R = { 0, 0.2, 0.1 } },
 	IceBag = { on = "chest", at = { 0, -0.35, -1.12 }, R = { 0.56, -0.25, -0.05 }, L = { -0.56, -0.25, -0.05 }, waist = -6 },
 	Nozzle = { on = "chest", at = { 0.3, -0.35, -1.02 }, aims = true, R = { 0, 0.05, 0.25 }, L = { -0.05, 0.02, -0.38 }, tip = { 0, 0.345, -1.11 }, yaw = -22, waist = 7, drop = 0.1, LF = 0.45, RF = -0.4, shake = 0.02 },
-	Powder = { on = "chest", at = { 0.3, -0.35, -1.15 }, aims = true, R = { -0.08, 0.6, 0.05 }, L = { -0.4, -0.05, 0.05 }, tip = { -0.08, 0.6, -0.5 }, yaw = -14, waist = 5, drop = 0.06, LF = 0.35, RF = -0.3, shake = 0.01 },
+	Powder = { on = "chest", at = { 0.3, -0.35, -1.15 }, aims = true, R = { 0.085, 0.6, 0.15 }, L = { -0.4, -0.05, 0.05 }, tip = { -0.305, -0.05, -0.37 }, yaw = -14, waist = 5, drop = 0.06, LF = 0.35, RF = -0.3, shake = 0.01 },
 	-- (it goes from side to side: one stroke = 0.55 s, as its sound in client/WorkWorld)
 	Mop = { on = "ground", at = { 0, 1.98, -1.55 }, turn = { 17, 0, 0 }, R = { 0, 1.4, 0.05 }, L = { 0, 0.5, 0.05 }, waist = 14, drop = 0.1, LF = 0.3, RF = -0.25, head = 10, sweep = { 0.55, 12, 1.1 } },
 	Trolley = { on = "ground", at = { 0, 2.43, -2.85 }, R = { 0.9, 0.45, 1.2 }, L = { -0.9, 0.45, 1.2 }, waist = 9, LF = 0.3, RF = -0.3 },
@@ -159,7 +159,7 @@ function D.holds(job: string, v: any): string?
 	local p = v.phase
 	if job == "janitor" and p == "clean" then
 		return if (v.holding or 0) > 0 then "Litter" .. (v.holding % 3 + 1) else "Mop"
-	elseif job == "fire" and p == "fight" and v.tool then
+	elseif job == "fire" and v.tool then
 		return if v.tool == "water" then "Nozzle" else "Powder"
 	elseif job == "cafe" then
 		return if p == "carry" then "Glass" elseif p ~= "pour" and v.sack then "IceBag" else nil

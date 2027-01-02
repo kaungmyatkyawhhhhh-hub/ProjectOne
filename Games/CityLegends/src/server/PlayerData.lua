@@ -587,6 +587,9 @@ function PlayerData.load(player: Player): Profile?
 			for _, t in Config.Hotel.Suites do
 				towerIds[t.id] = true -- the hotel's suites save like penthouses
 			end
+			for id in Config.OldHomes do
+				towerIds[id] = true -- (2 Jan 2027) homes sold before: kept for good, or the next save deletes them
+			end
 			if type(saved.Penthouses) == "table" then
 				for _, id in saved.Penthouses do
 					if type(id) == "string" and towerIds[id] then

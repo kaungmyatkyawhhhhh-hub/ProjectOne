@@ -11,6 +11,9 @@ export type LetGo = (delay: number?) -> ()
 -- (one listener: client/UI)
 Windows.changed = nil :: ((open: boolean, covered: boolean) -> ())?
 
+-- (2 Jan 2027) called before a window takes the screen: the film ends and gives every screen back (client/PhotoMode)
+Windows.opening = nil :: (() -> ())?
+
 -- when the last window let go (os.clock()): the key that closed it is no key for the car (Driving's Backspace)
 Windows.freedAt = -1e9
 
@@ -56,6 +59,9 @@ end
 
 -- a window is open: keys stay off until the result is called
 function Windows.hold(name: string): LetGo
+	if Windows.opening then
+		Windows.opening()
+	end
 	return take(holds, name)
 end
 

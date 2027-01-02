@@ -19,7 +19,7 @@ local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 type Ask = (string, any, ((any) -> ())?) -> ()
 
 ---------------------------------------------------------------------
--- the fire: first which one, then the big button that is held
+-- the fire: the tank and what is saved (the tools: the item bar)
 ---------------------------------------------------------------------
 Pads.hose = false -- held now (client/WorkWorld sends where he aims and draws the jet)
 local hasGas = false
@@ -43,49 +43,32 @@ function Pads.fire(v: any, ask: Ask)
 	if not body then
 		return
 	end
-	Pad.low(false)
-	local W, H = Pad.W, Pad.H - Pad.HEAD
-	local m = q(14, 7)
-	local function take(tool: string)
-		ask("tool", tool, function(res)
-			if res.ok then
-				Pad.hit("WorkTool", 0.9)
-			end
-		end)
-	end
-	if not v.tool then
-		Pad.say("work.fire." .. v.what)
-		for i, tool in { "water", "powder" } do
-			local w = (W - 3 * m) / 2
-			local b, word = Pad.button(body, "tile", Strings.get("work.fire." .. tool), q(34, 19), { Name = tool, Position = UDim2.fromOffset(m + (i - 1) * (w + m), 0), Size = UDim2.fromOffset(w, H - m) }, function()
-				take(tool)
-			end, if i == 1 then Enum.KeyCode.One else Enum.KeyCode.Two)
-			word.Position, word.Size = UDim2.new(0.42, 0, 0, 0), UDim2.fromScale(0.56, 1)
-			Pad.picture(b, if tool == "water" then "Nozzle" else "Powder", { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(0.42, 0, 1, -8) })
-		end
-		return
-	end
-	Pad.say("work.fire.aim")
+	-- (2 Jan 2027, owner: the tools are in the item bar and work when you hold them. Here only the tank and what is saved;
+	-- a phone has the button that sprays)
+	local W = Pad.W
+	local m, high = q(14, 7), q(44, 26)
+	local phone = UI.isTouch and v.tool ~= nil
+	local spray = if phone then 56 else 0
+	Pad.low(false, Pad.HEAD + high + (if phone then spray + m else 0) + q(8, 4))
+	Pad.say(if v.tool then "work.fire.aim" else "work.fire." .. v.what, if v.tool then nil else Pad.AMBER)
 	local sw = q(190, 104)
-	local other = if v.tool == "water" then "powder" else "water"
-	Pad.button(body, "dark", Strings.get("work.fire." .. other), q(22, 12.5), { Name = "Other", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, m, 1, -m), Size = UDim2.fromOffset(sw, H * 0.44) }, function()
-		take(other)
-	end, if other == "water" then Enum.KeyCode.One else Enum.KeyCode.Two)
-	savedWord = Pack.text("100%", q(30, 17), q(7, 4), { TextColor3 = Pad.GREEN, Position = UDim2.fromOffset(m, 0), Size = UDim2.fromOffset(sw, H * 0.4), ZIndex = 14, Parent = body })
+	savedWord = Pack.text("100%", q(30, 17), q(7, 4), { TextColor3 = Pad.GREEN, Position = UDim2.fromOffset(m, 0), Size = UDim2.fromOffset(sw, high), ZIndex = 14, Parent = body })
 	local x = m * 2 + sw
-	local bar, fill = Pack.bar({ Position = UDim2.fromOffset(x, q(4, 2)), Size = UDim2.fromOffset(W - x - m, q(26, 14)) })
+	local bar, fill = Pack.bar({ Position = UDim2.fromOffset(x, q(8, 5)), Size = UDim2.fromOffset(W - x - m, q(28, 16)) })
 	bar.ZIndex, bar.Parent = 14, body
 	fill.ZIndex = 14
 	fill.Size = UDim2.fromScale(1, 1)
 	tankFill = fill
-	tankWord = Pack.text("", q(17, 10), 0, { ZIndex = 16, Parent = bar })
-	local b = Pad.button(body, "go", Strings.get("work.fire.spray"), q(40, 22), { Name = "Spray", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -m, 1, -m), Size = UDim2.fromOffset(W - x - m, H - q(50, 28)) }, function() end)
-	Pad.hold(b, function()
-		Pads.hose = true
-	end, function()
-		Pads.hose = false
-		ask("spray", nil)
-	end)
+	tankWord = Pack.text("", q(18, 10.5), 0, { ZIndex = 16, Parent = bar })
+	if phone then
+		local b = Pad.button(body, "go", Strings.get("work.fire.spray"), 22, { Name = "Spray", Position = UDim2.fromOffset(m, high), Size = UDim2.fromOffset(W - m * 2, spray) }, function() end)
+		Pad.hold(b, function()
+			Pads.hose = true
+		end, function()
+			Pads.hose = false
+			ask("spray", nil)
+		end)
+	end
 end
 -- (five times a second from the server)
 local saidDry, filling, lastTank = false, false, 100
@@ -249,7 +232,7 @@ function Pads.dealer(v: any, ask: Ask)
 	Pad.say("work.dealer.face" .. tostring(v.face), if v.face == 3 then Pad.GREEN elseif v.face == 2 then Pad.AMBER else Pad.RED)
 	Pack.text(UI.formatCash(v.sum), q(56, 31), q(12, 6), { TextColor3 = Pack.MONEY, Size = UDim2.fromOffset(W, q(66, 38)), ZIndex = 14, Parent = body })
 	local w, y = (W - 3 * m) / 2, q(72, 41)
-	Pad.button(body, "orange", Strings.get("work.dealer.more", UI.formatCash(v.more)), q(28, 15.5), { Name = "More", Position = UDim2.fromOffset(m, y), Size = UDim2.fromOffset(w, H - y - m) }, function()
+	Pad.button(body, "flat", Strings.get("work.dealer.more", UI.formatCash(v.more)), q(28, 15.5), { Name = "More", Position = UDim2.fromOffset(m, y), Size = UDim2.fromOffset(w, H - y - m) }, function()
 		ask("ask", nil, function(res)
 			if res.ok then
 				Pad.hit("WorkPaper", 0.9)

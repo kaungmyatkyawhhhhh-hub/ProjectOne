@@ -88,7 +88,7 @@ local function hitPlayer(by: Player, who: Player, dir: Vector3)
 		end)
 	end
 	-- (attribute Catch = an officer is arresting him now)
-	if who:GetAttribute("Officer") and by:GetAttribute("Catch") and t - s.brokeAt >= P.BreakRest then
+	if who:GetAttribute("Officer") and by:GetAttribute("Grabbed") and t - s.brokeAt >= P.BreakRest then
 		s.brokeAt = t
 		who:SetAttribute("OffGuard", true)
 		task.delay(P.Break, function()

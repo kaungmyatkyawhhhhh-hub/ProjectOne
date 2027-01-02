@@ -66,7 +66,7 @@ local HEAD_NEAR, HEAD_FAR, HEAD_WIDTH, HEAD_STRENGTH = 26, 150, 46, 0.2 -- the h
 local STREAK = "rbxassetid://137272848426104" -- imports/sync/fx/streak.png (tools/fx_pictures.py)
 local STREAKS, STREAKS_LOW = 14, 6 -- lamps mirrored at once
 local STREAK_FROM, STREAK_TO = 45, 330 -- studs from the camera: faded out at both
-local STREAK_WIDE, STREAK_STRENGTH = 0.05, 0.42 -- width / distance (the same width on the screen everywhere); strength when soaked
+local STREAK_WIDE, STREAK_STRENGTH = 0.05, 0.6 -- width / distance (the same width on the screen everywhere); strength when soaked
 
 type Shape = { a0: CFrame, a1: CFrame, c0: number, c1: number, width: number }
 type Lamp = {

@@ -48,7 +48,7 @@ function BankClient.init()
 	-- (a small phone: a little to the right, or its left end lies on the MENU tile, which ends at 254)
 	local cam = workspace.CurrentCamera
 	local aside = if UI.isTouch and cam then math.clamp(254 + 140 - cam.ViewportSize.X / Pack.scaleNow() / 2, 0, 60) else 0
-	local card = Pack.piece("tile", 2.5, { Name = "Loot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 104), Size = UDim2.fromOffset(280, 36), Visible = false, Parent = top })
+	local card = Pack.strip({ Name = "Loot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 104), Size = UDim2.fromOffset(280, 36), Visible = false, Parent = top })
 	TopRow.add("Loot", card)
 	Pack.icon("bag", 27, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.46, 0), ZIndex = 2, Parent = card })
 	local loot = Pack.text("", 15, 0, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(40, 2), Size = UDim2.new(1, -56, 0, 18), ZIndex = 2, Parent = card })

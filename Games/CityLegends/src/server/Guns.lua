@@ -312,7 +312,7 @@ end
 local function follow(player: Player)
 	local function body(character: Model)
 		character.ChildAdded:Connect(function(tool)
-			if tool:IsA("Tool") and player.Character == character and tool.Parent == character then
+			if tool:IsA("Tool") and not tool:GetAttribute("WorkTool") and player.Character == character and tool.Parent == character then
 				local why = inHand(player, tool)
 				if why ~= true then
 					push:FireClient(player, { kind = if why == "holy" then "holy" else "no" })
@@ -514,7 +514,22 @@ end
 ---------------------------------------------------------------------
 -- The handcuffs
 ---------------------------------------------------------------------
--- (1 Jan 2027) a wanted driver whose car stands: out of it. He has pullTime s to drive off. Then he stands beside his car and can run:
+-- (2 Jan 2027) who an officer holds E on, and since when: GunCall "hold" when it begins, the shot when it is full
+local holds: { [Player]: { who: Player, t: number } } = {}
+local function letGo(officer: Player)
+	local h = holds[officer]
+	holds[officer] = nil
+	if h and h.who.Parent then
+		for _, o in holds do
+			if o.who == h.who then
+				return
+			end
+		end
+		h.who:SetAttribute("Grabbed", nil)
+	end
+end
+
+-- (1 Jan 2027) a wanted driver whose car stands: out of it. He could drive off while E was held. Then he stands beside his car and can run:
 -- it is no arrest yet. His own game gets him out (client/OnFoot); one that doesn't obey is arrested where he sits
 local function pullOut(officer: Player, root: BasePart): boolean
 	local C = G.Guns.cuffs
@@ -531,7 +546,6 @@ local function pullOut(officer: Player, root: BasePart): boolean
 		if not cuffing[p] and sits(p) then
 			cuffing[p] = officer
 			push:FireClient(officer, { kind = "pulling" })
-			push:FireClient(p, { kind = "pulled" })
 			task.delay(C.pullTime, function()
 				local here = footRoot(officer)
 				if not here or not sits(p) or not officer:GetAttribute("Officer") or officer:GetAttribute("Dazed") then
@@ -568,17 +582,17 @@ local function cuff(officer: Player, root: BasePart)
 			return
 		end
 	end
-	local best: Player?, bestD, fast = nil, C.range + 2, false -- (2 studs for the way the message took)
+	local held = holds[officer]
+	letGo(officer)
+	if not held or os.clock() - held.t < C.hold - 0.3 or os.clock() - held.t > C.hold + 2 then
+		return -- (E was not held)
+	end
+	local best: Player?, bestD = nil, C.range + 4 -- (for the way the message took: he may be running)
 	for _, p in Players:GetPlayers() do
 		local r = if Guns.foes(officer, p) and not p:GetAttribute("Lockup") and not cuffing[p] then footRoot(p) else nil
 		local d = if r then (r.Position - root.Position).Magnitude else math.huge
 		if r and d < bestD and clear(root.Position, r.Position, officer) then
-			local v = r.AssemblyLinearVelocity
-			if p:GetAttribute("Stunned") or Vector3.new(v.X, 0, v.Z).Magnitude < C.under then
-				best, bestD = p, d
-			else
-				fast = true
-			end
+			best, bestD = p, d
 		end
 	end
 	local who = best
@@ -586,7 +600,7 @@ local function cuff(officer: Player, root: BasePart)
 		if pullOut(officer, root) then
 			return
 		end
-		push:FireClient(officer, { kind = "cuffNo", why = if fast then "fast" else "far" })
+		push:FireClient(officer, { kind = "cuffNo", why = "far" })
 		return
 	end
 	cuffing[who] = officer
@@ -603,7 +617,7 @@ local function cuff(officer: Player, root: BasePart)
 			if Guns.onCuffed then
 				Guns.onCuffed(officer, who)
 			end
-		elseif Police.getWanted(who) > 0 then -- (else the catch bar was quicker)
+		elseif Police.getWanted(who) > 0 then -- (else another officer was quicker)
 			push:FireClient(officer, { kind = "cuffLost" })
 			push:FireClient(who, { kind = "cuffLost" })
 		end
@@ -778,6 +792,29 @@ calls.pick = function(player, id)
 end
 
 -- everything he owns into the bag
+-- E goes down on him (arg = the player), or up again (nil)
+calls.hold = function(player, who)
+	letGo(player)
+	if typeof(who) ~= "Instance" or not who:IsA("Player") or not Guns.foes(player, who) or who:GetAttribute("Lockup") or player:GetAttribute("Dazed") or player:GetAttribute("OffGuard") then
+		return false
+	end
+	local C = G.Guns.cuffs
+	local a, b = footRoot(player), Rob.rootOf(who)
+	if not a or not b or not has(player, "cuffs") or (a.Position - b.Position).Magnitude > C.pull + 4 or (not who.Character and b.AssemblyLinearVelocity.Magnitude > C.pullUnder + 4) then
+		return false
+	end
+	holds[player] = { who = who, t = os.clock() }
+	who:SetAttribute("Grabbed", true)
+	push:FireClient(who, { kind = if who.Character then "grab" else "pulled" })
+	task.delay(C.hold + 2, function()
+		local h = holds[player]
+		if h and os.clock() - h.t >= C.hold + 2 then
+			letGo(player)
+		end
+	end)
+	return true
+end
+
 calls.all = function(player)
 	if Config.Guns.On ~= true or not atShop(player) then
 		return { ok = false }
@@ -913,6 +950,7 @@ function Guns.init(c: any, police: any)
 		ctx.goals.feature("guns")
 	end
 	Players.PlayerRemoving:Connect(function(player)
+		letGo(player)
 		states[player], shields[player], slows[player], safeAt[player], cuffing[player] = nil, nil, nil, nil, nil
 	end)
 	Players.PlayerAdded:Connect(follow)

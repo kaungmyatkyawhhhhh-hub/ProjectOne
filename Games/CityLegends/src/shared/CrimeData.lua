@@ -10,16 +10,16 @@ local Config = require(script.Parent:WaitForChild("Config"))
 local v = Vector3.new
 
 local D = {
-	-- a police player catching a wanted player (server/Crime.lua, CATCH_DT steps; Catch = 0..1 on the wanted player)
+	-- (2 Jan 2027, owner: "dont make it arrest when u go near, make it like jailbreak where u have to hold e on the criminal"):
+	-- the arrest itself is the handcuffs (server/Guns). Close behind a wanted car the bar fills (Catch = 0..1 on the wanted
+	-- player): full = his engine dies for Stall seconds, time to get out and hold E
 	Catch = {
 		CarRange = 70, -- studs, the wanted player in a car
-		FootRange = 22, -- ...on foot
+		FootRange = 22, -- ...on foot: who shares an arrest
 		Height = 14, -- a flyover above or below doesn't count
-		CarSeconds = 10, -- to fill while the wanted car moves
-		StopSeconds = 4, -- ...while it (nearly) stands
-		FootSeconds = 4,
+		CarSeconds = 10, -- to fill
+		Stall = 7, -- seconds
 		DrainSeconds = 5, -- empties when no officer is close
-		StopSps = 8,
 	},
 	-- an arrest pays by stars (x the police rank's pay, x2 with Double Pay) + this share of the bag; the same robber
 	-- pays an officer the star part again only after SameRobber seconds
@@ -49,7 +49,7 @@ local D = {
 		{ id = "atm2", name = "Kabar Aye Pagoda Road", kind = "B", pos = v(34634.4, 41.52, 27506.0), face = v(-0.991, 0, -0.133) },
 		{ id = "atm3", name = "The Central", kind = "C", pos = v(34871.4, 44.94, 25178.2), face = v(0.989, 0, 0.147) },
 		{ id = "atm4", name = "Hledan Centre", kind = "K", pos = v(26854.4, 44.79, 27881.9), face = v(0.043, 0, -0.999) },
-		{ id = "atm5", name = "Times City", kind = "B", pos = v(26326.3, 54.39, 31431.1), face = v(-0.555, 0, 0.832) },
+		{ id = "atm5", name = "Times City", kind = "B", pos = v(26342, 54.39, 31409), face = v(-0.555, 0, 0.832) },
 		{ id = "atm6", name = "Junction Square", kind = "C", pos = v(27780.2, 70.13, 30700.4), face = v(0.970, 0, -0.244) },
 		{ id = "atm7", name = "Dagon Centre", kind = "K", pos = v(29289.0, 41.55, 35340.0), face = v(-0.002, 0, 1.000) },
 		{ id = "atm8", name = "Junction City", kind = "K", pos = v(34600.4, 35.29, 43473.1), face = v(0.032, 0, -0.999) },

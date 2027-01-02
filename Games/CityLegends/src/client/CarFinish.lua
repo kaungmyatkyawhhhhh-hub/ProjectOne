@@ -38,6 +38,9 @@ CarFinish.CARS = {
 	bentz_gls = true,
 	mclaran_12c = true,
 	bentz_sls = true,
+	fire_pumper = true, -- (job cars: no Body_Paint part, so nothing is painted over their picture)
+	fire_rescue = true,
+	fire_ladder = true,
 	astin_dbx = true,
 	ferrara_599 = true,
 	bentz_sl65bs = true,
@@ -397,7 +400,7 @@ function CarFinish.apply(id: string, skin: Instance)
 		if PLAIN_PAINT[src] then
 			coat(d, id)
 		end
-		if not full and src:sub(1, 19) ~= "SeeThrough_Lens_Red" then
+		if not full and src:sub(1, 19) ~= "SeeThrough_Lens_Red" and src ~= "SeeThrough_LampCover" then
 			continue
 		end
 		if src:sub(1, 10) == "Body_Paint" then

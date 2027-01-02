@@ -74,6 +74,7 @@ return function(G, id)
 	end)
 	G.shoot = function(yaw, pitch, dist, fov)
 		G.eyeAt = nil
+		require(p.PlayerScripts:FindFirstChild("PhotoMode", true)).free() -- (2 Jan: the film mode opens with a film shot, the free camera is a button)
 		p:SetAttribute("TestPhoto", table.concat({ yaw, pitch, dist, fov }, ","))
 	end
 	G.near = function(fx, fy, fz, tx, ty, tz, fov)

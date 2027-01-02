@@ -39,6 +39,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Money = require(Shared:WaitForChild("Money"))
+local Homes = require(Shared:WaitForChild("Homes"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local WestLayout = require(Shared:WaitForChild("WestLayout"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
@@ -307,9 +308,9 @@ local function tierOf(profile: any): number
 	return best
 end
 
--- what moving up to tier k costs (from the tier below)
+-- what suite k costs (2 Jan 2027: one suite; who holds an old one pays the difference, Homes.price)
 local function upgradeCost(k: number): number
-	return H.Suites[k].price - (if k > 1 then H.Suites[k - 1].price else 0)
+	return H.Suites[k].price
 end
 
 -- the suites' ready-made furniture (cleaned Creator Store models in ServerStorage.VenueKit; see
@@ -971,7 +972,7 @@ local function build(kit: any, parent: Instance, frame: CFrame, lot: number)
 		kit.surfaceText(plate, Enum.NormalId.Front, "SUITES", GOLD, nil, nil, Enum.Font.GothamMedium, Vector2.new(400, 70))
 		local panel = dbox(lobby, 1, 2.4, 0.3, x + 5.2, 5.5, ELEVATOR_Z - 0.75, BRASS, Enum.Material.Metal, { reflectance = 0.3 })
 		dbox(lobby, 0.5, 0.5, 0.1, x + 5.2, 6, ELEVATOR_Z - 0.95, WARM, Enum.Material.Neon)
-		local p = prompt(panel, "Up to my suite", "Elevator", Enum.KeyCode.E, 0, 10)
+		local p = prompt(panel, "Penthouse", "Elevator", Enum.KeyCode.E, 0, 10)
 		CollectionService:AddTag(p, "HotelSuiteLift") -- (HotelClient words it for this player)
 		p.Triggered:Connect(function(player: Player)
 			Hotel.goUp(player)
@@ -1074,11 +1075,14 @@ local function build(kit: any, parent: Instance, frame: CFrame, lot: number)
 			accent = GOLD,
 			perMinute = s.perMinute,
 			levelName = titleCase(s.name),
+			room = s.room,
 		}
 		local yP = CROWN_Y + (k - 1) * SUITE_STEP
-		stops[k] = Towers.suite(kit, model, spec, { frame = suiteFrame, yP = yP, roof = k == #suites, tier = k, kitFurniture = suiteKit() })
+		stops[k] = Towers.suite(kit, model, spec, { frame = suiteFrame, yP = yP, roof = k == #suites, tier = s.tier or k, kitFurniture = suiteKit() })
 		stops[k].lobby = lobbyStop
-		dressSuite(kit, model, suiteFrame, yP, k)
+		if not Towers.hasRoom(s) then
+			dressSuite(kit, model, suiteFrame, yP, s.tier or k)
+		end
 	end
 	-- the crown: stone corner piers rising past the glass suites to lanterns with gold caps (red
 	-- aviation lights on top), a carved stone ring at the suites' foot and round the roof
@@ -1195,7 +1199,7 @@ local function buildReal(kit: any, parent: Instance, lm: Instance): boolean
 	local plate = deco(model, Vector3.new(7.6, 1.6, 0.2), liftCF * CFrame.new(0, 11.2, -0.15), NAVY, Enum.Material.SmoothPlastic)
 	kit.surfaceText(plate, Enum.NormalId.Front, "SUITES", WHITE, nil, nil, Enum.Font.GothamMedium, Vector2.new(400, 84))
 	local panel = deco(model, Vector3.new(1, 2.4, 0.3), liftCF * CFrame.new(-5, 4.6, -0.2), CHARCOAL, Enum.Material.Metal)
-	local up = prompt(panel, "Up to my suite", "Elevator", Enum.KeyCode.E, 0, 10)
+	local up = prompt(panel, "Penthouse", "Elevator", Enum.KeyCode.E, 0, 10)
 	CollectionService:AddTag(up, "HotelSuiteLift") -- (HotelClient words it for this player)
 	up.Triggered:Connect(function(player: Player)
 		Hotel.goUp(player)
@@ -1213,11 +1217,14 @@ local function buildReal(kit: any, parent: Instance, lm: Instance): boolean
 			accent = GOLD,
 			perMinute = s.perMinute,
 			levelName = titleCase(s.name),
+			room = s.room, -- (Landmarks.Homes36.novotel, in the hotel's real top floor; the sky floor below only without it)
 		}
 		local yP = SUITE_SKY + (k - 1) * SUITE_STEP
-		local stops = Towers.suite(kit, model, spec, { frame = suiteCF, yP = yP, roof = k == #suites, tier = k, kitFurniture = suiteKit() })
+		local stops = Towers.suite(kit, model, spec, { frame = suiteCF, yP = yP, roof = k == #suites, tier = s.tier or k, kitFurniture = suiteKit() })
 		stops.lobby = stopCF
-		dressSuite(kit, model, suiteCF, yP, k)
+		if not Towers.hasRoom(s) then
+			dressSuite(kit, model, suiteCF, yP, s.tier or k)
+		end
 	end
 
 	site = {
@@ -1365,9 +1372,9 @@ end
 ---------------------------------------------------------------------
 -- Suite income and the residents' board
 ---------------------------------------------------------------------
+-- (2 Jan 2027) the best of all homes he holds, in any hotel, old ones too: they don't add up
 local function suiteIncome(profile: any): number
-	local k = tierOf(profile)
-	return if k > 0 then H.Suites[k].perMinute else 0
+	return (Homes.perMinute(profile.Penthouses))
 end
 
 local function refreshBoard()
@@ -1380,7 +1387,7 @@ local function refreshBoard()
 		local names = {}
 		for _, p in Players:GetPlayers() do
 			local profile = PlayerData.get(p)
-			if profile and profile.Penthouses[suite.id] then
+			if profile and Homes.holds(profile.Penthouses, suite.id) then
 				table.insert(names, p.DisplayName)
 			end
 		end
@@ -1393,25 +1400,16 @@ end
 -- for Legends Rewards: the suite you own and what it pays a minute (nil: none; it pays on its own)
 function Hotel.incomeOf(player: Player): { name: string, perMinute: number }?
 	local profile = PlayerData.get(player)
-	local k = if profile then tierOf(profile) else 0
-	if k == 0 then
+	if not profile then
 		return nil
 	end
-	return { name = titleCase(H.Suites[k].name), perMinute = H.Suites[k].perMinute }
+	local rate, name = Homes.perMinute(profile.Penthouses)
+	return if name then { name = titleCase(name), perMinute = rate } else nil
 end
 
--- the lifts: up to your own suite
+-- the lifts: up to the penthouse, visitors too
 function Hotel.goUp(player: Player)
-	local profile = PlayerData.get(player)
-	if not (profile and profile.Loaded) then
-		return
-	end
-	local k = tierOf(profile)
-	if k == 0 then
-		Towers.send(player, { kind = "toast", text = "The lifts are for suite owners: buy a suite at Suite Upgrades", color = "warning" })
-		return
-	end
-	Towers.travel(player, H.Suites[k].id, "penthouse")
+	Towers.travel(player, H.Suites[#H.Suites].id, "penthouse")
 end
 
 -- a gallery plinth: buy the first tier, or upgrade to the next one (paying the difference); the
@@ -1431,24 +1429,14 @@ function Hotel.upgrade(player: Player, k: number)
 		Towers.send(player, { kind = "toast", text = "Upgrade to the " .. titleCase(H.Suites[cur + 1].name) .. " first", color = "warning" })
 		return
 	end
-	local cost = upgradeCost(k)
+	local cost = Homes.price(profile.Penthouses, s.id)
 	if profile.Cash < cost then
 		Towers.send(player, { kind = "toast", text = "Not enough cash: this costs " .. money(cost), color = "danger" })
 		return
 	end
 	PlayerData.addCash(player, -cost)
 	profile.Penthouses[s.id] = true
-	if cur > 0 then
-		local old = H.Suites[cur].id
-		profile.Penthouses[old] = nil
-		if profile.Home == old then
-			profile.Home = s.id
-		end
-		if profile.Showcase[old] then
-			profile.Showcase[s.id] = profile.Showcase[old]
-			profile.Showcase[old] = nil
-		end
-	end
+	-- (an old suite stays in the save beside it: Config.OldHomes)
 	if profile.Home == "" then
 		profile.Home = s.id
 	end

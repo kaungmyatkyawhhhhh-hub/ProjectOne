@@ -22,9 +22,14 @@ local D = {
 -- a shift: so many tasks, then the pay slip (server/Work.lua). Bonus = share of what the shift paid; Clean: none went wrong
 D.Shift = { cafe = 5, epc = 3, fire = 3, janitor = 2, dealer = 4, valet = 4 } :: { [string]: number }
 D.Bonus = { all = 0.06, clean = 0.12 }
-D.ClockWait = 12 -- seconds: then the shift begins by itself
--- a call comes in: two to choose from, the far one is urgent and pays more when he is there in time
-D.Call = { wait = 12, far = 1.6, speed = 45, grace = 14, extra = 90 }
+D.SlipWait = 9 -- seconds the pay slip is there: then the next shift begins by itself (2 Jan 2027, owner: no START button)
+-- the fires and power cuts of the city (server/WorkCalls); no choice to make, they are on the map of the crew (owner, 2 Jan 2027)
+D.Call = {
+	many = { fire = 5, epc = 4 } :: { [string]: number }, -- going on in the whole city at once
+	apart = { fire = 700, epc = 1200 } :: { [string]: number }, -- studs between two of them
+	life = 300, -- seconds: nobody comes, it goes out, another one starts
+	past = 260, -- driving by this near another one: the line leads there
+}
 
 -- the clothes on the worker (server/WorkWear): our own pictures (tools/jobs/work_wear.py), 0 = not uploaded, then plain colours;
 -- hat = a thing of ReplicatedStorage.WorkKit, at = its middle over the top of the head
@@ -32,7 +37,9 @@ local rgb = Color3.fromRGB
 D.Wear = {
 	cafe = { shirt = 80702952387235, pants = 98726620764587, top = rgb(34, 92, 66), legs = rgb(44, 44, 50), hat = "Cap", at = v(0, -0.14, -0.19) },
 	epc = { shirt = 139737383746338, pants = 93604828902104, top = rgb(238, 104, 34), legs = rgb(52, 62, 82), hat = "HardHat", at = v(0, -0.12, 0) },
-	fire = { shirt = 88444501610534, pants = 126141260966530, top = rgb(62, 58, 52), legs = rgb(58, 54, 48), hat = "FireHelmet", at = v(0, -0.16, 0) },
+	fire = { shirt = 88444501610534, pants = 126141260966530, top = rgb(62, 58, 52), legs = rgb(58, 54, 48), hat = "FireHelmet", at = v(0, -0.16, 0),
+		-- (2 Jan 2027) from this rank on: these clothes. 0 = not uploaded yet: the ones of the rank below, at last the line above
+		ranks = { [1] = { shirt = 119259398600086, pants = 81298200930213 }, [3] = { shirt = 86139541001746, pants = 93260137901167 }, [5] = { shirt = 125648065063551, pants = 112132703042664 } } },
 	janitor = { shirt = 101670913437667, pants = 136430617353433, top = rgb(92, 168, 172), legs = rgb(40, 78, 90) },
 	dealer = { shirt = 117770198151232, pants = 73719933147612, top = rgb(34, 42, 66), legs = rgb(34, 42, 66) },
 	valet = { shirt = 77878166351565, pants = 102841225470614, top = rgb(126, 24, 34), legs = rgb(34, 32, 38), hat = "BellCap", at = v(0, 0.16, 0) },
@@ -101,6 +108,11 @@ D.fire = {
 	Flames = 6,
 	Ring = 5.5,
 	Tank = 100, Use = 13, Fill = 45, FillAt = 24, -- a second; studs from your own car
+	-- (2 Jan 2027, owner: "make it in their itembar with the items and u can use the items when u hold / click them")
+	Tools = { -- in Roblox's item bar, in this order
+		{ id = "water", name = "Water hose", icon = "rbxassetid://80786839236602" },
+		{ id = "powder", name = "Powder extinguisher", icon = "rbxassetid://131740128242883" },
+	},
 	Out = 0.85, -- of a flame's 1, a second, with the right one
 	Feed = 0.55, -- the wrong one makes it grow
 	Grow = 0.045,
@@ -108,6 +120,7 @@ D.fire = {
 	Burn = 2.6, -- of 100 a second while all burn
 	Right = { bin = "water", oil = "powder", cable = "powder" },
 	Pay = { base = 200, far = 0.25, saved = 3.6 }, -- saved: for each of 100 not burnt
+	Helped = 2.5, -- seconds on the flames for the whole pay (two at one fire)
 	Rest = 2,
 	Gas = { inTen = 4, heat = 0.035, cool = 0.5, grow = 0.4, burnt = 14 }, -- a gas bottle beside it: hot = a bang, the flames grow
 }
@@ -124,7 +137,8 @@ D.janitor = {
 	Each = { spill = 3, litter = 3, gum = 2 },
 	Time = 90,
 	Reach = 5.5,
-	Mop = 26, -- studs of walking in a spill
+	Mop = 26, -- studs of walking in a spill...
+	MopStill = 9, -- ...and a second of standing in it counts as this many
 	Throw = { far = 17, time = 1.5, half = 0.13 },
 	Gum = { hits = 4, gap = 0.28 }, -- taps on the gum itself
 	Fresh = { at = 0.45, more = 8 }, -- at this share of the time somebody drops something: a new spill, and seconds for it
@@ -150,7 +164,7 @@ D.dealer = {
 D.valet = {
 	Hotels = {
 		{
-			id = "melia", name = "MELIÁ YANGON", porch = CFrame.lookAt(v(34700.5, 42.7, 27771), v(34703.5, 42.4, 27752)), guest = v(34703, 42.6, 27789), door = v(34713, 43.4, 27797.4),
+			id = "melia", name = "MELIÁ YANGON", porch = CFrame.lookAt(v(34733, 42.7, 27769.5), v(34751, 42.7, 27760.9)), guest = v(34739.5, 43.4, 27778.6), door = v(34749.3, 43.4, 27788.4),
 			bays = { { v(34743, 40.1, 27995), 6 }, { v(34760, 40.1, 27996), 174 }, { v(34777, 40.1, 27995), 162 }, { v(34794, 40.1, 27992), 162 } },
 		},
 		{

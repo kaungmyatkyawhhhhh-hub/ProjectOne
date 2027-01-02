@@ -70,6 +70,9 @@ ExhaustTips.CARS = {
 	lambrini_svj63 = { { -0.0569, 0.1218, 0.0220 }, { 0.0569, 0.1218, 0.0220 } },
 	mclaran_12c = { { -0.0513, 0.1532, 0.0082 }, { 0.0513, 0.1532, 0.0082 } },
 	porsha_gt3 = { { -0.0132, 0.0662, 0.0011 }, { 0.0132, 0.0662, 0.0011 } }, -- (21 Nov, measured: was 8 cm high, 3 cm wide)
+	fire_pumper = { { 0.0930, 0.0713, 0.3736, 1 } }, -- (smoke only: FlameRule has no row for these two)
+	fire_rescue = { { 0.1144, 0.0738, 0.0535 } },
+	fire_ladder = { { 0.0771, 0.0514, 0.4194, 1 } },
 }
 
 local function base(id: string): string

@@ -58,4 +58,21 @@ function JobRules.byId(J: any, id: any): any
 	return nil
 end
 
+-- (2 Jan 2027) the vehicle of a job at this rank (D = JobsData): the last row of byRank he has reached; has(car id) = its model is here,
+-- without it the row before it, and without any of them the job's old car. nil: this job has no vehicle
+function JobRules.vehicle(D: any, id: any, rank: number, has: (string) -> boolean): any
+	local v = D.Vehicles[id]
+	local row = nil
+	for _, r in (v and v.byRank) or {} do
+		if rank >= r.from and has(r.car) then
+			row = r
+		end
+	end
+	return row or v
+end
+function JobRules.modelHere(car: string): boolean
+	local models = game:GetService("ReplicatedStorage"):FindFirstChild("CarModels", true)
+	return models ~= nil and models:FindFirstChild(car) ~= nil
+end
+
 return JobRules

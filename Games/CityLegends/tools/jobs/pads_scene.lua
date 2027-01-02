@@ -20,8 +20,6 @@ return function(R, page, PHONE)
 	end
 	local S = require("WorkShift")
 	local function shift(name, fn, job, v) Pad.top(false) S[fn](job, v, ask) Pad.visible(true) Pad.step() R.run(1.2) Pad.visible(true) page("work_" .. name) end
-	shift("0_clock", "clock", "valet", { phase = "clock", n = 4, untilAt = now + 9 })
-	shift("1_call", "call", "fire", { phase = "call", untilAt = now + 14, calls = { { pos = V(0, 0, 0), far = 420 }, { pos = V(0, 0, 0), far = 1500, extra = 160, secs = 40 } } })
 	shift("2_slip", "slip", "epc", { phase = "slip", n = 3, lost = 0, cash = 2480, bonus = 297, secs = 190, rank = { job = "epc", n = 2, share = 0.45 } })
 	shift("3_slip_lost", "slip", "dealer", { phase = "slip", n = 3, lost = 1, cash = 1310, bonus = 78, secs = 260, rank = { job = "dealer", n = 1, share = 0.8 } })
 	show("cafe_make", P1.cafe, { phase = "make", drink = 6, table = 2, done = 2, row = 2 })

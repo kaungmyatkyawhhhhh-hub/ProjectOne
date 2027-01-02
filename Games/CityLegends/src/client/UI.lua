@@ -845,6 +845,12 @@ function UI.buildTouchControls()
 		b.ZIndex = 21
 		return b
 	end
+	tile("CINEMA", WHITE, function()
+		UI.closeCarMenu()
+		if UI.onPhotoButton then
+			UI.onPhotoButton()
+		end
+	end)
 	tile("◀ SIGNAL", WHITE, key(Enum.KeyCode.Z))
 	tile("HAZARD", WHITE, key(Enum.KeyCode.X))
 	tile("SIGNAL ▶", WHITE, key(Enum.KeyCode.C))
@@ -874,12 +880,6 @@ function UI.buildTouchControls()
 		placeTiles()
 	end
 	-- (24 Dec: no ENGINE tile: on a phone the engine starts by itself, and with it running F only gets you out)
-	tile("PHOTO", WHITE, function()
-		UI.closeCarMenu()
-		if UI.onPhotoButton then
-			UI.onPhotoButton()
-		end
-	end)
 	-- (2026-11-19) number plates (PlateClient)
 	tile("PLATES", WHITE, function()
 		UI.closeCarMenu()
@@ -1515,7 +1515,7 @@ local function buildSideButtons()
 	local camFxOpen = settingRow("Camera FX", "", 228)
 	camFxOpen.Text = "SET UP"
 	-- photo mode (owner, 2026-10-30, from the research)
-	local photoOpen = settingRow("Photo mode", "O", 272)
+	local photoOpen = settingRow("Cinematic", "O", 272)
 	photoOpen.Text = "OPEN"
 	photoOpen.Activated:Connect(function()
 		closePanels()
@@ -2522,6 +2522,14 @@ local function showPill(pill: Pill, text: string?, key: string?)
 	end
 end
 
+-- (2 Jan 2027) phone: GET OUT stands over the work plate while it is there (client/WorkPad)
+local actionUp = 0
+function UI.liftAction(px: number)
+	if px ~= actionUp and actionPill and not actionPill.key then
+		actionUp = px
+		actionPill.b.Position = UDim2.new(0.5, 0, 0, 42 - px)
+	end
+end
 function UI.setAction(text: string?, key: string?)
 	if not gui then
 		return

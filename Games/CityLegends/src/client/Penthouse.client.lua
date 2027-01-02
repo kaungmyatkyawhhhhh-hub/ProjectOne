@@ -17,6 +17,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Homes = require(Shared:WaitForChild("Homes"))
+local Money = require(Shared:WaitForChild("Money"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local CarSkin = require(script.Parent:WaitForChild("CarSkin"))
@@ -59,8 +61,23 @@ local function word(p: Instance)
 	if p:HasTag("TowerBuy") then
 		p.ActionText = if owned[id] then "Owned" else baseAction
 		p.HoldDuration = if owned[id] then 0 else 1.5
+		-- (who holds an old home in this hotel pays the difference: the price at the end of the words is his own)
+		local full = p:GetAttribute("Price")
+		if type(full) == "number" and not owned[id] and Homes.holds(owned, id) then
+			p.ObjectText = string.sub(baseObject, 1, #baseObject - #Money.cash(full)) .. Money.cash(Homes.price(owned, id))
+		else
+			p.ObjectText = baseObject
+		end
 	elseif p:HasTag("TowerOwner") then
-		p.ObjectText = if owned[id] then baseObject else baseObject .. " (residents only)"
+		local words = baseObject
+		if p:GetAttribute("Safe") and not owned[id] and Homes.holds(owned, id) then
+			local sum = 0
+			for _, r in Homes.rents(owned, id) do
+				sum += r.rent
+			end
+			words = "Daily rent " .. Money.cash(sum)
+		end
+		p.ObjectText = if Homes.holds(owned, id) then words else baseObject .. " (residents only)"
 	end
 end
 
@@ -625,6 +642,54 @@ RunService.RenderStepped:Connect(function(dt: number)
 				tvs[part] = tv
 			end
 			tickTv(part, tv, dt)
+		end
+	end
+end)
+
+---------------------------------------------------------------------
+-- The hotel's own outside (one big mesh) runs through these penthouses:
+-- whoever stands inside does not see it. Nobody else notices.
+---------------------------------------------------------------------
+local SHELLS = { sedona = { "Sedona35", "inya" }, novotel = { "NovotelYangonMax" } }
+local ROOM = Vector3.new(84, 24, 42)
+
+local function shell(path: { string }): Instance?
+	local at: Instance? = Config.mapRoot():FindFirstChild("Landmarks")
+	for _, name in path do
+		at = at and at:FindFirstChild(name)
+	end
+	return at
+end
+
+local function inside(name: string): boolean
+	local landmarks = Config.mapRoot():FindFirstChild("Landmarks")
+	local homes = landmarks and landmarks:FindFirstChild("Homes36")
+	local home = homes and homes:FindFirstChild(name)
+	local solid = home and home:FindFirstChild("Floor", true)
+	if not solid then
+		return false
+	end
+	local p = solid.CFrame:PointToObjectSpace(camera.CFrame.Position)
+	return math.abs(p.X) < ROOM.X / 2 + 12 and math.abs(p.Y) < ROOM.Y and math.abs(p.Z) < ROOM.Z / 2 + 12
+end
+
+task.spawn(function()
+	local hidden: { [string]: boolean } = {}
+	while true do
+		task.wait(0.4)
+		for name, path in SHELLS do
+			local now = inside(name)
+			if now or hidden[name] then -- (again and again while inside: parts stream in)
+				hidden[name] = now
+				local at = shell(path)
+				if at then
+					for _, d in at:GetDescendants() do
+						if d:IsA("BasePart") then
+							d.LocalTransparencyModifier = if now then 1 else 0
+						end
+					end
+				end
+			end
 		end
 	end
 end)

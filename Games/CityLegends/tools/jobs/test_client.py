@@ -4,9 +4,9 @@ H = os.path.dirname(os.path.abspath(__file__)); UP = os.path.join(H, '..', 'ui_p
 import luau
 sys.stdout.reconfigure(encoding='utf-8'); bad = 0
 HEAD = '''
-local DIR = arg[1] R = dofile(arg[2]) bad = 0 warn = function(...) print("warn", ...) bad = bad + 1 end
+io.stdout:setvbuf('no') local DIR = arg[1] R = dofile(arg[2]) bad = 0 warn = function(...) print("warn", ...) bad = bad + 1 end
 local quiet = setmetatable({}, { __index = function(t, k) return function() return nil end end })
-stubs = { Audio = setmetatable({ stationName = function() return "City FM" end, play = function() return Instance.new("Sound") end }, getmetatable(quiet)), Minimap = quiet, LowEnd = { on = false }, WorkPeople = (arg[4] ~= "test_client" and quiet) or nil,
+stubs = { Audio = setmetatable({ stationName = function() return "City FM" end, play = function() return Instance.new("Sound") end }, getmetatable(quiet)), Minimap = quiet, MapSigns = quiet, LowEnd = { on = false }, Sprint = { shoulder = false }, WorkPeople = (arg[4] ~= "test_client" and quiet) or nil,
 	Driving = setmetatable({ isDriving = function() return false end, getSpeed = function() return 0 end, camFx = {}, keys = {} }, getmetatable(quiet)), HousingClient = quiet, Activities = quiet, CarSkin = quiet, CarBuilder = quiet }
 function require(name)
 	if stubs[name] ~= nil then return stubs[name] end

@@ -86,7 +86,7 @@ local function buildHud()
 	-- (a small phone: a little to the right, off the MENU tile, which ends at 254; the loot card does the same)
 	local cam = workspace.CurrentCamera
 	local aside = if UI.isTouch and cam then math.clamp(254 + 140 - cam.ViewportSize.X / Pack.scaleNow() / 2, 0, 60) else 0
-	bustBar = Pack.piece("tile", 2.5, { Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 65), Size = UDim2.fromOffset(280, 33), Visible = false, Parent = top })
+	bustBar = Pack.strip({ Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 65), Size = UDim2.fromOffset(280, 33), Visible = false, Parent = top })
 	for _, accent in { "red", "grey" } do
 		local bar, fill = Pack.bar({ Accent = accent, Position = UDim2.new(0, 9, 1, -11), Size = UDim2.new(1, -18, 0, 5), ZIndex = 2, Parent = bustBar })
 		fill.ZIndex = 3
@@ -358,14 +358,14 @@ local function update(dt: number)
 	local caught = player:GetAttribute("Catch")
 	local fill, words, accent = 0, "", "red"
 	if type(caught) == "number" and level > 0 then
-		fill, words = caught, "POLICE ARE CATCHING YOU"
+		fill, words = caught, "POLICE ARE STOPPING YOUR CAR"
 	elseif player:GetAttribute("Officer") then
 		local who, k = suspect()
 		if who then
 			-- (only the one you are close to: the bar is the server's, for every officer in range)
 			local mine, at = whereIs(player), whereIs(who)
 			if mine and at and (mine - at).Magnitude < 120 then
-				fill, words, accent = k, "CATCHING " .. who.DisplayName .. ": STAY CLOSE", "grey"
+				fill, words, accent = k, "STOPPING " .. who.DisplayName .. ": STAY CLOSE", "grey"
 			end
 		end
 	end

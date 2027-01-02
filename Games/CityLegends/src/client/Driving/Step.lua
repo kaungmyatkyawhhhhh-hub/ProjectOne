@@ -696,7 +696,7 @@ return function(E: any)
 			local aEng, aBrk = 0, 0
 			if engaged and gearNow > 0 and fwdSpeed > -2 then
 				local rev = if s.electric then math.max(speedFrac, 0) else math.max(speedFrac, 0) / gearHi(gearNow)
-				if throttle > 0 and speedFrac < 1 and not (s.capTop and fwdSpeed >= s.capTop) then -- at top speed the limiter holds it there
+				if throttle > 0 and speedFrac < 1 and not (s.capTop and fwdSpeed >= s.capTop) and not s.stalled then -- at top speed the limiter holds it there
 					local pull = if s.electric then evPull(math.max(speedFrac, 0)) else torqueCurve(math.max(rev, 0.3)) * gearMul(gearNow)
 					local push = s.accel * s.powerK * throttle * pull * (if s.launch > 0 then s.launchK else 1)
 					-- (27 Dec) both pedals down, slow and straight: the brake wins. Gas a moment before the brake and a fast car crept on for
@@ -788,6 +788,12 @@ return function(E: any)
 			s.boosting = s.boosting or gift
 			if s.capTop and fwdSpeed > s.capTop then
 				a -= math.min(50, 6 + (fwdSpeed - s.capTop) * 2) -- (downhill, or just hitched at speed)
+			end
+			if s.stalled then -- (2 Jan 2027: the police were close behind too long, server/Crime: it rolls out)
+				s.boosting = false
+				if fwdSpeed > 0 then
+					a -= math.min(28, 4 + fwdSpeed * 2)
+				end
 			end
 			if s.boosting then
 				if speedFrac < 1 then

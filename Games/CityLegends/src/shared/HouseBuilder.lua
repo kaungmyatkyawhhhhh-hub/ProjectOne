@@ -417,6 +417,18 @@ local function chair(mk: any, cf: CFrame, color: Color3, parent: Instance)
 	mk(Vector3.new(0.3, 1.6, 0.3), cf * CFrame.new(0, 0.8, 0), DARK, Enum.Material.Metal, { parent = parent })
 end
 
+local KIT_GROUPS = { "kitchen2", "kitchen3", "kitchen5", "fridge", "fridgedoor", "island", "living", "dining", "bed", "console", "wardrobe", "shower", "toilet", "basin", "bath" }
+local function houseKit(): Instance?
+	local kit = game:GetService("ReplicatedStorage"):FindFirstChild("HouseKit36")
+	for _, name in KIT_GROUPS do
+		local m = kit and kit:FindFirstChild(name)
+		if not (m and m:IsA("Model") and m.PrimaryPart and m:FindFirstChild("Base")) then
+			return nil
+		end
+	end
+	return kit
+end
+
 -- the rooms of one storey. cf: the storey's floor level, w x d inside it; s: the stairs' side
 -- (they run along the back wall there); role: "ground", "upper", "third", "fourth", "single"
 local function furnish(mk: any, cf: CFrame, w: number, d: number, s: number, role: string, design: any, look: any, parent: Instance, stairs: boolean)
@@ -434,6 +446,92 @@ local function furnish(mk: any, cf: CFrame, w: number, d: number, s: number, rol
 	end
 	local backZ = d / 2 - 1 -- the back wall's inner face
 	local frontZ = -d / 2 + 1
+
+	-- (2 Jan 2027) the furniture from photos of a real house in Yangon: ReplicatedStorage.HouseKit36 (build/swarm36/homes/HouseKit36.luau),
+	-- its back to the wall = -Z. The kit missing or not whole: the rooms below are built as before
+	local KIT: Instance? = houseKit()
+	local function put(name, cf) -- back of the group to the wall: cf's -Z
+		local m = (KIT :: Instance):FindFirstChild(name):Clone()
+		m:PivotTo(cf)
+		m.Parent = parent
+		return m
+	end
+	local function spot(m, mark, size, name, kind, action, object, dist, o) -- an unseen part on a marker that carries the prompt
+		local a = m.Base:FindFirstChild(mark)
+		local p = mk(size, m.Base.CFrame * a.CFrame, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, { name = name, parent = parent, collide = false, seat = o and o.seat })
+		p.Transparency = 1
+		if kind then use(p, kind, action, object, dist) end
+		return p
+	end
+	local BACK, SIDE = CFrame.Angles(0, math.pi, 0), CFrame.Angles(0, -fs * math.pi / 2, 0) -- turned to the back wall, to the free side wall
+	local function seats(m)
+		for _, a in m.Base:GetChildren() do
+			if a.Name:match("^Seat") then mk(Vector3.new(2, 0.4, 2), m.Base.CFrame * a.CFrame, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, { seat = true, name = "Sofa", parent = parent, collide = false }).Transparency = 1 end
+		end
+	end
+	local function kitchen36()
+		local len = w / 2 - 7.5
+		local name, L = "kitchen2", 5.4
+		if len >= 14.8 then name, L = "kitchen5", 14.4 elseif len >= 9.2 then name, L = "kitchen3", 9 end
+		local cx = fs * (w / 2 - 4.3 - L / 2)
+		local k = put(name, base * CFrame.new(cx, 0, backZ) * BACK)
+		spot(k, "Stove", Vector3.new(1.8, 0.1, 1.4), "Stove", "stove", "Turn on", "Stove") -- Houses.lua (USE.stove) colours this part
+		local stove = parent:FindFirstChild("Stove")
+		stove.Size, stove.CFrame, stove.Color, stove.Material, stove.Transparency = Vector3.new(1.8, 0.06, 1.24), stove.CFrame * CFrame.new(0, -0.04, 0), Color3.fromRGB(20, 20, 22), Enum.Material.Glass, 0
+		local tap = spot(k, "Tap", Vector3.new(0.3, 0.3, 0.3), "Tap", "tap", "Tap on", "Kitchen sink")
+		water(tap, 4, 60)
+		local at = base * CFrame.new(fs * (w / 2 - 2.6), 0, backZ) * BACK
+		put("fridge", at)
+		local fm = put("fridgedoor", at)
+		local fd = fm:FindFirstChildWhichIsA("MeshPart")
+		fd.Name, fd.Parent = "FridgeDoor", parent
+		fm:Destroy()
+		local hinge = at * CFrame.new(-1.35, 3.8, 1.95) -- on its right as you stand before it, the handle is on the left
+		fd:SetAttribute("ClosedCF", fd.CFrame)
+		fd:SetAttribute("OpenCF", hinge * CFrame.Angles(0, -math.pi * 0.55, 0) * hinge:ToObjectSpace(fd.CFrame))
+		use(fd, "fridge", "Open", "Fridge")
+		if d >= 26 and L >= 9 then put("island", base * CFrame.new(cx, 0, backZ - 8) * BACK) end -- stools on the living side
+	end
+	local function living36()
+		local z = math.max(-d / 4, frontZ + 6.7)
+		local l = put("living", base * CFrame.new(fs * (w / 2 - 1), 0, z) * SIDE)
+		seats(l)
+		tv(mk, l.Base.CFrame * l.Base.TV.CFrame * CFrame.new(0, 0, -0.1), 4.6, parent) -- the live picture, just before the black screen
+		return z
+	end
+	local function dining36()
+		if w >= 32 then put("dining", base * CFrame.new(s * math.min(w / 4 + 1, w / 2 - 6.6), 0, -d / 4 + 1)) end
+	end
+	local function bedroom36(side, wide)
+		local bx = if role == "single" and d < 24 then 5.5 else math.min(w / 4 + 1, w / 2 - 7) -- a short room: clear of the bathroom's wall
+		local b = put("bed", base * CFrame.new(side * bx, 0, backZ) * BACK)
+		spot(b, "Bed", Vector3.new(6, 1, 6), "Bed", "bed", "Sleep", "Bed", 9)
+		if wide then
+			local t = put("console", base * CFrame.new(side * math.min(w / 4 + 1, w / 2 - 7), 0, frontZ + 0.7)) -- clear of the curtains
+			tv(mk, t.Base.CFrame * t.Base.TV2.CFrame * CFrame.new(0, 0, -0.1), 2.7, parent)
+		end
+	end
+	local function wardrobe36()
+		local r = put("wardrobe", base * CFrame.new(fs * (w / 2 - 1), 0, -d / 4 + 2) * SIDE)
+		spot(r, "Wardrobe", Vector3.new(5.8, 7, 0.3), "Wardrobe", "wardrobe", "Change outfit", "Wardrobe")
+	end
+	-- the two walls and the floor of the old bathroom() stay; everything after its marble floor is replaced by this
+	local function bathroom36(x0)
+		local corner = put("shower", base * CFrame.new(x0, 0, frontZ) * (if s > 0 then CFrame.new() else CFrame.Angles(0, math.pi / 2, 0)))
+		local head = spot(corner, "ShowerHead", Vector3.new(1, 0.2, 1), "ShowerHead", "shower", "Shower on", "Shower", 9)
+		water(head, 18, 140)
+		put("toilet", base * CFrame.new(x0 - s * 4.9, 0, frontZ))
+		local basin = put("basin", base * CFrame.new(x0 - s * 8.9, 0, frontZ))
+		local tap = spot(basin, "BasinTap", Vector3.new(0.25, 0.25, 0.25), "Tap", "tap", "Tap on", "Basin")
+		water(tap, 4, 50)
+		if tier >= 1 then
+			local bath = put("bath", base * CFrame.new(x0, 0, frontZ + 7.2) * CFrame.Angles(0, -s * math.pi / 2, 0))
+			local bw = mk(Vector3.new(4, 0.1, 1.6), bath.Base.CFrame * CFrame.new(0, 1.35, 1.26), WATER, Enum.Material.Glass, { transparency = 0.3, collide = false, name = "BathWater", parent = parent })
+			bw.Transparency = 1
+			local spout = spot(bath, "BathTap", Vector3.new(0.3, 0.3, 0.3), "Tap", "bath", "Run a bath", "Bath")
+			water(spout, 6, 80)
+		end
+	end
 
 	local function kitchen()
 		-- cabinets along the back wall on the free side, the fridge at the end
@@ -554,6 +652,10 @@ local function furnish(mk: any, cf: CFrame, w: number, d: number, s: number, rol
 		mk(Vector3.new(7, FLOOR - 0.6, 0.6), base * CFrame.new(x0 - s * 3.5, (FLOOR - 0.6) / 2, z1), wallC, Enum.Material.Plaster, { parent = parent })
 		mk(Vector3.new(0.6, FLOOR - 0.6, 11), base * CFrame.new(x1, (FLOOR - 0.6) / 2, frontZ + 5.5), wallC, Enum.Material.Plaster, { parent = parent })
 		mk(Vector3.new(11, 0.1, 10), base * CFrame.new((x0 + x1) / 2, 0.06, frontZ + 5.5), Color3.fromRGB(226, 228, 230), Enum.Material.Marble, { collide = false, parent = parent })
+		if KIT then
+			bathroom36(x0)
+			return
+		end
 		-- the shower in the outer front corner: a tray, two glass sides, a head with water
 		local sx, sz = x0 - s * 2.1, frontZ + 2.1
 		mk(Vector3.new(4, 0.3, 4), base * CFrame.new(sx, 0.15, sz), Color3.fromRGB(240, 240, 240), Enum.Material.Marble, { parent = parent })
@@ -622,6 +724,12 @@ local function furnish(mk: any, cf: CFrame, w: number, d: number, s: number, rol
 		end
 	end
 
+	if KIT then
+		kitchen, living, dining, wardrobe = kitchen36, living36, dining36, wardrobe36
+		bedroom = function(side: number, _z: number)
+			bedroom36(side, role == "upper") -- (the long TV console only where the bedroom has the floor to itself)
+		end
+	end
 	if role == "ground" then
 		kitchen()
 		living()

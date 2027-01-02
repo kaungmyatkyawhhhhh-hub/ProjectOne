@@ -13,6 +13,7 @@ local Rules = require(Shared:WaitForChild("WorkRules"))
 local Showrooms = require(Shared:WaitForChild("Showrooms"))
 local Pack = require(script.Parent:WaitForChild("PackKit")) :: any
 local Minimap = require(script.Parent:WaitForChild("Minimap")) :: any
+local MapSigns = require(script.Parent:WaitForChild("MapSigns")) :: any
 local People = require(script.Parent:WaitForChild("WorkPeople")) :: any
 local Act = (require(Shared:WaitForChild("PoseData")) :: any).Act
 local Flames = require(script.Parent:WaitForChild("WorkFlames")) :: any
@@ -64,6 +65,31 @@ end
 ---------------------------------------------------------------------
 local mark: { part: BasePart, icon: any, pos: Vector3 }? = nil
 local blip = false
+local lookAt = 0
+-- (2 Jan 2027: the thing itself lights up, seen through walls; an arrow only where there is no thing, as a far place)
+local lit: Highlight? = nil
+local function light(pos: Vector3?): boolean
+	local best, bestD = nil, 3.5
+	for _, p in if pos then home():GetChildren() else {} do
+		if p:IsA("BasePart") and p.Transparency < 1 and p.Name ~= "WorkMark" then
+			local d = Rules.flat(p.Position, pos :: Vector3)
+			if d < bestD then
+				best, bestD = p, d
+			end
+		end
+	end
+	if best and not lit then
+		local g = Instance.new("Highlight")
+		g.FillColor, g.OutlineColor, g.OutlineTransparency = Pad.GREEN, Color3.new(1, 1, 1), 0.1
+		g.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		g.Parent = workspace
+		lit = g
+	end
+	if lit then
+		lit.Adornee, lit.Enabled = best, best ~= nil
+	end
+	return best ~= nil
+end
 local function point(pos: Vector3?, far: boolean?)
 	if pos and far then
 		Minimap.setWaypoint(pos, true)
@@ -72,11 +98,15 @@ local function point(pos: Vector3?, far: boolean?)
 		Minimap.setWaypoint(nil)
 		blip = false
 	end
-	if mark and (not pos or mark.pos ~= pos) then
+	if mark and (not pos or mark.pos ~= pos or lit and lit.Enabled and not (lit.Adornee and lit.Adornee.Parent)) then
 		mark.part:Destroy()
 		mark = nil
 	end
+	if not pos then
+		light(nil)
+	end
 	if pos and not mark then
+		local thingLit = light(if far then nil else pos)
 		local p = Instance.new("Part")
 		p.Name, p.Transparency, p.Size = "WorkMark", 1, Vector3.new(0.2, 0.2, 0.2)
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -86,6 +116,7 @@ local function point(pos: Vector3?, far: boolean?)
 		bb.AlwaysOnTop, bb.LightInfluence, bb.MaxDistance = true, 0, 900
 		bb.Parent = p
 		local icon = Pack.icon("down", Pad.q(56, 36), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Pad.AMBER, Parent = bb })
+		bb.Enabled = not thingLit
 		p.Parent = home()
 		mark = { part = p, icon = icon, pos = pos }
 	end
@@ -132,7 +163,7 @@ local bins: { BasePart } = {}
 local hum: Sound? = nil
 local sparkAt = 0
 local spark: ParticleEmitter? = nil
-local mopAt, lastPos = 0, nil :: Vector3?
+local mopAt = 0
 
 local function dropMess()
 	for _, m in pairs(messes) do
@@ -223,7 +254,7 @@ local function counter(v)
 end
 function SHOW.cafe(v)
 	local D = Data.cafe
-	if v.phase == "go" or v.phase == "clock" or v.phase == "slip" then
+	if v.phase == "go" or v.phase == "slip" then
 		point(if v.phase == "go" then v.pos else nil, true)
 		World.hold(nil)
 		Hands.set(nil)
@@ -347,7 +378,7 @@ function SHOW.fire(v)
 	if v.phase == "rest" and not v.lost and v.pos then
 		Pad.hit("WorkServe", 0.7)
 	end
-	World.hold(if v.phase == "fight" and v.tool then (if v.tool == "water" then "Nozzle" else "Powder") else nil)
+	World.hold(if v.tool then (if v.tool == "water" then "Nozzle" else "Powder") else nil)
 end
 
 local LITTER = { "Litter1", "Litter2", "Litter3" }
@@ -422,7 +453,7 @@ local function showroomOf(id: string): any
 end
 function SHOW.dealer(v)
 	World.hold(if v.phase == "drive" and v.goal == "in" then "KeyTag" else nil)
-	if v.phase == "go" or v.phase == "clock" or v.phase == "slip" then
+	if v.phase == "go" or v.phase == "slip" then
 		point(if v.phase == "go" then v.pos else nil, true)
 		if guest then
 			guest.leave(guest.at + Vector3.new(6, 0, 6))
@@ -438,7 +469,8 @@ function SHOW.dealer(v)
 		end
 		if r then
 			local door = r.at * CFrame.new(r.door.X, 0.1, -r.size.Y / 2 + 4)
-			guest = People.new(v.guest, door * CFrame.Angles(0, math.pi, 0))
+			-- (2 Jan 2027: the last one may still stand in the door: this one beside him)
+			guest = People.new(v.guest, door * CFrame.new(if v.guest % 2 == 0 then 1.8 else -1.8, 0, 2) * CFrame.Angles(0, math.pi, 0))
 			Pad.hit("WorkGuest", 0.6)
 			if guest and v.clues then
 				guest.say(Pads2.wish(v))
@@ -475,7 +507,7 @@ function SHOW.dealer(v)
 end
 
 function SHOW.valet(v)
-	if v.phase == "clock" or v.phase == "slip" then
+	if v.phase == "slip" then
 		point(nil)
 		World.hold(nil)
 		Hotel.show(v)
@@ -493,10 +525,10 @@ function World.show(name: string, v: any)
 	if name ~= job then
 		World.clear()
 	end
+	local was = view and view.call
 	job, view = name, v
-	if v.phase == "call" then
-		point(nil)
-		World.hold(nil)
+	if was ~= v.call and v.phase == "drive" and v.call then -- (the next fire, the next dark street: the radio)
+		Pad.hit("WorkRadio", 0.9)
 	end
 	local fn = SHOW[name]
 	if fn then
@@ -510,8 +542,21 @@ function World.step(dt: number, spray: (Vector3?) -> ())
 	if m then
 		m.icon.Position = UDim2.fromScale(0.5, 0.5 + 0.08 * math.sin(os.clock() * 5))
 	end
+	if lit and lit.Adornee then
+		lit.Enabled = gumAt == nil -- (on his knees at the gum its own light shows: client/WorkHands)
+		lit.FillTransparency = 0.6 + 0.18 * math.sin(os.clock() * 5)
+	end
 	local r = root()
 	Hands.step(dt)
+	-- he touched another fire on his map: the server's line leads there as well
+	if view and view.phase == "drive" and view.call and os.clock() > lookAt then
+		lookAt = os.clock() + 0.5
+		local to = Minimap.getWaypoint()
+		local id = if to and Rules.flat(to, view.pos) > 5 then MapSigns.callAt(to) else nil
+		if id then
+			World.ask("go", id)
+		end
+	end
 	if job == "epc" then
 		Street.step()
 		local foot = street
@@ -574,9 +619,7 @@ function World.step(dt: number, spray: (Vector3?) -> ())
 		end
 		guest.look(r.Position)
 	elseif job == "janitor" and r and heldName == "Mop" then
-		local went = if lastPos then Rules.flat(r.Position, lastPos) else 0
-		lastPos = r.Position
-		if went > 0.03 and os.clock() > mopAt then
+		if os.clock() > mopAt then
 			for _, one in pairs(messes) do
 				if one.kind == "spill" and Rules.flat(r.Position, one.pos) < Data.janitor.Reach then
 					mopAt = os.clock() + 0.55
@@ -591,9 +634,29 @@ function World.step(dt: number, spray: (Vector3?) -> ())
 	end
 end
 
+-- how far the task is (the line under the sentence), nil: nothing to count
+function World.share(name: string, v: any): number?
+	if name == "janitor" and v.phase == "clean" then
+		local left = 0
+		for _, m in v.mess do
+			left += if m.left > 0 then 1 else 0
+		end
+		return 1 - left / math.max(1, #v.mess)
+	elseif name == "epc" and v.phase == "fix" and v.joined then
+		local n = if v.fused then 1 else 0
+		for _, j in v.joined do
+			n += if j > 0 then 1 else 0
+		end
+		return n / (#v.joined + 1)
+	elseif name == "cafe" and v.phase == "make" and Data.cafe.Menu[v.drink] then
+		return v.done / (#Data.cafe.Menu[v.drink].parts + 1)
+	end
+	return nil
+end
+
 -- a job has something in his hands now (client/PlacesClient keeps its cup away then)
 function World.busy(): boolean
-	return view ~= nil and (view.phase == "carry" or view.phase == "fight" or view.phase == "clean" or view.phase == "push")
+	return view ~= nil and (view.tool ~= nil or view.phase == "carry" or view.phase == "fight" or view.phase == "clean" or view.phase == "push")
 end
 
 function World.clear()

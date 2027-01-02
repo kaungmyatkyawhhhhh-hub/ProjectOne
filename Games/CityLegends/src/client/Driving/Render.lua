@@ -539,6 +539,21 @@ return function(E: any)
 		if Driving.cameraHold then
 			return
 		end
+		-- (2 Jan 2027) the cinematic mode: its camera, right after the car has its place for this frame
+		if Driving.photoOpen and Driving.onFilm and Driving.onFilm(dt) then
+			if E.get_blur() then
+				E.get_blur().Size = 0
+			end
+			if (s.wind or 0) ~= 0 then
+				s.wind = 0
+				setVignette(0)
+				UI.setSpeedLines(0)
+			end
+			if E.get_windDof() then
+				E.get_windDof().FarIntensity = 0
+			end
+			return
+		end
 		-- (2026-11-04) a screen that shut while you sat in the car hands the walking camera back
 		if camera.CameraType ~= Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Scriptable

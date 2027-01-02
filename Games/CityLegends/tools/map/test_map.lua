@@ -164,23 +164,7 @@ return function(S)
 	-- the jobs: pictures, a name, the pay; a touch opens one; TAKE JOB asks the server
 	local Main = S.Main
 	Main.open(false) Main.show("JOBS") R.run(1)
-	local shelf = S.has("Shelf")
-	local cards = 0
-	for _, c in ipairs(shelf:GetChildren()) do
-		if c:FindFirstChild("Title") then
-			cards = cards + 1
-			local words = 0
-			for _, d in ipairs(c:GetDescendants()) do if d:IsA("TextLabel") and d.Visible and d.Text ~= "" then words = words + 1 end end
-			check(words == 2, c.Name .. ": a name and the pay, nothing else: " .. words)
-			check(c:FindFirstChild("Photo", true) or c:FindFirstChild("Drawing", true), c.Name .. ": a picture")
-		end
-	end
-	check(cards == #require("Config").Jobs.List, "a card for every job: " .. cards)
-	shelf:FindFirstChild("cafe").Activated:Fire() R.run(0.6)
-	S.has("Take").Activated:Fire() R.run(0.6)
-	check(S_JOB == "cafe" and Main.isOpen() and S.has("One"), "TAKE JOB asks for it; refused: the page stays")
-	S.has("Back").Activated:Fire() R.run(0.6)
-	check(S.has("Shelf").Visible and not S.has("One"), "back to the shelf")
+	-- (the JOBS page itself since 2 Jan 2027: tools/ui_pack/test_windows.py)
 	Main.close() R.run(1)
 	for id in pairs({ police = 1, taxi = 1, delivery = 1, cafe = 1, epc = 1, fire = 1, janitor = 1, dealer = 1, valet = 1 }) do check(require("JobPlace").at(id), id .. " has a place") end
 	-- the menu that opens and shows nothing: made impossible

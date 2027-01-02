@@ -33,6 +33,7 @@ return function(Config)
 		-- per-car engines (verified creators); a car without one uses Engine above
 		Engine_ferrara_458 = "rbxassetid://130398079560929", -- "Ferrari Engine", Roblox Sim Racing League
 		-- ProSoundEffects (Roblox's official SFX partner, public domain)
+		EngineDies = "rbxassetid://9125346576", -- (2 Jan 2027) the police stayed close behind: 1988 Chevy Pickup Truck Rough Start Turn Off 3 (Pro Sound Effects)
 		Crash = { "rbxassetid://9116546593", "rbxassetid://9116546326" }, -- Metal Crash 4 / 2
 		TyreSqueal = "rbxassetid://5574755868", -- (owner, 28 Dec) "Tire screech" (was 9120399077); Audio loops its loud part, 0.4 to 1.2 s
 		CutUp = "rbxassetid://9126229255", -- Whoosh By Fast Airy Swooshing
@@ -1182,6 +1183,11 @@ return function(Config)
 			bentz_s680 = { family = "V12_BITURBO", with = S600_START, volume = 0.55, tone = { high = -6 }, bands = { turbo = 0.15, shiftCut = 0.05, coast = { mid = -5, high = -14 } } }, -- very quiet, silky
 			bentlee_contgt = { family = "W12_BITURBO", volume = 0.9, tone = { low = 2, high = -4 } }, -- low, smooth, muffled
 			bnw_330i_g20 = { family = "I4_B48", volume = 0.85 },
+			-- (2 Jan 2027) the fire cars: no diesel is recorded in the game. The nearest set is this turbo four; their redlines of 3,200 and 4,200 play
+			-- it low. A stand-in until the owner has listened (search words for a real one: build/swarm36/firecars/code/CHANGES.md)
+			fire_pumper = { family = "I4_B48", volume = 0.9, tone = { low = 4, high = -8 }, bands = { turbo = 0.25, coast = { mid = -4, high = -14 } } },
+			fire_rescue = { family = "I4_B48", volume = 0.85, tone = { low = 3, high = -5 }, bands = { turbo = 0.3 } },
+			fire_ladder = { family = "I4_B48", volume = 0.95, tone = { low = 5, high = -10 }, bands = { turbo = 0.3, coast = { mid = -5, high = -16 } } }, -- (a stand-in like the two above)
 			dearb_focus_rs = { family = "I4_ECOBOOST", tone = { drive = 0.08, high = 1 } }, -- raspy
 			nisun_350z = { family = "V6_VQ" },
 			-- (2026-11-14) the 10 JDM cars

@@ -1,8 +1,8 @@
 # Release check (started 24 Dec 2026, release about 31 Dec)
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
-- **LIVE: version 3530**, published 1 Jan, 09:38 UTC (= 3529, saved again by the Publish button). Looked at inside: GOOD, live store, nothing left over, guns off, 392 of 392 scripts equal. It replaced 3347, the number to go back to.
-- **READY: version 3621**, saved 2 Jan. FULL 37 of 37 on 3611, SHORT 15 of 15 on 3621, cloud check GOOD (428 of 428 scripts, live store, nothing left over, guns off). New since 3530: everything of 3574 (poles and wires, Inya Lake, Burmese radio, workshops, instant menus, ATM cash) and now five rebuilt places (Plaza to Meliá, Novotel, Sedona, The Central, car parks), real materials on twelve famous places, Dala bridge at night, 48 cars with real lamps, key list on PC, lighter start, seven car cabins with real materials. Undo = 3530. **Never 3385, 3447 or 3452**, and no number that is not in `tools/releases.txt`. Studio works on more cabins: publish only on the word "ready".
+- **LIVE: version 3621**, published 2 Jan (seen in the cloud list, 20:50 UTC on 1 Jan). Looked at inside before: GOOD, live store, nothing left over, guns off, 428 of 428 scripts equal. It replaced 3530, the number to go back to.
+- **READY: nothing newer yet.** Studio works on the next cabins and the M5 lamps: publish only on the word "ready". **Never 3385, 3447 or 3452**, and no number that is not in `tools/releases.txt`.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done

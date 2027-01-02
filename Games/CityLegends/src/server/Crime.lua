@@ -140,10 +140,12 @@ local function step()
 		if closest < Config.Police.LoseRange then
 			Police.officerSaw(r.player)
 		end
+		-- (2 Jan 2027, owner) being near arrests nobody any more: a car close behind a wanted car makes its engine die
 		local k = catch[r.player] or 0
-		if #near > 0 then
-			local still = r.root.AssemblyLinearVelocity.Magnitude < C.StopSps
-			k += DT / (if not r.inCar then C.FootSeconds elseif still then C.StopSeconds else C.CarSeconds)
+		if not r.inCar or r.player.Character or r.player:GetAttribute("Stalled") then
+			k = 0
+		elseif #near > 0 then
+			k += DT / C.CarSeconds
 		else
 			k -= DT / C.DrainSeconds
 		end
@@ -153,7 +155,14 @@ local function step()
 		if k >= 1 and #near > 0 then
 			catch[r.player] = 0
 			setIf(r.player, "Catch", nil)
-			arrest(r.player, near)
+			r.player:SetAttribute("Stalled", true)
+			task.delay(C.Stall, function()
+				r.player:SetAttribute("Stalled", nil)
+			end)
+			CrimeEvent:FireClient(r.player, { kind = "stalled", mine = true })
+			for _, o in near do
+				CrimeEvent:FireClient(o.player, { kind = "stalled", pos = r.root.Position })
+			end
 		end
 	end
 	-- a patrol car's lights and siren: by themselves near a wanted player
@@ -187,15 +196,15 @@ local function robbed(id: string, who: Player, name: string?, pos: Vector3?)
 	end
 end
 
--- a police player's shot: the catch bar goes up (by = how much: each gun its own), but the arrest itself needs him close by
+-- a police player's shot: his car's bar goes up (by = how much: each gun its own)
 local function shotAt(_officer: Player, robber: Player, by: number?)
-	if robber:GetAttribute("BaseSafe") then
-		return -- (through the wall of the base)
+	if robber:GetAttribute("BaseSafe") or robber.Character then
+		return -- (through the wall of the base; on foot only the handcuffs arrest)
 	end
 	catch[robber] = math.max(catch[robber] or 0, math.min((catch[robber] or 0) + (by or Guns.CatchBy), 0.95))
 end
 
--- the handcuffs are shut (server/Guns): the same arrest as a full catch bar, at once. Every officer close by shares, he is first
+-- the handcuffs are shut (server/Guns): the one way to arrest. Every officer close by shares, he is first
 local function cuffed(officer: Player, robber: Player)
 	local r = rootOf(robber)
 	local o = rootOf(officer)

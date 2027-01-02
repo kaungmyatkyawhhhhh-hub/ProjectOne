@@ -17,6 +17,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Homes = require(Shared:WaitForChild("Homes"))
+local Money = require(Shared:WaitForChild("Money"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
@@ -86,8 +88,8 @@ local function rewordAll()
 	end
 end
 
--- the tier this player owns (0: none), from the penthouses the server publishes
-local function myTier(): number
+-- the homes this player holds, from the ids the server publishes
+local function ownedSet(): { [string]: boolean }
 	local raw = player:GetAttribute("Penthouses")
 	local owned = {}
 	if type(raw) == "string" then
@@ -95,6 +97,11 @@ local function myTier(): number
 			owned[id] = true
 		end
 	end
+	return owned
+end
+-- the tier this player owns (0: none)
+local function myTier(): number
+	local owned = ownedSet()
 	local best = 0
 	for k, s in Config.Hotel.Suites do
 		if owned[s.id] then
@@ -116,8 +123,7 @@ local function wordSuite(p: Instance)
 	end
 	local mine = myTier()
 	if p:HasTag("HotelSuiteLift") then
-		p.ObjectText = if mine > 0 then "Elevator  ·  " .. titleCase(Config.Hotel.Suites[mine].name) else "Elevator (suite owners only)"
-		return
+		return -- (2 Jan 2027: open to everybody, the server's words are right)
 	end
 	local k = p:GetAttribute("Tier")
 	if type(k) ~= "number" then
@@ -136,7 +142,8 @@ local function wordSuite(p: Instance)
 		p.HoldDuration = 0
 	elseif k == mine + 1 then
 		p.ActionText = p:GetAttribute("BaseAction") :: string
-		p.ObjectText = p:GetAttribute("BaseObject") :: string
+		-- (who holds an old suite pays the difference)
+		p.ObjectText = titleCase(Config.Hotel.Suites[k].name) .. "  " .. Money.cash(Homes.price(ownedSet(), Config.Hotel.Suites[k].id))
 		p.HoldDuration = 1.5
 	else
 		p.ActionText = "Locked"

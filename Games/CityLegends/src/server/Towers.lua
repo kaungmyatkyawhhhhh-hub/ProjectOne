@@ -35,6 +35,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Money = require(Shared:WaitForChild("Money"))
+local Homes = require(Shared:WaitForChild("Homes"))
 local Cars = require(Shared:WaitForChild("Cars"))
 local CarBuilder = require(Shared:WaitForChild("CarBuilder"))
 local CityLayout = require(Shared:WaitForChild("CityLayout"))
@@ -49,8 +50,10 @@ local Towers = {}
 type TowerSpec = {
 	id: string,
 	name: string,
-	block: { number },
-	height: number,
+	site: string?, -- its name in Config's Sites (default "tower_" .. id)
+	room: string?, -- its penthouse's model: Landmarks.Homes36.<room>
+	block: { number }?, -- (nil: a hotel with a hall of its own, see Towers.hotels)
+	height: number?,
 	price: number,
 	rent: number,
 	accent: Color3,
@@ -78,7 +81,7 @@ type Built = {
 	speaker: BasePart?, -- (no DJ booth in a hotel suite below tier 3)
 	music: Sound?,
 	confetti: ParticleEmitter?,
-	tv: BasePart,
+	tv: BasePart?,
 }
 
 local C = Config.City
@@ -89,8 +92,10 @@ local TOWERS = Config.Towers.List :: { TowerSpec }
 Towers.BLOCKS = {} :: { { number } }
 local byBlock: { [string]: TowerSpec } = {}
 for _, t in TOWERS do
-	byBlock[t.block[1] .. "," .. t.block[2]] = t
-	table.insert(Towers.BLOCKS, { t.block[1], t.block[2] })
+	if t.block then
+		byBlock[t.block[1] .. "," .. t.block[2]] = t
+		table.insert(Towers.BLOCKS, { t.block[1], t.block[2] })
+	end
 end
 
 local built: { [string]: Built } = {}
@@ -345,12 +350,116 @@ function Towers.noNeon(model: Instance)
 	end
 end
 
+---------------------------------------------------------------------
+-- (2 Jan 2027) the penthouses and the Lotte lobby made from photos: models in the place with invisible Markers, a marker looks the
+-- way a person there looks. A model that is missing or not whole = nil, and the old rooms are built as before.
+---------------------------------------------------------------------
+local function marksOf(name: string, key: string?, need: { string }): Instance?
+	local root = key and Config.mapRoot()
+	local lms = root and root:FindFirstChild("Landmarks")
+	local set = lms and lms:FindFirstChild(name)
+	local one = set and set:FindFirstChild(key :: string)
+	local marks = one and one:FindFirstChild("Solid") and one:FindFirstChild("Look") and one:FindFirstChild("Markers")
+	if not marks then
+		return nil
+	end
+	for _, n in need do
+		local m = marks:FindFirstChild(n)
+		if not (m and m:IsA("BasePart")) then
+			warn("[CityLegends] " .. name .. "." .. tostring(key) .. " has no marker " .. n .. ": the old rooms instead")
+			return nil
+		end
+	end
+	return marks
+end
+local function roomMarks(t: any): Instance?
+	return marksOf("Homes36", t.room, { "Lift", "Arrive", "Bed", "Home" })
+end
+function Towers.hasRoom(t: any): boolean
+	return roomMarks(t) ~= nil
+end
+
+-- an unseen part that carries prompts
+local function spot(kit: any, par: Instance, name: string, cf: CFrame): BasePart
+	return kit.deco(par, Vector3.new(0.4, 0.4, 0.4), cf, GOLD, Enum.Material.SmoothPlastic, { transparency = 1, name = name })
+end
+local function buyPrompt(par: BasePart, t: TowerSpec, words: string, key: Enum.KeyCode)
+	local p = prompt(par, words, t.name .. "  " .. money(t.price), key, 1.5, 9)
+	if key == Enum.KeyCode.F then
+		p.GamepadKeyCode = Enum.KeyCode.ButtonY -- (X is the lift's)
+	end
+	CollectionService:AddTag(p, "TowerBuy") -- (the client words it for this player: owned, or the difference in price)
+	p:SetAttribute("Tower", t.id)
+	p:SetAttribute("Price", t.price)
+	p.Triggered:Connect(function(player: Player)
+		Towers.buy(player, t.id)
+	end)
+end
+
+-- the working pieces of a penthouse whose rooms are a model: nothing to see is built here
+local function wireRoom(kit: any, model: Model, t: TowerSpec, marks: Instance, stops: { [string]: CFrame }, forSale: boolean): Built
+	local function mark(name: string): CFrame?
+		local m = marks:FindFirstChild(name)
+		return if m and m:IsA("BasePart") then m.CFrame else nil
+	end
+	local up = Vector3.new(0, 3.2, 0)
+	stops.penthouse = mark("Arrive") :: CFrame + up
+	local lift = spot(kit, model, "HomeLift", mark("Lift") :: CFrame)
+	prompt(lift, "Lobby", "Elevator", Enum.KeyCode.E, 0, 9).Triggered:Connect(function(player: Player)
+		Towers.travel(player, t.id, "lobby")
+	end)
+	if forSale then
+		buyPrompt(lift, t, "Buy this penthouse", Enum.KeyCode.F)
+	end
+	local bed = prompt(spot(kit, model, "HomeBed", mark("Bed") :: CFrame), "Set as home", "Bed", Enum.KeyCode.E, 0.6, 10)
+	CollectionService:AddTag(bed, "TowerOwner")
+	bed:SetAttribute("Tower", t.id)
+	bed.Triggered:Connect(function(player: Player)
+		Towers.setHome(player, t.id)
+	end)
+	local wardrobe = mark("Wardrobe")
+	if wardrobe then
+		prompt(spot(kit, model, "HomeWardrobe", wardrobe), "Get ready", "Wardrobe", Enum.KeyCode.E, 0.8, 8).Triggered:Connect(function(player: Player)
+			send(player, { kind = "outfit" })
+		end)
+	end
+	local safe = mark("Safe")
+	if safe and t.rent > 0 then
+		local rent = prompt(spot(kit, model, "HomeSafe", safe), "Open safe", "Daily rent " .. money(t.rent), Enum.KeyCode.E, 1, 8)
+		CollectionService:AddTag(rent, "TowerOwner")
+		rent:SetAttribute("Tower", t.id)
+		rent:SetAttribute("Safe", true)
+		rent.Triggered:Connect(function(player: Player)
+			Towers.collectRent(player, t.id)
+		end)
+	end
+	local tv: BasePart? = nil
+	local screen = mark("TV")
+	if screen then -- (the live picture, just before the model's black screen)
+		local part = kit.deco(model, Vector3.new(5.2, 2.86, 0.05), screen * CFrame.new(0, 0, -0.1), BLACK, Enum.Material.Glass, { name = "TV" }) :: BasePart
+		part:SetAttribute("Channel", 1)
+		CollectionService:AddTag(part, "TowerTV")
+		prompt(part, "Change channel", "TV", Enum.KeyCode.E, 0, 10).Triggered:Connect(function()
+			part:SetAttribute("Channel", ((part:GetAttribute("Channel") :: number?) or 1) % 3 + 1)
+		end)
+		tv = part
+	end
+	for _, m in marks:GetChildren() do
+		if m:IsA("BasePart") and string.match(m.Name, "^Seat%d+$") then
+			seat(model, m.CFrame * CFrame.new(0, -0.3, 0), 2, 2)
+		end
+	end
+	local rec: Built = { spec = t, frame = mark("Arrive") :: CFrame, model = model, stops = stops, home = mark("Home") :: CFrame + up, plaques = {}, tv = tv }
+	built[t.id] = rec
+	return rec
+end
+
 local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, cz: number, lot: number, suite: SuiteOpts?): Built
 	local mk, deco = kit.mk, kit.deco
 	local frame: CFrame
 	-- (in Monaco when the Riviera is in the place: Config.RivieraVenues.Sites.tower_<id>, square to the
 	-- world axes like the city's blocks)
-	local riv = if suite then nil else WestLayout.rivieraSite("tower_" .. t.id)
+	local riv = if suite then nil else WestLayout.rivieraSite(t.site or ("tower_" .. t.id))
 	-- (owner, 30 Nov 2026: venues 1:1 from Google Maps) in Yangon a tower can be a real building
 	-- (tools/yangon/RealTowers.luau: Lotte Hotel Yangon, Kantharyar Centre): the lobby stands at that building's
 	-- entrance (site `lobby`, else the site itself), the penthouse inside its top floor (site `top`, `h` = the
@@ -358,7 +467,7 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 	-- tower body are the building's own
 	local real: { [string]: any }? = nil
 	if not suite then
-		local sd = WestLayout.siteData("tower_" .. t.id)
+		local sd = WestLayout.siteData(t.site or ("tower_" .. t.id))
 		local root = sd and sd.inside and Config.mapRoot()
 		if root and root:FindFirstChild("Landmarks") and root.Landmarks:FindFirstChild(sd.inside) then
 			real = sd
@@ -392,12 +501,14 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 	local yP = if suite then suite.yP elseif real then (real.h or t.height) - PH - 4 else t.height - PH - 4 -- penthouse floor (local)
 	local yR = yP + PH + 1.5 -- roof top
 	local withStreet = suite == nil
-	local withRoof = if real then real.roof == true else (suite == nil or suite.roof)
+	local room = if suite or real then roomMarks(t) else nil -- (the penthouse from photos)
+	local hall = if real then marksOf("LotteLobby36", t.room, { "Arrive", "Lift", "Homes" }) else nil -- (the lobby from photos)
+	local withRoof = if room then false elseif real then real.roof == true else (suite == nil or suite.roof)
 	local tier = if suite and suite.tier then suite.tier else 4
 	local kitFurniture = suite ~= nil and suite.kitFurniture == true
 
 	local model = Instance.new("Model")
-	model.Name = (if suite then "Suite_" else "Tower_") .. t.id
+	model.Name = if suite then "Suite_" .. t.id else "T" .. string.sub(t.site or ("tower_" .. t.id), 2) -- ("Tower_aurum": VenueLooks looks for it)
 	model:SetAttribute("TowerId", t.id)
 	model.Parent = parent
 
@@ -621,6 +732,24 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 		end -- (not real: the real building has its own forecourt)
 
 		---------------------------------------------------------------- lobby
+		if hall then
+			local way = (hall:FindFirstChild("Lift") :: BasePart).CFrame
+			local floor = (hall:FindFirstChild("Arrive") :: BasePart).Position.Y
+			stops.lobby = way.Rotation + (way * CFrame.new(0, 0, -5)).Position * Vector3.new(1, 0, 1) + Vector3.new(0, floor + 3.2, 0)
+			local up = prompt(spot(kit, model, "LobbyLift", way), t.levelName or "Penthouse", "Elevator", Enum.KeyCode.E, 0, 10)
+			up:SetAttribute("Tower", t.id)
+			up.Triggered:Connect(function(player: Player)
+				Towers.travel(player, t.id, "penthouse")
+			end)
+			if withRoof then -- (Lotte has none; for the next one)
+				local roofUp = prompt(up.Parent :: BasePart, "Roof: sky pool & helipad", "Elevator", Enum.KeyCode.R, 0, 10)
+				roofUp.GamepadKeyCode = Enum.KeyCode.ButtonY
+				roofUp.Triggered:Connect(function(player: Player)
+					Towers.travel(player, t.id, "roof")
+				end)
+			end
+			buyPrompt(spot(kit, model, "LobbyHomes", (hall:FindFirstChild("Homes") :: BasePart).CFrame), t, "Buy penthouse", Enum.KeyCode.E)
+		else
 		local lobby = kit.lodGroup(model, "Lobby", base + Vector3.new(0, LH / 2, 0), 360)
 		box(model, F - 0.8, 0.5, F - 0.8, 0, 0.25, 0, MARBLE, Enum.Material.Marble, { name = "LobbyFloor" })
 		box(model, F + 1, 1.2, F + 1, 0, LH + 0.6, 0, CHARCOAL, Enum.Material.Concrete, { name = "LobbyCeiling" })
@@ -676,6 +805,7 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 			plant(lobby, sx * 36, 0.5, -36, 1.2)
 			plant(lobby, sx * 36, 0.5, 20, 1.2)
 		end
+		end -- (not hall: the lobby from photos brings its own)
 
 		---------------------------------------------------------------- the tower body
 		if not real then
@@ -708,6 +838,11 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 		base = frame.Position
 		groundY = base.Y
 		cx, cz = base.X, base.Z
+	end
+
+	if room then
+		Towers.noNeon(model)
+		return wireRoom(kit, model, t, room, stops, suite == nil)
 	end
 
 	---------------------------------------------------------------- penthouse
@@ -945,14 +1080,15 @@ local function buildTower(kit: any, parent: Instance, t: TowerSpec, cx: number, 
 	local safe = box(ph, 4, 4, 1.4, 36, yP + 7, bz0 + 1.1, Color3.fromRGB(46, 48, 54), Enum.Material.DiamondPlate)
 	part(ph, false, 0.3, 1.6, 1.6, at(36, yP + 7, bz0 + 1.9) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), GOLD, Enum.Material.Metal, { shape = Enum.PartType.Cylinder })
 	dbox(ph, 0.3, 0.3, 0.1, 37.4, yP + 8.4, bz0 + 1.85, Color3.fromRGB(60, 255, 120), Enum.Material.Neon)
-	if t.perMinute then
+	if t.rent <= 0 then
 		-- a hotel suite pays by the minute on its own: a card on the safe shows the rate
 		local card = dbox(ph, 3.6, 1.2, 0.1, 36, yP + 9.8, bz0 + 1.85, BLACK, Enum.Material.SmoothPlastic)
-		kit.surfaceText(card, Enum.NormalId.Back, money(t.perMinute) .. " / MIN", Color3.fromRGB(60, 255, 120), nil, nil, Enum.Font.GothamBold, Vector2.new(300, 100))
+		kit.surfaceText(card, Enum.NormalId.Back, money(t.perMinute or 0) .. " / MIN", Color3.fromRGB(60, 255, 120), nil, nil, Enum.Font.GothamBold, Vector2.new(300, 100))
 	else
 		local rent = prompt(safe, "Open safe", "Daily rent " .. money(t.rent), Enum.KeyCode.E, 1, 9)
 		CollectionService:AddTag(rent, "TowerOwner")
 		rent:SetAttribute("Tower", t.id)
+		rent:SetAttribute("Safe", true)
 		rent.Triggered:Connect(function(player: Player)
 			Towers.collectRent(player, t.id)
 		end)
@@ -1111,16 +1247,9 @@ function Towers.travel(player: Player, id: string, level: string)
 	if not (rec and char and stop) or riding[player] then
 		return
 	end
-	-- a hotel suite: only its owner rides up (the lobby is open to everyone)
-	if rec.spec.perMinute and level ~= "lobby" then
-		local profile = PlayerData.get(player)
-		if not (profile and profile.Penthouses[id]) then
-			send(player, { kind = "toast", text = "Only the suite's owner can go up", color = "warning" })
-			return
-		end
-	end
+	-- (2 Jan 2027: anybody may ride up to all five: you see what you can save for. Bed, safe and wardrobe know their owner)
 	local labels = { lobby = "LOBBY", penthouse = "PENTHOUSE", roof = "ROOF" }
-	local label = if rec.spec.perMinute and level == "penthouse" then rec.spec.name else rec.spec.name .. "  ·  " .. (labels[level] or "")
+	local label = if rec.spec.levelName and level == "penthouse" then rec.spec.name else rec.spec.name .. "  ·  " .. (labels[level] or "")
 	send(player, { kind = "travel", label = label })
 	-- (2026-11-04) streaming: the floor up there reaches the player's game first, or they drop through
 	-- it into the empty tower; the client stays faded out until "arrived"
@@ -1157,40 +1286,54 @@ function Towers.buy(player: Player, id: string)
 		send(player, { kind = "toast", text = "You already own this penthouse", color = "accent" })
 		return
 	end
-	if profile.Cash < t.price then
-		send(player, { kind = "toast", text = "Not enough cash: this penthouse costs " .. money(t.price), color = "danger" })
+	local cost = Homes.price(profile.Penthouses, id) -- (who holds an old home here pays the difference)
+	if profile.Cash < cost then
+		send(player, { kind = "toast", text = "Not enough cash: this penthouse costs " .. money(cost), color = "danger" })
 		return
 	end
-	PlayerData.addCash(player, -t.price)
+	local last = 0
+	for _, r in Homes.rents(profile.Penthouses, id) do -- (the old ids stay in the save, and the safe keeps its clock)
+		last = math.max(last, profile.Rent[r.id] or 0)
+	end
+	PlayerData.addCash(player, -cost)
 	profile.Penthouses[id] = true
+	profile.Rent[id] = if last > 0 then last else profile.Rent[id]
 	if profile.Home == "" then
 		profile.Home = id
 	end
 	publish(player)
 	refreshResidents()
 	PlayerData.saveSoon(player)
-	send(player, { kind = "bought", text = "Welcome home: " .. t.name, amount = -t.price })
+	send(player, { kind = "bought", text = "Welcome home: " .. t.name, amount = -cost })
 end
 
 function Towers.collectRent(player: Player, id: string)
-	local rec = built[id]
-	local profile = PlayerData.get(player)
-	if not (rec and profile and profile.Loaded) then
+	local profile = PlayerData.get(player) -- (id: a penthouse, or one old home from the Rewards page)
+	if not (profile and profile.Loaded) then
 		return
 	end
-	if not profile.Penthouses[id] then
+	local parts = Homes.rents(profile.Penthouses, id)
+	if #parts == 0 then
 		send(player, { kind = "toast", text = "Only residents can open the safe", color = "warning" })
 		return
 	end
-	local wait = (profile.Rent[id] or 0) + Config.Towers.RentCooldown - os.time()
-	if wait > 0 then
+	-- (two old homes in one safe: each part on its own clock, as it always was)
+	local sum, wait = 0, math.huge
+	for _, r in parts do
+		local w = (profile.Rent[r.id] or 0) + Config.Towers.RentCooldown - os.time()
+		if w <= 0 then
+			profile.Rent[r.id] = os.time()
+			sum += r.rent
+		end
+		wait = math.min(wait, w)
+	end
+	if sum == 0 then
 		send(player, { kind = "toast", text = string.format("The safe refills in %dh %02dm", wait // 3600, (wait % 3600) // 60), color = "warning" })
 		return
 	end
-	profile.Rent[id] = os.time()
-	PlayerData.addCash(player, rec.spec.rent)
+	PlayerData.addCash(player, sum)
 	PlayerData.saveSoon(player)
-	send(player, { kind = "cash", text = "RENT COLLECTED", amount = rec.spec.rent })
+	send(player, { kind = "cash", text = "RENT COLLECTED", amount = sum })
 end
 
 -- the owned penthouses' safes for Legends Rewards: { id, name, rent, readyIn } (hotel suites pay by
@@ -1201,11 +1344,10 @@ function Towers.rentState(player: Player): { { [string]: any } }
 	if not profile then
 		return list
 	end
-	for id in profile.Penthouses do
-		local rec = built[id]
-		if rec and not rec.spec.perMinute then
-			local wait = (profile.Rent[id] or 0) + Config.Towers.RentCooldown - os.time()
-			table.insert(list, { id = id, name = rec.spec.name, rent = rec.spec.rent, readyIn = math.max(0, wait) })
+	for _, id in Homes.safes(profile.Penthouses) do -- (whether its tower stands or not: it was paid for)
+		for _, r in Homes.rents(profile.Penthouses, id) do
+			local wait = (profile.Rent[r.id] or 0) + Config.Towers.RentCooldown - os.time()
+			table.insert(list, { id = id, name = Homes.nameOf(id), rent = r.rent, readyIn = math.max(0, wait) })
 		end
 	end
 	table.sort(list, function(x, y)
@@ -1219,11 +1361,20 @@ function Towers.setHome(player: Player, id: string)
 	if not (profile and profile.Loaded and built[id]) then
 		return
 	end
-	if not profile.Penthouses[id] then
+	if not Homes.holds(profile.Penthouses, id) then
 		send(player, { kind = "toast", text = "Buy this penthouse to make it your home", color = "warning" })
 		return
 	end
-	profile.Home = id
+	-- (a share stores its own old id: the save stays good for an older version of the game)
+	local own: string = id
+	if not profile.Penthouses[id] then
+		for old in profile.Penthouses do
+			if Homes.now(old) == id then
+				own = old
+			end
+		end
+	end
+	profile.Home = own
 	publish(player)
 	PlayerData.saveSoon(player)
 	send(player, { kind = "toast", text = built[id].spec.name .. " is now your home: HOUSE button, TELEPORT HOME", color = "accent" })
@@ -1262,7 +1413,7 @@ end
 -- where a player who set a penthouse as home starts on foot (nil: no home)
 function Towers.homeCFrame(player: Player): CFrame?
 	local profile = PlayerData.get(player)
-	local rec = profile and profile.Home ~= "" and built[profile.Home]
+	local rec = profile and profile.Home ~= "" and built[Homes.now(profile.Home)]
 	return if rec then rec.home else nil
 end
 
@@ -1310,10 +1461,13 @@ refreshResidents = function()
 		local carOwner: any = nil
 		for _, p in Players:GetPlayers() do
 			local profile = PlayerData.get(p)
-			if profile and profile.Penthouses[id] then
+			if profile and Homes.holds(profile.Penthouses, id) then
 				table.insert(names, p.DisplayName)
 				if not carId then
 					local show = profile.Showcase[id]
+					for old, car in profile.Showcase do
+						show = show or (if Homes.now(old) == id then car else nil)
+					end
 					carId = if show and profile.Owned[show] then show else profile.Selected -- (a sold or shelved car is not shown)
 					carOwner = profile
 				end
@@ -1337,7 +1491,7 @@ function Towers.pickShowcase(player: Player, id: string)
 	if not (profile and built[id] and built[id].showcase) then
 		return
 	end
-	if not profile.Penthouses[id] then
+	if not Homes.holds(profile.Penthouses, id) then
 		send(player, { kind = "toast", text = "Only residents can change the car on show", color = "warning" })
 		return
 	end
@@ -1357,7 +1511,7 @@ local function onShowcasePick(player: Player, id: any, carId: any)
 	if not (profile and type(id) == "string" and type(carId) == "string" and built[id]) then
 		return
 	end
-	if not (profile.Penthouses[id] and profile.Owned[carId]) then
+	if not (Homes.holds(profile.Penthouses, id) and profile.Owned[carId]) then
 		return
 	end
 	profile.Showcase[id] = carId
@@ -1410,30 +1564,23 @@ function Towers.isBlock(bi: number, bj: number): boolean
 	return byBlock[bi .. "," .. bj] ~= nil
 end
 
--- (1 Jan 2027, owner: "remove the places that arent in real life") SKYLINE ONE never stood in Yangon. Its penthouse is the floor
--- under the other one in the real Lotte apartment tower: same rooms, price, rent and save id, no roof terrace (the tower has
--- none). You come in by the same lobby: the left desk sells it, the panel beside the lift takes you up.
--- (venues_edit.luau opens a band of glass round this floor in the tower's wall)
-local LOTTE_DOWN = PH + 4.5 -- studs under the top penthouse
-local function lotteFloor(kit: any, parent: Instance, t: TowerSpec, lotte: Built)
-	local site = WestLayout.siteData("tower_aurum") :: any
-	local rec = buildTower(kit, parent, t, 0, 0, 0, { frame = lotte.frame, yP = site.h - PH - 4 - LOTTE_DOWN, roof = false })
-	rec.stops.lobby = lotte.stops.lobby
-	local function button(at: CFrame, words: string, what: string, hold: number): ProximityPrompt
-		local p = kit.deco(lotte.model, Vector3.new(1, 2.4, 0.3), at, GOLD, Enum.Material.Metal, { reflectance = 0.3 })
-		local pr = prompt(p, words, what, Enum.KeyCode.E, hold, 10)
-		pr:SetAttribute("Tower", t.id)
-		return pr
+-- (2 Jan 2027) a hotel whose hall is its own model (Config.Towers.List without a block: Meliá, Sedona): the penthouse's model and two
+-- prompts in the hall. No model: nothing here, so it cannot be bought or visited (an owner keeps his pay)
+function Towers.hotels(kit: any, parent: Instance)
+	for _, t in TOWERS :: { any } do
+		local marks = if t.block or built[t.id] then nil else roomMarks(t)
+		if marks then
+			local model = Instance.new("Model")
+			model.Name = "Tower_" .. t.id
+			model:SetAttribute("TowerId", t.id)
+			model.Parent = parent
+			wireRoom(kit, model, t, marks, { lobby = CFrame.lookAt(t.out, t.out + t.face) }, true)
+			buyPrompt(spot(kit, model, "LobbyHomes", CFrame.new(t.desk)), t, "Buy penthouse", Enum.KeyCode.E)
+			prompt(spot(kit, model, "LobbyLift", CFrame.new(t.lift)), "Penthouse", "Elevator", Enum.KeyCode.E, 0, 9).Triggered:Connect(function(player: Player)
+				Towers.travel(player, t.id, "penthouse")
+			end)
+		end
 	end
-	local buy = button(lotte.frame * CFrame.new(-24, 6.4, 4.5), "Buy penthouse", t.name .. "  " .. money(t.price), 1.5)
-	CollectionService:AddTag(buy, "TowerBuy")
-	buy:SetAttribute("Price", t.price)
-	buy.Triggered:Connect(function(player: Player)
-		Towers.buy(player, t.id)
-	end)
-	button(lotte.frame * CFrame.new(-7.5, 5.5, HF - 14.55), t.name, "Elevator", 0).Triggered:Connect(function(player: Player)
-		Towers.travel(player, t.id, "penthouse")
-	end)
 end
 
 function Towers.block(kit: any, parent: Instance, bi: number, bj: number, cx: number, cz: number, lot: number): boolean
@@ -1441,12 +1588,8 @@ function Towers.block(kit: any, parent: Instance, bi: number, bj: number, cx: nu
 	if not t then
 		return false
 	end
-	local lotte = built.aurum
-	if t.id == "skyline" and not Config.MadeUpVenues and lotte and WestLayout.siteData("tower_aurum") then
-		lotteFloor(kit, parent, t, lotte)
-	else
-		buildTower(kit, parent, t, cx, cz, lot)
-	end
+	buildTower(kit, parent, t, cx, cz, lot)
+	Towers.hotels(kit, parent)
 	-- (the edit-view preview builds the towers without the game running: no remotes to wait for)
 	if RunService:IsRunning() then
 		start()
@@ -1454,7 +1597,7 @@ function Towers.block(kit: any, parent: Instance, bi: number, bj: number, cx: nu
 	return true
 end
 
--- a penthouse floor on another building (the hotel's suites); returns its elevator stops, which
+-- a penthouse floor on another building (the hotel's suite: the model, or the old rooms at opts.frame); returns its elevator stops, which
 -- that building fills in for "lobby" (and "roof" when this suite has no roof terrace)
 function Towers.suite(kit: any, parent: Instance, t: TowerSpec, opts: SuiteOpts): { [string]: CFrame }
 	local rec = buildTower(kit, parent, t, 0, 0, 0, opts)

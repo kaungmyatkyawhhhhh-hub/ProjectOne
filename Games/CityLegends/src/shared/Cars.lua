@@ -41,6 +41,7 @@ export type CarSpec = {
 	Source: string?, -- "Local" (sold at Rider Auto for cash) or "Import" (crates only, never the dealer); CarMeta
 	Rarity: string?, -- Common / Uncommon / Rare / Epic / Legendary / Mythic / Hypercar (crate tiers); CarMeta
 	NoCrate: boolean?, -- (28 Dec 2026) a dealership car that never comes out of a crate (CrateLogic.pools)
+	Job: boolean?, -- (2 Jan 2027) a job's own vehicle (Cars.JobCars): in no list, never sold, won or owned
 }
 
 local Cars = {}
@@ -515,6 +516,17 @@ for _, spec in list do
 		spec.Price, spec.Rarity = m.p, m.r
 		spec.Source = if m.s == "I" then "Import" else "Local"
 	end
+end
+
+-- (2 Jan 2027) cars that only a job gives (JobsData.Vehicles). They are in Cars.ById and in NO list (All, List, Series): the dealer, crates,
+-- market, traffic, index, goals, UnlockAllCars and the money model never see them. Retired: Cars.forSale says no. Price is only a number for the cards
+Cars.JobCars = {
+	{ Id = "fire_pumper", Name = "MM Fire Engine", Class = "SUV", Tier = "Starter", TopSpeed = 74.6, ZeroToSixty = 14, Handling = 0.5, Price = 60000, StatPrice = 60000, Color = Color3.fromRGB(176, 22, 20), Order = 9001, Retired = true, NoCrate = true, Job = true },
+	{ Id = "fire_rescue", Name = "MM Fire Rescue", Class = "SUV", Tier = "Starter", TopSpeed = 99.4, ZeroToSixty = 11, Handling = 0.55, Price = 30000, StatPrice = 30000, Color = Color3.fromRGB(176, 22, 20), Order = 9002, Retired = true, NoCrate = true, Job = true },
+	{ Id = "fire_ladder", Name = "MM Fire Ladder", Class = "SUV", Tier = "Starter", TopSpeed = 65.2, ZeroToSixty = 16, Handling = 0.45, Price = 90000, StatPrice = 90000, Color = Color3.fromRGB(176, 22, 20), Order = 9003, Retired = true, NoCrate = true, Job = true },
+} :: { CarSpec }
+for _, spec in Cars.JobCars do
+	Cars.ById[spec.Id] = spec
 end
 
 -- an Import-only car: never sold for cash at the dealer (the market can't deliver one either)

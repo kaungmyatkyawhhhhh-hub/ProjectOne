@@ -8,7 +8,7 @@
 	    or the mouse gets an arrow and a bar with what it has left
 	  * in the car behind the cash truck: one FIRE button, a tap keeps firing while the truck is in reach (the client of the
 	    truck gives the target: GunsClient.extra)
-	  * the handcuffs and the stun gun use the same FIRE (it says CUFF / ZAP) and the same mark
+	  * the stun gun uses the same FIRE (it says ZAP); the handcuffs: hold E on him (arrestPrompt), the same mark
 	Nothing runs while he carries nothing; with something in the bag a look four times a second (may the item bar show, is the truck near).
 ]]
 
@@ -145,6 +145,30 @@ local function truckAhead(): Aim?
 	return a
 end
 
+-- for the handcuffs: the nearest one, wherever he looks
+local function cuffTarget(root: BasePart): Aim?
+	local gun = G.Guns.cuffs
+	local range = gun.range
+	local best: Aim? = nil
+	for _, p in Players:GetPlayers() do
+		local r = if p ~= player and p.Character and not officer(p) and wanted(p) and not p:GetAttribute("Lockup") then rootOf(p) else nil
+		local d = if r then (r.Position - root.Position).Magnitude else math.huge
+		if r and d < range then
+			range = d
+			best = { pos = r.Position, radius = 2, key = p, part = r }
+		end
+	end
+	if not best then -- (1 Jan: a wanted driver whose car stands: out of it)
+		for _, p in Players:GetPlayers() do
+			local r = if p ~= player and not p.Character and not officer(p) and wanted(p) then rootOf(p) else nil
+			if r and (r.Position - root.Position).Magnitude < gun.pull and r.AssemblyLinearVelocity.Magnitude < gun.pullUnder then
+				best = { pos = r.Position, radius = 4, key = p, part = r }
+			end
+		end
+	end
+	return best
+end
+
 local function pick(inCar: boolean): Aim?
 	local root = myRoot()
 	if not root then
@@ -159,25 +183,8 @@ local function pick(inCar: boolean): Aim?
 	local from, dir, cone = aimRay()
 	local gun = G.Guns[gunOut() or current]
 	local range = gun.range
-	if gun.cuffs then -- (the nearest one, wherever he looks)
-		local best: Aim? = nil
-		for _, p in Players:GetPlayers() do
-			local r = if p ~= player and p.Character and not officer(p) and wanted(p) and not p:GetAttribute("Lockup") then rootOf(p) else nil
-			local d = if r then (r.Position - root.Position).Magnitude else math.huge
-			if r and d < range then
-				range = d
-				best = { pos = r.Position, radius = 2, key = p, part = r }
-			end
-		end
-		if not best then -- (1 Jan: a wanted driver whose car stands: out of it)
-			for _, p in Players:GetPlayers() do
-				local r = if p ~= player and not p.Character and not officer(p) and wanted(p) then rootOf(p) else nil
-				if r and (r.Position - root.Position).Magnitude < gun.pull and r.AssemblyLinearVelocity.Magnitude < gun.pullUnder then
-					best = { pos = r.Position, radius = 4, key = p, part = r }
-				end
-			end
-		end
-		return best
+	if gun.cuffs then
+		return cuffTarget(root)
 	end
 	local list: { { a: Aim, off: number } } = {}
 	local function try(a: Aim)
@@ -515,17 +522,13 @@ local function shoot(inCar: boolean): boolean
 	end
 	local from = root.Position + Vector3.new(0, 1.5, 0)
 	local a = aim
-	if G.Guns[id].cuffs then
-		nextAt = t + G.Guns[id].gap
-		if a then
-			face(a.pos - from)
-			shot:FireServer((a.pos - from).Unit)
-		else
-			Audio.play("CuffsSlip", 0.4)
+	if G.Guns[id].cuffs then -- (2 Jan 2027: they shut by holding E on him, arrestPrompt below)
+		firing = false
+		if not a then
+			nextAt = t + 1
 			UI.toast("Get closer first", Config.Theme.Warning)
 		end
-		firing = false -- (one press, one try)
-		return a ~= nil
+		return false
 	end
 	local to: Vector3
 	local wall: Enum.Material? = nil -- (what a shot that aims at nobody hits)
@@ -776,6 +779,9 @@ end
 
 -- Roblox's item bar. Other pages switch it too (DealerMenu, Workshop, PhotoMode), so it is looked at again and again
 local function itemBar(on: boolean)
+	if player:GetAttribute("PhotoOpen") then
+		return
+	end
 	pcall(function()
 		if StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack) ~= on then
 			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, on)
@@ -804,6 +810,72 @@ local function readBag()
 	end
 end
 
+-- HOLD E TO ARREST (2 Jan 2027, owner: "make it like jailbreak where u have to hold e on the criminal"): Roblox's own prompt, on
+-- the nearest wanted player; a phone holds its finger on it. With the handcuffs out, or with empty hands: then they come out by
+-- themselves. The server counts the seconds too (GunCall "hold")
+local arrestKey: ProximityPrompt? = nil
+local arrestOn: Player? = nil
+local function bringOut()
+	local character = player.Character
+	local hum = character and character:FindFirstChildOfClass("Humanoid") :: Humanoid?
+	local pack = player:FindFirstChildOfClass("Backpack")
+	if hum and pack and gunOut() ~= "cuffs" then
+		for _, t in pack:GetChildren() do
+			if t:IsA("Tool") and t.ToolTip == G.Guns.cuffs.name then
+				hum:EquipTool(t)
+				return
+			end
+		end
+	end
+end
+local function arrestPrompt(root: BasePart?)
+	local out = gunOut()
+	local a = if root and has.cuffs and officer(player) and (out == nil or out == "cuffs") then cuffTarget(root) else nil
+	local key = arrestKey
+	if not a then
+		if key then
+			key.Enabled = false
+		end
+		return
+	end
+	if not key or not key.Parent then
+		local new = Instance.new("ProximityPrompt")
+		new.Name = "Arrest"
+		new.HoldDuration = G.Guns.cuffs.hold
+		new.RequiresLineOfSight = false
+		new.KeyboardKeyCode = Enum.KeyCode.E
+		new.PromptButtonHoldBegan:Connect(function()
+			bringOut()
+			task.spawn(ask, "hold", arrestOn)
+		end)
+		new.PromptButtonHoldEnded:Connect(function()
+			task.delay(0.1, function() -- (Triggered comes first)
+				if arrestOn then
+					ask("hold", nil)
+				end
+			end)
+		end)
+		new.Triggered:Connect(function()
+			local who, me = arrestOn, myRoot()
+			local r = who and rootOf(who)
+			if r and me then
+				arrestOn = nil
+				face(r.Position - me.Position)
+				shot:FireServer((r.Position - me.Position).Unit)
+			end
+		end)
+		key, arrestKey = new, new
+	end
+	local p = key :: ProximityPrompt
+	local who = a.key :: Player
+	arrestOn = who
+	p.ActionText = if who.Character then "Arrest" else "Pull out of the car"
+	p.ObjectText = who.DisplayName
+	p.MaxActivationDistance = if who.Character then G.Guns.cuffs.range else G.Guns.cuffs.pull
+	p.Parent = a.part
+	p.Enabled = true
+end
+
 -- what shows, looked at four times a second while he carries something
 local function refresh()
 	readBag()
@@ -824,12 +896,13 @@ local function refresh()
 		build()
 	end
 	local root = if OnFoot.active then myRoot() else nil
+	arrestPrompt(if clear then root else nil)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if any then
 		itemBar(clear and root ~= nil and not (humanoid and humanoid.Sit) and (id ~= nil or not HolyPlaces.at(root.Position)))
 	end
 	fireClear = clear
-	fireHolder.Visible = clear and ((inCar and target ~= nil) or (touch and not inCar and id ~= nil))
+	fireHolder.Visible = clear and ((inCar and target ~= nil) or (touch and not inCar and id ~= nil and id ~= "cuffs"))
 	if touch then
 		UI.fireOnFoot = fireHolder.Visible and not inCar -- (the gift rows end under it: Activities)
 		UI.fireInCar = fireHolder.Visible and inCar -- (the chat opens there: Main.client)
@@ -840,7 +913,7 @@ local function refresh()
 		if not fireRound then
 			Pack.paint(fireButton, if inCar and firing then "pick" else "red")
 		end
-		fireWord.Text = if gun and gun.cuffs then "CUFF" elseif gun and gun.stun then "ZAP" else "FIRE"
+		fireWord.Text = if gun and gun.stun then "ZAP" else "FIRE"
 	end
 	if loadButton then
 		loadButton.Visible = fireHolder.Visible and not inCar and gun ~= nil and not gun.cuffs and not gun.stun and workspace:GetAttribute("GunReload") == true
@@ -919,10 +992,13 @@ local function onPush(m: any)
 		UI.toast("Stunned for " .. G.Guns.stungun.hold .. " s", Config.Theme.Warning)
 	elseif m.kind == "cuffNo" then
 		Audio.play("CuffsSlip", 0.4)
-		UI.toast(if m.why == "fast" then "Too fast: stun first" elseif m.why == "far" then "Get closer first" else "Your shield is down", Config.Theme.Warning)
+		UI.toast(if m.why == "far" then "Get closer first" else "Your shield is down", Config.Theme.Warning)
 	elseif m.kind == "cuffed" then
 		Audio.play("CuffsClick", 0.7)
 		UI.toast("HANDCUFFS!", Config.Theme.Danger)
+	elseif m.kind == "grab" then
+		Audio.play("CuffsDraw", 0.7)
+		UI.toast("They arrest you: RUN!", Config.Theme.Danger)
 	elseif m.kind == "pulling" then
 		Audio.play("CuffsDraw", 0.6)
 		UI.toast("Pulling him out of the car", Config.Theme.Warning)

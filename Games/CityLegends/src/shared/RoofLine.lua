@@ -65,4 +65,7 @@ return {
 	toyoka_ae86 = 1.86,
 	toyoka_chaser = 1.65,
 	toyoka_supra_mk4 = 1.60,
+	fire_pumper = 2.87,
+	fire_rescue = 2.57,
+	fire_ladder = 3.70,
 } :: { [string]: number }

@@ -597,7 +597,7 @@ local function spawnFor(player: Player, carId: string, opts: { stolen: boolean?,
 	if opts and opts.job then
 		Customs.setOn(model, opts.look or {})
 		model:SetAttribute("JobCar", opts.job)
-		PlateShop.applyJob(model, opts.job) -- (taxis / YBS: red hire plates)
+		PlateShop.applyJob(model, opts.job, player:GetAttribute("Callsign")) -- (taxis / YBS: red hire plates)
 	end
 	if not stolen and not test then
 		CarLevels.applyTo(player, model, carId) -- its performance parts (Driving drives them)

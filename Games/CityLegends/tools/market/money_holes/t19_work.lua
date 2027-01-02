@@ -12,7 +12,10 @@ loaded.Jail = { freeSpot = function(l) return l[1] end }
 loaded.OnFoot = { standUp = function(p, cf) end }
 loaded.Store = { earnMult = function() return 1 end }
 loaded.JobBases = { epc = {}, fire = {} }
-loaded.WorkWear = { on = function() end, off = function() end, forget = function() end }
+loaded.WorkWear = { on = function() end, off = function() end, forget = function() end, stale = function() return false end }
+-- (the item bar: tool[player] = what he holds)
+local tool = {}
+loaded.WorkTools = { give = function() end, take = function(p) tool[p] = nil end, inHand = function(p) return tool[p] end }
 loaded.ActivityData = { dispatch = {}, dropPoints = { { name = "A", pos = Vector3.new(0, 0, 0) } } }
 ctx.isBusy = function() return false end
 ctx.onCarJob = function() return false end
@@ -22,6 +25,7 @@ J.On = true
 local get = PD.get
 PD.get = function(p) local d = get(p) d.Loaded = true d.Activities = d.Activities or {} return d end
 local make = Instance.new
+make = (function(old) return function(c, ...) local o = old(c, ...) if c == "BillboardGui" then o.p._loose = true end return o end end)(Instance.new)
 local Showrooms = require("Showrooms")
 Instance.new = function() return setmetatable({}, { __index = function(t, k) return k == "Triggered" and { Connect = function() end } or function() return t end end }) end
 require("Jobs").init(ctx)
@@ -74,7 +78,7 @@ local function man(id)
 	b.car.PrimaryPart.FindFirstChild = rootPart.FindFirstChild
 	b.wait = 0
 	-- (clocks in and takes the first call, for the checks below)
-	b.start = function() for _ = 1, 10 do if not b.view then R.run(0.2) end end if b.view and b.view.phase == "clock" then b.ask("shift") R.run(0.4) end if b.view and b.view.phase == "call" then b.ask("take", 1) R.run(0.2) end end
+	b.start = function() for _ = 1, 10 do if not b.view then R.run(0.2) end end end
 	-- (a lent car: the server asks for it, it stands there empty; he gets in where it stands)
 	lent[b.p] = b
 	return b
@@ -122,9 +126,8 @@ local BOT = {}
 -- the shift and the radio, the same for all: true = he is busy with it
 local function desk(b)
 	local v = b.view
-	if v and (v.phase == "clock" or v.phase == "slip") then
+	if v and v.phase == "slip" then
 		if v.phase == "slip" and b.slip ~= v.cash then b.slip, b.slips, b.wait = v.cash, (b.slips or 0) + 1, b.now() + 3 end
-		if ready(b, 1) then b.ask("shift") end
 		return true
 	elseif v and v.phase == "call" then
 		if b.radio ~= v.untilAt then b.radio, b.wait = v.untilAt, b.now() + 2 return true end
@@ -177,7 +180,7 @@ function BOT.fire(b)
 	if not v or v.phase == "rest" or v.phase == "go" then b.fl = nil return end
 	if v.phase == "drive" then b.fl = nil if b.out ~= v.pos then if b.drive(v.pos) then b.out = v.pos b.root.Position = Vector3.new(v.pos.X + 20, v.pos.Y + 3, v.pos.Z) b.car.PrimaryPart.Position = Vector3.new(v.pos.X + 34, v.pos.Y, v.pos.Z) b.wait = b.now() + 1.5 end end return end
 	if not ready(b, 0) then return end
-	if not v.tool then b.ask("tool", b.wrong and (D.Right[v.what] == "water" and "powder" or "water") or D.Right[v.what]) b.wait = b.now() + 0.6 return end
+	local want = b.wrong and (D.Right[v.what] == "water" and "powder" or "water") or D.Right[v.what] if v.tool ~= want then tool[b.p] = want b.wait = b.now() + 0.6 return end
 	if b.fl and b.fl.tank < 8 then b.dry = true end
 	if b.dry then
 		if b.sprayed then b.ask("spray", nil) b.sprayed = false end

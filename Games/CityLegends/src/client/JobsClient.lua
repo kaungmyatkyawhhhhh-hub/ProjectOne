@@ -84,7 +84,7 @@ local function buildBar()
 	local h = if touch then 20 else 32
 	barLeft = Pack.text("", size, line, { TextColor3 = Pack.WHITE, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(0.58, -4, 0, h), Parent = f })
 	barRight = Pack.text("", size, line, { TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.42, -4, 0, h), Parent = f })
-	local _, fill = Pack.bar({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 7 else 13), Parent = f })
+	local _, fill = Pack.thin({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, if touch then 2 else 4), Parent = f })
 	barFill = fill
 	local b: TextButton = new("TextButton", { Name = "Open", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, if touch then 14 else 0), ZIndex = 3, Parent = f })
 	b.Activated:Connect(function()
@@ -103,7 +103,8 @@ local function refreshBar()
 	-- (24 Dec: "Off duty" said nothing worth the middle of the screen; a post worker away from his post still sees where to go)
 	local go = job ~= nil and job.kind == "post" and not state.asleep
 	-- (1 Jan 2027: wanted on foot, the stars stand in this place)
-	b.Visible = job ~= nil and (state.onDuty == true or go) and ((Players.LocalPlayer:GetAttribute("Wanted") :: number?) or 0) == 0
+	-- (2 Jan: nor while a task has its own sentence there)
+	b.Visible = job ~= nil and not UI.jobLine and (state.onDuty == true or go) and ((Players.LocalPlayer:GetAttribute("Wanted") :: number?) or 0) == 0
 	if not job then
 		return
 	end
@@ -337,7 +338,7 @@ refreshAsk = function()
 			ZIndex = 20,
 			Parent = hud,
 		})
-		Pack.piece("tile", nil, { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
+		Pack.strip({ Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = c })
 		Pack.text("", if touch then 13 else 22, 0, { Name = "Q", TextColor3 = Pack.WHITE, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(h * 0.26, 0), Size = UDim2.new(1, -side - h * 0.5, 1, 0), ZIndex = 21, Parent = c })
 		local b = Pack.button("green", "KEEP WORKING", if touch then 14 else 24, { Name = "Keep", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -h * 0.12, 0.5, 0), Size = UDim2.fromOffset(side, h * 0.78), ZIndex = 21, Parent = c })
 		b.Activated:Connect(function()

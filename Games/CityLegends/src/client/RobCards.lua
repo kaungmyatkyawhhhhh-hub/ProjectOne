@@ -108,7 +108,8 @@ local function build(n: number)
 	end
 	local w, h = q(620, 344), q(188, 112)
 	card = Pack.scaled({ Name = "LockCard", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -q(60, 14)), Size = UDim2.fromOffset(w, h), Parent = UI.screen() })
-	local face = Pack.piece("tile", nil, { Name = "Face", Size = UDim2.fromScale(1, 1), Parent = card }, "ImageButton")
+	local face = Pack.strip({ Name = "Face", Size = UDim2.fromScale(1, 1), Parent = card }, "ImageButton")
+	Pack.setLine(face, Color3.fromRGB(255, 190, 84))
 	local side = q(22, 12)
 	table.clear(tries)
 	for i = 1, n do
@@ -178,7 +179,8 @@ function RobCards.pay(title: string, rows: { { any } }, cash: number, next: { wo
 	local line, head, foot = q(38, 19), q(70, 36), if next then q(84, 44) else 0
 	local c = Pack.scaled({ Name = "PayCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, payTop()), Size = UDim2.fromOffset(w, head + #rows * line + q(14, 8) + foot), Parent = UI.screen() })
 	TopRow.add("Pay", c)
-	local face = Pack.card(Pack.LOOK.green, { Name = "Face", Size = UDim2.fromScale(1, 1), Parent = c }, "TextButton")
+	local face = Pack.strip({ Name = "Face", Size = UDim2.fromScale(1, 1), Parent = c }, "TextButton")
+	Pack.setLine(face, Pack.MONEY)
 	local side = q(24, 14)
 	local function word(words: string, y: number, h: number, size: number, out: number, color: Color3, align: any): any
 		return Pack.text(words, size, out, { TextColor3 = color, TextXAlignment = align, Position = UDim2.fromOffset(side, y), Size = UDim2.new(1, -2 * side, 0, h), ZIndex = 3, Parent = face })

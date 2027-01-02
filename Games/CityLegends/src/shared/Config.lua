@@ -721,12 +721,26 @@ Config.Market = {
 ---------------------------------------------------------------------
 Config.Towers = {
 	List = {
-		{ id = "aurum", name = "LOTTE HOTEL YANGON", block = { 2, 3 }, height = 300, price = 750000, rent = 12000, accent = Color3.fromRGB(255, 196, 92) },
-		{ id = "skyline", name = "SKYLINE ONE", block = { 4, 1 }, height = 380, price = 3000000, rent = 45000, accent = Color3.fromRGB(0, 229, 255) },
-		{ id = "crown", name = "KAN THAR YAR CENTRE", block = { 1, 4 }, height = 460, price = 12000000, rent = 160000, accent = Color3.fromRGB(190, 110, 255) },
+		-- (2 Jan 2027, owner: "only 1 pent house in each hotels") the penthouse is the model Landmarks.Homes36.<room> (RoomMarks in server/Towers);
+		-- without that model the old rooms are built. site = its place in YangonVenues.Sites (and its travel spot); no block: only the
+		-- model and two prompts in the hotel's own hall, and not for sale without the model. The hotels' order: build/swarm36/homes/SYSTEM.md
+		{ id = "lotte_royal", site = "tower_aurum", room = "lotte", name = "LOTTE HOTEL YANGON", block = { 2, 3 }, height = 300, price = 40000000, rent = 200000, perMinute = 12500, accent = Color3.fromRGB(255, 196, 92) },
+		{ id = "crown", room = "kantharyar", name = "WYNDHAM GRAND YANGON", block = { 1, 4 }, height = 460, price = 12000000, rent = 160000, perMinute = 4700, accent = Color3.fromRGB(190, 110, 255) },
+		-- desk = where it is sold, lift = the way up, out = where you stand when you come down (and look along face)
+		{ id = "melia", room = "melia", name = "MELI\u{C1} YANGON", price = 30000000, rent = 180000, perMinute = 11000, accent = Color3.fromRGB(255, 196, 92), desk = Vector3.new(34786.6, 46.4, 27809.8), lift = Vector3.new(34783.9, 46.4, 27828), out = Vector3.new(34783.5, 46.56, 27815.9), face = Vector3.new(-1, 0, 0) },
+		{ id = "sedona", room = "sedona", name = "SEDONA YANGON", price = 2000000, rent = 30000, perMinute = 700, accent = Color3.fromRGB(255, 196, 92), desk = Vector3.new(34892.4, 50, 26870), lift = Vector3.new(34883.2, 50, 26960), out = Vector3.new(34884.2, 49.6, 26950), face = Vector3.new(-1, 0, 0) },
 	},
 	RentCooldown = 24 * 3600, -- the wall safe refills once a day
 }
+-- (2 Jan 2027) homes sold before: NEVER take a line out, PlayerData throws away ids it does not find. now = the penthouse it is a share of,
+-- paid = what comes off that one's price, rent / perMinute = what it paid and goes on paying (rules: shared/Homes)
+Config.OldHomes = {
+	aurum = { now = "lotte_royal", name = "LOTTE HOTEL YANGON", paid = 750000, rent = 12000 },
+	skyline = { now = "lotte_royal", name = "LOTTE APARTMENT, 23RD FLOOR", paid = 3000000, rent = 45000 },
+	grand_skyline = { now = "grand_presidential", name = "SKYLINE SUITE", paid = 2000000, perMinute = 700 },
+	grand_ocean = { now = "grand_presidential", name = "OCEAN SUITE", paid = 6000000, perMinute = 2200 },
+	grand_royal = { now = "grand_presidential", name = "ROYAL SUITE", paid = 12000000, perMinute = 4700 },
+} :: { [string]: any }
 
 ---------------------------------------------------------------------
 -- The west (owner, 2026-10-22): a coastal highway from the city over a river on a suspension
@@ -908,10 +922,8 @@ Config.Hotel = {
 	Suites = {
 		-- (price: the tier's full value; an upgrade costs the difference from the tier below)
 		-- (24 Dec, before cash packs: pay cut to a third. The dearest paid 4 times what a late player makes by playing, for being there)
-		{ id = "grand_skyline", name = "SKYLINE SUITE", price = 2000000, perMinute = 700, adds = "Lounge, kitchen, bed" },
-		{ id = "grand_ocean", name = "OCEAN SUITE", price = 6000000, perMinute = 2200, adds = "+ Car turntable" },
-		{ id = "grand_royal", name = "ROYAL SUITE", price = 12000000, perMinute = 4700, adds = "+ DJ booth, chandelier" },
-		{ id = "grand_presidential", name = "PENTHOUSE", price = 25000000, perMinute = 10000, adds = "+ Roof pool, helipad" },
+		-- (2 Jan 2027) one suite now; the three smaller ones are in Config.OldHomes. tier = how well the old rooms are furnished if the model is missing
+		{ id = "grand_presidential", room = "novotel", tier = 4, name = "PENTHOUSE", price = 25000000, perMinute = 10000, adds = "Living, dining, study, bedroom" },
 	},
 	ValetRange = 20, -- how close to the middle of the valet bay your car must stop
 	ValetSpeed = 14, -- studs/s: slow enough to hand over
@@ -1631,9 +1643,14 @@ do
 	Config.Parking.VipFee = cash(Config.Parking.VipFee, A)
 	for _, t in Config.Towers.List do
 		t.rent = cash(t.rent, A)
+		t.perMinute = cash(t.perMinute, A)
 	end
 	for _, t in Config.Hotel.Suites do
 		t.perMinute = cash(t.perMinute, A)
+	end
+	for _, t in Config.OldHomes do -- (or an old owner's pay would jump)
+		t.rent = t.rent and cash(t.rent, A)
+		t.perMinute = t.perMinute and cash(t.perMinute, A)
 	end
 	local B = Config.Bank
 	B.GrabMin, B.GrabMax, B.MaxLoot = cash(B.GrabMin, E.HeistMult), cash(B.GrabMax, E.HeistMult), cash(B.MaxLoot, E.HeistMult)
@@ -1795,17 +1812,9 @@ Config.Value = {
 
 -- (1 Jan 2027, owner: "remove the places that arent in real life") the switch: true brings back Legends Rewards, Legends Realty,
 -- Legends Service, the Racing Hub with its board, the tower SKYLINE ONE and the two dispatch huts (the map's own parts: venues_edit.luau).
--- Nobody loses anything: what those places did is on the menu's pages, and the penthouse of SKYLINE ONE is a floor of the
--- Lotte apartment tower (server/Towers; the save's id stays "skyline")
-Config.MadeUpVenues = (function()
-	local on = false
-	for _, t in Config.Towers.List do
-		if t.id == "skyline" and not on then
-			t.name = "LOTTE APARTMENT, 23RD FLOOR"
-		end
-	end
-	return on
-end)()
+-- Nobody loses anything: what those places did is on the menu's pages, and the penthouse of SKYLINE ONE is a share of the
+-- Lotte's (Config.OldHomes; 2 Jan 2027: the switch no longer brings that tower back)
+Config.MadeUpVenues = false
 
 Config.Service = (function()
 	local function spot(id: string, name: string, bay: Vector3, arrive: Vector3)
@@ -1873,6 +1882,9 @@ Config.Doors = {
 	ronin_cp9a = false, -- doors built (ronin_cp9a@doors: four doors, door shuts built) but OFF (2026-11-14): the front shuts' lower flange shows as two body-colour wedges in the front footwells from the seats, doors shut. true puts them on
 	pleiad_gc8 = true, -- the model's own two doors and door mirrors; the body's own painted shuts, no jamb built (front-hinged, 2026-11-15)
 	pleiad_gdb = true, -- four doors (front L / R, rear L2 / R2) and door mirrors, door shuts built (2026-12-07)
+	fire_pumper = true, -- four doors (2 Jan 2027, FireCars36.luau)
+	fire_rescue = true,
+	fire_ladder = true, -- (FireLadder36.luau)
 	-- (owner, 2026-12-07: "make every car door open") built in Blender (tools/doors.py), fitted by DoorsApply on 8 Dec
 	ronin_ct9a = true, -- four doors
 	ronin_cz4a = true, -- four doors
@@ -2034,6 +2046,7 @@ Config.Jobs = (function()
 	end
 	local t = {
 		On = true,
+		Departments = true, -- (2 Jan 2027) callsign, rank on the tag, clothes by rank (shared/DepartmentData); false = as before
 		-- the Job Center kiosk on Myanmar Plaza's forecourt, facing Kabar Aye Pagoda Road (spawn is just south)
 		Center = CFrame.lookAt(v(34767, 40.8, 27563), v(34740, 40.8, 27585)),
 		PaycheckSeconds = 60,

@@ -42,7 +42,7 @@ MenuShots.ORBIT = { subject = "MyanmarCentre", centre = Vector3.new(34845, 130, 
 MenuShots.ORBIT_FALLBACK = { subject = "MyanmarCentre", centre = Vector3.new(34845, 150, 27534), radius = 800, height = 600, period = 150 }
 
 -- (2 Jan 2027) pieces built later that belong to a landmark: one mesh spans the whole block, so its box is no wall
-local BELONGS = { MyanmarCentre = { "Stretch35", "PlazaPark35", "MeliaHall35" }, Sedona = { "Sedona35", "SedonaFront31" } }
+local BELONGS = { MyanmarCentre = { "Stretch35", "Passage36", "PlazaPark35", "MeliaHall35" }, Sedona = { "Sedona35", "SedonaFront31" } }
 
 local function solid(p: BasePart): boolean
 	return p.Transparency < 0.6 or (p.Transparency < 0.95 and p.CanCollide)

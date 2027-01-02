@@ -104,6 +104,8 @@ Driving.abs = true
 Driving.help = 1
 Driving.loadHold = false -- the map round the car is still loading (Main.client's waitForMap): held too
 Driving.photoOpen = false -- photo mode is on (PhotoMode)
+Driving.filmCamera = nil :: ((number) -> ())? -- (2 Jan 2027) the film moves the camera now (PhotoMode; nil in its driver's-seat shot)
+Driving.onFilm = nil :: ((number) -> boolean)? -- (PhotoMode) asked every frame after the car has its place: true = it has set the camera
 Driving.cameraHold = false -- another screen (Optima Werkz) moves the camera for now
 Driving.workshopOpen = false -- the workshop has the camera (over Optima Werkz too)
 Driving.timeK = 1 -- (25 Dec) slow motion of your own car: 1 = normal (client/Guide, a new player's big moment)
@@ -165,6 +167,7 @@ type State = {
 	-- (2026-11-07) towing: the weight on the hitch, the top speed with it, what the trailer's lamps were last told, the camera's pull and turn
 	towKg: number?,
 	towTop: number?,
+	stalled: boolean?,
 	towBrake: boolean?,
 	towRev: boolean?,
 	towPull: number,
@@ -766,10 +769,11 @@ local function exhaustTips(model: Model, root: BasePart, id: string?): { Vector3
 	local skin = model:FindFirstChild("Skin")
 	if rows and skin then
 		local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
+		local rig = require(Shared:WaitForChild("LadderPose")).RIG -- (a ladder still up as he sits down made the truck 20 m long)
 		for _, d in skin:GetDescendants() do
 			-- (28 Dec: not the doors, one still open as you sit down moved the middle and the flames beside the pipes; nor the lamps' light shells)
 			local src = d:GetAttribute("SrcName")
-			if d:IsA("BasePart") and d.Transparency < 1 and d.Name:sub(1, 8) ~= "SkinDoor" and not (type(src) == "string" and src:sub(1, 7) == "LampFx_") then
+			if d:IsA("BasePart") and d.Transparency < 1 and d.Name:sub(1, 8) ~= "SkinDoor" and not (type(src) == "string" and (rig[src] or src:sub(1, 7) == "LampFx_")) then
 				local cf = root.CFrame:ToObjectSpace(d.CFrame)
 				local h = d.Size / 2
 				for _, c in { Vector3.new(h.X, h.Y, h.Z), Vector3.new(-h.X, h.Y, h.Z), Vector3.new(h.X, -h.Y, h.Z), Vector3.new(h.X, h.Y, -h.Z), Vector3.new(-h.X, -h.Y, h.Z), Vector3.new(-h.X, h.Y, -h.Z), Vector3.new(h.X, -h.Y, -h.Z), Vector3.new(-h.X, -h.Y, -h.Z) } do
@@ -3091,6 +3095,10 @@ function Driving.attach(model: Model)
 	applyTune()
 	table.insert(s.connections, model:GetAttributeChangedSignal("Parts"):Connect(applyTune))
 	table.insert(s.connections, model:GetAttributeChangedSignal("Setup"):Connect(applyTune))
+	s.stalled = player:GetAttribute("Stalled") == true -- (server/Crime: the police stopped this car)
+	table.insert(s.connections, player:GetAttributeChangedSignal("Stalled"):Connect(function()
+		s.stalled = player:GetAttribute("Stalled") == true
+	end))
 	DashGauges.tcOff = not s.tc
 	s.engine:setRunning(s.engineOn and not s.electric)
 	if not s.electric then
@@ -3239,7 +3247,7 @@ Driving.buzz = buzz -- (25 Dec) phones: strength 0..1, seconds
 function Driving.init()
 	-- (2026-11-13) look around the car in the outside cameras (not in the cockpit or a menu)
 	CameraLook.init(function(): boolean
-		return state ~= nil and not Driving.cameraHold and not Driving.workshopOpen and not Driving.menuHold and not UI.isGarageOpen()
+		return state ~= nil and not Driving.cameraHold and not Driving.photoOpen and not Driving.workshopOpen and not Driving.menuHold and not UI.isGarageOpen()
 	end, function(): boolean
 		return Driving.cameraMode == "Interior"
 	end)

@@ -1,7 +1,7 @@
 --!strict
 --[[
 	WorkJanitor (server, 1 Jan 2027): cleaning the ground floor of Myanmar Plaza before the inspector comes (numbers:
-	shared/WorkData.janitor). A spill: walk through it up and down, the mop is in your hands. Litter: you pick it up by walking
+	shared/WorkData.janitor). A spill: stand in it, the mop is in your hands; walking up and down is quicker. Litter: you pick it up by walking
 	over it and throw it into a bin from a distance. Gum: bend down and hit it with the scraper, four times. In the
 	middle of it somebody drops his drink: one spill more. Any order you like.
 ]]
@@ -130,8 +130,8 @@ function Janitor.step(w: any, e: any): boolean
 	w.lastPos = pos
 	for _, m in t.mess do
 		if m.left > 0 and m ~= t.holding and Rules.flat(pos, m.pos) < D.Reach then
-			if m.kind == "spill" and went > 0.05 then
-				m.left -= went
+			if m.kind == "spill" then
+				m.left -= math.max(went, D.MopStill * e.dt) -- (2 Jan 2027, owner: standing on it cleans as well)
 				if m.left <= 0 then
 					done(w, e, m)
 				end

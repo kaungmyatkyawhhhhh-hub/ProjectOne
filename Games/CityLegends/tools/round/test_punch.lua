@@ -69,6 +69,8 @@ if arg[3] == "server" then
 	loaded.Activities = { isBusy = function(p) return busy[p] == true end }
 	loaded.Jail = { init = function() end, lock = function() end, bail = function() end }
 	loaded.Luxe, loaded.Rob, loaded.Guns, loaded.OnFoot = {}, {}, {}, {}
+	loaded.RedPack = setmetatable({}, { __index = function() return function() end end })
+	loaded.Heat, loaded.RobStates = loaded.RedPack, loaded.RedPack
 	R.services.ServerStorage = { FindFirstChild = function() end }
 	ctx.playerCars = Instance.new("Folder")
 	local sent = {}
@@ -174,19 +176,15 @@ if arg[3] == "server" then
 		while busts == b and R.now < t + 60 do if punch then go(rob) end R.run(0.1) end
 		return R.now - t
 	end
-	local plain, fought = arrest(false), arrest(true)
-	ok("a punch holds an arrest off, but not for ever", plain > 3.5 and plain < 4.8 and fought > plain + 1.4 and fought < plain + 5, string.format("%.1f s, %.1f s with punches", plain, fought))
-	put(cop, FAR, X)
-	R.run(12)
-	put(cop, V(), X)
-	R.run(2)
-	local before = rob:GetAttribute("Catch")
+	ok("close by alone arrests nobody (2 Jan: hold E, server/Guns)", arrest(false) >= 60 and busts == 0)
+	rob:SetAttribute("Grabbed", true) -- (the officer holds E on him)
 	go(rob)
 	local off = cop:GetAttribute("OffGuard")
 	R.run(1.3)
-	local during, still = rob:GetAttribute("Catch") or 0, cop:GetAttribute("OffGuard")
+	local still = cop:GetAttribute("OffGuard")
 	R.run(0.4)
-	ok("...for 1.5 s: the arrest runs back, then goes on", off and still and before and during < before and cop:GetAttribute("OffGuard") == nil, before .. " > " .. during)
+	rob:SetAttribute("Grabbed", nil)
+	ok("a punch breaks the officer's hold for 1.5 s", off and still and cop:GetAttribute("OffGuard") == nil)
 	put(cop, FAR, X)
 	R.run(12)
 	put(cop, V(), X)
@@ -254,6 +252,7 @@ loaded.Driving = { isDriving = function() return driving end, getSpeed = functio
 loaded.Audio = { play = function(key, v) sounds[#sounds + 1] = key end, pickCustom = function() return true end, whoosh = function() end }
 loaded.SoundPlay = { has = function() return false end, pitch = function() return 1 end }
 loaded.LowEnd = { on = false }
+loaded.Poses = setmetatable({}, { __index = function() return function() end end })
 loaded.Frame = { Connect = function(f) R.services.RunService.Heartbeat:Connect(f) end }
 loaded.RobCards = { covered = function() return cover end, isLock = function() return lock end }
 loaded.HolyPlaces = { at = function() return holy end }

@@ -98,7 +98,7 @@ function SeatView.check(): BasePart?
 		inside = true -- (every ride begins inside)
 		set(false)
 	end
-	set(s ~= nil and inside)
+	set(s ~= nil and inside and not player:GetAttribute("PhotoOpen")) -- (2 Jan 2027: the cinematic mode has the camera)
 	return s
 end
 

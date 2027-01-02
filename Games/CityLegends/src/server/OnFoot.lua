@@ -71,6 +71,32 @@ local function park(car: Model)
 end
 
 -- the player's avatar beside their car (or at `at` when given)
+-- (2 Jan 2027, found in a Play) two trips at the same moment (a job taken and "go there") loaded two bodies at once: they threw
+-- each other out and the player stood there with no body and no car for good. One after the other now, and once more if none came
+local loading: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function newBody(player: Player): Model?
+	local asked = os.clock()
+	while loading[player] and os.clock() - asked < 8 do
+		task.wait(0.05)
+	end
+	for _ = 1, 3 do
+		if not player.Parent then
+			return nil
+		end
+		loading[player] = true
+		pcall(player.LoadCharacterAsync, player)
+		loading[player] = nil
+		if player.Character then
+			return player.Character
+		end
+		task.wait(0.4)
+		if player.Character then
+			return player.Character
+		end
+	end
+	return nil
+end
+
 local function standUp(player: Player, at: CFrame?)
 	-- (streaming: the floor there reaches the player's game first. 1 Jan 2027: it comes while the avatar loads, not before it)
 	local floorIn = at == nil
@@ -82,8 +108,7 @@ local function standUp(player: Player, at: CFrame?)
 		end)
 	end
 	local asked = os.clock()
-	player:LoadCharacterAsync()
-	local character = player.Character
+	local character = newBody(player)
 	if not character then
 		return
 	end
@@ -245,8 +270,7 @@ local function ride(player: Player, car: any): boolean
 		end
 		setMassless(character, false)
 		if car.Parent then
-			Doors.open(car, doorSide, 1.3)
-			character:PivotTo(doorSpot(car, sx, z))
+			character:PivotTo(doorSpot(car, sx, z)) -- (2 Jan 2027, owner: no door opens when somebody gets out)
 		end
 	end)
 	return true
@@ -303,15 +327,7 @@ function OnFoot.init(c: Ctx)
 			return true
 		end
 		park(car)
-		-- (2026-11-08) a car with scissor doors: the driver's door goes up, then you step out
-		if Doors.has(car) then
-			Doors.open(car, if driverSide(car) > 0 then "R" else "L", 1.6)
-			task.wait(0.45)
-			if not car.Parent or player.Character then
-				return false
-			end
-		end
-		standUp(player)
+		standUp(player) -- (2 Jan 2027, owner: at once, no door opens)
 		return true
 	end
 

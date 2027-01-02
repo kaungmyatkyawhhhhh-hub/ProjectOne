@@ -41,6 +41,7 @@ export type Sign = {
 	rob: string?, -- "open" | "busy" | "closed"
 	opens: number?,
 	kind: string?,
+	hot: boolean?, -- it goes on right now and is yours to end: a red light that beats
 	mine: boolean?, -- your home, your job: a gold light, like your arrow
 	live: (() -> Vector3?)?, -- it drives: where it is this moment, nil = gone. Who follows it keeps this, not the place
 	beside: string?, -- the sign it shares a yard with: they stand next to each other, neither hides the other
@@ -180,6 +181,30 @@ local function robs(list: { Sign })
 	end
 end
 
+-- (2 Jan 2027, owner: "they can just see where there is fire happening rn in the map") what burns, what is dark: server/WorkCalls
+-- keeps them; on the map of the crew only
+local function calls(list: { Sign }, job: string?)
+	local folder = if job == "fire" or job == "epc" then ReplicatedStorage:FindFirstChild("CityCalls") else nil
+	for _, c in if folder then folder:GetChildren() else {} do
+		local at = c:GetAttribute("At")
+		if c:GetAttribute("Job") == job and typeof(at) == "Vector3" then
+			local s = own("call:" .. c.Name, job :: string, Strings.get("mapw." .. job :: string), at, 3)
+			s.hot = true
+			table.insert(list, s)
+		end
+	end
+end
+function MapSigns.callAt(pos: Vector3): string?
+	local folder = ReplicatedStorage:FindFirstChild("CityCalls")
+	for _, c in if folder then folder:GetChildren() else {} do
+		local at = c:GetAttribute("At")
+		if typeof(at) == "Vector3" and math.abs(at.X - pos.X) + math.abs(at.Z - pos.Z) < 5 then
+			return c.Name
+		end
+	end
+	return nil
+end
+
 -- the job you have (client/JobsClient puts its answer here)
 MapSigns.jobNow = function(): string?
 	return nil
@@ -194,8 +219,9 @@ function MapSigns.list(): { Sign }
 		table.insert(list, s)
 	end
 	local job = MapSigns.jobNow()
+	calls(list, job)
 	local at = if job then JobPlace.at(job) else nil
-	if job and at and job ~= "police" then -- (the station has its sign)
+	if job and at and job ~= "police" and job ~= "fire" and job ~= "epc" then -- (the station has its sign; a flame = a fire, nothing else)
 		local name = job
 		for _, j in (Config :: any).Jobs.List do
 			if j.id == job then
@@ -222,7 +248,7 @@ export type Mark = { box: any, sign: any, count: any, glow: any, key: string, si
 local WORD: { [string]: string } = {
 	bank = "bank", gem = "gem", drop = "drop", atm = "atm", truck = "truck", lights = "lights", police = "police", hideout = "hideout", guns = "guns", home = "home",
 	cars = "cars", fuel = "fuel", mall = "mall", customs = "customs", service = "service", hotel = "hotel", crate = "crate", pagoda = "sight",
-	camera = "camera", ramp = "ramp", board = "board", park = "park",
+	fire = "fire", epc = "epc", camera = "camera", ramp = "ramp", board = "board", park = "park",
 }
 function MapSigns.word(s: Sign): string?
 	local w = WORD[s.icon]
@@ -252,7 +278,7 @@ function MapSigns.paint(m: Mark, s: Sign, o: { words: number?, goal: boolean?, p
 		return
 	end
 	m.key = key
-	local busy = s.rob == "busy"
+	local busy = s.rob == "busy" or s.hot == true
 	MapIcons.set(m.sign, s.icon, if s.rob ~= "open" then s.rob else nil)
 	local z = m.sign.ZIndex
 	if more > 0 and not m.count then

@@ -238,7 +238,7 @@ local function showTile()
 		tileKey = key
 		goalWaits(true)
 		local w, h = q(400, 198), q(100, 56)
-		tile = Pack.piece("tile", nil, { Name = "CarJob", LayoutOrder = 0, Size = UDim2.fromOffset(w, h), Parent = stack })
+		tile = Pack.strip({ Name = "CarJob", LayoutOrder = 0, Size = UDim2.fromOffset(w, h), Parent = stack })
 		local say = Pack.text(if drive then "Drive it to the garage" else "Find it: " .. D.Street.name, q(21, 11.5), 0, { Name = "Say", TextXAlignment = LEFT, Position = UDim2.fromOffset(q(16, 8), q(7, 3)), Size = UDim2.new(1, -q(32, 16), 0, q(28, 16)), ZIndex = 3, Parent = tile })
 		Pack.fitLine(say, function()
 			return Pack.textSize(q(21, 11.5))

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local Strings = require(Shared:WaitForChild("Strings")) :: any
 local UI = require(script.Parent:WaitForChild("UI"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local SoundPlay = require(script.Parent:WaitForChild("SoundPlay")) -- (silent while an event of the bank is off)
@@ -39,6 +40,10 @@ local function onEvent(info: any)
 		if typeof(info.pos) == "Vector3" and (workspace.CurrentCamera.CFrame.Position - info.pos).Magnitude < 300 then
 			pcall(StreetLife.scare, info.pos, 90, Vector3.xAxis)
 		end
+	elseif info.kind == "stalled" then
+		-- (2 Jan 2027, server/Crime) the police stayed close behind a wanted car: its engine died
+		Audio.play("EngineDies", 0.9)
+		UI.toast(Strings.get(if info.mine then "gun.stalled" else "gun.stalledCop"), if info.mine then Theme.Danger else Theme.Money)
 	elseif info.kind == "seen" then
 		-- (1 Jan 2027, server/Heat) a street camera caught a robber: police players hear where
 		UI.toast("CAMERA: " .. tostring(info.name) .. " is on this road", Theme.Warning)

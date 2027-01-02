@@ -55,6 +55,8 @@ local pushed = false -- phone: the stick is pushed past its end
 local locked = false -- phone: let go on the lock, he runs by himself
 local movedOn = false -- walked since it was toggled on (only then does stopping switch it off)
 Sprint.k = 0 -- 0 = walking .. 1 = full sprint (eased)
+Sprint.shoulder = false -- a work tool in the hands: the camera looks past the shoulder, or his own head hides what he aims at (client/WorkClient)
+local side = 0
 local fovAdded = 0 -- what we've added to camera.FieldOfView right now
 local wasOn = false
 local bobT, strideT = 0, 0
@@ -245,7 +247,11 @@ local function step(dt: number)
 		h.WalkSpeed = base * (1 + (SPEED_MULT - 1) * k) * (if player:GetAttribute("Punched") then PunchData.SlowTo else 1) * (slow or 1) * ((player:GetAttribute("Push") :: number?) or 1) -- (Push: behind the trolley, server/Trolley)
 		footsteps(h, 1 + (STEP_SPEED - 1) * k, dt)
 		bobT += dt * (6 + 5 * k)
-		h.CameraOffset = if k > 0 and onGround(h) then Vector3.new(math.sin(bobT) * 0.05 * k, math.abs(math.sin(bobT)) * 0.12 * k, 0) else Vector3.zero
+		side += ((if Sprint.shoulder then 1 else 0) - side) * (1 - math.exp(-dt * 7))
+		if side < 0.004 then
+			side = 0
+		end
+		h.CameraOffset = (if k > 0 and onGround(h) then Vector3.new(math.sin(bobT) * 0.05 * k, math.abs(math.sin(bobT)) * 0.12 * k, 0) else Vector3.zero) + Vector3.new(2.6, 0.5, 0) * side
 		if want and onGround(h) then
 			strideT += dt
 			if strideT >= STRIDE then
@@ -255,7 +261,7 @@ local function step(dt: number)
 		end
 	elseif h and (wasOn or k > 0) then
 		-- (a car / menu / screen took over: drop the boost at once, its own code sets what it needs)
-		Sprint.k, k = 0, 0
+		Sprint.k, k, side = 0, 0, 0
 		if h.WalkSpeed > 0 then
 			h.WalkSpeed = StarterPlayer.CharacterWalkSpeed
 		end

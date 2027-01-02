@@ -249,6 +249,12 @@ local Data: { [string]: Phys } = {
 	dearb_focus_rs = { front = 0.59, drive = "AWD", rear = 0.5, gears = 6, box = "manual", shift = 0.45, tyreF = 235, tyreR = 235, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "steel", pistons = 4, caliper = "blue", lugs = 5, stop = 34, z60 = 4.6, top = 165, hp = 350, nm = 440, redline = 6.8, cg = 0.5, downforce = 0 },
 	-- Mercedes-AMG A 45 S 4MATIC+ (W177, 2.0 turbo, 8-speed DCT)
 	bentz_a45s = { front = 0.6, drive = "AWD", rear = 0.3, gears = 8, box = "dct", shift = 0.1, tyreF = 245, tyreR = 245, aspectF = 35, aspectR = 35, rimF = 19, rimR = 19, tyre = "sport", brakes = "drilled", pistons = 6, caliper = "red", lugs = 5, stop = 34, z60 = 3.8, top = 168, hp = 416, nm = 500, redline = 7.2, cg = 0.48, downforce = 0 },
+	-- (2 Jan 2027) the fire cars: a light 3,000 L pumper (98 hp diesel; real front share about 0.4) and a double-cab pick-up. Weight, torque and
+	-- redline are estimates for this class. front 0.45 / 0.46 on purpose: the body starts its turn quicker (CarPhysics.params), light on a phone
+	fire_pumper = { front = 0.45, drive = "RWD", gears = 5, box = "manual", shift = 0.45, tyreF = 205, tyreR = 235, aspectF = 75, aspectR = 75, rimF = 16, rimR = 16, tyre = "touring", brakes = "steel", pistons = 2, caliper = "grey", lugs = 6, stop = 48, z60 = 14, top = 75, hp = 98, nm = 280, redline = 3.2, cg = 0.9, downforce = 0 },
+	fire_rescue = { front = 0.46, drive = "AWD", rear = 0.6, gears = 5, box = "manual", shift = 0.45, tyreF = 255, tyreR = 255, aspectF = 70, aspectR = 70, rimF = 16, rimR = 16, tyre = "allseason", brakes = "steel", pistons = 2, caliper = "grey", lugs = 6, stop = 43, z60 = 11, top = 99, hp = 150, nm = 350, redline = 4.2, cg = 0.75, downforce = 0 },
+	-- a 30 m class ladder truck: weight, power and torque are estimates for its size. Slow off the line, 105 km/h
+	fire_ladder = { front = 0.45, drive = "RWD", gears = 6, box = "manual", shift = 0.5, tyreF = 265, tyreR = 265, aspectF = 80, aspectR = 80, rimF = 20, rimR = 20, tyre = "touring", brakes = "steel", pistons = 2, caliper = "grey", lugs = 8, stop = 52, z60 = 16, top = 65, hp = 240, nm = 700, redline = 2.9, cg = 1.1, downforce = 0 },
 }
 
 return Data

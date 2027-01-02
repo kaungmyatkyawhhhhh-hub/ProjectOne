@@ -730,7 +730,7 @@ Check.SCREENS = {
 	{ "Chauffeur", { "Menu", "More", "Chauffeur" }, 0, "Get out of your car to call a chauffeur" }, -- (in the car: only this message)
 	{ "Leaderboard", { "Menu", "More", "Leaderboard" }, 18 }, -- (the test boards are empty)
 	{ "Plates", { "Menu", "More", "Number plates" }, 17 },
-	{ "Photo", { "Menu", "More", "Photo mode" }, 19 },
+	{ "Photo", { "Menu", "More", "Cinematic" }, 19 },
 	{ "Crates", { "Shop", "Crates" }, 100 },
 }
 
@@ -865,6 +865,7 @@ function Check.Client()
 	local function shut(): string?
 		for _ = 1, 6 do
 			if calm() then return nil end
+			if mod("PhotoMode").isOpen() then mod("PhotoMode").close() task.wait(0.4) continue end -- (2 Jan: the film's buttons fade, its EXIT is not always there)
 			local before = closes()
 			K.shut()
 			local x = game:GetService("GuiService").SelectedObject

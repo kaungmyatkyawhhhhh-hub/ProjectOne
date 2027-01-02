@@ -15,7 +15,7 @@ export type Place = { id: string, name: string, pos: Vector3, use: string, label
 P.List = {
 	{ id = "gems", name = "FOREVER GEMS", pos = Vector3.new(34758.7, 43.41, 27317.0), use = "gems" },
 	{ id = "beanleaf", name = "The Coffee Bean & Tea Leaf", pos = Vector3.new(34853.9, 43.41, 27377.4), use = "eat", label = "Latte", price = 120, look = "Coffee" },
-	{ id = "market", name = "marketplace by City Mart", pos = Vector3.new(34868.7, 59.91, 27317.0), use = "eat", label = "Cola", price = 60, look = "Glass" },
+	{ id = "market", name = "marketplace by City Mart", pos = Vector3.new(34868.7, 59.91, 27349.3), use = "eat", label = "Cola", price = 60, look = "Glass" },
 	{ id = "spicy", name = "The Spicy House", pos = Vector3.new(34868.7, 89.91, 27317.0), use = "eat", label = "Spicy curry", price = 180, look = "Bowl" },
 	{ id = "fish", name = "The Manhattan FISH MARKET", pos = Vector3.new(34853.9, 89.91, 27289.0), use = "eat", label = "Fish and rice", price = 240, look = "Bowl" },
 	{ id = "canyon", name = "BLACK CANYON COFFEE", pos = Vector3.new(34828.4, 89.91, 27272.8), use = "eat", label = "Black coffee", price = 110, look = "Coffee" },

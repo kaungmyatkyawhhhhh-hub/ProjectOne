@@ -409,6 +409,40 @@ function PackKit.piece(name: string, k: number?, props: { [string]: any }?, clas
 	return img
 end
 
+-- (2 Jan 2027, owner: "the Jobs/Robberies/Others GUIs look bad, doesnt fit the game") the ground of everything that comes up
+-- while you play: a soft dark strip like the list of keys, gone at both ends, a hair line over and under it. No frame, no rays.
+-- A window or a menu keeps PackKit.card. setLine(strip, colour) = the upper line in a colour (amber: now; green: done)
+function PackKit.strip(props: { [string]: any }, className: string?): any
+	local c = new(className or "Frame", { BackgroundTransparency = 1, BorderSizePixel = 0 })
+	if className == "TextButton" then
+		c.Text = ""
+	end
+	if className == "TextButton" or className == "ImageButton" then
+		c.AutoButtonColor = false
+	end
+	for key, v in props do
+		if key ~= "Parent" then
+			c[key] = v
+		end
+	end
+	local z = c.ZIndex
+	local function ground(name: string, color: Color3, see: number, size: UDim2, at: UDim2, foot: number)
+		local f = new("Frame", { Name = name, BackgroundColor3 = color, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, foot), Position = at, Size = size, ZIndex = z, Parent = c })
+		new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.14, see), NumberSequenceKeypoint.new(0.86, see), NumberSequenceKeypoint.new(1, 1) }), Parent = f })
+	end
+	ground("Ground", PackKit.INK, 0.34, UDim2.fromScale(1, 1), UDim2.new(), 0)
+	ground("Line", PackKit.WHITE, 0.55, UDim2.new(1, 0, 0, if PackKit.phone then 1 else 2), UDim2.new(), 0)
+	ground("Foot", PackKit.WHITE, 0.82, UDim2.new(1, 0, 0, 1), UDim2.fromScale(0, 1), 1)
+	c.Parent = props.Parent
+	return c
+end
+function PackKit.setLine(strip: any, color: Color3)
+	local l = strip:FindFirstChild("Line")
+	if l then
+		l.BackgroundColor3 = color
+	end
+end
+
 -- another drawing on an icon that is already there
 function PackKit.setIcon(img: any, kind: string)
 	local cell = iconCell(kind)
@@ -724,6 +758,15 @@ local function fade(top: Color3, mid: Color3, foot: Color3): ColorSequence
 end
 
 -- (a bar's fill: a light upper half on a darker lower one, as in the stud pack; electric blue unless the screen asks for a colour)
+-- a thin line that fills (the jobs, the robberies): no frame, no gloss
+function PackKit.thin(props: { [string]: any }): (any, any)
+	local f = new("Frame", { BackgroundColor3 = PackKit.WHITE, BackgroundTransparency = 0.78, BorderSizePixel = 0 })
+	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = PackKit.WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), Parent = f })
+	for key, v in props do
+		f[key] = v
+	end
+	return f, fill
+end
 function PackKit.bar(props: { [string]: any }): (any, any)
 	local f = new("Frame", { BackgroundColor3 = PackKit.BAR, BorderSizePixel = 0 })
 	new("UIStroke", { Color = PackKit.INK, Transparency = 0.1, Thickness = if PackKit.phone then 1.5 else 2.5, LineJoinMode = Enum.LineJoinMode.Miter, Parent = f })
@@ -1120,7 +1163,12 @@ local function stepGlass(dt: number)
 	end
 end
 
+-- (2 Jan 2027) called before a window puts the other screens away: the film ends first (client/PhotoMode)
+PackKit.opening = nil :: (() -> ())?
 local function raiseGlass()
+	if PackKit.opening then
+		PackKit.opening()
+	end
 	-- (CanQuery: Roblox's manual asks for it, else its buttons may get no taps. The driving camera's ray only sees parts that collide)
 	local part = new("Part", { Name = "Glass", Anchored = true, CanCollide = false, CanTouch = false, CanQuery = true, CastShadow = false, Transparency = 1, Size = Vector3.new(16, 9, 0.05), Parent = workspace.CurrentCamera })
 	local sg = new("SurfaceGui", {
@@ -1210,6 +1258,8 @@ function PackKit.hop(o: any, from: number?, wait: number?)
 		return -- (its neighbours would move with it)
 	end
 	local s = scaleOf(o)
+	-- (2 Jan 2027: a frame of `scaled` has its size in this same scale; the hop left it at 1)
+	local base = if PackKit.ownScale(s) then PackKit.ownScale(s) * PackKit.scaleNow() else 1
 	-- a second hop before the first one ended: first back to how it stood (a message after a message landed half off its place)
 	local before = hopping[o]
 	if before then
@@ -1225,26 +1275,30 @@ function PackKit.hop(o: any, from: number?, wait: number?)
 	local mid = home
 	if dx ~= 0 or dy ~= 0 then
 		local z = o.Size
-		mid = home + UDim2.new(z.X.Scale * dx, z.X.Offset * dx, z.Y.Scale * dy, z.Y.Offset * dy)
+		mid = home + UDim2.new(z.X.Scale * dx * base, z.X.Offset * dx * base, z.Y.Scale * dy * base, z.Y.Offset * dy * base)
 		o.AnchorPoint, o.Position = Vector2.new(0.5, 0.5), mid
 	end
 	local mine = { anchor = anchor, home = home, mid = mid }
 	if mid ~= home then
 		hopping[o] = mine
 	end
-	s.Scale = if wait then 0.001 else from or 0.86
+	s.Scale = if wait then 0.001 else (from or 0.86) * base
 	task.delay(wait or 0, function()
 		if not s.Parent then
 			hopping[o] = nil
 			return
 		end
-		s.Scale = from or 0.86
-		play(s, BACK, { Scale = 1 })
+		s.Scale = (from or 0.86) * base
+		play(s, BACK, { Scale = base })
 		if mid ~= home then
 			task.wait(BACK.Time + 0.03)
 			if hopping[o] == mine then
 				hopping[o] = nil
-				o.AnchorPoint = anchor
+				-- (2 Jan 2027, owner: a plate stood half under the screen's edge for good: it had been given a new place during its
+				-- hop and got its old anchor back. Who sets both keeps both)
+				if o.AnchorPoint == Vector2.new(0.5, 0.5) then
+					o.AnchorPoint = anchor
+				end
 				if o.Position == mid then
 					o.Position = home
 				end
@@ -1459,10 +1513,10 @@ end
 
 -- big news: a band opens from the middle, the words land on it, it closes by itself. y = its place from the top (0..1)
 function PackKit.band(parent: Instance, words: string, small: string?, accent: string?, y: number?, stay: number?): any
-	local h = if PackKit.phone then 58 else 118
+	local h = if PackKit.phone then 50 else 96
 	local f = PackKit.scaled({ Name = "Band", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, y or 0.3), Size = UDim2.fromOffset(if PackKit.phone then 470 else 980, h), ZIndex = 70, Parent = parent })
-	local bar = PackKit.piece("bar", nil, { Name = "Bar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = f })
-	PackKit.paint(bar, "bar", nil, accent or "orange")
+	local bar = PackKit.strip({ Name = "Bar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 70, Parent = f })
+	PackKit.setLine(bar, if accent == nil or accent == "grey" then PackKit.WHITE else PackKit.ACCENTS[accent] or rgb(255, 176, 72))
 	local two = small ~= nil and small ~= ""
 	local big = PackKit.text(words, h * (if two then 0.46 else 0.56), h * 0.11, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(1, if two then 0.62 else 1), Position = UDim2.fromScale(0.5, if two then 0.34 else 0.5), ZIndex = 72, Parent = f })
 	local low = if two then PackKit.text(small :: string, h * 0.24, h * 0.07, { Size = UDim2.fromScale(1, 0.34), Position = UDim2.fromScale(0, 0.58), ZIndex = 72, Parent = f }) else nil
@@ -1519,6 +1573,18 @@ local function rescale()
 	end
 end
 
+-- another place for it (drawing px): without this the next new window size puts it back where it was made
+function PackKit.place(f: any, p: UDim2)
+	local s = f:FindFirstChildOfClass("UIScale")
+	local d, k = scales[s], PackKit.scaleNow()
+	if d then
+		d[3] = p
+	end
+	f.Position = UDim2.new(p.X.Scale, p.X.Offset * k, p.Y.Scale, p.Y.Offset * k + (if d then d[4] else 0))
+end
+function PackKit.ownScale(s: any): number?
+	return if scales[s] then scales[s][1] else nil
+end
 function PackKit.scaled(props: { [string]: any }, own: number?, px: number?): any
 	local f = new("Frame", { BackgroundTransparency = 1 })
 	local k, p = PackKit.scaleNow(), props.Position or UDim2.new()
@@ -1719,6 +1785,9 @@ end
 -- a window on the right half with the car beside it (number plates, Optima Werkz): every other screen goes away, except
 -- the messages. Returns what brings them back
 function PackKit.alone(): () -> ()
+	if PackKit.opening then
+		PackKit.opening()
+	end
 	local away: { ScreenGui } = {}
 	for _, g in game:GetService("Players").LocalPlayer.PlayerGui:GetChildren() do
 		if g:IsA("ScreenGui") and g.Enabled and g.DisplayOrder < 70 then

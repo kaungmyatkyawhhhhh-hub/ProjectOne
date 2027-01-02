@@ -14,7 +14,7 @@ local Pad = require(script.Parent:WaitForChild("WorkPad")) :: any
 local Pads = require(script.Parent:WaitForChild("WorkPads2")) :: any
 local Poses = require(script.Parent:WaitForChild("Poses")) :: any -- (1 Jan 2027) what the body does
 
-local Flames = {}
+local Flames = { pos = nil :: Vector3? } -- (pos: the one drawn here, client/CityFires leaves it alone)
 local player = Players.LocalPlayer
 local new = Pack.new
 type Flame = { fire: ParticleEmitter, hp: number }
@@ -31,6 +31,25 @@ local aim: any = nil
 local gas: BasePart? = nil
 local hose: { Instance } = {}
 local sendAt, flareAt, lastHp = 0, 0, {} :: { number }
+
+-- (2 Jan 2027, set by eye in the daylight: thick, orange, tall; at LightEmission 0.9 the sun washed them out)
+local function seq(list: { { number } }): NumberSequence
+	local k = {}
+	for i, p in list do
+		k[i] = NumberSequenceKeypoint.new(p[1], p[2])
+	end
+	return NumberSequence.new(k)
+end
+Flames.HOT = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 196, 70)),
+	ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 120, 24)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 40, 10)),
+})
+Flames.THIN = seq({ { 0, 1 }, { 0.08, 0.05 }, { 0.6, 0.25 }, { 1, 1 } })
+Flames.TALL = seq({ { 0, 0.2 }, { 0.5, 0.9 }, { 1, 1.4 } })
+function Flames.size(k: number): NumberSequence
+	return seq({ { 0, 3.6 * k }, { 0.35, 3 * k }, { 1, 0.5 * k } })
+end
 
 local function emitter(at: Attachment, picture: string, props: { [string]: any }): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
@@ -108,6 +127,7 @@ function Flames.bang()
 end
 
 function Flames.clear()
+	Flames.pos = nil
 	dry()
 	if roar then
 		Pad.stop(roar)
@@ -137,17 +157,16 @@ local function light(places: { Vector3 }, what: string)
 		a.WorldPosition = at + Vector3.new(0, 0.3, 0)
 		local cable = what == "cable"
 		list[i] = { hp = 1, fire = emitter(a, "fire_main.dds", {
-			Color = if cable then ColorSequence.new(Color3.fromRGB(160, 210, 255), Color3.fromRGB(255, 140, 40)) else ColorSequence.new(Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 84, 20)),
-			LightEmission = 0.9, LightInfluence = 0, Rate = 16, Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(4, 7),
-			SpreadAngle = Vector2.new(14, 14), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Size = NumberSequence.new(3, 0.6),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.2), NumberSequenceKeypoint.new(1, 1) }),
+			Color = if cable then ColorSequence.new(Color3.fromRGB(160, 210, 255), Color3.fromRGB(255, 140, 40)) else Flames.HOT,
+			LightEmission = 0.45, LightInfluence = 0, Brightness = 2.2, Rate = 34, Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(6, 11),
+			SpreadAngle = Vector2.new(14, 14), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Size = Flames.size(1), Squash = Flames.TALL, Transparency = Flames.THIN,
 		}) }
 	end
 	local top = Instance.new("Attachment")
 	top.Position = Vector3.new(0, 4, 0)
 	top.Parent = p
 	smoke = emitter(top, "smoke_main.dds", {
-		Color = ColorSequence.new(Color3.fromRGB(70, 68, 66)), LightEmission = 0, Rate = 7, Lifetime = NumberRange.new(2.5, 4), Speed = NumberRange.new(5, 8),
+		Color = ColorSequence.new(Color3.fromRGB(56, 54, 52)), LightEmission = 0, Rate = 7, Lifetime = NumberRange.new(2.5, 4), Speed = NumberRange.new(5, 8),
 		SpreadAngle = Vector2.new(12, 12), Size = NumberSequence.new(3, 10), Rotation = NumberRange.new(0, 360),
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.6), NumberSequenceKeypoint.new(1, 1) }),
 	})
@@ -191,6 +210,7 @@ function Flames.show(v: any)
 		Flames.clear()
 		key = k
 		light(at, v.what)
+		Flames.pos = v.pos
 		local src = if v.gas then Pad.kitPart("Bottle") else nil
 		if src then
 			local p = src:Clone()
@@ -212,8 +232,8 @@ function Flames.hear(m: any)
 		local f = list[i]
 		if f then
 			f.hp = hp / 100
-			f.fire.Rate = if hp > 0 then 6 + 16 * f.hp else 0
-			f.fire.Size = NumberSequence.new(0.8 + 2.8 * f.hp, 0.3 + 0.5 * f.hp)
+			f.fire.Rate = if hp > 0 then 12 + 22 * f.hp else 0
+			f.fire.Size = Flames.size(0.3 + 0.7 * f.hp)
 			if hp <= 0 and (lastHp[i] or 1) > 0 then
 				Pad.hit("WorkEmpty", 0.7)
 			end
@@ -240,9 +260,9 @@ function Flames.hear(m: any)
 end
 
 -- where the middle of the screen meets the fire's height (or a place 30 studs along)
-local function target(view: any): Vector3
+local function target(view: any, foot: number): Vector3 -- (foot = the ground under him, until there is a fire)
 	local cam = workspace.CurrentCamera.CFrame
-	local y = view.pos.Y + 1.2
+	local y = (if view.phase == "fight" then view.pos.Y else foot) + 1.2
 	local d = cam.LookVector
 	if d.Y < -0.03 then
 		local t = (y - cam.Position.Y) / d.Y
@@ -256,7 +276,7 @@ end
 function Flames.step(_dt: number, view: any, spray: (Vector3?) -> ())
 	local c = player.Character
 	local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not view or view.phase ~= "fight" or not r or not view.tool then
+	if not view or not r or not view.tool then
 		dry()
 		if aim then
 			aim.Visible = false
@@ -279,14 +299,15 @@ function Flames.step(_dt: number, view: any, spray: (Vector3?) -> ())
 	if view.tool == "water" then
 		hoseTo(r)
 	end
-	Poses.aim(player, target(view))
+	local goal = target(view, r.Position.Y - 3)
+	Poses.aim(player, goal)
 	if not Pads.hose then
 		dry()
 		return
 	end
 	local from = r.Position + Vector3.new(0, 1.5, 0)
-	local dir = (target(view) - from).Unit
-	if os.clock() > sendAt then
+	local dir = (goal - from).Unit
+	if os.clock() > sendAt and view.phase == "fight" then
 		sendAt = os.clock() + 0.2
 		spray(dir)
 	end

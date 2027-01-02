@@ -77,6 +77,9 @@ PlateSpots.CARS = {
 	bentz_cls63s = { rear = { 0.1610, 0.0259, 8.3, 0.0664, 0.0302 }, front = { 0.0781, 0.0035, 0.0, 0.0664, 0.0302 } },
 	bentz_g63 = { rear = { 0.1106, 0.0578, 0.0, 0.0730, 0.0333 }, front = { 0.1335, 0.0000, 0.0, 0.0730, 0.0333 } },
 	lexis_lx570 = { rear = { 0.1682, 0.0260, 0.7, 0.0645, 0.0294 }, front = { 0.1211, 0.0025, 0.0, 0.0645, 0.0294 } },
+	fire_pumper = { rear = { 0.0969, 0.0217, 0.0, 0.0465, 0.0209 }, front = { 0.0713, 0.0093, 0.0, 0.0465, 0.0209 } },
+	fire_rescue = { rear = { 0.0923, 0.0000, 0.0, 0.0517, 0.0231 }, front = { 0.0923, 0.0000, 0.0, 0.0517, 0.0231 } },
+	fire_ladder = { rear = { 0.0713, 0.0160, 0.0, 0.0345, 0.0155 }, front = { 0.0666, 0.1062, 0.0, 0.0345, 0.0155 } }, -- (from the cage's front, 0.92 m ahead of the bumper)
 } :: { [string]: { rear: { number }?, front: { number }? } }
 
 function PlateSpots.of(id: string): { rear: { number }?, front: { number }? }?

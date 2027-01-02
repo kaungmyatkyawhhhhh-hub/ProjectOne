@@ -48,7 +48,7 @@ local CLEAR_HALF = 11
 local RING_HALF = 76 -- lighter outer ring (half size), higher quality only
 local NEAR_UP = 26 -- spawn height above the camera
 local RING_UP = 34
-local NEAR_DENSITY = 0.1 -- particles per stud^2 per second at full quality
+local NEAR_DENSITY = 0.17 -- particles per stud^2 per second at full quality
 local RING_DENSITY = 0.026
 local SPLASH_HALF = 28
 local SPLASH_RATE = 380 -- (26 Dec: was 150: hardly a drop was seen to land)
@@ -141,7 +141,7 @@ local function rainEmitter(part: BasePart, size: number): ParticleEmitter
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 9, size * 3), NumberSequenceKeypoint.new(1, size * 9, size * 3) })
 	e.Squash = NumberSequence.new(0)
 	e.Rotation = NumberRange.new(0)
-	e.Transparency = NumberSequence.new({ kp(0, 1), kp(0.15, 0.56), kp(0.85, 0.6), kp(1, 1) })
+	e.Transparency = NumberSequence.new({ kp(0, 1), kp(0.15, 0.7), kp(0.85, 0.72), kp(1, 1) })
 	e.Color = ColorSequence.new(Color3.fromRGB(196, 208, 232))
 	e.LightEmission = 0.35
 	e.LightInfluence = 0.15
@@ -163,9 +163,9 @@ local function splashEmitter(part: BasePart): ParticleEmitter
 	e.SpreadAngle = Vector2.new(35, 35)
 	e.Acceleration = Vector3.new(0, -45, 0)
 	e.Lifetime = NumberRange.new(0.2, 0.38)
-	e.Size = NumberSequence.new({ kp(0, 0.15), kp(1, 0.75) })
+	e.Size = NumberSequence.new({ kp(0, 0.05), kp(1, 0.28) })
 	e.Squash = NumberSequence.new(-1.5) -- wide + flat
-	e.Transparency = NumberSequence.new({ kp(0, 0.15), kp(1, 1) })
+	e.Transparency = NumberSequence.new({ kp(0, 0.45), kp(1, 1) })
 	e.Color = ColorSequence.new(Color3.fromRGB(205, 214, 235))
 	e.LightEmission = 0.2
 	e.LightInfluence = 0.5
@@ -273,7 +273,7 @@ local function dress(p: BasePart, q: number)
 		d = { color = p.Color, sa = sa, saColor = if sa then sa.Color else nil, k = k, variant = p.MaterialVariant }
 		dressed[p] = d
 	end
-	local dark = 1 - d.k * q
+	local dark = 1 - d.k * q * (if Lighting.ClockTime > 18 or Lighting.ClockTime < 6 then 0.2 else 1) -- (2 Jan 2027: at night the wet road was a black hole)
 	local sa, c = d.sa, d.saColor
 	if sa and c then
 		sa.Color = Color3.new(c.R * dark, c.G * dark, c.B * dark)
@@ -398,14 +398,15 @@ local function applyMood(w: number)
 		clouds.Density = lerp(b.cloudDensity, math.max(b.cloudDensity, 0.7), w)
 		clouds.Color = b.cloudColor:Lerp(RAIN_CLOUD_COLOR, 0.5 * w)
 	end
-	Lighting.ExposureCompensation = b.exposure - 0.12 * w
-	Lighting.OutdoorAmbient = b.outdoor:Lerp(Color3.new(0, 0, 0), 0.12 * w)
+	local night = Lighting.ClockTime > 18.5 or Lighting.ClockTime < 5.5 -- (2 Jan 2027) clouds dim a day; at night the rain only took the last light away: a little more instead
+	Lighting.ExposureCompensation = b.exposure + (if night then 0.16 else -0.12) * w
+	Lighting.OutdoorAmbient = b.outdoor:Lerp(if night then Color3.fromRGB(150, 156, 176) else Color3.new(0, 0, 0), 0.12 * w)
 	Lighting.EnvironmentSpecularScale = lerp(b.specular, math.max(b.specular, 1), w)
 	local g = grade
 	if g then
 		g.Saturation = -0.1 * w
 		g.Contrast = 0.04 * w
-		g.Brightness = -0.015 * w
+		g.Brightness = (if night then 0 else -0.015) * w
 		g.TintColor = Color3.new(1, 1, 1):Lerp(RAIN_TINT, w)
 	end
 end
