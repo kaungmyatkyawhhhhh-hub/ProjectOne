@@ -337,9 +337,9 @@ local TOP = 75 -- studs a second hoped for on the rest of the way: the fastest c
 -- one point: nobody drives through it). Piece p (1 ..): its two crossings, studs, class + 16 (a to b) + 32 (b to a); the traffic's: + 64 (b to a against the
 -- traffic); small ones: + 128 (worth driving through from a to b) + 64 (from b to a), heading at both ends (90 = all round), half width, where its points lie in the text, how many. Direction d = p * 2 (a to b) or
 -- p * 2 + 1 (b to a). The ways out of c: outs[outOf[c]] .. outs[outOf[c + 1] - 1]
-local cx, cz, cy, cPocket: buffer, buffer, buffer, buffer
-local pa, pb, pl, pf, ph, pg, pw, po, pn2: buffer, buffer, buffer, buffer, buffer, buffer, buffer, buffer, buffer
-local outOf, outs: buffer, buffer
+local cx: buffer, cz: buffer, cy: buffer, cPocket: buffer
+local pa: buffer, pb: buffer, pl: buffer, pf: buffer, ph: buffer, pg: buffer, pw: buffer, po: buffer, pn2: buffer
+local outOf: buffer, outs: buffer
 local nextOf: buffer -- by direction: the only way on through the city at its end (0 = more than one, or none): the search needn't stop there
 local blocks: buffer -- of BLOCK pieces each (neighbours in the list are neighbours in the city): x, z from, x, z to (8 bytes)
 local BLOCK = 32
