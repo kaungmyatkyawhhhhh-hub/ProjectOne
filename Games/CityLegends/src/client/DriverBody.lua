@@ -9,7 +9,7 @@ physics, nothing over the network.
   * your car: Driving builds the rig and poses the arms (Render); the body is hidden in the cockpit view
   * other players' cars: the nearest few (DriverBody.start), arms on the wheel and turning with it
 
-Things worn on the back or too tall for the roof are left off.
+Things worn on the back or too tall for the roof are left off. At work he sits there in his work clothes (2 Jan 2027, `dress`).
 The Humanoid makes torso and head solid when it starts, without telling (no Changed signal). A solid body inside the car
 throws it into the sky, so the body waits far away until that is over (SETTLE frames) and is checked on every frame after. ]]
 local Players = game:GetService("Players")
@@ -20,6 +20,8 @@ local RunService = game:GetService("RunService")
 local Cars = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Cars"))
 local RoofLine = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RoofLine")) :: { [string]: number }
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
+local WorkData = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorkData")) :: any
+local Outfits = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Outfits"))
 
 local DriverBody = {}
 
@@ -84,6 +86,27 @@ local function hairTop(rig: Model): number
 	return top
 end
 
+-- (2 Jan 2027) the clothes of his job and rank, as server/WorkWear puts them on him on foot
+local function dress(rig: Model, userId: number)
+	local player = Players:GetPlayerByUserId(userId)
+	local W = if player then WorkData.Wear[player:GetAttribute("RankJob") :: any] else nil
+	local rank = if player then player:GetAttribute("DeptRank") else nil
+	local look = if W then WorkData.clothes(W, rank) else nil
+	if not look or look.shirt == 0 or look.pants == 0 then
+		return
+	end
+	for _, x in rig:GetChildren() do
+		if x:IsA("Shirt") or x:IsA("Pants") or x:IsA("ShirtGraphic") then
+			x:Destroy()
+		end
+	end
+	local shirt, pants = Instance.new("Shirt"), Instance.new("Pants")
+	shirt.ShirtTemplate, pants.PantsTemplate = "rbxassetid://" .. look.shirt, "rbxassetid://" .. look.pants
+	shirt.Parent, pants.Parent = rig, rig
+	rig:SetAttribute("Gear", if W.gear then rank or 1 else nil)
+end
+local IN_CAR = { Vest = true, Scarf = true, Glasses = true } -- (a hat goes through the roof, a belt and a holster through the seat)
+
 -- an avatar as an R6 model (yields; nil when Roblox's avatar service is down)
 function DriverBody.rig(userId: number): Model?
 	for attempt = 1, 3 do
@@ -100,6 +123,7 @@ function DriverBody.rig(userId: number): Model?
 		end)
 		if ok then
 			rig:SetAttribute("HairTop", hairTop(rig))
+			dress(rig, userId)
 			return rig
 		end
 		task.wait(attempt)
@@ -163,6 +187,17 @@ function DriverBody.seat(rig: Model, model: Model): Body?
 			else
 				acc:Destroy()
 			end
+		end
+	end
+	local gear = rig:GetAttribute("Gear")
+	for _, x in if type(gear) == "number" then Outfits.pieces(rig, gear) or {} else {} do
+		if IN_CAR[x.part.Name] and (x.to == head or x.to == torso) then
+			x.part.Parent = rig
+			-- (without the hat's brim over them the glasses sat under his eyes)
+			local lift = CFrame.new(0, if x.part.Name == "Glasses" then 0.16 * SCALE else 0, 0)
+			add(x.part, (if x.to == head then headCF else torsoCF) * lift * x.at)
+		else
+			x.part:Destroy()
 		end
 	end
 	for _, d in rig:GetDescendants() do

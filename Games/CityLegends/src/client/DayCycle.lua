@@ -19,6 +19,7 @@ local Weather = require(script.Parent:WaitForChild("Weather"))
 local WorldFx = require(script.Parent:WaitForChild("WorldFx"))
 local BuildingSkin = require(script.Parent:WaitForChild("BuildingSkin"))
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
+local Render37Data = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Render37Data")) :: any
 
 local DayCycle = {}
 
@@ -678,6 +679,9 @@ function DayCycle.start()
 		if os.clock() - DayCycle.menuAir < 3 then
 			k.haze *= 0.4
 			k.density *= 0.72
+		end
+		if Config.Render37.On and Config.Render37.Fill then
+			Render37Data.fill(k, Lighting.GlobalShadows, math.max(indoors, lit)) -- (phones ignore OutdoorAmbient)
 		end
 		Lighting.Brightness = k.brightness
 		Lighting.Ambient = k.ambient

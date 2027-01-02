@@ -40,10 +40,26 @@ D.Wear = {
 	fire = { shirt = 88444501610534, pants = 126141260966530, top = rgb(62, 58, 52), legs = rgb(58, 54, 48), hat = "FireHelmet", at = v(0, -0.16, 0),
 		-- (2 Jan 2027) from this rank on: these clothes. 0 = not uploaded yet: the ones of the rank below, at last the line above
 		ranks = { [1] = { shirt = 119259398600086, pants = 81298200930213 }, [3] = { shirt = 86139541001746, pants = 93260137901167 }, [5] = { shirt = 125648065063551, pants = 112132703042664 } } },
+	-- (2 Jan 2027, after the owner's clip of the Burmese roleplayers) gear = hat, vest, belt and more by rank: server/Outfits
+	police = { shirt = 116504710247369, pants = 127445366849472, top = rgb(132, 152, 178), legs = rgb(30, 42, 88), hat = "-", at = v(0, 0, 0), gear = true,
+		ranks = { [1] = { shirt = 116504710247369, pants = 127445366849472 }, [3] = { shirt = 119086952891361, pants = 127445366849472 }, [5] = { shirt = 130971948665518, pants = 127445366849472 } } },
 	janitor = { shirt = 101670913437667, pants = 136430617353433, top = rgb(92, 168, 172), legs = rgb(40, 78, 90) },
 	dealer = { shirt = 117770198151232, pants = 73719933147612, top = rgb(34, 42, 66), legs = rgb(34, 42, 66) },
 	valet = { shirt = 77878166351565, pants = 102841225470614, top = rgb(126, 24, 34), legs = rgb(34, 32, 38), hat = "BellCap", at = v(0, 0.16, 0) },
 } :: { [string]: any }
+
+-- the shirt and trousers of this rank; W = a row of D.Wear
+function D.clothes(W: any, rank: any): any
+	if W.ranks and type(rank) == "number" then
+		for r = rank, 1, -1 do
+			local look = W.ranks[r]
+			if look and look.shirt ~= 0 and look.pants ~= 0 then
+				return look
+			end
+		end
+	end
+	return W
+end
 
 -- the cafe of The Central: its places come from WorkSpots.Cafe (tools/jobs/make_spots.py takes them from the room's builder)
 local C = Spots.Cafe :: any

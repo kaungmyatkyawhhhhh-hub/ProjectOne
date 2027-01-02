@@ -74,7 +74,7 @@ end
 I.IsDescendantOf = function() return true end
 I.FindFirstChildWhichIsA = function(o, c) for _, k in ipairs(o.kids) do if k:IsA(c) then return k end end end
 local cars, lighting, beats = Instance.new("Folder"), { ClockTime = 12 }, {}
-workspace = { FindFirstChild = function(_, n) return n == "PlayerCars" and cars or nil end, GetServerTimeNow = function() return 0 end }
+workspace = { GetAttribute = function() return nil end, FindFirstChild = function(_, n) return n == "PlayerCars" and cars or nil end, GetServerTimeNow = function() return 0 end }
 local signal = { Connect = function(_, f) beats[#beats + 1] = f end }
 game = { GetService = function(_, n)
 	if n == "ReplicatedStorage" then return { WaitForChild = function() return folder end } end

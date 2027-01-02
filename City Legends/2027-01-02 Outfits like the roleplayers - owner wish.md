@@ -33,3 +33,11 @@ Cut-up Yangon (page showed 85% likes, 0 active). What its pictures do:
 Weak in theirs (don't copy): almost black night picture, empty workshop, small dull car, real makers' badges, "EARLY ACCESS" in red, no people, no action.
 Ours: the same honesty with more: our own streets in film mode, low sun or wet night, a big car in action, people with feeling, our logo small in one corner. Never their places, words or logo.
 Round 2 of the click test gets a group "photo from our game" beside the 3D renders.
+
+# Built: the police uniform (2 Jan, in version 3691)
+- Model 113926414178059, pictures 106068850921042 / 73868375372478 / 108943811551446; shirts 116504710247369 (rank 1), 119086952891361 (3), 130971948665518 (5), trousers 127445366849472. Parts in `ReplicatedStorage.WorkKit.Outfit37`, made by `tools/outfits/OutfitKit.luau`.
+- Rank 1 hat, belt, vest. Rank 3 also leg holster and glasses. Rank 5 also scarf. About 6,000 triangles. Code: `shared/Outfits.lua`, `server/WorkWear.lua` (on foot), `client/DriverBody.lua` (behind the wheel: no hat, belt or holster).
+- **A driving player has no character on the server** (`server/OnFoot`): the driver you see is `DriverBody`. New clothes need both places.
+- Imported parts face backwards: turn them 180 degrees in the weld.
+- Seen at rank 5, on foot and in the car. Not seen: ranks 1 and 3, walking legs against the holster, clothes back after quitting.
+- Next in the same way: fire, courier, electrician.

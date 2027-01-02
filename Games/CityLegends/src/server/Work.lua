@@ -442,6 +442,7 @@ function Work.init(c: any, payFn: (Player, number, string) -> number, rankFn: ((
 	Calls.team = Config.Jobs.Crew == true
 	local ask: RemoteFunction = ctx.remote("RemoteFunction", "WorkCall")
 	ask.OnServerInvoke = call
+	Wear.start()
 	Players.PlayerRemoving:Connect(function(player)
 		live[player] = nil
 		Wear.forget(player)

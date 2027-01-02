@@ -45,4 +45,5 @@ src/server/Jobs.lua: BillboardGui
 src/server/Parking.lua: pool (used above its local)
 src/server/Rob.lua: ends (used above its local)
 src/server/Trolley.lua: out (used above its local)
+src/shared/Outfits.lua: MeshPart
 src/shared/YangonKitData.lua: StringValue

@@ -1175,6 +1175,7 @@ Config.Look = {
 	},
 	ShadowImage = "rbxassetid://96671888596471", -- tools/look_art.py
 }
+Config.Render37 = { On = true, Sky = true, Fill = true, Feet = true, Wires = true, Wet = true, Speed = false } -- (2 Jan 2027) On = false: all of it off (client/Render37); Speed: nobody has seen it yet
 
 ---------------------------------------------------------------------
 -- Minimap (owner, 2026-10-23: "add a mini map to the game"): round, bottom left, turns with the

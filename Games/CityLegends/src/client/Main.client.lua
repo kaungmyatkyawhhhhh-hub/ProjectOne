@@ -63,6 +63,7 @@ UI.init()
 -- shots; the menu camera takes over when loading is done. Without the Riviera: the old city.
 UI.setLoadingCinematic(true)
 UI.setLoadingHold(true) -- (owner, 2026-11-21: "i am stuck in black screen after skipping loading": SKIP can't bare the view before the menu exists)
+try("Render37 skies", function() mod("Render37").skies() end)
 try("DayCycle", function() mod("DayCycle").start() end) -- (early: the loading shots get the game's light)
 try("LookFx", function() mod("LookFx").start() end)
 local loadingShotsConn: RBXScriptConnection? = nil
@@ -788,6 +789,9 @@ startStep("YangonStreetLife", function()
 end)
 startStep("Look27", function()
 	require(script.Parent:WaitForChild("Look27")).apply() -- (26 Dec) clear near air, tighter glow, dark patches under people
+end)
+startStep("Render37", function()
+	require(script.Parent:WaitForChild("Render37")).start(mod("Traffic"), mod("Driving"), mod("DayCycle")) -- (2 Jan 2027) patches under poles, clean wires, lamps on a wet road
 end)
 startStep("PedHits", function()
 	require(script.Parent:WaitForChild("PedHits")).start() -- (26 Nov) cars knock walkers over (ragdolls)

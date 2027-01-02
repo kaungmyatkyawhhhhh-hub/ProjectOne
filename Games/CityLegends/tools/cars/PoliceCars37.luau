@@ -1,6 +1,6 @@
 --!nocheck
 --[[ PoliceCars37: the police vehicles as the game wants them (ReplicatedStorage.CarModels.<id> and <id>@doors). Written by make.py from
-FireCars36's importer_template.luau and the models' own part lists. NEVER RUN IN STUDIO YET.
+FireCars36's importer_template.luau and the models' own part lists. Run 2 Jan 2027: FINE, 202 parts.
 Upload the three <id>.glb files as Models and the 16 pictures of tex/, fill GLB and IDS. In Studio (Edit), M = loadstring(<this file>)():
 	print(M.look())    -- what misses
 	print(M.build())   -- builds the cars whose model and pictures are there
@@ -9,11 +9,11 @@ Upload the three <id>.glb files as Models and the 16 pictures of tex/, fill GLB 
 	print(M.undo())    -- all out again
 	print(M.done())    -- when the look is right ]]
 local M = {}
-local GLB = { police_hilux = 117094499935606, police_mark2 = 92505463616225, police_crown = 0 } -- <id>.glb
+local GLB = { police_hilux = 117094499935606, police_mark2 = 92505463616225, police_crown = 127125406741912 } -- <id>.glb
 local IDS = { -- tex/<set>_<picture>.png
 	hilux = { color = 80109713999936, normal = 77204545732131, rough = 109190368568002, metal = 84987352231032 },
 	mark2 = { color = 132768905248798, normal = 114849101295604, rough = 87406958222025, metal = 117797540851444 },
-	crown = { color = 0, normal = 0, rough = 0, metal = 0 },
+	crown = { color = 97623140886453, normal = 129975582016257, rough = 85589257696284, metal = 82633223151829 },
 	kit = { color = 99107355744310, normal = 107214453595087, rough = 94367719426307, metal = 114682585259916 }, -- (all police vehicles)
 }
 M.GLB, M.IDS = GLB, IDS
@@ -270,6 +270,11 @@ local function car(id)
 	end
 	src:Destroy()
 	shut.Parent, open.Parent = folder(), folder()
+	for _, mo in { shut, open } do -- (they came out Default after the build: set again when they stand in the folder)
+		for _, d in mo:GetDescendants() do
+			if d:IsA("MeshPart") then d.CollisionFidelity = Enum.CollisionFidelity.Box d.RenderFidelity = Enum.RenderFidelity.Precise end
+		end
+	end
 	return string.format("%s: %d parts, the model came turned by %d and %.3f times as big%s", id, #rows, turn, 1 / k, #bad > 0 and ". LOOK AT THE SIZE OF " .. table.concat(bad, ", ") or "")
 end
 function M.build()

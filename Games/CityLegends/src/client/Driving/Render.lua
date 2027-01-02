@@ -9,6 +9,7 @@ local HopData = require(game:GetService("ReplicatedStorage"):WaitForChild("Share
 local CarScreens = require(script.Parent.Parent:WaitForChild("CarScreens")) -- the screens, dash clocks and mirrors of your own car
 
 local TyreSound = require(script.Parent.Parent:WaitForChild("TyreSound"))
+local Render37 = require(script.Parent.Parent:WaitForChild("Render37")) :: any
 
 -- what a tyre rubs on: "asphalt", "concrete", "rough" (bricks, cobbles) or "loose" (grass, gravel). The road's own boxes are all made
 -- of the same stuff; tools/yangon/RoadKind31.luau wrote on them what the drawn road is (Concrete, or the attribute Gravel)
@@ -766,7 +767,8 @@ return function(E: any)
 			E.get_windDof().FocusDistance = 30
 			E.get_windDof().InFocusRadius = 90 - 40 * w
 		end
-		UI.setSpeedLines((s.wind or 0) * DF.WindStreaks * spd)
+		local drawn = Render37.speed(root, s.vel, (s.wind or 0) * spd)
+		UI.setSpeedLines(if drawn then 0 else (s.wind or 0) * DF.WindStreaks * spd)
 		setVignette(DF.Vignette * (s.wind or 0) * (if interior then 0.5 else 1) * spd)
 	end
 end
