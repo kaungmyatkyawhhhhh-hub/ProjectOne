@@ -331,6 +331,7 @@ local function siren(player: Player)
 	local on = if t and t.phase == "drive" and not player.Character and not car:GetAttribute("Parked") and not stopped(player) then true else nil
 	if car:GetAttribute("Siren") ~= on then
 		car:SetAttribute("Siren", on)
+		car:SetAttribute("Beacons", nil) -- (a new call: the switch on the dash starts again)
 	end
 end
 
@@ -438,6 +439,7 @@ function Work.init(c: any, payFn: (Player, number, string) -> number, rankFn: ((
 	ctx, pay = c, payFn
 	rankOf = rankFn or rankOf
 	push = ctx.remote("RemoteEvent", "WorkPush")
+	Calls.team = Config.Jobs.Crew == true
 	local ask: RemoteFunction = ctx.remote("RemoteFunction", "WorkCall")
 	ask.OnServerInvoke = call
 	Players.PlayerRemoving:Connect(function(player)

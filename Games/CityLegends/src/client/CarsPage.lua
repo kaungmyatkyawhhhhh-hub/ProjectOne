@@ -13,9 +13,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cars = require(Shared:WaitForChild("Cars"))
 local CarStats = require(Shared:WaitForChild("CarStats"))
 local Config = require(Shared:WaitForChild("Config"))
+local Strings = require(Shared:WaitForChild("Strings"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local MarketKit = require(script.Parent:WaitForChild("MarketKit"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
+local TeamCars = require(script.Parent:WaitForChild("TeamCars"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local CarsPage = {}
@@ -51,10 +53,11 @@ local function infoOf(id: string): Info?
 	return if UI.carInfo then UI.carInfo(id) :: any else nil
 end
 
-export type Callbacks = { drive: (string) -> (), close: (() -> ())?, buyCars: ((string?) -> ())? }
+export type Callbacks = { drive: (string) -> (), close: (() -> ())?, jobs: (() -> ())?, buyCars: ((string?) -> ())? }
 
 -- (31 Dec, rival video 2: a number that climbs and one empty case) what all your cars cost together, counted up when it grew
 local counted = 0
+local tab = "own" -- (the tab he left the page on)
 -- the empty place behind your cars: the dearest car at the dealer you can pay for, else the cheapest one you still save for
 local function nextCar(data: any): any
 	local have: { [string]: boolean } = {}
@@ -130,6 +133,25 @@ function CarsPage.show(data: any, callbacks: Callbacks, quiet: boolean?)
 		buy.Activated:Connect(function()
 			leave(callbacks.buyCars :: any)
 		end)
+	end
+
+	-- (2 Jan 2027, owner: "a team cars tab too") the tabs: your own cars, your team's
+	local tabH = q(76, 38)
+	for i, t in { "own", "team" } do
+		local b = Pack.button(if t == tab then "gold" else "dark", Strings.get("team.tab." .. t), q(28, 14), { Name = "Tab_" .. t, Position = UDim2.fromOffset((i - 1) * q(276, 142), 0), Size = UDim2.fromOffset(q(262, 135), tabH - q(14, 7)), ZIndex = 4, Parent = win.page })
+		b.Activated:Connect(function()
+			if t ~= tab then
+				Audio.click()
+				tab = t
+				CarsPage.show(data, callbacks, true)
+			end
+		end)
+	end
+	win.page = new("Frame", { Name = "Body", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, tabH), Size = UDim2.new(1, 0, 1, -tabH), ZIndex = 2, Parent = win.page })
+	win.h -= tabH
+	if tab == "team" then
+		TeamCars.fill(win, leave, callbacks.jobs)
+		return page
 	end
 
 	-- the cars, strongest first

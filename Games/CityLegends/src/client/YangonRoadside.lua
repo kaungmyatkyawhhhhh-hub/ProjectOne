@@ -953,6 +953,32 @@ local function wirePoints(a: Vector3, b: Vector3, sag: number): { Vector3 }
 	return out
 end
 
+-- (2 Jan 2027, seen at the fire station) a cable whose picture has not loaded yet is a thick white band: it waits for it
+local pictures: { [string]: any } = {} -- true = there, a list = these beams wait
+local function whenThere(beam: Beam)
+	local id = beam.Texture
+	local have = pictures[id]
+	if have == true then
+		return
+	end
+	beam.Enabled = false
+	if have then
+		table.insert(have, beam)
+		return
+	end
+	pictures[id] = { beam }
+	task.spawn(function()
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync({ beam })
+		end)
+		local list = pictures[id]
+		pictures[id] = true
+		for _, b in list do
+			b.Enabled = true
+		end
+	end)
+end
+
 -- a wire from a to b, unless it would touch something; returns its points when built
 local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: number, sagK: number, color: Color3?, tex: any?): { Vector3 }?
 	local wide = width
@@ -1019,6 +1045,9 @@ local function wire(holder: BasePart, sets, a: Vector3, b: Vector3, width: numbe
 		beam.TextureMode = Enum.TextureMode.Static
 		beam.TextureLength = width * 6
 		beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	end
+	if beam.Texture ~= "" then
+		whenThere(beam)
 	end
 	beam.LightInfluence = 1
 	beam.Segments = 8
@@ -2387,7 +2416,7 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 		local built: { [string]: Model | false } = {}
 		LampPools.usePlan(poles, chunks, CHUNK, built, junctions)
 		local prevAt, prevT, vel = nil, os.clock(), Vector3.zero
-		while true do
+		local function beat()
 			local q = if qualityScale then qualityScale() else 1
 			local full = q > 0.5
 			local load = if full then LOAD else LOAD * 0.7
@@ -2496,7 +2525,11 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 				if (os.clock() - t0) * 1000 > (if not fast then BUILD_MS elseif LowEnd.on then BUILD_MS_LOW else BUILD_MS_FAST) then
 					break
 				end
-				local r = buildChunk(ctx, key, chunks[key], folder, full)
+				local fine, r = pcall(buildChunk, ctx, key, chunks[key], folder, full)
+				if not fine then
+					warn("[CityLegends] roadside " .. key .. ": " .. tostring(r))
+					r = false
+				end
 				if r ~= nil then
 					built[key] = r
 					made += 1
@@ -2514,6 +2547,14 @@ function YangonRoadside.start(qualityScale: (() -> number)?)
 				end
 			end
 			task.wait(if made > 0 or fast then 0.05 else 0.25)
+		end
+		-- (2 Jan 2027) a phone that hangs for a moment ends the script with a timeout: then no lamp, pole or cable came any more
+		while true do
+			local fine, err = pcall(beat)
+			if not fine then
+				warn("[CityLegends] roadside: " .. tostring(err))
+				task.wait(1)
+			end
 		end
 	end)
 end

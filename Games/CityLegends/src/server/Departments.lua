@@ -3,7 +3,8 @@
 	Departments (server, 2 Jan 2027): the callsign of everybody at work for a department (shared/DepartmentData). He gets it when
 	his job begins, nobody else in this server has it, and it is free again when he leaves the job or the server. The number
 	comes from his user id, so he mostly finds the same one again. Nothing is saved.
-	Player attributes: Callsign ("FIRE 07"), Dept (the department's id), DeptRank (1 to 5; server/WorkWear dresses him by it).
+	Player attributes: Callsign ("FIRE 07"), Dept (the department's id), DeptRank (1 to 5; server/WorkWear dresses him by it),
+	RankJob, RankNow, RankShare (every job: its id, his rank, the way to the next 0..1; client/RankStrip shows them).
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -42,7 +43,7 @@ local function pick(player: Player, word: string): string?
 end
 
 -- his job and rank now (server/Jobs.lua, once a second and at every change; nil = no job). Gives back his callsign
-function Departments.sync(player: Player, job: string?, rank: number?): string?
+function Departments.sync(player: Player, job: string?, rank: number?, share: number?): string?
 	local row = if Config.Jobs.Departments and job then Data.Jobs[job] else nil
 	local h = has[player]
 	if h and (not row or h.call ~= row.call) then
@@ -57,6 +58,9 @@ function Departments.sync(player: Player, job: string?, rank: number?): string?
 	put(player, "Callsign", sign)
 	put(player, "Dept", if row then row.id else nil)
 	put(player, "DeptRank", if row then rank else nil)
+	put(player, "RankJob", if rank then job else nil)
+	put(player, "RankNow", rank)
+	put(player, "RankShare", if rank and share then math.floor(share * 1000 + 0.5) / 1000 else nil)
 	return sign
 end
 

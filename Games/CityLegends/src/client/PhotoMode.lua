@@ -21,6 +21,7 @@ local Lighting = game:GetService("Lighting")
 local UI = require(script.Parent:WaitForChild("UI"))
 local Pack = require(script.Parent:WaitForChild("PackKit"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
+local CarLamps = require(script.Parent:WaitForChild("CarLamps")) :: any
 local DayCycle = require(script.Parent:WaitForChild("DayCycle"))
 local LookFx = require(script.Parent:WaitForChild("LookFx"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd"))
@@ -38,6 +39,8 @@ local LENSES = { 20, 30, 45, 65, 85 }
 local SHOW = 4 -- seconds the buttons stay after the last touch
 local GAP = 1.2 -- studs between the camera and a wall
 local KEYS = "FilmKeys"
+local TILT = 200 -- degrees each way (owner, 2 Jan 2027: a wheel to turn the picture, "up to 200 degrees")
+local WHEEL = "rbxassetid://78246443056576" -- ui_tilt_wheel.png: a lens ring, a mark every 10 degrees, orange at level
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -246,6 +249,37 @@ local function setMode(mode: string)
 	end
 end
 
+-- (2 Jan 2027, owner's two videos: "our game need to match this much realism") at night every shot of theirs has one warm lamp
+-- high over the car and a cold dark around it. Ours was a black car: one warm light in front of it on the camera's side, high up
+-- like a street lamp, and it goes where the car goes. Only in a film, only at night, one light
+local function keyLight(from: Vector3)
+	local night = CarLamps.night()
+	local key = F.key
+	if night < 0.15 or not F.body.car or F.shot == "cabin" then
+		if key then
+			key.lamp.Enabled = false
+		end
+		return
+	end
+	if not key then
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.Transparency, p.Anchored = "FilmLamp", Vector3.one * 0.2, 1, true
+		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
+		local l = Instance.new("SpotLight")
+		l.Color, l.Angle, l.Range, l.Face, l.Shadows = Color3.fromRGB(255, 208, 156), 84, 46, Enum.NormalId.Front, not LowEnd.on
+		l.Parent = p
+		p.Parent = camera
+		key = { part = p, lamp = l }
+		F.key = key
+	end
+	local way = (from - F.base) * Vector3.new(1, 0, 1)
+	way = if way.Magnitude > 1 then way.Unit else F.fwd
+	local side = way:Cross(Vector3.yAxis) * F.side
+	key.part.CFrame = CFrame.lookAt(F.base + way * 9 + side * 9 + Vector3.new(0, 17, 0), F.base + Vector3.new(0, 1.5, 0))
+	key.lamp.Brightness = 5 * night
+	key.lamp.Enabled = true
+end
+
 local function aim(from: Vector3, look: Vector3, fov: number, roll: number, dist: number, turn: any)
 	camera.CameraType = Enum.CameraType.Scriptable
 	local cf = CFrame.lookAt(from, look)
@@ -258,6 +292,7 @@ local function aim(from: Vector3, look: Vector3, fov: number, roll: number, dist
 	camera.CFrame = cf
 	camera.Focus = CFrame.new(F.base)
 	camera.FieldOfView = fov
+	keyLight(from)
 	if F.dof then
 		F.dof.FocusDistance = dist
 		F.dof.InFocusRadius = if F.body.car then 12 else 5 -- (the whole car is sharp, whatever the lens)
@@ -389,6 +424,9 @@ function PhotoMode.close()
 			UI.touch.throttle, UI.touch.brake, UI.touch.steer = 0, 0, 0
 		end,
 		function()
+			if f.key then
+				f.key.part:Destroy()
+			end
 			for _, g in { f.gui, f.bars, f.dof } do
 				g:Destroy()
 			end
@@ -508,6 +546,69 @@ local function makePads(g: any)
 	end
 end
 
+-- the tilt wheel on the right: a finger or the mouse turns it round its middle, the picture leans along. It clicks every 10
+-- degrees and holds at level; two taps on the number = level again
+local function makeWheel(g: any)
+	local D = 168
+	local hold = Pack.scaled({ Name = "Tilt", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.34, 0), Size = UDim2.fromOffset(D, D), Parent = g })
+	local catch = new("ImageButton", { Name = "Catch", BackgroundTransparency = 1, AutoButtonColor = false, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = hold })
+	local ring = new("ImageLabel", { Name = "Ring", BackgroundTransparency = 1, Image = WHEEL, Size = UDim2.fromScale(1, 1), ZIndex = 1, Parent = hold })
+	local mark = Pack.icon("down", 20, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 6), ZIndex = 3, ImageColor3 = Color3.fromRGB(255, 150, 40), Parent = hold })
+	local number = Pack.text("0°", 24, 5, { Name = "Number", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.5, 0.3), ZIndex = 2, Parent = hold })
+	F.wheel, F.wheelRaw = hold, F.tilt
+	local clicked = 0
+	local function set(raw: number)
+		F.wheelRaw = math.clamp(raw, -TILT, TILT)
+		F.tilt = if math.abs(F.wheelRaw) < 3 then 0 else F.wheelRaw
+		ring.Rotation = F.tilt
+		number.Text = string.format("%d°", math.floor(F.tilt + 0.5))
+		number.TextColor3 = if F.tilt == 0 then Pack.WHITE else Color3.fromRGB(255, 176, 84)
+		local notch = math.round(F.tilt / 10)
+		if notch ~= clicked then
+			clicked = notch
+			Audio.play("RobTick", if notch == 0 then 0.5 else 0.22, if notch == 0 then 0.8 else 1.05 + math.random() * 0.1)
+		end
+	end
+	F.setTilt = set
+	local held: InputObject? = nil
+	local was, tapped = 0, 0
+	local function angle(input: InputObject): (number, number)
+		local d = Vector2.new(input.Position.X, input.Position.Y) - (catch.AbsolutePosition + catch.AbsoluteSize / 2)
+		return math.deg(math.atan2(d.Y, d.X)), d.Magnitude
+	end
+	catch.InputBegan:Connect(function(input: InputObject)
+		if held or (input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1) then
+			return
+		end
+		held = input
+		local off
+		was, off = angle(input)
+		if off < catch.AbsoluteSize.X * 0.27 then
+			if os.clock() - tapped < 0.4 then
+				set(0)
+			end
+			tapped = os.clock()
+		end
+		show()
+	end)
+	table.insert(F.conns, UserInputService.InputChanged:Connect(function(input)
+		if held and F and (input == held or (input.UserInputType == Enum.UserInputType.MouseMovement and held.UserInputType == Enum.UserInputType.MouseButton1)) then
+			local now, off = angle(input)
+			if off > catch.AbsoluteSize.X * 0.1 then -- (right in the middle there is no direction)
+				set(F.wheelRaw + (now - was + 180) % 360 - 180)
+			end
+			was = now
+			show()
+		end
+	end))
+	table.insert(F.conns, UserInputService.InputEnded:Connect(function(input)
+		if held and input == held then
+			held = nil
+		end
+	end))
+	mark.Name = "Mark"
+end
+
 local function build()
 	local touch = UI.isTouch
 	local g = new("ScreenGui", { Name = "PhotoMode", ResetOnSpawn = false, DisplayOrder = 50, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
@@ -583,10 +684,6 @@ local function build()
 		F.lens = LENSES[at % #LENSES + 1]
 		F.paint()
 	end)
-	local tiltBtn, tiltWord = button(tools, "dark", "TILT OFF", 104, function()
-		F.tilt = if F.tilt == 0 then 12 elseif F.tilt > 0 then -12 else 0
-		F.paint()
-	end)
 	local gyroBtn = button(tools, "dark", "PHONE CAM", 112, function()
 		F.gyro, F.gyro0 = not F.gyro, nil
 		F.paint()
@@ -601,6 +698,7 @@ local function build()
 		F.paint()
 	end)
 
+	makeWheel(g)
 	F.paint = function()
 		local free = F.mode == "free"
 		nextBtn.Visible = not free -- (the next button leads back to the shots)
@@ -611,16 +709,15 @@ local function build()
 		Pack.paint(autoBtn, if F.auto then "pick" else "dark")
 		timeWord.Text = if F.time == 0 then "TIME" else TIMES[F.time]:upper()
 		lensWord.Text = "FOV " .. math.floor(F.lens + 0.5)
-		tiltWord.Text = if F.tilt == 0 then "TILT OFF" elseif F.tilt > 0 then "TILT LEFT" else "TILT RIGHT"
-		Pack.paint(tiltBtn, if F.tilt ~= 0 then "pick" else "dark")
 		Pack.paint(gyroBtn, if F.gyro then "pick" else "dark")
 		blurWord.Text = if F.dof.Enabled then "BLUR ON" else "BLUR OFF"
 		Pack.paint(blurBtn, if F.dof.Enabled then "pick" else "dark")
 		wideWord.Text = if F.wide then "BARS ON" else "BARS OFF"
 		Pack.paint(wideBtn, if F.wide then "pick" else "dark")
-		autoBtn.Visible, lensBtn.Visible, tiltBtn.Visible = not free, free, free
+		autoBtn.Visible, lensBtn.Visible = not free, free
+		F.wheel.Visible = free and bar.Visible
 		gyroBtn.Visible = free and touch and UserInputService.GyroscopeEnabled == true
-		look.Size = UDim2.fromOffset(if gyroBtn.Visible then 658 elseif free then 544 else 452, H + 2 * EDGE)
+		look.Size = UDim2.fromOffset(if gyroBtn.Visible then 548 elseif free then 434 else 452, H + 2 * EDGE)
 		for _, art in F.pads or {} do
 			art.Visible = bar.Visible
 		end
@@ -641,13 +738,20 @@ end
 local function zoomBy(k: number)
 	F.dist = math.clamp(F.dist * k, 6, 90)
 end
+-- (the picture leans: a finger moves along what it sees)
+local function level(d: Vector2): Vector2
+	local t = math.rad(F.tilt)
+	return Vector2.new(d.X * math.cos(t) + d.Y * math.sin(t), d.Y * math.cos(t) - d.X * math.sin(t))
+end
 local function slideBy(d: Vector2)
+	d = level(d)
 	-- (never further than the car reaches: it can't get lost)
 	local k = F.dist * 0.0016
 	local most = math.max(F.body.nose, 3)
 	F.slide = Vector2.new(math.clamp(F.slide.X - d.X * k, -most, most), math.clamp(F.slide.Y + d.Y * k, -1.5, 4))
 end
 local function turnBy(d: Vector2)
+	d = level(d)
 	F.yaw -= d.X * 0.008
 	F.pitch = math.clamp(F.pitch + d.Y * 0.006, -0.15, 1.35)
 end

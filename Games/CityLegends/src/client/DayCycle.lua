@@ -250,6 +250,13 @@ local GOLD = table.freeze({ brightness = 3.7, exposure = 0.12, density = 0.1, ha
 -- (29 Dec, beside real lanes at noon) a real one: pale sky, soft bright shade without blue, ours: deep blue sky, dark blue shade
 local REAL_DAY = table.freeze({ brightness = 2.7, exposure = -0.05, density = 0.27, haze = 0.45, glare = 0.1,
 	ambient = Color3.fromRGB(132, 131, 130), outdoor = Color3.fromRGB(120, 125, 135), atmo = Color3.fromRGB(190, 207, 230), decay = Color3.fromRGB(128, 156, 196) }) -- (1 Jan 2027, judge 5: "the day is washed out", sky 227,235,237; was brightness 3.3, exposure 0.12, haze 1.3, outdoor 134,133,132, atmo 236,237,238, decay 208,212,217)
+-- (2 Jan 2027, owner: "our game need to match this much realism", two car clips of other Roblox games; the same shot tried in a Play)
+-- what made theirs look filmed: one strong sun, shade nearly black and a little blue, clear air, contrast. Cinematic and photo mode
+-- get all of it by day (FILM); driving gets darker shade only (DRIVE_SHADE), so the road and the cars ahead stay easy to see
+local FILM = table.freeze({ brightness = 5, exposure = -0.1, density = 0.16, haze = 0.1, con = 0.16, sat = 0.02, ambient = rgb(40, 45, 52), outdoor = rgb(58, 68, 84),
+	shiftTop = rgb(255, 226, 190), tint = rgb(255, 249, 240) })
+local FILM_SKY = 0.35 -- Lighting.EnvironmentDiffuseScale in that look
+local DRIVE_SHADE = table.freeze({ brightness = 3.9, con = 0.08, ambient = rgb(94, 97, 103), outdoor = rgb(100, 108, 122) })
 local YANGON_LOOK = false -- owner, 2026-11-16: Riviera (Monaco) light in Yangon too; true brings the warm hazy look back
 -- (2026-11-16, the street survey: Yangon's midday sky is pale and hazy, zenith about 150, 185, 220 with a near-white band
 -- at the horizon, not deep blue) more haze over the day, less glare
@@ -257,6 +264,19 @@ local YANGON_DAY_N = table.freeze({ haze = 1.7, density = 0.32, glare = 0.05 })
 
 -- the old map's grade (the place's ColorCorrection)
 local BASE_SAT, BASE_CON = 0.02, 0.12
+local function blend(k: any, want: any, part: number)
+	if part < 0.01 then
+		return
+	end
+	for key, v in want do
+		if type(v) == "number" then
+			local base = k[key] or (if key == "con" then BASE_CON else BASE_SAT)
+			k[key] = base + (v - base) * part
+		else
+			k[key] = k[key]:Lerp(v, part)
+		end
+	end
+end
 local BASE_SOFT, BASE_COVER = 0.12, 0.48
 local BASE_OFFSET = 0.12
 local BASE_CLOUD = Color3.fromRGB(236, 238, 242)
@@ -451,6 +471,7 @@ function DayCycle.start()
 	local lastNight = -1
 	local w = 0
 	local seat = 0 -- 1 in the driver's seat
+	local film = 0 -- 1 with the cinematic look by day
 	local indoors = 0 -- 0 outside .. 1 under a roof (no shadows only)
 	local lit = 0 -- 0 .. 1 in a lit room at night
 	-- the place's own sky (the old map) and the Riviera's three
@@ -615,6 +636,11 @@ function DayCycle.start()
 				end
 			end
 		end
+		-- (not in the rain: there is no hard sun then)
+		local clear = sunUp * (1 - gold) * w * (1 - Weather.level())
+		film += ((if LookFx.photo then clear else 0) - film) * 0.5
+		blend(k, DRIVE_SHADE, clear * (1 - film) * (1 - seat)) -- (the cabin keeps its light)
+		blend(k, FILM, film)
 		if cam then
 			indoors += ((if sunUp > 0 and underRoof(cam) then 1 else 0) - indoors) * 0.4
 			if indoors > 0.02 then
@@ -642,6 +668,9 @@ function DayCycle.start()
 		local diffuse = if look.Ambient == "High" or LookFx.photo then 1 else Config.Look.AmbientLow
 		diffuse += (1 - diffuse) * DayCycle.night(hour) -- (26 Dec) it dims the sky picture too: a phone's night sky was pure black
 		Lighting.EnvironmentDiffuseScale = diffuse * (1 - (1 - YANGON_SKY_FILL) * mid) * (1 - SUN_PUNCH.skyFill * sunUp)
+		if film > 0.01 then
+			Lighting.EnvironmentDiffuseScale += (FILM_SKY - Lighting.EnvironmentDiffuseScale) * film
+		end
 		-- from high up (the menu's circle over the plaza, photo mode) the street haze lay over the whole city like blue fog
 		local high = if cam then math.clamp((cam.CFrame.Position.Y - 220) / 200, 0, 1) else 0
 		k.haze *= 1 - 0.52 * high

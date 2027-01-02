@@ -273,7 +273,10 @@ local function dress(p: BasePart, q: number)
 		d = { color = p.Color, sa = sa, saColor = if sa then sa.Color else nil, k = k, variant = p.MaterialVariant }
 		dressed[p] = d
 	end
-	local dark = 1 - d.k * q * (if Lighting.ClockTime > 18 or Lighting.ClockTime < 6 then 0.2 else 1) -- (2 Jan 2027: at night the wet road was a black hole)
+	-- (2 Jan 2027: at night the wet road was a black hole: a mirror of a black sky. The asphalt gets lighter instead: the stones show in
+	-- the headlights and the lamps still draw their long streaks; seen in a Play beside the dry road)
+	local night = Lighting.ClockTime > 18 or Lighting.ClockTime < 6
+	local dark = if not night then 1 - d.k * q elseif d.variant == "YgnRoadAsphalt" then 1 + 0.4 * q else 1 - 0.2 * d.k * q
 	local sa, c = d.sa, d.saColor
 	if sa and c then
 		sa.Color = Color3.new(c.R * dark, c.G * dark, c.B * dark)
@@ -434,6 +437,11 @@ function Weather.setBaseLighting(t: { density: number, haze: number, atmoColor: 
 		b.cover = t.cover
 	end
 	applyMood(if wet then wet.Value else 0)
+end
+
+-- 0 dry .. 1 full rain (DayCycle: no hard sun in the rain)
+function Weather.level(): number
+	return if wet then wet.Value else 0
 end
 
 function Weather.isRaining(): boolean

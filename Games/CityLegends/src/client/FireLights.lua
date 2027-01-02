@@ -7,6 +7,7 @@
 	The old red van (no model yet) has no beacons: it has the siren only.
 ]]
 local Players = game:GetService("Players")
+local JobRules = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("JobRules"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
 local CarLamps = require(script.Parent:WaitForChild("CarLamps"))
 local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
@@ -109,7 +110,7 @@ function FireLights.step()
 	local near: Model?, nearD, nearSide = nil, GLOW_FROM, 1
 	for _, m in if folder then folder:GetChildren() else {} do
 		if m:IsA("Model") and m:GetAttribute("JobCar") == "fire" then
-			local on = m:GetAttribute("Siren") == true
+			local on = JobRules.beacons(m)
 			local c = cars[m]
 			if not c and on then
 				c = { on = false, odd = math.random() < 0.5, skin = nil, lookAt = 0, parts = { {}, {} }, siren = nil } -- (each car on its own beat)
@@ -119,7 +120,7 @@ function FireLights.step()
 				find(m, c)
 				local left = phase ~= c.odd
 				paint(c, on and left, on and not left)
-				siren(m, c, on)
+				siren(m, c, on and m:GetAttribute("Siren") == true) -- (by the switch: the lights alone)
 				c.on = on
 				local root = m.PrimaryPart
 				local d = if on and root and c.parts[1][1] then (root.Position - eye).Magnitude else math.huge

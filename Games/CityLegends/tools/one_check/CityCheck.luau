@@ -246,6 +246,14 @@ function Check.run(kit: Folder, mode: string, opts: any, id: number, cut: boolea
 		MAY_NAME[KEEP] = true -- (this run's own lock)
 		Check.place(b)
 		MAY_NAME[KEEP] = nil
+		-- (2 Jan: building The Central's outside again had put the painted shop windows back before its real rooms)
+		local central = workspace:FindFirstChild("Central31", true)
+		if central then
+			for name, id in { GLA = "120488207803616", SGN = "97647909410716" } do
+				local m = central:FindFirstChild(name)
+				b.want(m and string.find(m.MeshId, id, 1, true), "The Central: " .. name .. " is the closed shell, its rooms can't be seen from the street")
+			end
+		end
 		-- (2 Jan: the copy with opening doors had lost pictures in nine cars: bare white plastic in the SVJ's cabin)
 		local CM = game.ReplicatedStorage.CarModels
 		for _, twin in CM:GetChildren() do

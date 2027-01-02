@@ -787,6 +787,18 @@ function UI.buildTouchControls()
 	-- the lamp mode as one letter in the corner (A auto, L low, H high) and as the drawing's colour (setLampMode)
 	lampMark = Pack.text("", 12, 3, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -2, 1, -2), Size = UDim2.fromOffset(14, 14), ZIndex = 3, Parent = lampButton })
 	small("radio", 92, key(Enum.KeyCode.R))
+	-- (2 Jan 2027) the emergency lights' switch of a police or fire car, right of ••• (client/EmergencySwitch)
+	local siren = touchButton(icons, "Siren", at(184, 0), UDim2.fromOffset(42, 44), "tile", function()
+		if UI.onSiren then
+			UI.onSiren()
+		end
+	end, noop)
+	siren.Visible = false
+	local sirenIcon = drawOn(siren, "siren", 24)
+	UI.setSiren = function(here: boolean, on: boolean)
+		siren.Visible = here
+		sirenIcon.ImageColor3 = if on then Color3.fromRGB(255, 84, 70) else Pack.WHITE
+	end
 	local moreBtn = small("dots", 138, noop)
 	local shutX = Pack.piece("x", nil, { Name = "Shut", Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 5, Parent = moreBtn }) -- (the windows' red cross, while the menu is open)
 
@@ -1204,7 +1216,7 @@ local function buildCarStrip(wallet: any)
 	local lvl = Pack.text("", if touch then 11.5 else 20, if touch then 3.4 else 5.5, { TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(gap, if touch then -5 else -7), Size = UDim2.new(1, -gap, 0.6, 0), Parent = strip })
 	local _, fill = Pack.bar({ Position = UDim2.new(0, gap, 1, if touch then -5 else -9), Size = UDim2.new(1, -gap, 0, if touch then 5 else 9), Parent = strip }, if touch then 1.6 else 3)
 	carStripSet = function(info: { [string]: any }?)
-		strip.Visible = info ~= nil
+		strip.Visible = info ~= nil and not UI.rankShown -- (at work your rank stands there: client/RankStrip)
 		if not info then
 			return
 		end

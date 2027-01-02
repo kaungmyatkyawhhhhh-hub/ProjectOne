@@ -43,9 +43,9 @@ local five = {}
 for i = 11, 15 do five[#five + 1] = person(i, true) end
 got = arrest(person(4), five, 2, 15000)
 local sum, stars = 0, true
-for _, x in ipairs(got) do sum = sum + x.share stars = stars and x.base == CD.ArrestPay[2] end
+for _, x in ipairs(got) do sum = sum + x.share stars = stars and x.base >= CD.ArrestPay[2] and x.base <= CD.ArrestPay[2] * 1.76 end -- (2 Jan 2027: colleagues near = up to 75% more, CrewData)
 check("cheat", "five officers: one 25% between them, never more than the bag held", #got == 5 and sum == 3750, money(sum) .. " of $15,000")
-check("honest", "five officers: star pay for each", stars)
+check("honest", "five officers: star pay for each, with the team bonus", stars)
 
 -- the friend, again and again for an hour
 R.now = R.now + 3601

@@ -148,7 +148,8 @@ function Flames.clear()
 	table.clear(lastHp)
 end
 
-local function light(places: { Vector3 }, what: string)
+local BLUE = ColorSequence.new(Color3.fromRGB(150, 205, 255), Color3.fromRGB(40, 110, 255))
+local function light(places: { Vector3 }, what: string, big: boolean?)
 	local p = part("WorkFire", CFrame.new(places[1]))
 	box = p
 	for i, at in places do
@@ -157,7 +158,7 @@ local function light(places: { Vector3 }, what: string)
 		a.WorldPosition = at + Vector3.new(0, 0.3, 0)
 		local cable = what == "cable"
 		list[i] = { hp = 1, fire = emitter(a, "fire_main.dds", {
-			Color = if cable then ColorSequence.new(Color3.fromRGB(160, 210, 255), Color3.fromRGB(255, 140, 40)) else Flames.HOT,
+			Color = if big then (if i % 2 == 1 then Flames.HOT else BLUE) elseif cable then ColorSequence.new(Color3.fromRGB(160, 210, 255), Color3.fromRGB(255, 140, 40)) else Flames.HOT,
 			LightEmission = 0.45, LightInfluence = 0, Brightness = 2.2, Rate = 34, Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(6, 11),
 			SpreadAngle = Vector2.new(14, 14), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Size = Flames.size(1), Squash = Flames.TALL, Transparency = Flames.THIN,
 		}) }
@@ -204,13 +205,15 @@ function Flames.show(v: any)
 		Flames.clear()
 		return
 	end
-	local at = if v.phase == "fight" then v.at else around(v.pos)
+	local at = if v.phase == "fight" then v.at else v.far or around(v.pos)
 	local k = at[2]
 	if key ~= k then
 		Flames.clear()
 		key = k
-		light(at, v.what)
+		light(at, v.what, v.big)
 		Flames.pos = v.pos
+	end
+	if v.gas and not gas then
 		local src = if v.gas then Pad.kitPart("Bottle") else nil
 		if src then
 			local p = src:Clone()

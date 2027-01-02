@@ -22,7 +22,7 @@ type Ask = (string, any, ((any) -> ())?) -> ()
 -- the fire: the tank and what is saved (the tools: the item bar)
 ---------------------------------------------------------------------
 Pads.hose = false -- held now (client/WorkWorld sends where he aims and draws the jet)
-local hasGas = false
+local hasGas, isBig = false, false
 local tankFill: any, tankWord: any, savedWord: any = nil, nil, nil
 
 function Pads.fire(v: any, ask: Ask)
@@ -32,7 +32,7 @@ function Pads.fire(v: any, ask: Ask)
 		Pad.clear()
 		Pad.low(true)
 		if v.phase == "drive" then
-			Pad.say("work.fire.go", Pad.AMBER)
+			Pad.say(if v.big then "work.fire.goBig" else "work.fire.go", Pad.AMBER)
 		else
 			Pad.say("work.wait")
 		end
@@ -50,7 +50,8 @@ function Pads.fire(v: any, ask: Ask)
 	local phone = UI.isTouch and v.tool ~= nil
 	local spray = if phone then 56 else 0
 	Pad.low(false, Pad.HEAD + high + (if phone then spray + m else 0) + q(8, 4))
-	Pad.say(if v.tool then "work.fire.aim" else "work.fire." .. v.what, if v.tool then nil else Pad.AMBER)
+	isBig = v.big == true
+	Pad.say(if isBig then "work.fire.big" elseif v.tool then "work.fire.aim" else "work.fire." .. v.what, if v.tool then nil else Pad.AMBER)
 	local sw = q(190, 104)
 	savedWord = Pack.text("100%", q(30, 17), q(7, 4), { TextColor3 = Pad.GREEN, Position = UDim2.fromOffset(m, 0), Size = UDim2.fromOffset(sw, high), ZIndex = 14, Parent = body })
 	local x = m * 2 + sw
@@ -94,7 +95,7 @@ function Pads.flames(m: any)
 			Pad.say("work.fire.gas", Pad.RED)
 		elseif m.tank > 30 then
 			saidDry = false
-			Pad.say("work.fire.aim")
+			Pad.say(if isBig then "work.fire.big" else "work.fire.aim")
 		end
 	end
 end

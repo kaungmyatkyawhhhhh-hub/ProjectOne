@@ -856,7 +856,7 @@ local function buildDuelPill()
 	b.Activated:Connect(challenge)
 	duelPill, duelWord = b, word
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and input.KeyCode == Enum.KeyCode.U and b.Visible then
+		if not processed and input.KeyCode == Enum.KeyCode.U and b.Visible and not UI.emergencyCar then
 			challenge()
 		end
 	end)

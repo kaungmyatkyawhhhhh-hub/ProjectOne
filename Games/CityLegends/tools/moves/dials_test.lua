@@ -192,7 +192,13 @@ local function sit(car)
 		p:SetAttribute("Style", style)
 		d.dashPanel = p
 		DashGauges.setUnits("kmh")
+		DashGauges.build(p) -- (the last drive's drawing, frozen: 2 Jan 2027, owner saw it under the new one)
 		d.dashUpdate = DashGauges.build(p)
+		local n = 0
+		for _, o in p:GetChildren() do
+			n += if o:IsA("SurfaceGui") then 1 else 0
+		end
+		check(n == 1, "%d dashboards on one panel after getting in twice", n)
 	end
 	if car == "nisun_r34" then
 		local p = part("DashMfd", model)

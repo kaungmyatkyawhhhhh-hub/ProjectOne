@@ -25,9 +25,11 @@ local ROWS: { Row } = {
 	{ keys = { K.V }, word = "V", icon = "camera" },
 	{ keys = { K.L }, word = "L", icon = "light" },
 	{ keys = { K.R }, word = "R", icon = "radio" },
+	{ keys = { K.U }, word = "U", icon = "siren", when = "siren" }, -- (a police or fire car's emergency lights)
 	{ keys = { K.M }, word = "M", icon = "gearbox", when = "gears" },
 	{ keys = { K.Q, K.E }, word = "Q E", icon = "gear", when = "manual" },
 	{ keys = { K.G }, word = "G", icon = "cars" },
+	{ keys = { K.J }, word = "J", icon = "player", when = "team" }, -- (the department's radio: only with a colleague here)
 }
 local HIGH, WIDE = 27, 96 -- drawing px on a 900 px high screen
 local OVER_DIAL = 296 -- from the bottom edge to the lowest row (the corner over the round dial is free)
@@ -79,13 +81,16 @@ function KeyList.start(o: { info: () -> { [string]: boolean }?, hidden: () -> bo
 		list.Visible = true
 		-- (the round map can stand over the dial: then the list stands beside the map)
 		local corner = if o.mapLow() then 262 else 0
-		local now = (if info.nitro then "n" else "") .. (if info.manual then "m" else "") .. (if info.electric then "e" else "") .. corner .. Pack.scaleNow()
+		local team = (require(script.Parent:WaitForChild("CrewClient")) :: any).mates()
+		local now = (if team then "t" else "") .. (if UI.emergencyCar then "s" else "") .. (if info.nitro then "n" else "") .. (if info.manual then "m" else "") .. (if info.electric then "e" else "") .. corner .. Pack.scaleNow()
 		if now == was then
 			return
 		end
 		was = now
 		info.gears = not info.electric
 		info.manual = info.manual and not info.electric
+		info.team = team
+		info.siren = UI.emergencyCar == true
 		local y, last = 0, nil :: any
 		for _, m in made do
 			local on = m.row.when == nil or info[m.row.when] == true

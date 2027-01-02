@@ -907,6 +907,15 @@ end)
 startStep("Work", function()
 	require(script.Parent:WaitForChild("WorkClient")).init() -- (1 Jan 2027) the hands-on jobs: cafe, electrician, firefighter, cleaner, car dealer
 end)
+startStep("Crew", function()
+	require(script.Parent:WaitForChild("CrewClient")).init() -- (2 Jan 2027) the radio of your department
+end)
+startStep("RankStrip", function()
+	require(script.Parent:WaitForChild("RankStrip")).init() -- (2 Jan 2027) your callsign and rank at work
+end)
+startStep("EmergencySwitch", function()
+	require(script.Parent:WaitForChild("EmergencySwitch")).init() -- (2 Jan 2027) the red switch on a police or fire car's dash
+end)
 startStep("Jobs", function()
 	require(script.Parent:WaitForChild("JobsClient")).init() -- the Job Center screen, the job bar, job targets (2026-11-18)
 end)
@@ -1227,6 +1236,9 @@ local function openGarage(fromMenu: boolean)
 		end,
 		-- (24 Dec) the HUD has no DEALER button any more: MY CARS leads there. Not from the start screen: the
 		-- dealer menu needs you in the world to come back to
+		jobs = function() -- (the TEAM CARS tab, without a team)
+			UI.onJobsButton()
+		end,
 		buyCars = if Driving.isDriving() or OnFoot.active
 			then function(id: string?)
 				if UI.onDealerButton then

@@ -29,9 +29,9 @@ do local mt2 = getmetatable(kit) local was = mt2.__index mt2.__index = function(
 dofile(arg[3]) print(bad == 0 and "ALL GOOD" or bad .. " FAILED") os.exit(bad == 0 and 0 or 1, true)
 '''
 with tempfile.TemporaryDirectory() as d:
-    for f in glob.glob(SRC + '/shared/*.lua') + glob.glob(SRC + '/client/*.lua') + [SRC + '/server/Places.lua', SRC + '/server/WorkJanitor.lua']:
+    for f in glob.glob(SRC + '/shared/*.lua') + glob.glob(SRC + '/client/*.lua') + [SRC + '/server/Places.lua', SRC + '/server/WorkJanitor.lua', SRC + '/server/Crew.lua']:
         n = os.path.basename(f)[:-4]
         if '.' not in n and os.path.getsize(f) < 260000: open(os.path.join(d, n + '.lua'), 'w', encoding='utf-8').write(luau.convert(open(f, encoding='utf-8').read(), n)[0])
     open(os.path.join(d, '_head.lua'), 'w').write(HEAD)
-    for t in ('test_places', 'test_client'): print('==', t, flush=True); bad |= subprocess.call(['lua', os.path.join(d, '_head.lua'), d, os.path.join(UP, 'roblox.lua'), os.path.join(H, t + '.lua'), t])
+    for t in ('test_places', 'test_client', 'test_crew'): print('==', t, flush=True); bad |= subprocess.call(['lua', os.path.join(d, '_head.lua'), d, os.path.join(UP, 'roblox.lua'), os.path.join(H, t + '.lua'), t])
 sys.exit(bad)

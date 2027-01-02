@@ -123,9 +123,9 @@ Config.CarJobs = { On = false } -- (off: the owner, 26 Dec: "Not fun")
 Config.KnockPoles = true -- (27 Dec) cars knock over street lamps, poles, signs and trees, only a picture (client/Knock, shared/KnockData)
 Config.LivingMap = true -- (26 Dec) birds, leaves, wind, night sound; false = off, the old wind sound plays
 Config.RoadWear = true -- (27 Dec) patches, cracks, wheel bands on main roads
--- On: in Studio only until the rating form is answered; then true (workspace attribute GunsOff: test it as players have it now)
+-- On: for everybody (2 Jan 2027, owner: the rating form is done and Roblox said yes); the workspace attribute GunsOff switches them off in a test
 -- Cuffs: the police's handcuffs work without the guns (29 Dec, owner: "as a police, i dont have guns or handcuffs"): the arrest was live already
-Config.Guns = { On = game:GetService("RunService"):IsStudio() and not workspace:GetAttribute("GunsOff"), Cuffs = true }
+Config.Guns = { On = not workspace:GetAttribute("GunsOff"), Cuffs = true }
 Config.Punch = true -- F on foot (shared/PunchData, server/Punch, client/Punch); false: F only gets you in a car
 Config.Robberies = {
 	Locks = true, -- the hand games (off: hold the button, as before)
@@ -2046,6 +2046,7 @@ Config.Jobs = (function()
 	end
 	local t = {
 		On = true,
+		Crew = true, -- (2 Jan 2027) the big fire, pay for working together, the radio (shared/CrewData); false = everybody for himself
 		Departments = true, -- (2 Jan 2027) callsign, rank on the tag, clothes by rank (shared/DepartmentData); false = as before
 		-- the Job Center kiosk on Myanmar Plaza's forecourt, facing Kabar Aye Pagoda Road (spawn is just south)
 		Center = CFrame.lookAt(v(34767, 40.8, 27563), v(34740, 40.8, 27585)),

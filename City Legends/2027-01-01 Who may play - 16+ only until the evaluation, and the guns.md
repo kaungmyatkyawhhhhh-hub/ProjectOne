@@ -21,3 +21,4 @@ Progress: Creator Hub > Myanmar City > Publish Settings > Manage Audience. Only 
 - Guns on = violence against people with real-world weapons, in every robbery: that is **repeated**, not occasional. Jailbreak says the same about itself.
 - "Mild" is still allowed for every age, so guns cost no players.
 - Rule: an update that changes an answer needs the form sent again. So: first change "how often" to repeated/frequent and send the form, then `Config.Guns.On = true`, then publish. Until then guns stay off for players.
+- **2 Jan 2027, decided by the owner:** the form was sent again, a Roblox employee said the answer we have is right (Violence: Occasional/Mild), so **guns are ON** (`Config.Guns.On = true`). Jailbreak's public label says Repeated/Mild. Do not ask again.

@@ -41,6 +41,7 @@ export type Sign = {
 	rob: string?, -- "open" | "busy" | "closed"
 	opens: number?,
 	kind: string?,
+	big: boolean?, -- the one big fire of the city
 	hot: boolean?, -- it goes on right now and is yours to end: a red light that beats
 	mine: boolean?, -- your home, your job: a gold light, like your arrow
 	live: (() -> Vector3?)?, -- it drives: where it is this moment, nil = gone. Who follows it keeps this, not the place
@@ -184,11 +185,31 @@ end
 -- (2 Jan 2027, owner: "they can just see where there is fire happening rn in the map") what burns, what is dark: server/WorkCalls
 -- keeps them; on the map of the crew only
 local function calls(list: { Sign }, job: string?)
-	local folder = if job == "fire" or job == "epc" then ReplicatedStorage:FindFirstChild("CityCalls") else nil
+	local folder = ReplicatedStorage:FindFirstChild("CityCalls")
 	for _, c in if folder then folder:GetChildren() else {} do
 		local at = c:GetAttribute("At")
-		if c:GetAttribute("Job") == job and typeof(at) == "Vector3" then
-			local s = own("call:" .. c.Name, job :: string, Strings.get("mapw." .. job :: string), at, 3)
+		local big = c:GetAttribute("Big") == true
+		if (c:GetAttribute("Job") == job or big) and typeof(at) == "Vector3" then
+			-- (the big fire is on everybody's map; it beats for the firefighters)
+			local what: string = if big then "fire" else job :: string
+			local s = own("call:" .. c.Name, what, Strings.get(if big then "mapw.bigFire" else "mapw." .. what), at, if big then 2 else 3)
+			s.hot = what == job
+			s.big = big
+			table.insert(list, s)
+		end
+	end
+end
+-- a colleague called on the radio (client/CrewClient): where he was, until `untilAt` (os.clock); at = nil: gone
+local crew: { [string]: { name: string, at: Vector3, untilAt: number } } = {}
+function MapSigns.crew(user: number, name: string, at: Vector3?, untilAt: number)
+	crew["crew:" .. user] = if at then { name = name, at = at, untilAt = untilAt } else nil
+end
+local function colleagues(list: { Sign })
+	for id, c in crew do
+		if os.clock() > c.untilAt then
+			crew[id] = nil
+		else
+			local s = own(id, "pin", c.name, c.at, 2)
 			s.hot = true
 			table.insert(list, s)
 		end
@@ -220,6 +241,7 @@ function MapSigns.list(): { Sign }
 	end
 	local job = MapSigns.jobNow()
 	calls(list, job)
+	colleagues(list)
 	local at = if job then JobPlace.at(job) else nil
 	if job and at and job ~= "police" and job ~= "fire" and job ~= "epc" then -- (the station has its sign; a flame = a fire, nothing else)
 		local name = job
@@ -251,6 +273,11 @@ local WORD: { [string]: string } = {
 	fire = "fire", epc = "epc", camera = "camera", ramp = "ramp", board = "board", park = "park",
 }
 function MapSigns.word(s: Sign): string?
+	if s.big then
+		return Strings.get("mapw.bigFire")
+	elseif s.icon == "pin" and s.hot then
+		return s.name
+	end
 	local w = WORD[s.icon]
 	if s.id == "job" then
 		return Strings.get("mapw.job")

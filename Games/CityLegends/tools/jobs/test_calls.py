@@ -11,7 +11,7 @@ local store = Instance.new("Folder") rawset(store, "WaitForChild", function() re
 dofile(arg[3])
 '''
 with tempfile.TemporaryDirectory() as d:
-    for f in ('shared/WorkData', 'shared/WorkSpots', 'shared/WorkRules', 'server/WorkCalls', 'server/WorkFire', 'server/WorkEpc'):
+    for f in ('shared/WorkData', 'shared/WorkSpots', 'shared/WorkRules', 'server/WorkCalls', 'server/WorkFire', 'server/WorkEpc', 'shared/CrewData'):
         n = f.split('/')[1]; open(os.path.join(d, n + '.lua'), 'w', encoding='utf-8').write(luau.convert(open(f'{SRC}/{f}.lua', encoding='utf-8').read(), n)[0])
     open(os.path.join(d, '_h.lua'), 'w').write(HEAD)
     sys.exit(subprocess.call(['lua', os.path.join(d, '_h.lua'), d, os.path.join(UP, 'roblox.lua'), os.path.join(H, 'test_calls.lua')], timeout=50))

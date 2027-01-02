@@ -11,6 +11,8 @@ local Data = require(Shared:WaitForChild("WorkData"))
 local D = Data.fire
 local Rules = require(Shared:WaitForChild("WorkRules"))
 local Calls = require(script.Parent:WaitForChild("WorkCalls"))
+local Crew = require(Shared:WaitForChild("CrewData"))
+local B = Crew.Big
 
 local Fire = {}
 
@@ -25,11 +27,12 @@ function Fire.new(w: any, e: any)
 end
 
 -- the flames: a big one in the middle, the others round it
-function Fire.places(pos: Vector3, turn: number): { Vector3 }
+function Fire.places(pos: Vector3, turn: number, big: boolean?): { Vector3 }
 	local list = { pos }
-	for i = 1, D.Flames - 1 do
-		local a = turn + i * 2 * math.pi / (D.Flames - 1)
-		local r = D.Ring * (if i % 2 == 0 then 0.7 else 1)
+	local n, ring = if big then B.Flames else D.Flames, if big then B.Ring else D.Ring
+	for i = 1, n - 1 do
+		local a = turn + i * 2 * math.pi / (n - 1)
+		local r = ring * (if i % 2 == 0 then 0.7 else 1)
 		table.insert(list, pos + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r))
 	end
 	return list
@@ -64,7 +67,19 @@ local function put(w: any, e: any)
 	w.spray = nil
 	if c.done == "out" and saved > 0 then
 		local share = math.clamp(t.helped / D.Helped, 0.25, 1)
-		e.pay((D.Pay.base + D.Pay.far * math.min(t.far, D.Near[2]) + D.Pay.saved * saved) * share, "work.fire.done")
+		-- (shared/CrewData: a part more for each colleague who really helped; the big one is worth more)
+		local people = 1
+		if Calls.team then
+			for other, secs in c.f.team do
+				people += if other ~= w and secs >= B.Least then 1 else 0
+			end
+			share *= Crew.bonus(people)
+		end
+		local worth = (D.Pay.base + D.Pay.far * math.min(t.far, D.Near[2]) + D.Pay.saved * saved) * (if c.big then B.Pay else 1)
+		if people > 1 then
+			e.send({ kind = "team", people = people, more = math.floor((Crew.bonus(people) - 1) * 100 + 0.5) })
+		end
+		e.pay(worth * share, "work.fire.done")
 	else
 		e.send({ kind = "lost" })
 	end
@@ -73,13 +88,20 @@ end
 
 -- the first one there: the fire gets its flames. They belong to the fire, not to him
 local function kindle(c: any, e: any)
-	local f: any = { at = Fire.places(c.spot.pos, 0), hp = {}, again = {}, burnt = 0, last = e.now, bangs = 0, heat = 0 }
-	for i = 1, D.Flames do
+	local f: any = { at = Fire.places(c.spot.pos, 0, c.big), hp = {}, again = {}, burnt = 0, last = e.now, bangs = 0, heat = 0, team = {}, active = {} }
+	for i = 1, #f.at do
 		f.hp[i] = if i == 1 then 1 else 0.75
 	end
-	if e.roll(1, 10) <= D.Gas.inTen then -- (on the far side of the flames, a little out of them)
+	if c.big or e.roll(1, 10) <= D.Gas.inTen then -- (on the far side of the flames, a little out of them)
 		local out = Vector3.new(c.spot.pos.X - e.pos.X, 0, c.spot.pos.Z - e.pos.Z)
-		f.gas, f.heat = c.spot.pos + (if out.Magnitude > 1 then out.Unit else Vector3.xAxis) * (D.Ring + 3), 0.1
+		f.gas, f.heat = c.spot.pos + (if out.Magnitude > 1 then out.Unit else Vector3.xAxis) * ((if c.big then B.Ring else D.Ring) + 3), 0.1
+	end
+	-- (the big one: every other flame is the other kind)
+	if c.big then
+		f.right = {}
+		for i = 1, #f.at do
+			f.right[i] = if i % 2 == 1 then "water" else "powder"
+		end
 	end
 	c.f = f
 end
@@ -123,6 +145,14 @@ function Fire.step(w: any, e: any): boolean
 	local dt = e.dt
 	local grow = math.clamp(e.now - f.last, 0, 0.5) -- (since anybody looked last: two at one fire don't make it burn twice as fast)
 	f.last, c.seen = e.now, e.now
+	-- (the big one waits for nobody: one man alone has more time for it)
+	if c.big then
+		local men = 0
+		for other, at in f.active do
+			men += if other ~= w and e.now - at < B.Active then 1 else 0
+		end
+		grow *= if men > 0 then 1 else B.Alone
+	end
 	local s = w.spray
 	local hit = nil
 	t.on = false
@@ -131,17 +161,18 @@ function Fire.step(w: any, e: any): boolean
 		t.tank = math.max(0, t.tank - D.Use * dt)
 		local marks = if f.gas then table.clone(f.at) else f.at
 		if f.gas then
-			marks[D.Flames + 1] = f.gas
+			marks[#f.at + 1] = f.gas
 		end
 		hit = Rules.aim(e.pos + Vector3.new(0, 1.5, 0), s.dir, marks, D.Reach[1], D.Reach[2])
 	elseif e.pos and e.car and Rules.flat(e.pos, e.car) < D.FillAt then
 		t.tank = math.min(D.Tank, t.tank + D.Fill * dt)
 	end
 	if f.gas then
-		local cools = hit == D.Flames + 1 and t.tool == "water"
+		local cools = hit == #f.at + 1 and t.tool == "water"
 		f.heat = math.max(0, f.heat + (if cools then -D.Gas.cool * dt else D.Gas.heat * grow))
 		if cools then
 			t.helped += dt
+			f.team[w], f.active[w] = t.helped, e.now
 		end
 		if f.heat >= 1 then
 			f.gas = nil
@@ -156,18 +187,19 @@ function Fire.step(w: any, e: any): boolean
 		t.bangs = f.bangs
 		e.send({ kind = "gasbang" })
 	end
-	if hit == D.Flames + 1 then
+	if hit == #f.at + 1 then
 		hit = nil
 	end
-	t.wrong = hit ~= nil and t.tool ~= D.Right[t.kind]
+	t.wrong = hit ~= nil and t.tool ~= (if f.right then f.right[hit] else D.Right[t.kind])
 	if hit and not t.wrong and f.hp[hit] > 0 then
 		t.helped += dt
+		f.team[w], f.active[w] = t.helped, e.now
 	end
 	local big, sum = false, 0
 	for i, hp in f.hp do
 		if hp > 0 then
 			if i == hit then
-				hp += if t.wrong then D.Feed * dt else -D.Out * dt
+				hp += if t.wrong then D.Feed * dt else -D.Out * (if c.big then B.Tough else 1) * dt
 			else
 				hp += D.Grow * grow
 			end
@@ -188,13 +220,16 @@ function Fire.step(w: any, e: any): boolean
 			end
 		end
 	end
-	f.burnt += D.Burn * sum / D.Flames * grow
+	f.burnt += D.Burn * sum / #f.at * grow
 	if sum <= 0 or f.burnt >= 100 then
-		Calls.close(c, if sum <= 0 then "out" else "burnt")
+		Calls.close(c, if sum <= 0 then "out" else "burnt", e.now)
+		if c.big then
+			Calls.dark(c.spot.pos, e.now)
+		end
 		put(w, e)
 		return true
 	end
-	local size = math.ceil(sum / D.Flames * 4) / 4 -- (what the others in the street see of it: client/CityFires)
+	local size = math.ceil(sum / #f.at * 4) / 4 -- (what the others in the street see of it: client/CityFires)
 	if f.size ~= size then
 		f.size = size
 		c.node:SetAttribute("Hp", size)
@@ -211,7 +246,8 @@ end
 function Fire.view(w: any): any
 	local t = w.task
 	local f = if t.phase == "fight" then t.call.f else nil
-	return { phase = t.phase, pos = t.pos, what = t.kind, call = t.call and t.call.id, at = f and f.at, tool = w.tool, gas = f and f.gas, lost = t.lost }
+	return { phase = t.phase, pos = t.pos, what = t.kind, call = t.call and t.call.id, at = f and f.at, tool = w.tool, gas = f and f.gas, lost = t.lost,
+		big = t.call and t.call.big, right = f and f.right, far = if t.phase == "drive" and t.call and t.call.big then Fire.places(t.pos, 0, true) else nil }
 end
 
 return Fire

@@ -10,14 +10,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("WorkData"))
 local Rules = require(Shared:WaitForChild("WorkRules"))
+local Crew = require(Shared:WaitForChild("CrewData"))
 local C = Data.Call
 
-export type Call = { id: string, job: string, spot: any, seen: number, node: Instance, done: string?, f: any }
+export type Call = { id: string, job: string, spot: any, seen: number, node: Instance, done: string?, f: any, big: boolean? }
 local Calls = {}
 local LIST: { [string]: { any } } = { fire = Data.Fires, epc = Data.Boxes }
 local pools: { [string]: { Call } } = { fire = {}, epc = {} }
 local made = 0
 local folder: Folder? = nil
+local bigFrom = -math.huge -- (the next big fire not before this)
+Calls.team = true -- server/Work puts Config.Jobs.Crew here
 
 local function light(job: string, spot: any, now: number): Call
 	local home = folder
@@ -36,12 +39,26 @@ local function light(job: string, spot: any, now: number): Call
 	node:SetAttribute("Hp", 1)
 	node.Parent = home
 	local c: Call = { id = node.Name, job = job, spot = spot, seen = now, node = node, done = nil, f = nil }
+	-- (shared/CrewData: one big fire in the whole city at a time)
+	if job == "fire" and Calls.team and now >= bigFrom then
+		local one = false
+		for _, o in pools.fire do
+			one = one or o.big == true
+		end
+		if not one then
+			c.big = true
+			node:SetAttribute("Big", true)
+		end
+	end
 	table.insert(pools[job], c)
 	return c
 end
 -- it is over (out, burnt down, taken by the one who repairs it)
-function Calls.close(c: Call, how: string)
+function Calls.close(c: Call, how: string, now: number?)
 	c.done = how
+	if c.big and now then
+		bigFrom = now + Crew.Big.Wait
+	end
 	local i = table.find(pools[c.job], c)
 	if i then
 		table.remove(pools[c.job], i)
@@ -80,11 +97,11 @@ function Calls.tick(now: number, roll: (number, number) -> number)
 	end
 end
 
-local function nearest(job: string, from: Vector3): (Call?, number)
+local function nearest(job: string, from: Vector3, small: boolean?): (Call?, number)
 	local best, bestD = nil, math.huge
 	for _, c in pools[job] do
 		local d = Rules.flat(c.spot.pos, from)
-		if d < bestD then
+		if d < bestD and not (small and c.big) then
 			best, bestD = c, d
 		end
 	end
@@ -94,7 +111,7 @@ end
 -- where the line leads him first: the nearest one; none within reach: one starts there
 function Calls.new(w: any, e: any, job: string, near: { number }): Call
 	local from = e.pos or e.car or LIST[job][1].pos
-	local c, d = nearest(job, from)
+	local c, d = nearest(job, from, w.lastPlace == nil) -- (the very first one of his day is never the big one)
 	if not c or d > near[2] then
 		local spot, pool = nil, pools[job]
 		for _ = 1, 8 do
@@ -107,7 +124,7 @@ function Calls.new(w: any, e: any, job: string, near: { number }): Call
 			-- (the one nobody has come to for longest makes room)
 			local old: Call? = nil
 			for _, o in pool do
-				if not o.f and e.now - o.seen > 2 and (not old or o.seen < old.seen) then
+				if not o.f and not o.big and e.now - o.seen > 2 and (not old or o.seen < old.seen) then
 					old = o
 				end
 			end
@@ -157,6 +174,20 @@ function Calls.go(w: any, job: string, id: any): boolean
 		end
 	end
 	return false
+end
+
+-- after a big fire the street box close by is broken: work for the electricians
+function Calls.dark(pos: Vector3, now: number)
+	local best, bestD = nil, Crew.Big.Dark
+	for _, spot in LIST.epc do
+		local d = Rules.flat(spot.pos, pos)
+		if d < bestD and free("epc", spot, 1) then
+			best, bestD = spot, d
+		end
+	end
+	if best then
+		light("epc", best, now)
+	end
 end
 
 -- how far he came for it

@@ -19,6 +19,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local CD = require(Shared:WaitForChild("CrimeData"))
+local CrewData = require(Shared:WaitForChild("CrewData"))
 local RD = require(Shared:WaitForChild("RobData"))
 local HandData = require(Shared:WaitForChild("HandData"))
 local RedPackData = require(Shared:WaitForChild("RedPackData"))
@@ -86,7 +87,7 @@ local function arrest(robber: Player, near: { Near })
 		if fresh then
 			paidFor[key] = now
 		end
-		ctx.jobs.officerPay(o.player, if fresh then CD.ArrestPay[stars] else 0, share + (if fresh then head else 0), if fresh then CD.ArrestXp * stars else 0, robber.DisplayName)
+		ctx.jobs.officerPay(o.player, if fresh then CD.ArrestPay[stars] * (if Config.Jobs.Crew then CrewData.bonus(#near) else 1) else 0, share + (if fresh then head else 0), if fresh then CD.ArrestXp * stars else 0, robber.DisplayName)
 	end
 	Police.bust(robber, near[1].player)
 end
@@ -151,7 +152,7 @@ local function step()
 		if not r.inCar or r.player.Character or r.player:GetAttribute("Stalled") then
 			k = 0
 		elseif #near > 0 then
-			k += DT / C.CarSeconds
+			k += DT / C.CarSeconds * (if Config.Jobs.Crew then CrewData.chase(#near) else 1) -- (shared/CrewData: two cars stop him sooner)
 		else
 			k -= DT / C.DrainSeconds
 		end
@@ -179,7 +180,11 @@ local function step()
 			for _, r in robbers do
 				on = on or flat(o.root.Position, r.root.Position) < CD.SirenRange
 			end
-			setIf(car, "Siren", if on and not car:GetAttribute("Parked") then true else nil)
+			on = on and not car:GetAttribute("Parked")
+			if on ~= (car:GetAttribute("Siren") == true) then
+				car:SetAttribute("Beacons", nil) -- (a chase began or ended: the switch on the dash starts again)
+			end
+			setIf(car, "Siren", if on then true else nil)
 		end
 	end
 end
@@ -220,7 +225,7 @@ local function cuffed(officer: Player, robber: Player)
 	local near: { Near } = { { player = officer, root = o } }
 	for _, p in Players:GetPlayers() do
 		local root = if p ~= officer and p ~= robber and p:GetAttribute("Officer") and not p:GetAttribute("Dazed") then rootOf(p) else nil
-		if root and flat(root.Position, r.Position) <= CD.Catch.FootRange and math.abs(root.Position.Y - r.Position.Y) < CD.Catch.Height then
+		if root and flat(root.Position, r.Position) <= (if Config.Jobs.Crew then CrewData.Arrest else CD.Catch.FootRange) and math.abs(root.Position.Y - r.Position.Y) < CD.Catch.Height then
 			table.insert(near, { player = p, root = root })
 		end
 	end

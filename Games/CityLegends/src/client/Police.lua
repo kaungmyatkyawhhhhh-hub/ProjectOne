@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local JobRules = require(Shared:WaitForChild("JobRules"))
 local Ask = require(script.Parent:WaitForChild("Ask"))
 local Driving = require(script.Parent:WaitForChild("Driving"))
 local Audio = require(script.Parent:WaitForChild("Audio"))
@@ -169,7 +170,7 @@ local function paint(b: Bar, red: boolean, blue: boolean)
 	b.blue.Color = if blue then BLUE else BLUE_OFF
 end
 
-local function setBar(model: Model, on: boolean)
+local function setBar(model: Model, on: boolean, loud: boolean)
 	local b = bars[model]
 	if b and not b.red:IsDescendantOf(model) then
 		b = nil :: any -- (the car got a new body)
@@ -184,7 +185,10 @@ local function setBar(model: Model, on: boolean)
 		b = { red = red :: BasePart, blue = blue :: BasePart, siren = nil, on = true }
 		bars[model] = b
 	end
-	if b.on == on and (not on or b.siren) then
+	if b.siren and b.siren.Playing ~= (on and loud) then
+		b.siren.Playing = on and loud
+	end
+	if b.on == on and (not on or not loud or b.siren) then
 		return
 	end
 	b.on = on
@@ -193,7 +197,7 @@ local function setBar(model: Model, on: boolean)
 		b.lamp.Enabled = false
 	end
 	local snd = b.siren
-	if on and not snd then
+	if on and loud and not snd then
 		local id = Audio.pickCustom("Siren")
 		if id then
 			local new = Instance.new("Sound")
@@ -208,7 +212,7 @@ local function setBar(model: Model, on: boolean)
 		end
 	end
 	if snd then
-		snd.Playing = on
+		snd.Playing = on and loud
 	end
 end
 
@@ -268,7 +272,7 @@ local function stepBars()
 			if not car:FindFirstChild("LightBar", true) then
 				dressPatrol(car)
 			end
-			setBar(car, car:GetAttribute("Siren") == true)
+			setBar(car, JobRules.beacons(car), car:GetAttribute("Siren") == true) -- (by the switch: the lights alone)
 		end
 	end
 	for model, b in bars do

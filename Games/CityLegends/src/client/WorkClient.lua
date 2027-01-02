@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Ask = require(script.Parent:WaitForChild("Ask")) :: any
+local Strings = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Strings")) :: any
 local UI = require(script.Parent:WaitForChild("UI")) :: any
 local LowEnd = require(script.Parent:WaitForChild("LowEnd")) :: any
 local Driving = require(script.Parent:WaitForChild("Driving")) :: any
@@ -38,8 +39,12 @@ local function spray(dir: Vector3?)
 	ask("spray", dir)
 end
 
+local waitFrom: number? = nil -- since when "one moment" stands there
 local function draw()
 	local v = view
+	if not v or v.phase ~= "go" then
+		waitFrom = nil
+	end
 	if not job or not v then
 		return
 	elseif v.phase == "slip" then
@@ -48,7 +53,16 @@ local function draw()
 	elseif v.phase == "go" then
 		Pad.clear()
 		Pad.low(true)
+		if not v.pos and waitFrom and os.clock() - waitFrom > 4 then
+			Pad.visible(false)
+			return -- (the server says it again and again: still only once on the screen)
+		end
 		Pad.say(if v.pos then "work." .. job .. ".place" else "work.wait", Pad.AMBER) -- (a job without a place of its own)
+		if v.pos then
+			waitFrom = nil
+		else -- (2 Jan 2027, owner: "the textbox is like that forever": the next call says itself)
+			waitFrom = waitFrom or os.clock()
+		end
 		return
 	end
 	-- (the cleaner's spills change five times a second: a new plate only when something on it does)
@@ -127,7 +141,8 @@ local function step(dt: number)
 	-- (at the wheel a line under the top edge, only for the two tasks that are driven)
 	local wheel = Driving.isDriving() and view ~= nil and (view.phase == "park" or view.phase == "drive" and job == "dealer")
 	Pad.top(wheel, job == "fire" and barOn)
-	Pad.visible(not UI.modalOpen and (wheel or not Driving.isDriving() or Driving.getSpeed() < 6), not UI.modalOpen and ((player:GetAttribute("Wanted") :: number?) or 0) == 0)
+	local waited = waitFrom ~= nil and os.clock() - waitFrom > 4
+	Pad.visible(not waited and not UI.modalOpen and (wheel or not Driving.isDriving() or Driving.getSpeed() < 6), not waited and not UI.modalOpen and ((player:GetAttribute("Wanted") :: number?) or 0) == 0)
 	Pad.step()
 	World.step(dt, spray)
 end
@@ -212,6 +227,9 @@ local HEAR: { [string]: (any) -> () } = {
 	gasbang = function()
 		Flames.bang()
 		Pads.no("work.fire.gasbang")
+	end,
+	team = function(m)
+		UI.toast(Strings.get("crew.team", m.people, m.more), Color3.fromRGB(96, 230, 130))
 	end,
 	walked = function()
 		Pads.no("work.dealer.left")

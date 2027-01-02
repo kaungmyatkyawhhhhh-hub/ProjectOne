@@ -46,7 +46,7 @@ local Jobs = {}
 
 type Task = { kind: string, pos: Vector3, name: string, from: Vector3, t0: number, stop: number?, by: number? }
 type Live = { duty: number, task: Task?, lastTask: number, lastCall: number, tickets: { [Player]: number }, pushAt: number, onDuty: boolean?,
-	shift: number, askAt: number?, asleep: boolean?, serveAt: number, vehAt: number, rejoining: boolean?, drove: boolean? }
+	shift: number, askAt: number?, asleep: boolean?, serveAt: number, vehAt: number, rejoining: boolean?, drove: boolean?, pick: string? }
 local live: { [Player]: Live } = {}
 local ctx: any
 local OnFoot: any = nil
@@ -158,6 +158,11 @@ local function stateOf(player: Player): { [string]: any }
 		st.ask = lv.askAt ~= nil
 		st.asleep = lv.asleep == true
 		st.vehicle = JD.Vehicles[job.id] ~= nil
+		local car = ctx.getCar(player)
+		st.team = {}
+		for _, v in JobRules.vehicles(JD, job.id, r, JobRules.modelHere) do
+			table.insert(st.team, { car = v.car, label = v.label, from = v.from, open = v.open, paint = v.look and v.look.paint, now = car ~= nil and car:GetAttribute("JobCar") == job.id and car:GetAttribute("CarId") == v.car })
+		end
 		local t = lv.task
 		if t then
 			st.task = { kind = t.kind, pos = t.pos, name = t.name, by = t.by }
@@ -342,7 +347,12 @@ end
 -- the hands-on job he has: server/Work.lua and client/WorkClient read it
 local function setWork(player: Player, s: any)
 	local job = s and JobRules.byId(J, s.cur)
-	Departments.sync(player, if job then job.id else nil, if job then (JobRules.rank(J, s.xp[job.id] or 0)) else nil) -- (before WorkJob: the clothes ask for the rank)
+	local rank: number?, share: number? = nil, nil
+	if job then
+		local r, have, need = JobRules.rank(J, s.xp[job.id] or 0)
+		rank, share = r, if need > 0 then have / need else 1
+	end
+	Departments.sync(player, if job then job.id else nil, rank, share) -- (before WorkJob: the clothes ask for the rank)
 	local id = if job and job.kind == "work" and WorkData.On then job.id else nil
 	if player:GetAttribute("WorkJob") ~= id then
 		player:SetAttribute("WorkJob", id)
@@ -537,7 +547,14 @@ end
 -- the job's vehicle at his rank (2 Jan 2027: the fire crew's goes by rank)
 local function vehicleOf(player: Player, id: string): any
 	local s = saved(player)
-	return JobRules.vehicle(JD, id, (JobRules.rank(J, s and s.xp[id] or 0)), JobRules.modelHere)
+	local rank = JobRules.rank(J, s and s.xp[id] or 0)
+	local pick = L(player).pick -- (the team car he chose in this visit)
+	for _, v in if pick then JobRules.vehicles(JD, id, rank, JobRules.modelHere) else {} do
+		if v.car == pick and v.open then
+			return v
+		end
+	end
+	return JobRules.vehicle(JD, id, rank, JobRules.modelHere)
 end
 local function toBase(player: Player, id: string)
 	local foot = Work.base(id, where(player))
@@ -644,10 +661,21 @@ end
 handlers.arrive = arrive
 
 -- the job vehicle (field jobs): spawned in front of you, or swapped in where your car is
-handlers.vehicle = function(player)
+-- pick: one of the team's cars (client/TeamCars); none = the one he had, or his rank's
+handlers.vehicle = function(player, pick)
 	local s = saved(player)
-	local v = s and s.cur and vehicleOf(player, s.cur)
 	local lv = L(player)
+	if s and s.cur and type(pick) == "string" then
+		local ok = false
+		for _, v in JobRules.vehicles(JD, s.cur, (JobRules.rank(J, s.xp[s.cur] or 0)), JobRules.modelHere) do
+			ok = ok or (v.car == pick and v.open)
+		end
+		if not ok then
+			return { ok = false }
+		end
+		lv.pick = pick
+	end
+	local v = s and s.cur and vehicleOf(player, s.cur)
 	if not v then
 		return { ok = false, message = "This job has no vehicle" }
 	end
@@ -663,6 +691,16 @@ handlers.vehicle = function(player)
 	lv.vehAt = os.clock()
 	-- (stolen: the skips a car that isn't yours gets: no wear, fuel or parts on your save)
 	ctx.spawnCar(player, v.car, { stolen = true, job = s.cur, look = v.look })
+	return { ok = true }
+end
+
+-- the emergency lights' switch on the dash (client/EmergencySwitch): only the driver of a police or fire car
+handlers.lights = function(player)
+	local car = ctx.getCar(player)
+	if not car or player.Character or not JobRules.BEACONS[car:GetAttribute("JobCar")] then
+		return { ok = false }
+	end
+	car:SetAttribute("Beacons", not JobRules.beacons(car))
 	return { ok = true }
 end
 
@@ -1018,6 +1056,7 @@ function Jobs.init(c: any)
 	end
 	buildCenter()
 	buildServePrompts()
+	require(script.Parent:WaitForChild("Crew")).init(ctx) -- (2 Jan 2027) the radio of a department
 	OnFoot = require(script.Parent:WaitForChild("OnFoot"))
 	Work.init(ctx, workPaid, function(player: Player): any -- (the pay slip: his rank and the way to the next)
 		local s = saved(player)

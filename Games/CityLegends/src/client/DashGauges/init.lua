@@ -1803,6 +1803,13 @@ function DashGauges.build(panel: BasePart, quiet: boolean?): Update
 	if not quiet then
 		Live.switch(true) -- (you just sat down: the engine starts by itself)
 	end
+	-- (2 Jan 2027, owner: "one shows Neutral and then the other one shows when the car moves") the drawing of the last drive is still on
+	-- the panel, frozen at N and 0: with it there every new ride put one more dashboard on the same face, and they flickered
+	for _, old in panel:GetChildren() do
+		if old:IsA("SurfaceGui") then
+			old:Destroy()
+		end
+	end
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Gauges"
 	gui.Face = Enum.NormalId.Back

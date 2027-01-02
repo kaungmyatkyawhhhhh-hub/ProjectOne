@@ -70,6 +70,30 @@ function JobRules.vehicle(D: any, id: any, rank: number, has: (string) -> boolea
 	end
 	return row or v
 end
+-- (2 Jan 2027, owner: "u can choose ur cars from ur team") all cars of a job: { car, label, look, from, open = his rank has reached it }
+function JobRules.vehicles(D: any, id: any, rank: number, has: (string) -> boolean): { any }
+	local v = D.Vehicles[id]
+	local list = {}
+	for _, r in (v and v.byRank) or {} do
+		if has(r.car) then
+			table.insert(list, { car = r.car, label = r.label, look = r.look, from = r.from, open = rank >= r.from })
+		end
+	end
+	if v and #list == 0 then
+		table.insert(list, { car = v.car, label = v.label, look = v.look, from = 1, open = true })
+	end
+	return list
+end
+
+-- cars with beacons, and are they lit: the driver's switch (attribute Beacons) before the game's own (Siren: a call, a chase)
+JobRules.BEACONS = { police = true, fire = true } :: { [string]: boolean }
+function JobRules.beacons(car: Instance): boolean
+	local hand = car:GetAttribute("Beacons")
+	if hand ~= nil then
+		return hand == true
+	end
+	return car:GetAttribute("Siren") == true
+end
 function JobRules.modelHere(car: string): boolean
 	local models = game:GetService("ReplicatedStorage"):FindFirstChild("CarModels", true)
 	return models ~= nil and models:FindFirstChild(car) ~= nil

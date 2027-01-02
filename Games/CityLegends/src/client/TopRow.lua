@@ -19,7 +19,7 @@ local TopRow = {}
 local FIXED = { Stars = true, Timer = true, Catch = true, Lockup = true, Loot = true, Pay = true }
 -- what to do now goes first: Sedona's clock, a robbery's words, the trolley's blocks; then big news, a level or a goal, a result, a
 -- drift, small news
-TopRow.ORDER = { "Clock", "Title", "Blocks", "Banner", "Band", "Result", "Drift", "Toast" }
+TopRow.ORDER = { "Clock", "Title", "Blocks", "Banner", "Band", "Result", "Drift", "Radio", "Toast" }
 TopRow.LIMIT = if Pack.phone then 0.6 else 0.5 -- of the screen's height (the road; and what you got pops up under it: UI.popup)
 local GAP = if Pack.phone then 4 else 8 -- drawing px
 local AWAY = -4000
