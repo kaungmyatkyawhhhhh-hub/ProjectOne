@@ -6,7 +6,9 @@
 # commit: from the cloud check. With ~ it is only the commit whose notes first named the version, the scripts were not compared. - = not known.
 # Live now (31 Dec 2026): 3347, published 08:06 UTC.
 # Before 2921 the hotel bars still have bottles: with an older one the rating answer "Alcohol: No" is not true.
-3672 | 2027-01-02 | 57a7f10c5 | team jobs and team cars, rank on screen, emergency lights, guns on for players, tilt wheel, wet road, The Central open; FULL 38 of 38, cloud GOOD | READY
+3709 | 2027-01-02 | 419680da5 | the same as 3706 (FULL 37 of 37), saved clean after the check: police uniform, police cars, evening sky, side roads under flyovers free, open merge, short routes, no more stuck in the car; cloud GOOD, 449 of 449 scripts | READY
+3706 | 2027-01-02 | 419680da5 | FULL 37 of 37, cloud GOOD, 449 of 449 scripts | GOOD
+3672 | 2027-01-02 | 57a7f10c5 | team jobs and team cars, rank on screen, emergency lights, guns on for players, tilt wheel, wet road, The Central open; FULL 38 of 38, cloud GOOD | GOOD
 3661 | 2027-01-02 | dc3ed2d3a | the same as 3658, published by the owner 01:09 UTC; cloud GOOD, 438 of 438 scripts | LIVE
 3658 | 2027-01-02 | dc3ed2d3a | fires and power cuts on the map, fire engines + ladder truck, cinematic mode, five penthouses, Junction Square + Times City, taxi way + watch counters at the Plaza, hold E to arrest, twelve cabins; FULL 37 of 37, cloud GOOD | GOOD
 3621 | 2027-01-02 | af15f8e66 | = 3615 plus six more cabins (Focus, Bentlee, Chiron, Veyron, R8, SVJ), lost pictures back in five cars; SHORT 15 of 15, cloud GOOD ; published by the owner 2 Jan | GOOD

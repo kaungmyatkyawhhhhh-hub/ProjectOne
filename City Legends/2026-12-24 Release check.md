@@ -2,7 +2,7 @@
 
 ## Now (overwrite these three lines, never add one; older text: [[2026-12-26 Versions - log]])
 - **LIVE: version 3661**, published 2 Jan 01:09 UTC (= 3658). Looked at inside: GOOD, live store, nothing left over, guns off, 438 of 438 scripts equal. Go back to 3621 only while nobody has bought one of the new homes (the old code deletes them from the save).
-- **READY: version 3672** (saved 2 Jan): FULL 38 of 38 with the guns on, cloud check GOOD, 444 of 444 scripts equal. New for players: guns, team jobs and team cars, rank always on screen, emergency lights, tilt wheel, wet road, The Central open. Something wrong: back to 3661, and **once somebody bought a home never to 3621 or older** (the old code deletes the new homes from the save). **Never 3385, 3447, 3452 or 3641** (car windows out of place), and no number that is not in `tools/releases.txt`.
+- **READY: version 3709** (saved 2 Jan, 20:16, the same as 3706): FULL 37 of 37, cloud check GOOD, 449 of 449 scripts equal. New for players since 3661: guns, team jobs and team cars, rank always on screen, emergency lights, tilt wheel, wet road, The Central open, police uniform and police cars, evening sky, free side roads under the flyovers, merge at Myanmar Plaza, short routes, no more stuck in the car. Something wrong: back to 3661, and **once somebody bought a home never to 3621 or older** (the old code deletes the new homes from the save). **Never 3385, 3447, 3452 or 3641** (car windows out of place), never 3696 to 3705, 3707 or 3708 (automatic saves during tests), and no number that is not in `tools/releases.txt`.
 - **HOW:** ask which session has Studio, wait for the word "ready", press Publish (it sends what is in Studio at that moment). "Restore" does not publish.
 
 ## Done
