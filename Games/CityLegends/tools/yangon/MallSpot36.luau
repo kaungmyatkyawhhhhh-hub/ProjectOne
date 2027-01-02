@@ -1,6 +1,7 @@
 --!nocheck
 --[[ MallSpot36 (Studio, Edit; 2 Jan 2027): the watch and phone counters of Myanmar Plaza's floor 1, after the film of 18 Jun 2026.
-	NEVER RUN IN STUDIO YET. Goes on top of the place as it stands now (Interior2026 of MyanmarCentre, Stretch35). Works with or without Passage36.
+	Second version. The first one is in the place and its undo is thrown away: go() sees that, leaves the cut old meshes as they are and only
+	changes the folder MallSpot36 (the first version waits in ServerStorage.MallSpot36Old). In a place without it, go() does the whole work.
 	Written by build/swarm36/plaza_melia/mallspot/luauspot.py: change mallspot_template.luau, not this file.
 	  local M = loadstring(text)()
 	  M.ids({ spot = , cut = , atlas = , atlas_r = , atlas_m = , glow = , floor = , floor_r = , ceil = })
@@ -11,9 +12,9 @@
 	  M.cam(1)       camera 1 to 5 of the film walk (1 and 4 = the two film frames); M.cam() gives the camera back
 	  M.light(k)     the 6 lamps times k;  M.glow(ceiling, fronts, signs) = how strongly they shine by themselves
 	  M.metal(false) the watches without the metal picture, to compare
-	  M.undo()       everything back        M.done()  throws the parked old parts away
+	  M.undo()       everything back (after a change of folders: the first version)        M.done()  throws the parked old parts away
 	Order with Passage36 and MallIn36: both cut the same old meshes. Anything else that cuts them goes in BEFORE this one,
-	or first M.undo(), then the other, then M.go() again. ]]
+	or first M.undo(), then the other, then M.go() again. MallHall36 comes after this one. ]]
 local M = {}
 local IDS = { spot = 0, cut = 0, atlas = 0, atlas_r = 0, atlas_m = 0, glow = 0, floor = 0, floor_r = 0, ceil = 0, white = 84668478346960 }
 local CS, SS, IS = game:GetService("CollectionService"), game:GetService("ServerStorage"), game:GetService("InsertService")
@@ -22,16 +23,16 @@ local NAME, OLD, MARK, PRE = "MallSpot36", "MallSpot36Old", "MallSpot36", "MSP36
 -- mesh -> middle, size (world studs)
 local NEW = {
 	Counters = { { 34837.059, 62.32, 27276.377 }, { 75.837, 4.8, 104.88 } },
-	Glow = { { 34831.689, 64.889, 27271.649 }, { 92.9, 9.938, 116.545 } },
-	Glass = { { 34832.297, 64.225, 27267.129 }, { 66.201, 4.29, 62.192 } },
-	Cases = { { 34841.552, 63.656, 27272.226 }, { 84.742, 7.473, 112.469 } },
+	Glow = { { 34832.443, 64.889, 27271.649 }, { 114.672, 9.938, 116.545 } },
+	Glass = { { 34832.299, 64.225, 27267.129 }, { 66.205, 4.29, 62.2 } },
+	Cases = { { 34841.555, 63.656, 27272.226 }, { 84.736, 7.473, 112.469 } },
 	Goods = { { 34841.701, 63.656, 27272.226 }, { 84.444, 7.473, 112.469 } },
-	Furniture = { { 34825.012, 66.478, 27279.875 }, { 110.224, 13.144, 121.75 } },
+	Furniture = { { 34829.253, 66.478, 27279.875 }, { 118.707, 13.144, 121.75 } },
 	ShopGlow = { { 34829.869, 64.915, 27279.847 }, { 119.939, 9.99, 121.695 } },
 	Floor = { { 34830.46, 59.92, 27275.682 }, { 121.245, 0, 145.117 } },
 	Field = { { 34808.707, 59.971, 27252.511 }, { 87.352, 0.078, 70.45 } },
 	Ceiling = { { 34828.057, 69.79, 27275.682 }, { 126.052, 0.24, 145.117 } },
-	CeilFit = { { 34830.985, 69.399, 27271.645 }, { 94.455, 1.034, 116.681 } },
+	CeilFit = { { 34826.634, 69.399, 27271.645 }, { 103.157, 1.034, 116.681 } },
 	HallEdge = { { 34828.057, 71.35, 27275.682 }, { 126.052, 3.4, 145.117 } },
 }
 -- old meshes of Myanmar Centre: kind, size, middle now -> what is left (n); p = its version after Passage36
@@ -69,13 +70,13 @@ local VOL = { poly = { { 34891.12, 27262.63 }, { 34848.79, 27225.32 }, { 34839.2
 local FLOOR = 59.86
 -- solid and unseen: x y z, size, turn
 local COLL = {
-	{ 34811.861, 62.312, 27265.273, 1.62, 4.784, 1.74, 0.071 },
-	{ 34809.078, 61.697, 27265.472, 3.96, 3.553, 1.742, 0.071 },
-	{ 34805.128, 61.697, 27265.755, 3.96, 3.553, 1.742, 0.071 },
-	{ 34801.178, 61.697, 27266.038, 3.96, 3.553, 1.742, 0.071 },
-	{ 34818.014, 62.312, 27262.309, 5.34, 4.784, 1.652, -1.371 },
-	{ 34821.892, 62.312, 27263.406, 5.82, 4.784, 1.652, 0.2 },
-	{ 34823.053, 62.312, 27269.539, 3.39, 4.784, 1.68, -0.259 },
+	{ 34811.861, 62.309, 27265.273, 1.62, 4.778, 1.74, 0.071 },
+	{ 34809.078, 61.694, 27265.473, 3.96, 3.548, 1.74, 0.071 },
+	{ 34805.128, 61.694, 27265.756, 3.96, 3.548, 1.74, 0.071 },
+	{ 34801.178, 61.694, 27266.038, 3.96, 3.548, 1.74, 0.071 },
+	{ 34818.013, 62.309, 27262.309, 5.34, 4.778, 1.65, -1.371 },
+	{ 34821.893, 62.309, 27263.406, 5.82, 4.778, 1.65, 0.2 },
+	{ 34823.053, 62.309, 27269.539, 3.39, 4.778, 1.68, -0.259 },
 	{ 34829.596, 62.125, 27266.241, 13.508, 4.41, 1.722, -1.401 },
 	{ 34829.503, 61.9, 27270.882, 1.697, 3.96, 1.697, -1.401 },
 	{ 34816.737, 62.17, 27268.701, 1.8, 4.5, 0.9, -1.613 },
@@ -89,7 +90,7 @@ local COLL = {
 	{ 34856.206, 64.795, 27234.901, 7.178, 9.75, 0.9, -0.722 },
 	{ 34857.561, 64.795, 27240.547, 3.559, 9.75, 2.4, -0.978 },
 	{ 34864.299, 64.795, 27240.434, 3.692, 9.75, 0.9, -0.722 },
-	{ 34877.693, 64.795, 27252.439, 32.38, 9.75, 0.3, -0.722 },
+	{ 34877.257, 64.795, 27252.934, 32.38, 9.75, 1.32, -0.722 },
 	{ 34880.314, 64.795, 27277.157, 33.888, 9.75, 0.6, -2.177 },
 	{ 34866.051, 62.426, 27246.577, 1.827, 5.013, 0.96, -0.722 },
 	{ 34868.023, 62.485, 27247.515, 1.827, 5.131, 0.96, -0.722 },
@@ -113,22 +114,23 @@ local COLL = {
 	{ 34814.454, 62.117, 27217.098, 4.115, 4.395, 1.32, -0.259 },
 	{ 34822.772, 62.117, 27219.23, 3.601, 4.395, 1.32, -0.374 },
 	{ 34871.363, 62.117, 27303.844, 3.511, 4.395, 1.32, -0.989 },
-	{ 34814.181, 64.795, 27223.251, 58.965, 9.75, 1.2, -0.124 },
-	{ 34781.894, 64.795, 27225.125, 13.736, 9.75, 0.3, 1.101 },
+	{ 34814.173, 64.795, 27223.311, 58.965, 9.75, 1.32, -0.124 },
+	{ 34848.072, 64.795, 27230.001, 11.659, 9.75, 1.32, -0.567 },
+	{ 34782.482, 64.795, 27225.424, 13.736, 9.75, 1.32, 1.101 },
 	{ 34774.344, 64.795, 27240.725, 20.93, 9.75, 0.3, 1.132 },
 	{ 34814.777, 62.17, 27251.073, 2.055, 4.5, 1.05, -0.722 },
 	{ 34812.229, 61.72, 27253.354, 1.311, 3.6, 1.674, -0.237 },
 	{ 34821.485, 64.27, 27222.335, 6.229, 8.7, 0.96, -0.722 },
 	{ 34818.477, 61.645, 27253.197, 3.408, 3.45, 1.722, -0.053 },
-	{ 34821.099, 62.312, 27249.3, 4.722, 4.784, 1.674, -0.03 },
-	{ 34824.579, 62.312, 27253.077, 3.465, 4.784, 1.674, -1.273 },
-	{ 34830.836, 62.312, 27238.034, 4.463, 4.784, 1.674, -0.722 },
-	{ 34819.458, 62.312, 27244.037, 4.774, 4.784, 1.674, -0.467 },
-	{ 34830.944, 62.312, 27248.945, 3.391, 4.784, 1.674, -0.902 },
-	{ 34831.273, 62.312, 27254.032, 3.508, 4.784, 1.674, -0.895 },
-	{ 34836.225, 62.312, 27254.412, 2.552, 4.784, 1.674, -0.962 },
-	{ 34824.628, 62.312, 27240.561, 3.501, 4.784, 1.674, -0.722 },
-	{ 34839.062, 62.312, 27259.884, 3.768, 4.784, 1.674, -0.803 },
+	{ 34821.099, 62.309, 27249.3, 4.722, 4.778, 1.674, -0.03 },
+	{ 34824.579, 62.309, 27253.077, 3.465, 4.778, 1.674, -1.273 },
+	{ 34830.836, 62.309, 27238.034, 4.463, 4.778, 1.674, -0.722 },
+	{ 34819.458, 62.309, 27244.037, 4.774, 4.778, 1.674, -0.467 },
+	{ 34830.944, 62.309, 27248.945, 3.391, 4.778, 1.674, -0.902 },
+	{ 34831.273, 62.309, 27254.032, 3.508, 4.778, 1.674, -0.895 },
+	{ 34836.225, 62.309, 27254.412, 2.552, 4.778, 1.674, -0.962 },
+	{ 34824.628, 62.309, 27240.561, 3.501, 4.778, 1.674, -0.722 },
+	{ 34839.062, 62.309, 27259.884, 3.768, 4.778, 1.674, -0.803 },
 	{ 34819.219, 62.245, 27252.689, 0.926, 4.65, 0.3, -0.722 },
 	{ 34837.728, 62.355, 27251.034, 2.046, 4.869, 1.8, -1.349 },
 	{ 34822.569, 62.234, 27235.687, 2.14, 4.629, 1.86, -1.318 },
@@ -140,7 +142,7 @@ local COLL = {
 	{ 34824.523, 62.596, 27225.369, 2.396, 5.353, 1.86, -1.247 },
 	{ 34871.289, 64.915, 27293.822, 8.07, 9.99, 0.3, -1.971 },
 	{ 34871.737, 64.915, 27290.376, 2.085, 9.99, 0.3, 0.32 },
-	{ 34862.726, 63.152, 27295.6, 4.941, 6.463, 2.82, -2.387 },
+	{ 34862.726, 63.149, 27295.6, 4.941, 6.458, 2.82, -2.387 },
 	{ 34863.07, 64.915, 27298.89, 3.84, 9.99, 1.98, -1.693 },
 	{ 34874.427, 66.485, 27304.05, 16.336, 13.13, 0.3, -0.954 },
 	{ 34879.52, 66.485, 27317.892, 14.934, 13.13, 0.3, -1.523 },
@@ -186,13 +188,13 @@ local LOOK = {
 	Field = { tex = "atlas", rough = "atlas_r" },
 	CeilFit = { tex = "atlas" },
 	HallEdge = { tex = "atlas" },
-	Floor = { tex = "floor", rough = "floor_r" },
-	Ceiling = { tex = "ceil", emit = 0.25 },
-	Glow = { tex = "glow", emit = 1.3 },
-	ShopGlow = { tex = "glow", emit = 0.8 },
+	Floor = { tex = "floor", rough = "floor_r", tint = Color3.new(0.90, 0.87, 0.80) },
+	Ceiling = { tex = "ceil", emit = 0.28, tint = Color3.new(0.84, 0.84, 0.84) },
+	Glow = { tex = "glow", emit = 0.95 },
+	ShopGlow = { tex = "glow", emit = 0.55, tint = Color3.new(0.78, 0.78, 0.78) },
 	Glass = {},
 }
-local LAMP = { range = 42, bright = 1.1, color = C(255, 244, 230) }
+local LAMP = { range = 42, bright = 0.6, color = C(255, 244, 230) }
 local function map() return workspace:FindFirstChild("Yangon1to1") or workspace:FindFirstChild("Yangon") end
 local function marks() return map() and map():FindFirstChild("Landmarks") end
 local function centre() return marks() and marks():FindFirstChild("MyanmarCentre") end
@@ -329,7 +331,7 @@ function M.ids(t)
 end
 local function missing()
 	local o = {}
-	for k, v in IDS do if v == 0 then table.insert(o, "id " .. k) end end
+	for k, v in IDS do if v == 0 and not (k == "cut" and built()) then table.insert(o, "id " .. k) end end
 	if not centre() then table.insert(o, "MyanmarCentre") end
 	return o
 end
@@ -346,6 +348,12 @@ local function findCut(e)
 	end
 	return nil
 end
+-- only its skin is in the spot (under 0.1 studs deep)
+local function grazes(p)
+	local a, b, ha, hb = plan(p.CFrame, p.Size)
+	local q = p.Position
+	return rel(q.X, q.Z, a.X, a.Z, b.X, b.Z, math.max(ha - 0.1, 0.02), math.max(hb - 0.1, 0.02), VOL.poly) == 0
+end
 -- old blocks in the spot: to cut, to park whole, and what stays as it is
 local function found()
 	local block, whole, rest, op = {}, {}, {}, OverlapParams.new()
@@ -355,6 +363,7 @@ local function found()
 	for _, p in workspace:GetPartBoundsInBox(CFrame.new((x0 + x1) / 2, (VOL.lo + VOL.hi) / 2, (z0 + z1) / 2), V(x1 - x0, VOL.hi - VOL.lo, z1 - z0), op) do
 		if p:IsA("Terrain") or p:FindFirstAncestor(NAME) or p:GetAttribute(MARK) and p:IsA("MeshPart") or p:FindFirstAncestorWhichIsA("Model") and p:FindFirstAncestorWhichIsA("Model"):FindFirstChildOfClass("Humanoid") then continue end
 		local r = touches(p, VOL)
+		if r == 1 and grazes(p) then continue end
 		if r == 0 then continue end
 		local block_ = p:IsA("Part") and p.Shape == Enum.PartType.Block and math.abs(p.CFrame.UpVector.Y) > 0.95
 		if not p:IsDescendantOf(centre()) or p:IsA("MeshPart") then table.insert(rest, p)
@@ -364,6 +373,8 @@ local function found()
 	end
 	return block, whole, rest
 end
+-- a splinter of a cut: too thin to stand on, seen by nobody
+local function splinter(p) return p:GetAttribute(MARK) and math.min(p.Size.X, p.Size.Z) < 0.7 end
 local function names(t)
 	local n, o = {}, {}
 	for _, p in t do
@@ -426,6 +437,7 @@ local function dress(d, kind)
 	end
 	local s = Instance.new("SurfaceAppearance")
 	s.ColorMap, s.AlphaMode = pic(l.tex), Enum.AlphaMode.Opaque
+	if l.tint then s.Color = l.tint end
 	if l.rough then s.RoughnessMap = pic(l.rough) end
 	if l.metal then s.MetalnessMap = pic(l.metal) end
 	if l.emit then
@@ -437,20 +449,24 @@ end
 function M.go()
 	local m = missing()
 	if #m > 0 then return "nothing changed, missing: " .. table.concat(m, ", ") end
-	if built() or SS:FindFirstChild(OLD) then return "nothing changed, already in: M.undo() first" end
+	local v1 = built()
+	if SS:FindFirstChild(OLD) then return "nothing changed, already in or parts still parked: M.undo() or M.done() first" end
+	if v1 and v1:GetAttribute("Version") == 2 then return "nothing changed: this version is in" end
+	if v1 then for _, e in cuts() do if findCut(e) then return "nothing changed: the first version is in, but an old mesh is still closed: " .. e.k end end end
 	-- everything is read and measured before the first old part moves
-	local a, b = IS:LoadAsset(IDS.spot), IS:LoadAsset(IDS.cut)
+	local a, b = IS:LoadAsset(IDS.spot), if v1 then Instance.new("Folder") else IS:LoadAsset(IDS.cut)
 	local function no(why) a:Destroy() b:Destroy() return "nothing changed: " .. why end
-	local want, wantCut, list = {}, {}, cuts()
+	local want, wantCut, list = {}, {}, if v1 then {} else cuts()
 	for k, r in NEW do want[PRE .. k] = r end
-	for _, e in CUT do if e.n then wantCut[e.n] = { e.nc, e.ns } end end
+	if not v1 then for _, e in CUT do if e.n then wantCut[e.n] = { e.nc, e.ns } end end end
 	local got, lost = gather(a, want)
 	if not got then return no("not in the spot model: " .. lost) end
 	local old, lost2 = gather(b, wantCut)
 	if not old then return no("not in the cut model: " .. lost2) end
 	local R, err, k, turn = fit(want, got)
 	if not R or err > 0.1 then return no(("the new meshes do not lie as in the file (%.2f studs off)"):format(err)) end
-	local R2, err2, k2, turn2 = fit(wantCut, old)
+	local R2, err2, k2, turn2 = CFrame.new(), 0, 1, 0
+	if not v1 then R2, err2, k2, turn2 = fit(wantCut, old) end
 	if not R2 or err2 > 0.3 then return no(("the cut meshes do not lie as in the file (%.2f studs off)"):format(err2)) end
 	local o = {}
 	for name, r in want do if (boxOf(R * got[name].CFrame.Rotation, got[name].Size * k) - V(r[2][1], r[2][2], r[2][3])).Magnitude > 0.1 then table.insert(o, "size of " .. name) end end
@@ -470,11 +486,27 @@ function M.go()
 		end
 		away(hit)
 	end
-	for _, p in whole do away(p) end
-	local pieces = 0
-	for _, p in block do pieces += #carve(p, VOL, true) end
+	-- cut, look again, cut finer: until nothing old is left inside
+	local pieces, pass, nb, nw = 0, 0, #block, #whole
+	if v1 then -- only splinters can be left from the first time: thin, unseen, made by the cut. They go, and come back with undo
+		away(v1)
+		for _, l in { block, whole } do for _, p in l do if splinter(p) then away(p) end end end
+		block, whole = found()
+		if #block + #whole > 0 then table.insert(o, "still inside, left alone: " .. names(block) .. names(whole)) end
+		pass = 7
+	end
+	while #block + #whole > 0 and pass < 7 do
+		pass += 1
+		for _, p in whole do if p:GetAttribute(MARK) then p:Destroy() else away(p) end end -- a piece we made is not an old part
+		for _, p in block do if splinter(p) then p:Destroy() else pieces += #carve(p, VOL, not p:GetAttribute(MARK)) end end
+		STEP = math.max(STEP / 2, 0.15)
+		block, whole = found()
+	end
+	STEP = 2.6
+	if not v1 and #block + #whole > 0 then table.insert(o, (#block + #whole) .. " old blocks still touch the spot") end
 	local top = Instance.new("Model")
 	top.Name = NAME
+	top:SetAttribute("Version", 2)
 	local walls = Instance.new("Folder")
 	walls.Name, walls.Parent = "Walls", top
 	top.Parent = home()
@@ -494,10 +526,11 @@ function M.go()
 		p.Size, p.CFrame, p.Parent = V(q[4], q[5], q[6]), CFrame.new(q[1], q[2], q[3]) * CFrame.Angles(0, q[7], 0), walls
 	end
 	for _, q in LAMPS do
-		local p, l = Instance.new("Part"), Instance.new("PointLight")
+		local p, l = Instance.new("Part"), Instance.new("SpotLight")
 		p.Name, p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Transparency = "Lamp", true, false, false, false, false, 1
-		p.Size, p.Position, p.Parent = V(0.2, 0.2, 0.2), V(q[1], q[2], q[3]), top
+		p.Size, p.Position, p.Parent = V(0.2, 0.2, 0.2), V(q[1], q[2] + 2.4, q[3]), top
 		l.Range, l.Brightness, l.Color, l.Shadows = LAMP.range, LAMP.bright, LAMP.color, false
+		l.Angle, l.Face = 170, Enum.NormalId.Bottom -- shines down only: a lamp that shines all round makes bright patches on the ceiling
 		l:SetAttribute("Full", LAMP.bright)
 		l.Parent = p
 		CS:AddTag(l, "LODLight")
@@ -506,10 +539,11 @@ function M.go()
 	top:SetAttribute("LitAt", CFrame.new(34825, 66.4, 27275))
 	a:Destroy()
 	b:Destroy()
-	return ("%s in. New model came turned by %d, cut model by %d. %d old meshes opened, %d blocks cut into %d pieces, %d parked whole. %s Now M.check()"):format(NAME, turn, turn2, #list - #o, #block, pieces, #whole, table.concat(o, "; "))
+	if v1 then return ("%s: the first version is out, this one is in (model came turned by %d), %d splinters of the first cut parked. %s Now M.check()"):format(NAME, turn, nb + nw, table.concat(o, "; ")) end
+	return ("%s in. New model came turned by %d, cut model by %d. %d old meshes opened, %d blocks cut into %d pieces, %d parked whole, %d passes. %s Now M.check()"):format(NAME, turn, turn2, #list, nb, pieces, nw, pass, table.concat(o, "; "))
 end
 function M.light(k)
-	for _, l in built():GetDescendants() do if l:IsA("PointLight") then l.Brightness = l:GetAttribute("Full") * k end end
+	for _, l in built():GetDescendants() do if l:IsA("Light") then l.Brightness = l:GetAttribute("Full") * k end end
 	return "lamps x " .. k
 end
 function M.glow(ceiling, fronts, signs)
@@ -570,8 +604,10 @@ function M.undo()
 	local n, top, old = 0, built(), SS:FindFirstChild(OLD)
 	if top and not old then return "the old parts were thrown away by done(): no way back" end
 	if not old then return "nothing to undo" end
+	if marks():FindFirstChild("MallHall36") or home():FindFirstChild("MallHall36") then return "first undo MallHall36" end
+	local first = old:FindFirstChild(NAME) -- the folder of the first version: then the cut old meshes stay cut
 	if top then top:Destroy() end
-	for _, d in centre():GetDescendants() do if d:GetAttribute(MARK) then d:Destroy() end end
+	if not first then for _, d in centre():GetDescendants() do if d:GetAttribute(MARK) then d:Destroy() end end end
 	for _, d in old:GetChildren() do
 		local h = d:FindFirstChild("Home36")
 		if h and h.Value then
