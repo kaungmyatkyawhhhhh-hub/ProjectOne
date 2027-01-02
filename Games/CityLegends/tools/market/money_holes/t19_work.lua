@@ -12,7 +12,7 @@ loaded.Jail = { freeSpot = function(l) return l[1] end }
 loaded.OnFoot = { standUp = function(p, cf) end }
 loaded.Store = { earnMult = function() return 1 end }
 loaded.JobBases = { epc = {}, fire = {} }
-loaded.WorkWear = { on = function() end, off = function() end, forget = function() end, stale = function() return false end }
+loaded.WorkWear = { start = function() end, on = function() end, off = function() end, forget = function() end, stale = function() return false end }
 -- (the item bar: tool[player] = what he holds)
 local tool = {}
 loaded.WorkTools = { give = function() end, take = function(p) tool[p] = nil end, inHand = function(p) return tool[p] end }

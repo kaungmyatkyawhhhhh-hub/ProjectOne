@@ -275,7 +275,7 @@ local T: { [string]: { any } } = {
 	-- jobs tab, job bar, job center
 	["jobs.center"] = { "JOB CENTER", "အလုပ်စင်တာ", true },
 	["jobs.take"] = { "TAKE JOB", "အလုပ်ဝင်မည်" },
-	["jobs.quit"] = { "QUIT", "အလုပ်ထွက်မည်" },
+	["jobs.quit"] = { "QUIT", "ထွက်မည်" },
 	["jobs.get"] = { "GET %s", "%s ယူမည်" },
 	["jobs.vehicleNote"] = { "%s: only you can drive it. It goes when you quit", "%s: သင်သာ မောင်းနိုင်သည်။ အလုပ်ထွက်ရင် ပျောက်မည်" },
 	["jobs.rankLine"] = { "R%d/%d %s  ·  %s a paycheck%s", "R%d/%d %s  ·  လစာ %s%s" },
