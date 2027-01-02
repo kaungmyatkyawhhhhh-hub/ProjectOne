@@ -672,9 +672,14 @@ function Check.Full(block, ask, data, player: Player, wait)
 		b.note("cash $" .. tostring(data().Cash - before))
 		b.at = "the officer"
 		workspace:SetAttribute("TestCop", root.Position)
-		local jailed = wait(12, function() return player:GetAttribute("Lockup") ~= nil end)
+		-- (2 Jan 2027, owner: near is no arrest any more, only the handcuffs)
+		local near = wait(5, function() return player:GetAttribute("Lockup") ~= nil end)
+		b.want(not near, "an officer who only stands near arrested him")
+		workspace:SetAttribute("TestCuff", true)
+		local jailed = near or wait(6, function() return player:GetAttribute("Lockup") ~= nil end)
+		workspace:SetAttribute("TestCuff", nil)
 		workspace:SetAttribute("TestCop", nil)
-		if not b.want(jailed, "an officer beside a wanted player on foot never arrested him") then return end
+		if not b.want(jailed, "the handcuffs shut, and he is not arrested") then return end
 		b.want((tonumber(player:GetAttribute("Wanted")) or 0) == 0, "still wanted after the arrest")
 		b.at = "bail"
 		local bail, cash = tonumber(player:GetAttribute("Bail")) or 0, data().Cash
@@ -730,7 +735,7 @@ Check.SCREENS = {
 	{ "Chauffeur", { "Menu", "More", "Chauffeur" }, 0, "Get out of your car to call a chauffeur" }, -- (in the car: only this message)
 	{ "Leaderboard", { "Menu", "More", "Leaderboard" }, 18 }, -- (the test boards are empty)
 	{ "Plates", { "Menu", "More", "Number plates" }, 17 },
-	{ "Photo", { "Menu", "More", "Cinematic" }, 19 },
+	{ "Photo", { "Menu", "More", "Cinematic" }, 14 },
 	{ "Crates", { "Shop", "Crates" }, 100 },
 }
 

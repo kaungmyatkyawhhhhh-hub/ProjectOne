@@ -254,6 +254,7 @@ mt.__newindex = function(o, k, v)
 	if k == "Parent" then
 		assert(not d._dead or v == nil, "parent of a destroyed " .. d.ClassName)
 		if d.Parent then local kids = d.Parent.p._kids local i = table.find(kids, o) if i then table.remove(kids, i) end end
+		if v and not rawget(v, "p") then d.Parent = v return end -- (a test's own plain table, a made-up head for example)
 		if v then table.insert(v.p._kids, o) end
 		d.Parent = v
 		if v and rawget(v.p, "ChildAdded") then v.ChildAdded:Fire(o) end

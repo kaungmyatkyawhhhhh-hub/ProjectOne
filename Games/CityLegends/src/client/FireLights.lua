@@ -56,8 +56,7 @@ local function siren(model: Model, c: Car, on: boolean)
 	local s = c.siren
 	if on and not (s and s.Parent) then
 		local root = model.PrimaryPart
-		-- (Config.Sounds.FireSiren when a fire engine's own recording is chosen; until then the patrol car's)
-		local id = Audio.pickCustom("FireSiren") or Audio.pickCustom("Siren")
+		local id = Audio.pickCustom("Siren") -- (the patrol car's, until a fire engine's own recording is chosen)
 		if root and id then
 			local new = Instance.new("Sound")
 			new.Name = "Siren"

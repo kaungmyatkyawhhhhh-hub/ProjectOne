@@ -119,6 +119,12 @@ local function step()
 	local cop = if RunService:IsStudio() then workspace:GetAttribute("TestCop") else nil
 	if typeof(cop) == "Vector3" and robbers[1] then
 		table.insert(officers, { player = robbers[1].player, root = { Position = cop } :: any })
+		-- (and workspace attribute TestCuff = that officer's handcuffs are shut, as server/Guns says it)
+		if workspace:GetAttribute("TestCuff") and not robbers[1].inCar then
+			workspace:SetAttribute("TestCuff", nil)
+			Guns.onCuffed(robbers[1].player, robbers[1].player)
+			return
+		end
 	end
 	local C = CD.Catch
 	for _, r in robbers do

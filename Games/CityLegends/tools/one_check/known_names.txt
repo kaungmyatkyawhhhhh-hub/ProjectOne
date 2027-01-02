@@ -4,10 +4,13 @@ src/client/CarRadio.lua: EqualizerSoundEffect
 src/client/CarRadio.lua: Sound
 src/client/CarScreens.lua: cur (used above its local)
 src/client/CarSkin.lua: Decal
+src/client/CityFires.lua: ParticleEmitter
+src/client/CityFires.lua: PointLight
 src/client/CustomsClient.lua: Light
 src/client/CustomsClient.lua: MeshPart
 src/client/Driving/init.lua: Attachment
 src/client/Driving/init.lua: Texture
+src/client/FireLadder.lua: Weld
 src/client/FirstCustomer.lua: foot (used above its local)
 src/client/FirstCustomer.lua: grounded (used above its local)
 src/client/JailClient.lua: SpotLight
