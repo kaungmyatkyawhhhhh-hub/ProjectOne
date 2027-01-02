@@ -57,3 +57,5 @@ Lesson: AI taps only compare pictures of the same kind. They do not measure tast
 
 ## Owner's turn: cinematic, with the yellow car (2 Jan, evening)
 Numbers 12, 13 and 14 in `Icon and thumbnails 28 Dec/`: photos from our running game (Sule in evening light, a chase on the lake road), yellow SVJ, graded like the clip he likes (YSJmoAhBoP): soft background, strong contrast, warm light and cool shadow, glowing headlights, dark corners, drawn logo standing behind the car's roof. The bonnet badge is painted out. Code: `tools/store_art/` (`masks.py`, `masks2.py`, `make1.py`; photos in `build/art37/`). The evening sky's colours are painted stronger than in the game. **He chooses; no votes of AI testers.**
+
+**Owner said yes to the icon (number 12).** It was put on the game page on 2 Jan, 20:08, and is in Roblox's review. The old one (yellow car in front of a pagoda, logo at the top) was the live icon before. The thumbnails 13 and 14 are not online yet.
