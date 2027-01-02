@@ -38,3 +38,9 @@ Owner: "The colourings arent the same from the top view". The shoulders were 82,
 - **North Star page doesn't open:** right, the offer is over. The check must learn that.
 - **North Star's star** hangs 1.46 behind the back on the smallest body (limit 1.1).
 - **Gym walkers:** 9 of 636 points on their ways go through a machine; nobody got stuck.
+
+## 2 Jan 2027: three Home page thumbnails swapped (owner: "Yes, upload all three")
+- New, active: arm wrestle, face on the table, one finger. Kept: "+1" fist 2.03%, 7'0" 1.94%.
+- Switched off, not deleted (25 Dec - 1 Jan): scared face 1.33%, earth 1.69%, orange fist 1.73%. Whole set 1.86%.
+- Home Page set only; the Experience Detail Page set was not changed.
+- Check on 9 Jan, don't touch before: after 1,000 views, over 1.67% stays, under 1.4% goes off. The agent test (20 of 50, repeat 18 of 50) is only a guess; real clicks decide.
