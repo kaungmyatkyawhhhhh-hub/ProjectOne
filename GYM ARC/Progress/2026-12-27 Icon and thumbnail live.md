@@ -42,5 +42,6 @@ Owner: "The colourings arent the same from the top view". The shoulders were 82,
 ## 2 Jan 2027: three Home page thumbnails swapped (owner: "Yes, upload all three")
 - New, active: arm wrestle, face on the table, one finger. Kept: "+1" fist 2.03%, 7'0" 1.94%.
 - Switched off, not deleted (25 Dec - 1 Jan): scared face 1.33%, earth 1.69%, orange fist 1.73%. Whole set 1.86%.
-- Home Page set only; the Experience Detail Page set was not changed.
+- The game's own page was forgotten at first (owner: "gym arc still has old thumbnails"); done the same day, owner: "Yes, swap them". Added and approved, in this order: face on the table 82547004508094, one finger 131147601680310, arm wrestle 126353725711651. Deleted: red gift, gold barbell, 1000 LB, STARTER GYM photo (small copies in Downloads/GYM ARC old thumbnails (removed 2 Jan)). Still there: +1 fist, scared face, orange fist, Flint, 7'0", video: 9 of 10 places.
+- **Always change BOTH lists, Home Page and Experience Detail Page.** A new upload on the game's page goes to the top by itself.
 - Check on 9 Jan, don't touch before: after 1,000 views, over 1.67% stays, under 1.4% goes off. The agent test (20 of 50, repeat 18 of 50) is only a guess; real clicks decide.
