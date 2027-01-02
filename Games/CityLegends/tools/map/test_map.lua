@@ -115,6 +115,12 @@ return function(S)
 	byId(35247, 18346).Activated:Fire() R.run(0.5)
 	check(S.has("Card").Visible, "a touch opens the card")
 	check(tostring(S.has("State").Text):find("7"), "a closed robbery says when: " .. tostring(S.has("State").Text))
+	do -- 15 s after the start the small streets are there, unasked (RouteFinder.load rests while it has something to do)
+		R.run(20)
+		local rests = 0
+		require("RouteFinder").load(function() rests = rests + 1 end)
+		check(rests == 0, "the small streets are loaded before anybody asks for a way: " .. rests)
+	end
 	-- the way
 	push("Route") R.run(1)
 	local RL = require("RouteLine")

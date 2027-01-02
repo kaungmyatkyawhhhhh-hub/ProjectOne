@@ -327,6 +327,19 @@ function RouteLine.start(o: any)
 			end
 		end
 	end)
+	-- the small streets, unpacked before anybody asks for a way
+	task.delay(15, function()
+		local since = os.clock()
+		local ok, err = pcall(RouteFinder.load, function()
+			if os.clock() - since > BUDGET then
+				task.wait()
+				since = os.clock()
+			end
+		end)
+		if not ok then
+			warn("[CityLegends] RouteFinder.load:", err)
+		end
+	end)
 end
 
 ---------------------------------------------------------------------

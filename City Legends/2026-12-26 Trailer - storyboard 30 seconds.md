@@ -1,5 +1,8 @@
 # Trailer: storyboard, 30 seconds
 
+> **2 January 2027, the owner gave the go:** "For 30 second cinematic trailer, have it build custom character animations, scripted camera movements and cinematic shots, showcasing my game's best features and open my browser and use suno ai to generate a custom soundtrack for my roblox trailer. Upgrade the entire rendering pipeline to AAA standards. Implement HDRI-based image lighting, physically based materials with normal and roughness maps, realistic contact shadows, atmospheric depth, physically accurate reflections, cinematic tone mapping, subtle bloom, temporal anti-aliasing, velocity-based motion blur, and any other relevant post processing techniques. Apply these consistently across every object in the scene. Preserve gameplay and optimise for real-time performance."
+> This lifts his "dont do trailer yet" of 28 December. New story and film code: `Games/CityLegends/build/swarm37/trailer/`. Rendering: `build/swarm37/render/`. New Suno song: "Night chase draft" (still his free Suno account: a draft for cutting, may not go public). Below is the plan of December.
+
 Plan only. Exact points, animations and prompts: `Games/CityLegends/build/swarm27/trailer.json`.
 
 **Story:** taxi driver, crate, hypercar, robbery, chase, calm, city, logo.

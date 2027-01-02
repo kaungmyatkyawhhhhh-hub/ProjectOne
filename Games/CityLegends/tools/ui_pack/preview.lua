@@ -3,6 +3,7 @@
 local DIR, OUT, ONLY = arg[1], arg[2], arg[3] or ""
 package.path = DIR .. "/?.lua;" .. package.path
 local R = dofile((arg[0]:gsub("preview%.lua$", "roblox.lua")))
+dofile((arg[0]:gsub("ui_pack[/\\]preview%.lua$", "map/buffer.lua"))) -- (RouteFinder)
 local me = R.player
 
 local silent = setmetatable({}, { __index = function(t, k) if type(k) == "string" and k:sub(1, 2) == "on" then return nil end return function() return nil end end })
