@@ -50,7 +50,13 @@ return {
 			{ from = 3, car = "fire_pumper", label = "FIRE ENGINE" },
 			{ from = 5, car = "fire_ladder", label = "LADDER TRUCK" },
 		} },
-		police = { car = "toyoka_chaser", label = "PATROL CAR", look = { paint = { 244, 246, 250 }, accent = { 28, 56, 138 }, finish = "gloss", plate = "POLICE" } },
+		police = { car = "toyoka_chaser", label = "PATROL CAR", look = { paint = { 244, 246, 250 }, accent = { 28, 56, 138 }, finish = "gloss", plate = "POLICE" }, byRank = {
+			-- (2 Jan 2027, owner: "police can have police toyota mark 2 car, police toyota crown, police toyota hilux") the last one reached comes by itself,
+			-- CARS > TEAM picks another
+			{ from = 1, car = "police_hilux", label = "POLICE PICK-UP" },
+			{ from = 1, car = "police_mark2", label = "PATROL CAR" },
+			{ from = 4, car = "police_crown", label = "COMMAND CAR" },
+		} },
 	},
 	VehicleCooldown = 10, -- seconds between two job vehicle spawns
 	-- post actions (a prompt at the post, only for the job holder on duty): an NPC customer for a small

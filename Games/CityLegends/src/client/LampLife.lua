@@ -89,7 +89,7 @@ LampLife.TAIL_LED = set({ "audy_r8", "audy_r8_lw", "audy_r8_4s", "lambrini_lp560
 	"bentz_gls", "bentz_s680", "bentz_sls", "bentz_sl65bs", "porsha_gt3", "astin_dbx", "ferrara_599", "ferrara_458spider", "ferrara_458speciale", "ferrara_california", "mclaran_12c",
 	"lexis_lfa", "lexis_lfa_circuit", "nisun_gtr", "ronin_cz4a", "pleiad_zc6", "nisun_350z", "bentz_cls63s", "bentz_cla45", "lexis_lx570", "bnw_m3_f80" })
 -- halogen low beams
-LampLife.HEAD_BULB = set({ "toyoka_ae86", "toyoka_chaser", "toyoka_supra_mk4", "ronin_cp9a", "ronin_cp9a_champ", "pleiad_gc8", "lambrini_countach", "fire_pumper", "fire_rescue", "fire_ladder" })
+LampLife.HEAD_BULB = set({ "toyoka_ae86", "toyoka_chaser", "toyoka_supra_mk4", "ronin_cp9a", "ronin_cp9a_champ", "pleiad_gc8", "lambrini_countach", "fire_pumper", "fire_rescue", "fire_ladder", "police_hilux", "police_mark2", "police_crown" })
 -- front strips that wake up with a little show when the engine starts: only where it is proven (the maker's own welcome light:
 -- the W223's headlamps, the note of 27 Dec [10]; the 3 Series: bmwblog.com and NHTSA bulletin MC-10236233)
 LampLife.WAKE = set({ "bentz_s680", "bnw_330i_g20" })

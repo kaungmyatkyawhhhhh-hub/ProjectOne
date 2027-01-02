@@ -41,6 +41,7 @@ CarFinish.CARS = {
 	fire_pumper = true, -- (job cars: no Body_Paint part, so nothing is painted over their picture)
 	fire_rescue = true,
 	fire_ladder = true,
+	police_hilux = true, police_mark2 = true, police_crown = true,
 	astin_dbx = true,
 	ferrara_599 = true,
 	bentz_sl65bs = true,

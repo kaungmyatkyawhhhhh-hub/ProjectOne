@@ -255,6 +255,10 @@ local Data: { [string]: Phys } = {
 	fire_rescue = { front = 0.46, drive = "AWD", rear = 0.6, gears = 5, box = "manual", shift = 0.45, tyreF = 255, tyreR = 255, aspectF = 70, aspectR = 70, rimF = 16, rimR = 16, tyre = "allseason", brakes = "steel", pistons = 2, caliper = "grey", lugs = 6, stop = 43, z60 = 11, top = 99, hp = 150, nm = 350, redline = 4.2, cg = 0.75, downforce = 0 },
 	-- a 30 m class ladder truck: weight, power and torque are estimates for its size. Slow off the line, 105 km/h
 	fire_ladder = { front = 0.45, drive = "RWD", gears = 6, box = "manual", shift = 0.5, tyreF = 265, tyreR = 265, aspectF = 80, aspectR = 80, rimF = 20, rimR = 20, tyre = "touring", brakes = "steel", pistons = 2, caliper = "grey", lugs = 8, stop = 52, z60 = 16, top = 65, hp = 240, nm = 700, redline = 2.9, cg = 1.1, downforce = 0 },
+	-- (2 Jan 2027) the police cars: 2.7 petrol pick-up, 2.0 and 3.0 straight-six saloons (STUDY.md there); a chase sets its own speed (Driving)
+	police_hilux = { front = 0.50, drive = "RWD", gears = 5, box = "manual", shift = 0.45, tyreF = 265, tyreR = 265, aspectF = 70, aspectR = 70, rimF = 16, rimR = 16, tyre = "allseason", brakes = "steel", pistons = 2, caliper = "grey", lugs = 6, stop = 42, z60 = 12, top = 99, hp = 145, nm = 235, redline = 5.2, cg = 0.68, downforce = 0 },
+	police_mark2 = { front = 0.54, drive = "RWD", gears = 4, box = "auto", shift = 0.35, tyreF = 195, tyreR = 195, aspectF = 65, aspectR = 65, rimF = 15, rimR = 15, tyre = "touring", brakes = "steel", pistons = 2, caliper = "grey", lugs = 5, stop = 40, z60 = 10.5, top = 112, hp = 138, nm = 181, redline = 6.2, cg = 0.54, downforce = 0 },
+	police_crown = { front = 0.54, drive = "RWD", gears = 5, box = "auto", shift = 0.3, tyreF = 205, tyreR = 205, aspectF = 65, aspectR = 65, rimF = 15, rimR = 15, tyre = "touring", brakes = "steel", pistons = 2, caliper = "grey", lugs = 5, stop = 40, z60 = 8.2, top = 112, hp = 217, nm = 294, redline = 6.2, cg = 0.55, downforce = 0 },
 }
 
 return Data

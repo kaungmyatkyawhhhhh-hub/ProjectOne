@@ -74,6 +74,9 @@ CabinSeats.Rows = {
 	fire_pumper = { eye = v(0.00, 1.00, 1.52), rear = v(1.50, 1.02, 4.05) },
 	fire_rescue = { eye = v(0.00, 1.00, 1.52), rear = v(1.26, 1.08, 3.87) },
 	fire_ladder = { eye = v(0.00, 1.15, 1.75), rear = v(1.72, 1.17, 4.66) },
+	police_hilux = { eye = v(0.00, 1.13, 1.70), rear = v(1.26, 1.07, 3.26) },
+	police_mark2 = { eye = v(0.00, 0.93, 1.59), rear = v(1.14, 0.84, 4.32) },
+	police_crown = { eye = v(0.00, 0.96, 1.25), rear = v(1.08, 0.93, 3.83) },
 } :: { [string]: { eye: Vector3, rear: Vector3? } }
 
 -- seat 1 = front passenger, 2 = behind the driver, 3 = behind the front passenger (server/OnFoot). In the root's space.

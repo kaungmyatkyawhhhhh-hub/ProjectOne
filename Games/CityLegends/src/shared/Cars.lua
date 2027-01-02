@@ -524,6 +524,9 @@ Cars.JobCars = {
 	{ Id = "fire_pumper", Name = "MM Fire Engine", Class = "SUV", Tier = "Starter", TopSpeed = 74.6, ZeroToSixty = 14, Handling = 0.5, Price = 60000, StatPrice = 60000, Color = Color3.fromRGB(176, 22, 20), Order = 9001, Retired = true, NoCrate = true, Job = true },
 	{ Id = "fire_rescue", Name = "MM Fire Rescue", Class = "SUV", Tier = "Starter", TopSpeed = 99.4, ZeroToSixty = 11, Handling = 0.55, Price = 30000, StatPrice = 30000, Color = Color3.fromRGB(176, 22, 20), Order = 9002, Retired = true, NoCrate = true, Job = true },
 	{ Id = "fire_ladder", Name = "MM Fire Ladder", Class = "SUV", Tier = "Starter", TopSpeed = 65.2, ZeroToSixty = 16, Handling = 0.45, Price = 90000, StatPrice = 90000, Color = Color3.fromRGB(176, 22, 20), Order = 9003, Retired = true, NoCrate = true, Job = true },
+	{ Id = "police_hilux", Name = "MM Police Pick-up", Class = "SUV", Tier = "Starter", TopSpeed = 99.4, ZeroToSixty = 12, Handling = 0.58, Price = 30000, StatPrice = 30000, Color = Color3.fromRGB(12, 16, 40), Order = 9004, Retired = true, NoCrate = true, Job = true },
+	{ Id = "police_mark2", Name = "MM Police Apex X100", Class = "Sedan", Tier = "Starter", TopSpeed = 112, ZeroToSixty = 10.5, Handling = 0.7, Price = 25000, StatPrice = 25000, Color = Color3.fromRGB(12, 16, 40), Order = 9005, Retired = true, NoCrate = true, Job = true },
+	{ Id = "police_crown", Name = "MM Police Apex Regent", Class = "Sedan", Tier = "Starter", TopSpeed = 112, ZeroToSixty = 8.2, Handling = 0.68, Price = 30000, StatPrice = 30000, Color = Color3.fromRGB(12, 16, 40), Order = 9006, Retired = true, NoCrate = true, Job = true },
 } :: { CarSpec }
 for _, spec in Cars.JobCars do
 	Cars.ById[spec.Id] = spec

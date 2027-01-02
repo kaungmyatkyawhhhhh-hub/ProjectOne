@@ -417,6 +417,7 @@ function MenuShop.open(M: any, tab: string?)
 	local function cars()
 		if launch then
 			table.insert(starts, { name = "CARS", x = x })
+			greenOf.CARS = launch
 			local car, at = launch, x
 			make(function()
 				big(car, at, false)

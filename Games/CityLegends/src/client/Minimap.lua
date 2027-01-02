@@ -1053,6 +1053,12 @@ function Minimap.start()
 			return hereNow, facingNow, walking
 		end,
 		race = Activities.getRace,
+		-- (2 Jan 2027, owner: "as a firefighter, when the way point shows to the fire, they can go the roads backwards") only with the siren on
+		against = function(): boolean
+			local cars = workspace:FindFirstChild("PlayerCars")
+			local car = cars and cars:FindFirstChild(Players.LocalPlayer.Name)
+			return car ~= nil and not walking and car:GetAttribute("JobCar") == "fire" and car:GetAttribute("Siren") == true
+		end,
 		goal = function(): Vector3?
 			local goal = Minimap.goal()
 			if not goal or hereNow == Vector3.zero or (goal == Activities.getTarget() and goal ~= Activities.getGoal()) then

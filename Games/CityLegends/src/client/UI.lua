@@ -688,7 +688,7 @@ function UI.buildTouchControls()
 
 	-- (27 Dec, owner: "the launch control doesnt even launch") LAUNCH, over the arrows (and over the RACE pill's place), only while the
 	-- car stands still: hold it (gas and brake in one), let go = off you go, the other thumb on GAS (Driving's readInput)
-	local launchBtn = touchButton(left, "LAUNCH", at(0, 136), UDim2.fromOffset(172, 48), "tile", function()
+	local launchBtn = touchButton(left, "LAUNCH", at(0, 86), UDim2.fromOffset(82, 44), "tile", function()
 		UI.touch.launch = true
 	end, function()
 		UI.touch.launch, UI.touch.launchGo = false, os.clock() + 1.2
@@ -2100,6 +2100,14 @@ local function setCalm(on: boolean)
 		calmOn = on
 		refreshHidden()
 		dimPedals()
+		-- (2 Jan 2027, the squint test) at speed the eye finds the road, the speed and the job's line first: the tiles step back
+		for _, n in { "SideButtons", "Icons" } do
+			local g = (if n == "Icons" then touchPillParent else hud) :: any
+			g = g and g:FindFirstChild(n, true)
+			if g then
+				Pack.quiet(g, on)
+			end
+		end
 	end
 end
 -- (the four tiles come in one after the other: the first time they are seen)

@@ -142,7 +142,7 @@ local function buildAnalogue(D: number)
 		props.Parent = analogue
 		return Pack.text("", D * size / 208, D * stroke / 208, props)
 	end
-	aSpeed = word(54, 98, 7, { FontFace = Pack.FONT_WIDE })
+	aSpeed = word(64, 98, 8, { FontFace = Pack.FONT_WIDE })
 	aUnits = word(17, 132, 0, { TextColor3 = SPEED })
 	aUnits.TextSize = math.max(12, aUnits.TextSize)
 	aGear = word(34, 170, 5, { FontFace = Pack.FONT_WIDE, TextColor3 = Pack.GOLD })
@@ -245,7 +245,7 @@ function HudSpeedo.update(mph: number, gear: string, rpm: number, kmh: boolean, 
 		aSpeed.Text = t
 		dSpeed.Text = t
 		-- (three figures: a little smaller, clear of the dial's own numbers)
-		local size = Pack.textSize(analogue.Size.X.Offset * (if #t > 2 then 44 else 54) / 208)
+		local size = Pack.textSize(analogue.Size.X.Offset * (if #t > 2 then 49 else 64) / 208)
 		if aSpeed.TextSize ~= size then
 			aSpeed.TextSize = size
 		end

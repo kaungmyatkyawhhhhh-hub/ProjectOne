@@ -183,7 +183,7 @@ return function(R, page, PHONE)
 	st.CrateShopUI = { allowed = function() return true end, open = function() print("   crates") end }
 	st.CrateOpening = { preload = function() end }
 	st.HousingClient = { openMenu = function() end, openCatalog = function() end }
-	st.Minimap = { drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end, exploredPct = function() return 12 end, getWaypoint = function() end, liveEvents = function() return {} end, on = true, corner = true }
+	st.Minimap = { goal = function() return nil, false end, drawWhole = function() end, sharpen = function() end, fitScale = function() return 0.02 end, isVisible = function() return true end, setVisible = function() end, setCorner = function() end, setWaypoint = function() end, exploredPct = function() return 12 end, getWaypoint = function() end, liveEvents = function() return {} end, on = true, corner = true }
 	local spots = {}
 	for i, s in ipairs({ { "dealership", "Rider Auto" }, { "customs", "Optima Werkz" }, { "bank", "CB Bank" }, { "hotel", "Novotel Yangon Max" }, { "race", "Kabar Aye Sprint" }, { "delivery", "Delivery dispatch" }, { "fuel", "Fuel station" }, { "gems", "Gem Museum" } }) do
 		spots[i] = { id = s[1], name = s[2], icon = s[1], info = "Buy new cars, test drive them", cf = { Position = Vector3.new(34500 + math.sin(i * 2.3) * 1500, 10, 31000 + math.cos(i * 1.7) * 900) } }
@@ -233,10 +233,10 @@ return function(R, page, PHONE)
 	R.services.UserInputService.InputBegan:Fire({ KeyCode = Enum.KeyCode.E, UserInputType = Enum.UserInputType.Keyboard }, false)
 	R.run(0.6) page("menu_houses")
 	push("Close")
-	push("Map") page("menu_map") menuGui():FindFirstChild("Symbols", true):GetChildren()[4].Activated:Fire() R.run(0.4) page("menu_place")
-	push("Close")
+	push("Map") page("menu_map") local sym = menuGui():FindFirstChild("Symbols", true) sym = sym and sym:GetChildren()[4] if sym then sym.Activated:Fire() R.run(0.4) page("menu_place") end
+	if menuGui() and menuGui():FindFirstChild("Close", true) then push("Close") else Main.close() R.run(0.6) Main.open(false) R.run(1) end -- (the map is a small window of its own since 31 Dec)
 	push("Settings") page("menu_set1")
-	for i, c in ipairs({ "GRAPHICS", "WEATHER", "CAMERA", "DRIVING", "SOUND" }) do push(c) page("menu_set" .. i + 1) end
+	for i, c in ipairs({ "GRAPHICS", "CAMERA", "DRIVING", "SOUND" }) do push(c) page("menu_set" .. i + 1) end
 	push("Close")
 	push("SHOP") R.run(1) page("menu_shop")
 	push("Close")

@@ -8,7 +8,8 @@
 	    on the big one (in its px, cut at its edge: Roblox doesn't clip turned frames)
 	No goal = nothing runs but one look ten times a second. Nothing stands in the world: the goal light does that (GoalLight).
 
-	RouteLine.start(o)      o.map, o.radius() px, o.scale() px per stud, o.here() -> place, way you look, on foot; o.goal() -> Vector3?
+	RouteLine.start(o)      o.map, o.radius() px, o.scale() px per stud, o.here() -> place, way you look, on foot; o.goal() -> Vector3?;
+                          o.against() -> true while a fire crew drives to a fire: the way may run against the traffic (may be missing)
 	RouteLine.left()        studs still to go along the road; nil = no way known (yet)
 	RouteLine.big(layer)    -> draw(scale, ox, oy, w, h): the big map's line, called at every redraw
 ]]
@@ -29,6 +30,7 @@ local seg, done = 1, 0 -- the piece of the line you are on, and the studs of it 
 local version = 0
 local goalOf: Vector3? = nil -- the goal the line leads to
 local busy = false
+local against = false -- (the way in hand was asked for with o.against)
 local carX, carZ, close = 0, 0, false
 local slack = 0 -- studs: how far off the road you stood when this way was found (a field, a car park)
 RouteLine.searches = 0 -- (tests)
@@ -65,7 +67,7 @@ local function search(from: Vector3, looks: Vector3?, to: Vector3)
 				task.wait()
 				since = os.clock()
 			end
-		end)
+		end, { against = against })
 		busy = false
 		if not ok then
 			warn("[CityLegends] no way found:", r)
@@ -271,6 +273,14 @@ function RouteLine.start(o: any)
 		local here, looks, foot = o.here()
 		carX, carZ = here.X, here.Z
 		local now = os.clock()
+		local wrong = o.against ~= nil and o.against() == true
+		if wrong ~= against and not busy then
+			against = wrong
+			if route then -- (the siren goes on or off: another way from here; the old line stays until it is there)
+				asked, lostFor = now, 0
+				search(here, if foot then nil else looks, goal)
+			end
+		end
 		local r = route
 		local was = goalOf
 		local new = was == nil or (was ~= goal and math.abs(was.X - goal.X) + math.abs(was.Z - goal.Z) > MOVED)

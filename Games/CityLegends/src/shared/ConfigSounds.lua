@@ -1188,6 +1188,9 @@ return function(Config)
 			fire_pumper = { family = "I4_B48", volume = 0.9, tone = { low = 4, high = -8 }, bands = { turbo = 0.25, coast = { mid = -4, high = -14 } } },
 			fire_rescue = { family = "I4_B48", volume = 0.85, tone = { low = 3, high = -5 }, bands = { turbo = 0.3 } },
 			fire_ladder = { family = "I4_B48", volume = 0.95, tone = { low = 5, high = -10 }, bands = { turbo = 0.3, coast = { mid = -5, high = -16 } } }, -- (a stand-in like the two above)
+			police_hilux = { family = "I4_B48", volume = 0.8, tone = { low = 1, high = -4 } },
+			police_mark2 = { family = "I6_1JZ", volume = 0.85 },
+			police_crown = { family = "I6_1JZ", volume = 0.8, tone = { low = 1, high = -3 } },
 			dearb_focus_rs = { family = "I4_ECOBOOST", tone = { drive = 0.08, high = 1 } }, -- raspy
 			nisun_350z = { family = "V6_VQ" },
 			-- (2026-11-14) the 10 JDM cars

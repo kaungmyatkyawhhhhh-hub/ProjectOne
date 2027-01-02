@@ -64,7 +64,7 @@ end
 -- The HUD tracker: the next goal as plain outlined words under the round map, what it pays under them
 -- (24 Dec, the approved drawing; the path's number and bar are on the Goals screen)
 ---------------------------------------------------------------------
-local LINE = if UI.isTouch then 18 else 32 -- one line of the goal's words (drawing px)
+local LINE = if UI.isTouch then 20 else 32 -- one line of the goal's words (drawing px)
 
 -- the reward stands right under the last line of the words
 local function placeReward()
@@ -83,7 +83,7 @@ local function buildTracker()
 	local touch = UI.isTouch
 	local t: TextButton = new("TextButton", { Name = "GoalTracker", AutoButtonColor = false, Text = "", BackgroundTransparency = 1, LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 60), Parent = stack })
 	tracker = t
-	local words = Pack.text("", if touch then 14 else 26, if touch then 3.6 else 6, { Name = "Goal", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, LINE * 2 + 2), Parent = t })
+	local words = Pack.text("", if touch then 16 else 27, if touch then 3.6 else 6, { Name = "Goal", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, LINE * 2 + 2), Parent = t })
 	trackerText = words
 	trackerSub = Pack.text("", if touch then 16 else 30, if touch then 4.5 else 7, { Name = "Pays", RichText = true, TextColor3 = Pack.MONEY, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, 0, 0, if touch then 20 else 36), Parent = t })
 	words:GetPropertyChangedSignal("TextBounds"):Connect(placeReward)

@@ -53,7 +53,7 @@ local MANUAL = {
 	ferrara_f430 = true, lambrini_lp570 = true, lambrini_countach = true, lexis_lfa = false,
 	bentz_190e = true, suzaki_swift = true, dearb_focus_rs = true,
 	toyoka_ae86 = true, ronin_cp9a = true, ronin_cp9a_champ = true, ronin_ct9a = true, ronin_cz4a = true, pleiad_gc8 = true,
-	pleiad_gdb = true, pleiad_zc6 = true, fire_pumper = true, fire_rescue = true, fire_ladder = true,
+	pleiad_gdb = true, pleiad_zc6 = true, fire_pumper = true, fire_rescue = true, fire_ladder = true, police_hilux = true,
 }
 local KERB: { [string]: number } = {
 	suzaki_swift = 900, toyoka_belta = 1080, kio_ev6 = 2000, byt_seal = 2150, toyoka_camri = 1550, toyoka_crown = 1800,
@@ -74,7 +74,7 @@ local KERB: { [string]: number } = {
 	bugotti_chiron_supersport = 1990, bnw_m5_f10 = 1870, bnw_m5_f90 = 1825, bentz_e63s = 1880,
 	bentz_a45s = 1635, dearb_focus_rs = 1530,
 	toyoka_ae86 = 940, ronin_cp9a = 1360, ronin_cp9a_champ = 1365, ronin_ct9a = 1410, ronin_cz4a = 1560, pleiad_gc8 = 1270,
-	pleiad_gdb = 1495, pleiad_zc6 = 1250, fire_pumper = 6500, fire_rescue = 2300, fire_ladder = 8500,
+	pleiad_gdb = 1495, pleiad_zc6 = 1250, fire_pumper = 6500, fire_rescue = 2300, fire_ladder = 8500, police_hilux = 1750, police_mark2 = 1400, police_crown = 1650,
 }
 -- (2026-11-03, the classes: the PI reads power-to-weight, owner: "from real performance") the real
 -- power (hp) of the car each one is modelled on; a SPORT / TOP trim gets its base car's, scaled by its
@@ -97,13 +97,13 @@ local POWER: { [string]: number } = {
 	bugotti_chiron = 1500, bugotti_chiron_pursport = 1500, bugotti_chiron_supersport = 1600,
 	bnw_m5_f10 = 560, bnw_m5_f90 = 627, bentz_e63s = 603, bentz_a45s = 416, dearb_focus_rs = 350,
 	toyoka_ae86 = 128, ronin_cp9a = 276, ronin_cp9a_champ = 276, ronin_ct9a = 286, ronin_cz4a = 303, pleiad_gc8 = 276,
-	pleiad_gdb = 300, pleiad_zc6 = 200, fire_pumper = 98, fire_rescue = 150, fire_ladder = 240,
+	pleiad_gdb = 300, pleiad_zc6 = 200, fire_pumper = 98, fire_rescue = 150, fire_ladder = 240, police_hilux = 145, police_mark2 = 138, police_crown = 217,
 	-- the retired cars
 	suzaki_swift = 90, toyoka_belta = 106, toyoka_crown = 226, byt_seal = 201, mazdo_rx8 = 231,
 	bentz_e300 = 255, bnw_530i = 248, bnw_330i_g20 = 255, bentz_cla45 = 355, chevo_c6 = 430,
 }
 
-local SEAT_OVERRIDE = { toyoka_alfard = 7, toyoka_lc300 = 7, bnw_x7 = 7, bentz_gls = 4, rolls_cullinan = 4, lexis_lx700 = 7, lexis_lx570 = 7, bentz_cls63s = 4, fire_pumper = 6, fire_rescue = 5, fire_ladder = 6 }
+local SEAT_OVERRIDE = { toyoka_alfard = 7, toyoka_lc300 = 7, bnw_x7 = 7, bentz_gls = 4, rolls_cullinan = 4, lexis_lx700 = 7, lexis_lx570 = 7, bentz_cls63s = 4, fire_pumper = 6, fire_rescue = 5, fire_ladder = 6, police_hilux = 5, police_mark2 = 5, police_crown = 5 }
 
 local LINES = {
 	Sedan = { "A comfortable four-door for every day.", "Quick and quiet, with room for the whole crew.", "A sharp sports saloon that loves the night." },
@@ -208,7 +208,7 @@ local REDLINE_CAR: { [string]: number } = {
 	bugotti_chiron = 6.7, bugotti_chiron_pursport = 6.9, bugotti_chiron_supersport = 6.9,
 	bentz_a45s = 7.2, dearb_focus_rs = 6.8,
 	toyoka_ae86 = 7.6, ronin_cp9a = 7.5, ronin_cp9a_champ = 7.5, ronin_ct9a = 7.0, ronin_cz4a = 7.0, pleiad_gc8 = 7.9,
-	pleiad_gdb = 7.0, pleiad_zc6 = 7.4, fire_pumper = 3.2, fire_rescue = 4.2, fire_ladder = 2.9,
+	pleiad_gdb = 7.0, pleiad_zc6 = 7.4, fire_pumper = 3.2, fire_rescue = 4.2, fire_ladder = 2.9, police_hilux = 4.8, police_mark2 = 6.6, police_crown = 6.2,
 	-- (2026-11-09, the supercars' real engines; was: SLS 7.2 = the plain SLS, California 7.5, LP560 / Huracans
 	-- 8.0, Countach 7.0) the SLS Black Series 8,000, California 8,000, Gallardo LP560-4 and Huracan 8,500,
 	-- Countach 5000 QV 7,300 (its power peaks at 7,000)

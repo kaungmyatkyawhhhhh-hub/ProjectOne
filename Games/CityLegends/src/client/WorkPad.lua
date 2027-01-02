@@ -55,9 +55,10 @@ local function build()
 	bg = Pack.strip({ Name = "Plate", Size = UDim2.fromScale(1, 1), ZIndex = 12, Parent = frame })
 	local mid, w = Pack.mid(q(560, 300))
 	line = Pack.scaled({ Name = "JobLine", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, mid, 0, q(14, 7)), Size = UDim2.fromOffset(w, q(58, 38)), ZIndex = 12, Visible = false, Parent = hud })
-	head = Pack.text("", q(27, 15.5), q(7, 4), { Name = "Say", AnchorPoint = Vector2.zero, Position = UDim2.new(), Size = UDim2.new(1, 0, 0, q(42, 27)), ZIndex = 14, Parent = line })
+	Pack.strip({ Name = "Ground", Size = UDim2.fromScale(1, 1), ZIndex = 11, Parent = line }) -- (what to do now is the first thing to find)
+	head = Pack.text("", q(34, 20), q(8, 5), { Name = "Say", AnchorPoint = Vector2.zero, Position = UDim2.new(), Size = UDim2.new(1, 0, 0, q(52, 33)), ZIndex = 14, Parent = line })
 	Pack.fitLine(head, function()
-		return Pack.textSize(q(27, 15.5))
+		return Pack.textSize(q(34, 20))
 	end, 9)
 	track, fill = Pack.thin({ Name = "Steps", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(0.7, 0, 0, q(5, 3)), ZIndex = 13, Visible = false, Parent = line })
 	fill.BackgroundColor3, fill.ZIndex = Pad.GREEN, 14
@@ -129,7 +130,7 @@ function Pad.say(key: string, color: Color3?, ...: any)
 			head.Text = words
 			Pack.hop(head)
 		end
-		head.TextColor3 = color or Pack.WHITE
+		head.TextColor3 = if color == Pad.AMBER then Pack.WHITE else color or Pack.WHITE
 	end
 end
 

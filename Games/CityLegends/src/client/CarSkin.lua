@@ -87,6 +87,9 @@ CarSkin.CLUSTER_STYLE = {
 	fire_pumper = "Diesel", -- (2 Jan 2027, job cars: a rev counter, no hybrid meter)
 	fire_rescue = "Diesel",
 	fire_ladder = "Diesel",
+	police_hilux = "Toyota",
+	police_mark2 = "Toyota",
+	police_crown = "Toyota",
 	kio_ev6 = "EV6",
 	lambrini_urus = "Urus",
 	lambrini_urusp = "LiveUrus", -- the Performante's screen, from the owner's photo
@@ -168,6 +171,9 @@ CarSkin.CLUSTER_RECT = {
 	fire_pumper = { at = Vector3.new(0, 0.0564, -0.2258), face = Vector3.new(0, 0.469, 0.883), w = 0.38, h = 0.152 },
 	fire_rescue = { at = Vector3.new(0, 0.1463, -0.1304), face = Vector3.new(0, 0.309, 0.951), w = 0.345, h = 0.135 },
 	fire_ladder = { at = Vector3.new(0, 0.0649, -0.2597), face = Vector3.new(0, 0.469, 0.883), w = 0.437, h = 0.175 },
+	police_hilux = { at = Vector3.new(0, 0.0937, -0.1741), face = Vector3.new(0, 0.242, 0.970), w = 0.345, h = 0.125 }, -- (2 Jan 2027, from the model file)
+	police_mark2 = { at = Vector3.new(0, -0.0375, -0.178), face = Vector3.new(0, 0, 1), w = 0.29, h = 0.119 },
+	police_crown = { at = Vector3.new(0, 0.0925, -0.1718), face = Vector3.new(0, 0.242, 0.970), w = 0.34, h = 0.123 },
 	bnw_330i_g20 = { at = Vector3.new(-0.0009, 0.0168, -0.2387), face = Vector3.new(0.005, 0.326, 0.945), w = 0.337, h = 0.125 }, -- on the model's own screen (2026-11-08)
 	bnw_530i = { at = Vector3.new(-0.003, 0.0057, -0.2492), face = Vector3.new(-0.007, 0.3171, 0.9484), w = 0.3461, h = 0.1269 },
 	bnw_540i = { at = Vector3.new(0.0025, 0.0094, -0.2389), face = Vector3.new(0.006, 0.3482, 0.9374), w = 0.3791, h = 0.136 },

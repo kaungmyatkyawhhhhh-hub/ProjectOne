@@ -13,7 +13,7 @@ LOGS = os.path.expanduser("~/.claude/projects/D--ObsidianOne-Claude-Obsidian")
 # what a version for players must have. Change a line here when the owner decides something new
 STORE = "PlayerData.storeName = 'CityLegends_v1'"
 SWITCHES = {"guns": "guns", "carjobs": "car jobs"}
-MUST_BE_OFF = {"guns", "carjobs"}  # guns: until the rating form is answered
+MUST_BE_OFF = {"carjobs"}  # guns may be on: the owner sent the rating form again, 2 Jan 2027
 ROADS = 3708  # pieces: the new roads of 1 Jan (f1 to f10, rings, Sule kerb)
 KNOWN = {  # texts that were looked at and are in no commit: script, length, checksum
     ("client/LamboClusterArt", 139872, 740412182),  # the game's copy is shorter on purpose, since 24 Dec

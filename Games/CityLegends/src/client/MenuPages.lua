@@ -473,9 +473,9 @@ function MenuPages.jobs(M: any)
 		word.Position, word.Size = UDim2.fromOffset(q(14, 8), 0), UDim2.new(1, -q(28, 16), 1, 0)
 		return b, fitted(word, q(34, 18))
 	end
-	local split = math.floor(wide * 0.62)
+	local split = math.floor(wide * 0.72)
 	local take = button("go", "TAKE JOB", "Take", 0, wide)
-	local get, getWord = button("dark", "", "Get", 0, split - q(6, 3))
+	local get, getWord = button("go", "", "Get", 0, split - q(6, 3))
 	local quit = button("dark", "QUIT", "Quit", split + q(6, 3), wide - split - q(6, 3))
 
 	function paint()
@@ -502,8 +502,6 @@ function MenuPages.jobs(M: any)
 		if v then
 			say(getWord, "GET " .. v.label)
 		end
-		quit.Position = UDim2.new(0, pad + (if v then split + q(6, 3) else 0), 1, -q(22, 11))
-		quit.Size = UDim2.fromOffset(if v then wide - split - q(6, 3) else wide, h)
 		local span = if mine then st.span or 0 else 0
 		bar.Visible = span > 0
 		fill.Size = UDim2.fromScale(if span > 0 then math.clamp((st.into or 0) / span, 0, 1) else 0, 1)
@@ -633,6 +631,7 @@ function MenuPages.houses(M: any)
 				Name = "Photo",
 				BackgroundTransparency = 1,
 				Image = pic,
+				ImageColor3 = if wide then Color3.fromRGB(150, 156, 168) else Pack.WHITE, -- (the red board called louder than the page's one green button)
 				ScaleType = Enum.ScaleType.Fit,
 				AnchorPoint = if wide then Vector2.new(1, 0.5) else Vector2.new(0.5, 1),
 				Position = if wide then UDim2.new(1, -q(20, 9), 0.5, 0) else UDim2.new(0.5, 0, 1, -q(16, 8)),

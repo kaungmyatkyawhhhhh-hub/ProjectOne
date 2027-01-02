@@ -87,15 +87,15 @@ local function buildHud()
 	-- (a small phone: a little to the right, off the MENU tile, which ends at 254; the loot card does the same)
 	local cam = workspace.CurrentCamera
 	local aside = if UI.isTouch and cam then math.clamp(254 + 140 - cam.ViewportSize.X / Pack.scaleNow() / 2, 0, 60) else 0
-	bustBar = Pack.strip({ Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 65), Size = UDim2.fromOffset(280, 33), Visible = false, Parent = top })
+	bustBar = Pack.strip({ Name = "Catch", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, aside, 0, 65), Size = UDim2.fromOffset(280, 40), Visible = false, Parent = top })
 	for _, accent in { "red", "grey" } do
 		local bar, fill = Pack.bar({ Accent = accent, Position = UDim2.new(0, 9, 1, -11), Size = UDim2.new(1, -18, 0, 5), ZIndex = 2, Parent = bustBar })
 		fill.ZIndex = 3
 		bustFills[accent] = { bar, fill }
 	end
-	bustText = Pack.text("", 12.5, 0, { Position = UDim2.fromOffset(8, 3), Size = UDim2.new(1, -16, 0, 18), ZIndex = 2, Parent = bustBar })
+	bustText = Pack.text("", 18, 4, { Position = UDim2.fromOffset(8, 4), Size = UDim2.new(1, -16, 0, 23), ZIndex = 2, Parent = bustBar })
 	Pack.fitLine(bustText, function()
-		return Pack.textSize(12.5)
+		return Pack.textSize(18)
 	end, 9)
 
 	-- the big words (wanted, caught, away, a speed camera), under whatever is up at the top
@@ -162,12 +162,27 @@ local RED, RED_OFF = Color3.fromRGB(255, 30, 30), Color3.fromRGB(90, 0, 0)
 local BLUE, BLUE_OFF = Color3.fromRGB(40, 90, 255), Color3.fromRGB(0, 10, 90)
 type Bar = { red: BasePart, blue: BasePart, siren: Sound?, on: boolean, lamp: PointLight?, spot: Attachment?, odd: boolean? }
 local bars: { [Model]: Bar } = {}
+local OWN_BAR = { police_hilux = true, police_mark2 = true, police_crown = true }
 
 local function paint(b: Bar, red: boolean, blue: boolean)
 	b.red.Material = if red then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	b.blue.Material = if blue then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	b.red.Color = if red then RED else RED_OFF
 	b.blue.Color = if blue then BLUE else BLUE_OFF
+end
+
+local function ownBar(model: Model): (BasePart?, BasePart?)
+	local skin = model:FindFirstChild("Skin")
+	local red: BasePart?, blue: BasePart? = nil, nil
+	for _, d in if skin then skin:GetDescendants() else {} do
+		local name = d:GetAttribute("SrcName")
+		if name == "Beacon_BarL" then
+			red = d :: BasePart
+		elseif name == "Beacon_BarR" then
+			blue = d :: BasePart
+		end
+	end
+	return red, blue
 end
 
 local function setBar(model: Model, on: boolean, loud: boolean)
@@ -179,6 +194,9 @@ local function setBar(model: Model, on: boolean, loud: boolean)
 		local kit = model:FindFirstChild("LightBar", true)
 		local red = kit and kit:FindFirstChild("Red", true)
 		local blue = kit and kit:FindFirstChild("Blue", true)
+		if not kit then -- (2 Jan 2027: a model with its own bar, left red, right blue)
+			red, blue = ownBar(model)
+		end
 		if not (red and blue) then
 			return
 		end
@@ -269,7 +287,7 @@ local function stepBars()
 	local cars = workspace:FindFirstChild("PlayerCars")
 	for _, car in if cars then cars:GetChildren() else {} do
 		if car:IsA("Model") and car:GetAttribute("JobCar") == "police" then
-			if not car:FindFirstChild("LightBar", true) then
+			if not OWN_BAR[tostring(car:GetAttribute("CarId"))] and not car:FindFirstChild("LightBar", true) then
 				dressPatrol(car)
 			end
 			setBar(car, JobRules.beacons(car), car:GetAttribute("Siren") == true) -- (by the switch: the lights alone)

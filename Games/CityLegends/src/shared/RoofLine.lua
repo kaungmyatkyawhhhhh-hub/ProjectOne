@@ -68,4 +68,7 @@ return {
 	fire_pumper = 2.87,
 	fire_rescue = 2.57,
 	fire_ladder = 3.70,
+	police_hilux = 2.55,
+	police_mark2 = 1.88,
+	police_crown = 2.07,
 } :: { [string]: number }

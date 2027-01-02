@@ -1885,6 +1885,9 @@ Config.Doors = {
 	fire_pumper = true, -- four doors (2 Jan 2027, FireCars36.luau)
 	fire_rescue = true,
 	fire_ladder = true, -- (FireLadder36.luau)
+	police_hilux = true, -- (PoliceCars37.luau)
+	police_mark2 = true,
+	police_crown = true,
 	-- (owner, 2026-12-07: "make every car door open") built in Blender (tools/doors.py), fitted by DoorsApply on 8 Dec
 	ronin_ct9a = true, -- four doors
 	ronin_cz4a = true, -- four doors

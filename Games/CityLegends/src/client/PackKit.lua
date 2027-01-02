@@ -49,6 +49,7 @@ local PackKit = {}
 
 -- (the uploaded ids go here: imports/ui_pack/<file>)
 PackKit.IDS = {
+	x = "rbxassetid://119633729242052", -- ui_x_quiet.png: closing is never what the eye should find first (2 Jan 2027, owner: "the best visual hierarchy")
 	sheet = "rbxassetid://127292363492943", -- ui_glass.png
 	icons = "rbxassetid://90046753186834", -- ui_glyphs1.png
 	icons2 = "rbxassetid://75683538578937", -- ui_glyphs2.png
@@ -382,6 +383,9 @@ function PackKit.paint(img: any, name: string, k: number?, accent: string?)
 		img.ScaleType = Enum.ScaleType.Slice
 		img.SliceCenter = p[5]
 		img.SliceScale = (k or PackKit.K) / SHEET_K
+	end
+	if name == "x" and PackKit.IDS.x ~= "" then
+		img.Image, img.ImageRectOffset, img.ImageRectSize = PackKit.IDS.x, Vector2.zero, Vector2.zero
 	end
 	local flat = FLAT[name]
 	img.BackgroundTransparency = if PackKit.IDS.sheet ~= "" or not flat then 1 else 0
@@ -890,6 +894,36 @@ local function play(o: any, info: TweenInfo, goal: { [string]: any }): any
 	t:Play()
 	return t
 end
+
+-- what can wait steps back while the car moves, and comes back just as it was
+local stepped: { [any]: { [any]: { [string]: number } } } = {}
+local SEE = { ImageLabel = { "ImageTransparency" }, ImageButton = { "ImageTransparency" }, TextLabel = { "TextTransparency" }, UIStroke = { "Transparency" } }
+function PackKit.quiet(root: any, on: boolean)
+	local was = stepped[root]
+	if on == (was ~= nil) then
+		return
+	end
+	if on then
+		was = {}
+		for _, d in root:GetDescendants() do
+			local list = SEE[d.ClassName]
+			local menu = root:FindFirstChild("CarMenu")
+			if list and not (menu and (d == menu or d:IsDescendantOf(menu))) and d[list[1]] < 1 then
+				was[d] = { [list[1]] = d[list[1]] }
+				play(d, TweenInfo.new(0.3), { [list[1]] = d[list[1]] + (1 - d[list[1]]) * 0.5 })
+			end
+		end
+		stepped[root] = was
+	else
+		stepped[root] = nil
+		for d, v in was do
+			if d.Parent then
+				play(d, TweenInfo.new(0.2), v)
+			end
+		end
+	end
+end
+
 -- the scale a motion uses (a button's own press scale is the same one: client/UIStyle.lua)
 local function scaleOf(o: any): any
 	return o:FindFirstChildOfClass("UIScale") or new("UIScale", { Name = "Pop", Parent = o })

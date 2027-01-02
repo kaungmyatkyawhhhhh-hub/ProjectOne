@@ -80,6 +80,9 @@ PlateSpots.CARS = {
 	fire_pumper = { rear = { 0.0969, 0.0217, 0.0, 0.0465, 0.0209 }, front = { 0.0713, 0.0093, 0.0, 0.0465, 0.0209 } },
 	fire_rescue = { rear = { 0.0923, 0.0000, 0.0, 0.0517, 0.0231 }, front = { 0.0923, 0.0000, 0.0, 0.0517, 0.0231 } },
 	fire_ladder = { rear = { 0.0713, 0.0160, 0.0, 0.0345, 0.0155 }, front = { 0.0666, 0.1062, 0.0, 0.0345, 0.0155 } }, -- (from the cage's front, 0.92 m ahead of the bumper)
+	police_hilux = { rear = { 0.1197, 0.0285, 0.0, 0.0573, 0.0256 }, front = { 0.1204, 0.0000, 0.0, 0.0573, 0.0256 } },
+	police_mark2 = { rear = { 0.0926, 0.0001, 0.0, 0.0589, 0.0263 }, front = { 0.0825, 0.0000, 0.0, 0.0589, 0.0263 } },
+	police_crown = { rear = { 0.1621, 0.0074, 0.0, 0.0575, 0.0257 }, front = { 0.0893, 0.0000, 0.0, 0.0575, 0.0257 } },
 } :: { [string]: { rear: { number }?, front: { number }? } }
 
 function PlateSpots.of(id: string): { rear: { number }?, front: { number }? }?

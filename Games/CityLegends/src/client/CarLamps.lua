@@ -63,6 +63,7 @@ CarLamps.CARS = {
 	bentz_sls = true, ferrara_599 = true, mclaran_12c = true, nisun_350z = true, -- (the same, 2026-11-21)
 	bentz_cls63s = true, bentz_cla45 = true, bentz_g63 = true, lexis_lx570 = true, bnw_m3_f80 = true, -- (the new models' own lamps, 2026-12-28; names: tools/newcar/lamp_names.json)
 	fire_pumper = true, fire_rescue = true, fire_ladder = true, -- (2 Jan 2027, the models' own lamps)
+	police_hilux = true, police_mark2 = true, police_crown = true,
 } :: { [string]: boolean }
 
 -- (28 Dec 2026) the cars whose inner lamp (LampFx_HeadCore) is only the daytime strip, looked at one by one against real
@@ -83,6 +84,7 @@ CarLamps.TINT = {
 	toyoka_ae86 = HALOGEN, toyoka_chaser = HALOGEN, toyoka_supra_mk4 = HALOGEN, ronin_cp9a = HALOGEN, ronin_cp9a_champ = HALOGEN,
 	pleiad_gc8 = HALOGEN, ronin_ct9a = XENON, ronin_cz4a = XENON, pleiad_gdb = XENON, pleiad_zc6 = XENON, -- (2026-12-07: the 22B halogen; Evo IX / X, GD STI, BRZ HID)
 	lambrini_countach = HALOGEN, fire_pumper = HALOGEN, fire_rescue = HALOGEN, fire_ladder = HALOGEN,
+	police_hilux = HALOGEN, police_mark2 = HALOGEN, police_crown = HALOGEN,
 	audy_r8 = XENON, audy_r8_lw = XENON, nisun_gtr = XENON, nisun_r34 = XENON, -- (the BNR34: HID low beams)
 	bnw_m5_e60 = XENON, bnw_m3_e92 = XENON,
 	lambrini_lp560 = XENON, lambrini_lp570 = XENON, lambrini_lp640 = XENON, lambrini_lp670 = XENON, lambrini_lp700 = XENON,
